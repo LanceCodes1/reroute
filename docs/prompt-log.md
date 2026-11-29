@@ -192,3 +192,33 @@ Milestone entries: what was asked, what was done, and what was verified.
 **Revisit at C2:** if any program has bad data, the whole comparison throws, so the compare screen needs a clear error state instead of a crash.
 
 **Next:** M1 visual direction, then F5 home page.
+
+## M1 — Visual direction, part 1: theme and fonts (Nov 28, 2026, W11)
+
+**Goal:** One visual system that fits Reroute's users: readable on cheap phones in daylight, cinematic on the landing page.
+
+**Decisions (Lance):**
+- "Night drive" direction: a dark cinematic landing and a light app. Built in tweakcn, starting from the Darkmatter preset.
+- Two action colors, one job each: amber is the main action, teal is the supporting action.
+- Light: primary `#B45309` and secondary `#0F766E`, darkened so white text passes 4.5:1 contrast. Page `#F7F5F0`, card `#FFFFFF`.
+- Dark: primary `#F5B83D` and secondary `#2EC4B6`, with dark text. Page `#0F1419`, card `#161D24`.
+- Fonts: Atkinson Hyperlegible Next for body (built by the Braille Institute for readability; slashed zero, so 0 and O can't be confused), Atkinson Hyperlegible Mono for mono, Space Grotesk for headings.
+- Radius `0.75rem` on shadcn's own scale.
+- Rule: outcome numbers never get color coding (no green or red). Evidence uses one neutral color, matching the no-score rule in `comparePrograms`. Enforced in components, not in the theme.
+
+**Note on color format:** `src/app/globals.css` stores the tweakcn export's oklch values. The hex values above are the design targets from the brief.
+
+**Fixes over the export:**
+- Focus ring matches primary in both modes (`--ring` and `--sidebar-ring`).
+- Dark destructive changed from teal-gray to red, with dark foreground text.
+- Dark popover matches the card.
+- Mono fallback is `ui-monospace, monospace`.
+- Font variables renamed (`--font-atkinson-sans`, `--font-atkinson-mono`, `--font-space-grotesk`) so `next/font` and the theme don't collide.
+
+**Accepted as-is:** the `next/font` fallback warning for both Atkinson fonts ("Failed to find font override values"). Small first-load text shift.
+
+**Verified:** `npx tsc --noEmit`, `npm run lint` and `npm run build` pass. Lance ran `npm test` (93 passed) and checked `/spike` in the browser: off-white page, Atkinson text with slashed zeros.
+
+**Changed files:** `src/app/globals.css`, `src/app/layout.tsx`, `docs/design/tweakcn-export.css` (reference only, never imported).
+
+**Next:** M1 part 2, motion rules and reduce-motion support.
