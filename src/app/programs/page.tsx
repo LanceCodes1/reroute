@@ -1,0 +1,47 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { toProgramCard } from "@/lib/toProgramCard";
+import { ProgramCard } from "@/components/ProgramCard";
+
+// Request-time list: the database is read per visit, never at build time.
+async function ProgramList() {
+  await connection();
+
+  // Active programs only, A→Z, with every report; programOutcomes filters to approved.
+  const programs = await prisma.program.findMany({
+    where: { status: "active" },
+    orderBy: { name: "asc" },
+    include: { reports: true },
+  });
+
+  if (programs.length === 0) return <p className="text-muted-foreground">No programs to show yet.</p>;
+
+  const now = new Date();
+  // Each card is computed on the server; the page only prints the result.
+  const cards = programs.map((program) => toProgramCard(program, program.reports, now));
+
+  return (
+    <ul className="grid gap-4 md:grid-cols-2">
+      {cards.map((card) => (
+        <li key={card.id}>
+          <ProgramCard card={card} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export default function ProgramsPage() {
+  return (
+    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 bg-background px-4 py-8">
+      <p className="rounded-lg border bg-card px-4 py-2 text-sm text-muted-foreground">
+        Sample data, not real opportunities.
+      </p>
+      <h1 className="font-heading text-3xl font-semibold text-primary">Programs</h1>
+      <Suspense fallback={<p className="text-muted-foreground">Loading programs…</p>}>
+        <ProgramList />
+      </Suspense>
+    </main>
+  );
+}

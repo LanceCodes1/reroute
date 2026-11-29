@@ -249,3 +249,40 @@ Milestone entries: what was asked, what was done, and what was verified.
 **Audit:** unchanged (4 moderate). `motion` added no findings.
 
 **Next:** F5 home page.
+
+## F5 — Program list (Nov 28, 2026, W11)
+
+**Asked:** Task F5, the program list as the home page. Goal: list every active program with pay and outcome evidence, with the sample-data label, an empty state, and an error state.
+
+**Decisions (Lance):**
+- The list lives at `/programs`. `/` redirects there until M3.
+- Order is A→Z by name. No ranking.
+- Each card shows name, org, area, pay, and outcome.
+- Active programs only. All reports are passed to `programOutcomes`.
+- If one program fails, only its card shows "Outcome data unavailable". The rest of the page renders.
+- The page has its own `error.tsx` with a retry button.
+- The outcome line is the same size and weight as the pay line, so evidence gets equal billing.
+- Program names stay amber until F6 makes them links.
+
+**Done:**
+- Tests first: `toProgramCard` got 9 cases written against a throwing stub. 9 red, then implemented, then 9 green. No test was changed.
+- Full suite: 102 passing.
+- `/programs` page, `ProgramCard` component, `programs/error.tsx`, layout title and description, and the spike page removed.
+- `/` redirect moved to `next.config.ts` as a temporary 307 redirect after `redirect()` in `page.tsx` logged a prerender error with `cacheComponents`.
+
+**Issues fixed along the way:**
+- `redirect()` in `page.tsx` logged a prerender error with `cacheComponents` on. Fixed by moving the redirect to `next.config.ts`.
+- Claude Code pushed the first commit to a new branch instead of `main`. Lance adopted branch-per-task with a PR as the rule, now in CLAUDE.md.
+
+**Verified (Lance):**
+- `npm test`: 102 passing.
+- `npm run dev`: 10 cards, sorted A→Z, with correct counts. The sample-data banner and page title show. One column on a narrow window. `/` lands on `/programs` after a restart, with no redirect error.
+- Vercel preview for `94f8337`: loads all 10 cards from Neon.
+
+**Commits:** `0c017e2`, `7fb1cf1`, `838fe94`, `94f8337`.
+
+**Open:**
+- F6 turns program names into links.
+- Revisit the error-state wording at L3.
+
+**Next:** merge the PR to `main`, check the live site, then start F6 (program detail page).

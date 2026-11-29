@@ -34,6 +34,7 @@
 - Before anything risky (schema change, migration, big refactor): commit first.
 - UI: one commit per working screen.
 - main must always build and pass tests: every push deploys live.
+- Branch per task (e.g. f5-…). Push the branch, check its Vercel preview URL, and merge via PR only when the task is Done. Never push directly to main.
 - At each natural commit point, stop and propose the commit message; don't wait to be asked.
 
 ## Before deploy
