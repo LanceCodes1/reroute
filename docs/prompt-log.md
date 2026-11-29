@@ -222,3 +222,30 @@ Milestone entries: what was asked, what was done, and what was verified.
 **Changed files:** `src/app/globals.css`, `src/app/layout.tsx`, `docs/design/tweakcn-export.css` (reference only, never imported).
 
 **Next:** M1 part 2, motion rules and reduce-motion support.
+
+## M1 — Visual direction, part 2: motion rules (Nov 28, 2026, W11)
+
+**Goal:** Motion that explains, never decorates, and never harms motion-sensitive users.
+
+**Rules (Lance approved), recorded in `docs/design/motion.md`:**
+1. Purpose only: route lines on the landing, the evidence reveal on compare, smooth page changes. No decorative motion.
+2. Durations: fast 150ms (tap and hover), base 250ms (panels and pages), hero 800ms max. Ease-out.
+3. Animate transform and opacity only. No width, height, or blur animation.
+4. Respect Reduce Motion: no movement, only fades or instant changes.
+5. The real number is always in the HTML from the start; a count-up is visual only. Motion never implies a ranking.
+6. No looping animation inside the app. The landing hero may loop gently, but it pauses off screen and under Reduce Motion.
+
+**Built:**
+- `motion` 14.14.0 installed (approved).
+- `src/lib/motion.ts`: `DURATION` (fast 0.15, base 0.25, hero 0.8 seconds) and `EASE_OUT`.
+- `src/components/motion-provider.tsx`: wraps children in `MotionConfig reducedMotion="user"`, so Motion follows the device's Reduce Motion setting (Motion's default is "never").
+- `src/app/layout.tsx`: `MotionProvider` wraps `{children}` inside `<body>`. Nothing else in the layout changed.
+- `src/app/globals.css`: a `prefers-reduced-motion` safety net at the end of `@layer base` (WCAG technique C39).
+
+**Verified:** `npx tsc --noEmit`, `npm run lint` and `npm run build` pass; `/spike` still builds as ◐. `npm test` passes (93). Lance ran `npm test` and `npm run dev`.
+
+**Honest limit:** No animations exist yet, so the real Reduce Motion check happens at M3/M4, when the first animated screens land.
+
+**Audit:** unchanged (4 moderate). `motion` added no findings.
+
+**Next:** F5 home page.

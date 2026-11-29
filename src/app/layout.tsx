@@ -5,6 +5,7 @@ import {
   Space_Grotesk,
 } from "next/font/google";
 import "./globals.css";
+import { MotionProvider } from "@/components/motion-provider";
 
 // Each font exposes a CSS variable that globals.css maps to --font-sans, --font-mono, and --font-heading.
 const atkinsonSans = Atkinson_Hyperlegible_Next({
@@ -33,7 +34,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${atkinsonSans.variable} ${atkinsonMono.variable} ${spaceGrotesk.variable} h-full`}
     >
-      <body className="min-h-full flex flex-col antialiased font-sans">{children}</body>
+      <body className="min-h-full flex flex-col antialiased font-sans">
+        <MotionProvider>{children}</MotionProvider>
+      </body>
     </html>
   );
 }
