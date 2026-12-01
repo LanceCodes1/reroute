@@ -375,3 +375,43 @@ Milestone entries: what was asked, what was done, and what was verified.
 - Program link plan (N2/N3).
 
 **Next:** C3–C5 (Ari contract, backup answer, Ask Ari panel) as one feature, using Opus and plan mode.
+
+## C3–C5 — Ask Ari (Tue Dec 1, 2026, W12)
+
+**Goal:** Ari explains the selected programs in plain words. The server owns every number, and a backup answer shows whenever Ari can't answer.
+
+**Decisions** (full list in `docs/specs/c3-ari.md`):
+- Ari gets only `toAriInput(comparison)`, which the server rebuilds from the ids. Numbers from the browser are never trusted.
+- "Your situation" note: optional, trimmed, max 300 characters, never stored or logged.
+- `checkAriAnswer` runs 7 rules in a fixed order: invalid_json → bad_shape → program_ids → empty_text/too_many_sentences → unknown_number → banned_word → hidden_outcome.
+- The backup answer is built from templates only (no AI) and passes the same checker.
+- askAri falls back on: no key, a throw, a 10 s timeout, or any checker rejection.
+- Real client: @anthropic-ai/sdk, `ARI_MODEL` (default `claude-sonnet-5-5`), max_tokens 1000, effort low, JSON schema output, no SDK retries.
+- `loadComparison` is shared by `/compare` and the server action.
+- Test 22 changed (the input only): "80%" became "90%", because 80 hit unknown_number before banned_word. The expected result (banned_word) is the same. Logged in `680a704`.
+- Ari can state which programs pay cash and how, as a fact, never as a pick. That's already the behavior, so no code change. The scope.md line gets reworded at polish.
+
+**Tests first:**
+- `toAriInput` / `allowedNumbers`
+- `checkAriAnswer` (red against a throwing stub, then green)
+- `fallbackAnswer`
+- `askAri` with a stand-in client
+- Suite: 202 passing, 16 files (up from 151).
+
+**Self-check (Claude Code):** vitest 202 passing, tsc clean, lint clean, build OK. The build gives 2 font-fallback warnings for Atkinson Hyperlegible, which were already there before this branch.
+
+**Verified (Lance):**
+- Dev: Ask Ari on the demo trio gives "Ari's take" in about 5s, with the same numbers as the table and no picking.
+- Dev: a situation note changed the framing, not the numbers.
+- Dev: hidden pair (Next Level + Gold Coast): Next Level shows no outcome numbers.
+- Dev: the narrow window stacks cleanly; the loading state shows.
+- Backup path: checked by Claude Code on a production build (ARI_MODEL=not-a-model).
+- Preview: pending, checked after the PR opens.
+
+**Known limitations:**
+- No rate limit, and every click is one model call (no caching).
+- The note can attempt prompt injection. The checker guards facts and banned words, not tone.
+- Number words above twenty aren't caught.
+- No streaming, so the backup can take up to 10 s to appear.
+
+**Commits:** `21d7843`, `b4f6562`, `82599a1`, `680a704`, `c30e774`, `e1c5b37`, `37e861c`, `6eab33c`, plus this one.
