@@ -10,6 +10,11 @@
 - Show commands before running anything that installs, deletes, or touches the database.
 - At milestones: a 5-bullet-max explain-back in plain language.
 
+## Tight core, loose shell
+- Tests first and step-by-step ONLY for logic that produces numbers, permissions, or Ari validation.
+- Screens, styling, forms, and wiring: build the whole feature from one prompt with a Definition of Done checklist. Self-check (tests, tsc, lint, build, plus your own curl/browser check), commit small, then report once against the checklist.
+- Stop and ask only for: schema changes, destructive DB commands, a failing test you think is wrong, or anything that contradicts the spec.
+
 ## Hard rules
 - Tests first for core logic (formatPay, programOutcomes, comparePrograms). Watch them fail first.
 - Never weaken a failing test. A wrong test changes only with Lance's OK and a logged reason.
