@@ -330,3 +330,26 @@ Milestone entries: what was asked, what was done, and what was verified.
 **Open questions:** none for F6.
 
 **Next:** Lance skims PR #2 Files changed → merge → confirm production deploy → F6 Done → C2 compare screen.
+
+## C2 — Compare screen (Mon Nov 30, 2026, W11)
+
+**Goal:** Pick 2–3 programs and see them side by side, pay first, no score.
+
+**Decisions:**
+- The URL holds the selection: `/compare?ids=a,b,c`.
+- Pick order is kept and never sorted.
+- Layout is row by row on mobile and columns on `md+`.
+- Bad ids are dropped with a note.
+- More than 3 keeps the first 3, with a note.
+- Fewer than 2 shows "Pick 2 or 3" and a link to the demo trio.
+- One bad program shows "Comparison unavailable" (the C1 rule is kept).
+- The empty state shows the notes that apply.
+- The view has "← All programs".
+- The sticky bar shows from the 1st pick and lines up with the list. This changed after Lance nearly missed it at the bottom left.
+
+**Tests first:**
+- `parseCompareIds` (11)
+- `matchSelection` (5)
+- `formatSourceLine` (6)
+
+**Commits:** `f2399ae`, `46af16b`, `e7c6f59`, `0c1b36d`, `a8466c5`, `72778f4`, plus this one.

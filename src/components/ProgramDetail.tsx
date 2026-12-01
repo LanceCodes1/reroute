@@ -1,3 +1,4 @@
+import { formatSourceLine } from "@/lib/formatSourceLine";
 import type {
   ProgramDetail as ProgramDetailData,
   ProgramDetailConditions,
@@ -15,17 +16,6 @@ function ConditionsLine({ conditions }: { conditions: ProgramDetailConditions })
     text = "Requirements not listed. Ask at the info session or contact the program.";
   }
   return <p className="text-sm text-muted-foreground">{text}</p>;
-}
-
-// Zero parts are omitted: "4 navigator-verified · 6 self-reported".
-function sourceLine(v: { selfReported: number; navigatorVerified: number; orgConfirmed: number }): string {
-  return [
-    v.navigatorVerified > 0 ? `${v.navigatorVerified} navigator-verified` : null,
-    v.orgConfirmed > 0 ? `${v.orgConfirmed} org-confirmed` : null,
-    v.selfReported > 0 ? `${v.selfReported} self-reported` : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
 }
 
 function OutcomeBox({ outcome }: { outcome: ProgramDetailOutcome }) {
@@ -49,7 +39,7 @@ function OutcomeBox({ outcome }: { outcome: ProgramDetailOutcome }) {
         Counts navigator-approved reports from people who left at least 90 days ago. Unknown answers
         aren&apos;t counted as no.
       </p>
-      <p className="text-sm text-foreground">{sourceLine(outcome.verification)}</p>
+      <p className="text-sm text-foreground">{formatSourceLine(outcome.verification)}</p>
       {outcome.unknownCount > 0 && (
         <p className="text-sm text-muted-foreground">
           {outcome.unknownCount} {outcome.unknownCount === 1 ? "outcome" : "outcomes"} unknown (not
