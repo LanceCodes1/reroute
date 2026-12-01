@@ -286,3 +286,47 @@ Milestone entries: what was asked, what was done, and what was verified.
 - Revisit the error-state wording at L3.
 
 **Next:** merge the PR to `main`, check the live site, then start F6 (program detail page).
+
+## F6 — Program detail (Mon Nov 30, 2026, W11)
+
+**Goal:** `/programs/[id]` shows pay, outcome evidence, and the last confirmed date, built from tested helpers.
+
+**Key prompts:**
+- The step-3 page prompt: page, not-found page, error page, `ProgramDetail` component, and F5 card names turned into links.
+- The soft-404 decision.
+- The info-link check.
+
+**What worked:**
+- The page uses `toProgramDetail` only. There is no counting in the page.
+- The build stays partial prerender.
+- The spec wording matched on the first pass.
+
+**What I changed and why:**
+- Accepted HTTP 200 on not-found. The route streams, and Next adds `noindex`. Revisit at L6.
+- Deferred proof of the info link to N2. No seed program has a URL, by design.
+
+**What I verified and how:**
+- Lance ran `npm test`: 121 passed, 8 files.
+- Lance checked in dev:
+  - CashOut Crew shows its note and 2 of 11.
+  - Community Health Worker shows 7 navigator-verified and 3 unknown.
+  - Next Level Tech shows the hidden message.
+  - Studio Crew shows "Participants reported…".
+  - Last confirmed reads Nov 1, 2026.
+  - `/programs/nope` shows "Program not found" with a back link.
+  - Narrow window: list and detail stack to one column, nothing overflows.
+  - Program names: amber, underline on hover, visible focus ring on Tab.
+- Claude Code checked a production build with curl: `/programs/nope` returns 200 with `<meta name="robots" content="noindex">`; a real program has no robots meta.
+- Lance checked the Vercel preview (`7da6d2e`): list names link through, CashOut shows 2 of 11, `/programs/nope` shows not found.
+
+**Tests:** no new tests this step (UI only). Helpers were tested first in `c05e5be` and `a733727`. Suite: 121 passing.
+
+**Commits:** `c05e5be`, `a733727`, `6c928e1`, `7da6d2e`, `ed18363`, plus this one.
+
+**Decisions locked:**
+- Soft 404 accepted for now; revisit at L6.
+- Program link plan for N2/N3: link required (or navigator marks "No link found"), https only, seed gets example.org links, navigator confirm checks the link matches the org, and "No program link listed. Ask for one before you sign up." shows when missing.
+
+**Open questions:** none for F6.
+
+**Next:** Lance skims PR #2 Files changed → merge → confirm production deploy → F6 Done → C2 compare screen.

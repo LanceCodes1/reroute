@@ -5,7 +5,8 @@ export type SeedProgram = Omit<Program, "createdAt" | "updatedAt">;
 export type SeedReport = Omit<OutcomeReport, "createdAt">;
 
 // Fictional "Sample data" only: no real programs, organizations, or people.
-const LAST_CONFIRMED = new Date("2026-11-01T00:00:00Z");
+// Noon Pacific on Nov 1 (20:00 UTC), so it displays as Nov 1; midnight UTC would display as Oct 31.
+const LAST_CONFIRMED = new Date("2026-11-01T20:00:00Z");
 
 // Fields every sample program shares; each program overrides what differs.
 function program(p: Partial<SeedProgram> & Pick<SeedProgram, "id" | "name" | "orgName" | "area" | "shortDescription" | "duration">): SeedProgram {

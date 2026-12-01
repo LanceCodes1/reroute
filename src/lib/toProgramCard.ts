@@ -22,7 +22,7 @@ export type ProgramCardInput = Omit<Program, "createdAt" | "updatedAt">;
 export type ProgramCardReport = Omit<OutcomeReport, "createdAt">;
 
 // Database nulls become undefined, the shape formatPay expects.
-function toPayInfo(program: ProgramCardInput): PayInfo {
+export function toPayInfo(program: ProgramCardInput): PayInfo {
   return {
     type: program.payType,
     amountCents: program.payAmountCents ?? undefined,
@@ -35,9 +35,9 @@ function toPayInfo(program: ProgramCardInput): PayInfo {
   };
 }
 
-// Missing or blank area reads "Not listed" so the card never shows an empty line.
-function toArea(area: string | null): string {
-  const trimmed = area?.trim();
+// Missing or blank text reads "Not listed" so the card never shows an empty line.
+export function textOrNotListed(text: string | null): string {
+  const trimmed = text?.trim();
   return trimmed ? trimmed : "Not listed";
 }
 
@@ -64,7 +64,7 @@ export function toProgramCard(
     id: program.id,
     name: program.name,
     orgName: program.orgName,
-    area: toArea(program.area),
+    area: textOrNotListed(program.area),
     payText: formatPay(toPayInfo(program)),
     outcome,
   };

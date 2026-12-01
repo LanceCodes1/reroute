@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ProgramCard as ProgramCardData, ProgramCardOutcome } from "@/lib/toProgramCard";
 
 // Same size and weight as the pay line; neutral color, never green or red, no rank or percent.
@@ -19,7 +20,14 @@ function OutcomeLine({ outcome }: { outcome: ProgramCardOutcome }) {
 export function ProgramCard({ card }: { card: ProgramCardData }) {
   return (
     <article className="flex h-full flex-col gap-2 rounded-xl border bg-card p-5 text-card-foreground">
-      <h2 className="font-heading text-lg font-semibold text-primary">{card.name}</h2>
+      <h2 className="font-heading text-lg font-semibold text-primary">
+        <Link
+          href={`/programs/${card.id}`}
+          className="underline-offset-4 hover:underline focus-visible:underline"
+        >
+          {card.name}
+        </Link>
+      </h2>
       <p className="text-sm text-muted-foreground">
         {card.orgName} · {card.area}
       </p>
