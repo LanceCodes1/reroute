@@ -55,7 +55,8 @@ describe("checkAriAnswer: JSON and shape", () => {
   });
 
   it("4. rejects a missing questions key", () => {
-    const { questions: _q, ...rest } = trioAnswer();
+    const rest: Partial<AriAnswer> = trioAnswer();
+    delete rest.questions;
     expect(checkAriAnswer(raw(rest), trio)).toEqual({ ok: false, reason: "bad_shape" });
   });
 
