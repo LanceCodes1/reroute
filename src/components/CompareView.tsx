@@ -1,0 +1,170 @@
+import Link from "next/link";
+import { formatPacificDate } from "@/lib/formatPacificDate";
+import { formatSourceLine } from "@/lib/formatSourceLine";
+import type { Comparison, ComparisonRow } from "@/lib/comparePrograms";
+import type { OutcomeSummary } from "@/lib/programOutcomes";
+
+const ROW_LABELS: Record<ComparisonRow["key"], string> = {
+  pay: "Pay",
+  outcome: "Where it led",
+  verification: "Verified by",
+  duration: "Duration",
+  area: "Area",
+};
+
+// Static class names so Tailwind can see them; one grid column per program on md+.
+const GRID_COLUMNS: Record<number, string> = { 2: "md:grid-cols-2", 3: "md:grid-cols-3" };
+
+const linkClass = "text-primary underline-offset-4 hover:underline focus-visible:underline";
+
+// Outcome cell: same size and weight as pay, neutral color, no rank or percent.
+function OutcomeCell({ outcome }: { outcome: OutcomeSummary }) {
+  if (outcome.hidden || outcome.jobCount === null || outcome.knownCount === null || !outcome.latestExitDate) {
+    return <p className="text-lg font-medium text-foreground">Not enough reports yet</p>;
+  }
+  return (
+    <>
+      <p className="text-lg font-medium text-foreground">
+        {outcome.jobCount} of {outcome.knownCount} got a job within 90 days of leaving
+      </p>
+      <p className="text-sm text-muted-foreground">
+        Most recent exit: {formatPacificDate(outcome.latestExitDate, "month")}
+      </p>
+    </>
+  );
+}
+
+function Cell({ row, index }: { row: ComparisonRow; index: number }) {
+  switch (row.key) {
+    case "outcome":
+      return <OutcomeCell outcome={row.cells[index]} />;
+    case "verification":
+      return <p className="text-foreground">{formatSourceLine(row.cells[index])}</p>;
+    case "pay":
+      return <p className="text-lg font-medium text-foreground">{row.cells[index]}</p>;
+    case "duration":
+    case "area":
+      return <p className="text-foreground">{row.cells[index]}</p>;
+  }
+}
+
+function notes(missingCount: number, extraCount: number, anyHidden: boolean): string[] {
+  const list: string[] = [];
+  if (missingCount === 1) list.push("1 program couldn't be found and was removed.");
+  if (missingCount > 1) list.push(`${missingCount} programs couldn't be found and were removed.`);
+  if (extraCount > 0) list.push("You can compare up to 3 programs. Showing the first 3.");
+  if (anyHidden) {
+    list.push("Some programs don't have enough reports yet, so their outcome isn't shown.");
+  }
+  return list;
+}
+
+function NotesBox({ notes: list }: { notes: string[] }) {
+  if (list.length === 0) return null;
+  return (
+    <div className="flex flex-col gap-1 rounded-lg border bg-card px-4 py-3 text-sm text-foreground">
+      {list.map((note) => (
+        <p key={note}>{note}</p>
+      ))}
+    </div>
+  );
+}
+
+export function CompareView({
+  comparison,
+  missingCount,
+  extraCount,
+}: {
+  comparison: Comparison;
+  missingCount: number;
+  extraCount: number;
+}) {
+  const columns = GRID_COLUMNS[comparison.programs.length];
+
+  return (
+    <div className="flex flex-col gap-6">
+      {/* Back link styled like F6's. */}
+      <Link href="/programs" className={`w-fit text-sm ${linkClass}`}>
+        ← All programs
+      </Link>
+      <NotesBox notes={notes(missingCount, extraCount, comparison.anyHidden)} />
+
+      {/* Headers: name links to the detail page; Remove rebuilds ?ids without that id. */}
+      <ul className={`grid gap-4 ${columns}`}>
+        {comparison.programs.map((program) => {
+          const remaining = comparison.programs
+            .filter((p) => p.id !== program.id)
+            .map((p) => encodeURIComponent(p.id))
+            .join(",");
+          return (
+            <li key={program.id} className="flex flex-col gap-1 rounded-xl border bg-card p-4 text-card-foreground">
+              <h2 className="font-heading text-lg font-semibold">
+                <Link href={`/programs/${program.id}`} className={linkClass}>
+                  {program.name}
+                </Link>
+              </h2>
+              <p className="text-sm text-muted-foreground">{program.orgName}</p>
+              <Link href={`/compare?ids=${remaining}`} className={`w-fit text-sm ${linkClass}`}>
+                Remove
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+
+      {/* One section per row, in comparePrograms order; every program's cell is labeled by name on small screens. */}
+      {comparison.rows.map((row) => (
+        <section key={row.key} className="flex flex-col gap-3">
+          <h3 className="font-heading text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+            {ROW_LABELS[row.key]}
+          </h3>
+          <div className={`grid gap-4 ${columns}`}>
+            {comparison.programs.map((program, index) => (
+              <div key={program.id} className="flex flex-col gap-1 rounded-xl border bg-card p-4 text-card-foreground">
+                <p className="text-sm text-muted-foreground md:hidden">{program.name}</p>
+                <Cell row={row} index={index} />
+              </div>
+            ))}
+          </div>
+          {row.key === "outcome" && (
+            <p className="text-sm text-muted-foreground">
+              Counts navigator-approved reports from people who left at least 90 days ago. Unknown answers
+              aren&apos;t counted as no.
+            </p>
+          )}
+        </section>
+      ))}
+    </div>
+  );
+}
+
+// Fewer than 2 programs after cleanup; the missing and too-many notes still apply above the prompt.
+export function CompareEmpty({ missingCount, extraCount }: { missingCount: number; extraCount: number }) {
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <NotesBox notes={notes(missingCount, extraCount, false)} />
+      <p className="text-lg font-medium text-foreground">Pick 2 or 3 programs to compare.</p>
+      <Link href="/programs" className={linkClass}>
+        ← All programs
+      </Link>
+      <Link
+        href="/compare?ids=prog-cashout-crew,prog-gold-coast-solar,prog-big-rig-academy"
+        className={linkClass}
+      >
+        See an example: CashOut vs Gold Coast vs Big Rig
+      </Link>
+    </div>
+  );
+}
+
+// comparePrograms threw, so show nothing partial.
+export function CompareUnavailable() {
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <p className="text-lg font-medium text-foreground">Comparison unavailable</p>
+      <Link href="/programs" className={linkClass}>
+        ← All programs
+      </Link>
+    </div>
+  );
+}

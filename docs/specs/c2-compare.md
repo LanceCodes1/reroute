@@ -4,11 +4,12 @@
 - Picking (step 4): "Compare" checkbox on each /programs card; sticky bar "Compare (n) →" once 2+ are picked; other checkboxes disable at 3. Client state only on the list.
 - Order: the order picked (URL order). Never sorted by pay or outcome.
 - Layout: mobile first, row by row. Rows in comparePrograms order: Pay, Where it led, Verified by, Duration, Area. Each row shows every picked program (program name above each cell). md+: grid with one column per program.
+- The comparison view starts with "← All programs" (styled like F6's back link), above the notes.
 - Program headers: name links to /programs/[id]; "Remove" link goes to /compare with that id removed.
 - Where it led cell: shown → "{X} of {Y} got a job within 90 days of leaving" + "Most recent exit: {Mon YYYY}" (formatPacificDate month); hidden → "Not enough reports yet". Definition line once under the row: "Counts navigator-approved reports from people who left at least 90 days ago. Unknown answers aren't counted as no."
 - Verified by cell: same as F6 source line, omit zero parts, e.g. "4 navigator-verified · 6 self-reported"; hidden → "—".
 - Notes at top (only when they apply): missing → "1 program couldn't be found and was removed." (plural "N programs couldn't…"); too many → "You can compare up to 3 programs. Showing the first 3."; anyHidden → "Some programs don't have enough reports yet, so their outcome isn't shown."
-- Fewer than 2 programs after cleanup → "Pick 2 or 3 programs to compare." + "← All programs" + "See an example: CashOut vs Gold Coast vs Big Rig" (/compare?ids=prog-cashout-crew,prog-gold-coast-solar,prog-big-rig-academy).
+- Fewer than 2 programs after cleanup → the notes that apply (missing / too many) above "Pick 2 or 3 programs to compare." + "← All programs" + "See an example: CashOut vs Gold Coast vs Big Rig" (/compare?ids=prog-cashout-crew,prog-gold-coast-solar,prog-big-rig-academy).
 - comparePrograms throws → "Comparison unavailable" + "← All programs" (try/catch around comparePrograms only). DB down → src/app/compare/error.tsx with Retry.
 - Sample-data banner at top. Query active programs only. Evidence numbers neutral, same weight as pay; no score/rank/best/percent. Request-time: searchParams promise passed into an async child inside <Suspense> (same pattern as F6 params).
 
@@ -33,3 +34,6 @@ programs: objects with at least { id }. Output exactly { ordered, missingCount }
 14. ids ["x","y"], programs [] → ordered [], missingCount 2
 15. A program whose id isn't in ids is left out
 16. Output has exactly the 2 keys
+
+## Known limitations
+- The "Comparison unavailable" and DB-down paths are not exercised: the seed has no bad data. Revisit at L3.
