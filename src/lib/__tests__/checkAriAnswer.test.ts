@@ -174,7 +174,8 @@ describe("checkAriAnswer: banned words", () => {
   it.each([
     ["best", "Gold Coast Solar Fellowship looks best on paper."],
     ["RECOMMEND", "We RECOMMEND Gold Coast Solar Fellowship."],
-    ["%", "Gold Coast Solar Fellowship shows 8 of 10, about 80%."],
+    // 90 is an allowed number, so this reaches the banned-word rule instead of failing on the number.
+    ["%", "Gold Coast Solar Fellowship shows 8 of 10, close to 90%."],
     ["should choose", "You should choose Gold Coast Solar Fellowship."],
     ["percent", "Gold Coast Solar Fellowship has a high percentage."],
     ["rank", "Gold Coast Solar Fellowship ranks first."],
