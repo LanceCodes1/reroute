@@ -287,7 +287,7 @@ Milestone entries: what was asked, what was done, and what was verified.
 
 **Next:** merge the PR to `main`, check the live site, then start F6 (program detail page).
 
-## F6 — Program detail (Mon Nov 30, 2026, W11)
+## F6 — Program detail (Mon Nov 30, 2026, W12)
 
 **Goal:** `/programs/[id]` shows pay, outcome evidence, and the last confirmed date, built from tested helpers.
 
@@ -331,7 +331,7 @@ Milestone entries: what was asked, what was done, and what was verified.
 
 **Next:** Lance skims PR #2 Files changed → merge → confirm production deploy → F6 Done → C2 compare screen.
 
-## C2 — Compare screen (Mon Nov 30, 2026, W11)
+## C2 — Compare screen (Mon Nov 30, 2026, W12)
 
 **Goal:** Pick 2–3 programs and see them side by side, pay first, no score.
 
@@ -351,5 +351,27 @@ Milestone entries: what was asked, what was done, and what was verified.
 - `parseCompareIds` (11)
 - `matchSelection` (5)
 - `formatSourceLine` (6)
+- `comparePick` (8)
+- Suite: 151 passing, 12 files.
+
+**Verified (Lance):**
+- `npm test`: 151 passing.
+- Dev: all compare URLs checked (trio, missing id, 4 ids, 1 id, none). The picker passed all 6 checks, and the bar is aligned with the list.
+- Live: `/compare` demo trio returns 200, and `/programs` shows 10 Compare checkboxes (Claude Code checked with curl after the deploy).
 
 **Commits:** `f2399ae`, `46af16b`, `e7c6f59`, `0c1b36d`, `a8466c5`, `72778f4`, plus this one.
+
+## End of day — Mon Nov 30, 2026 (W12)
+
+**Shipped:** F6 detail page and C2 compare + picker. Both are merged and live.
+
+**Tests:** 151 passing across 12 files.
+
+**Tracker:** 19 of 61 tasks (31%), floor 72%.
+
+**Open items:**
+- Soft 404 on unknown program ids (L6).
+- "Comparison unavailable" and DB-down paths not yet exercised (L3).
+- Program link plan (N2/N3).
+
+**Next:** C3–C5 (Ari contract, backup answer, Ask Ari panel) as one feature, using Opus and plan mode.
