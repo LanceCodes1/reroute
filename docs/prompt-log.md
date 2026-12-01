@@ -313,3 +313,20 @@ Milestone entries: what was asked, what was done, and what was verified.
   - Next Level Tech shows the hidden message.
   - Studio Crew shows "Participants reported…".
   - Last confirmed reads Nov 1, 2026.
+  - `/programs/nope` shows "Program not found" with a back link.
+  - Narrow window: list and detail stack to one column, nothing overflows.
+  - Program names: amber, underline on hover, visible focus ring on Tab.
+- Claude Code checked a production build with curl: `/programs/nope` returns 200 with `<meta name="robots" content="noindex">`; a real program has no robots meta.
+- Lance checked the Vercel preview (`7da6d2e`): list names link through, CashOut shows 2 of 11, `/programs/nope` shows not found.
+
+**Tests:** no new tests this step (UI only). Helpers were tested first in `c05e5be` and `a733727`. Suite: 121 passing.
+
+**Commits:** `c05e5be`, `a733727`, `6c928e1`, `7da6d2e`, `ed18363`, plus this one.
+
+**Decisions locked:**
+- Soft 404 accepted for now; revisit at L6.
+- Program link plan for N2/N3: link required (or navigator marks "No link found"), https only, seed gets example.org links, navigator confirm checks the link matches the org, and "No program link listed. Ask for one before you sign up." shows when missing.
+
+**Open questions:** none for F6.
+
+**Next:** Lance skims PR #2 Files changed → merge → confirm production deploy → F6 Done → C2 compare screen.
