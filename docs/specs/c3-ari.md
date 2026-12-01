@@ -42,8 +42,9 @@ The rules run in this order; the first failure gives the reason:
 ## fallbackAnswer(comparison): src/lib/ari/fallbackAnswer.ts
 Templates only, no AI. Passes checkAriAnswer.
 - Summary: "This is a plain readout of the numbers above for {A}, {B}, and {C}. Ari is unavailable right now, so nothing here is a pick." (two names → "{A} and {B}")
-- Shown: "{name} pays {pay}, and {X} of {Y} got a job within 90 days of leaving."
-- Hidden: "Not enough reports yet to show where {name} led; it pays {pay}."
+- Shown: "{name}: {pay}; {X} of {Y} got a job within 90 days of leaving."
+- Hidden: "{name}: {pay}; Not enough reports yet." (same wording as the compare screen)
+- (A "{name} pays {pay}" template was dropped: it reads "Big Rig Academy pays No cash — …".)
 - Questions: "What does a typical week look like, and when does the first payment arrive?" · "What help do you give with finding a job after the program ends?" · "Are there any requirements or costs to get in?"
 
 ## askAri(comparison, note, client): src/lib/ari/askAri.ts
