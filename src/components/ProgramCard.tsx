@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CompareToggle } from "@/components/CompareToggle";
 import type { ProgramCard as ProgramCardData, ProgramCardOutcome } from "@/lib/toProgramCard";
 
 // Same size and weight as the pay line; neutral color, never green or red, no rank or percent.
@@ -35,6 +36,7 @@ export function ProgramCard({ card }: { card: ProgramCardData }) {
       <div className="mt-auto pt-2">
         <OutcomeLine outcome={card.outcome} />
       </div>
+      <CompareToggle id={card.id} name={card.name} />
     </article>
   );
 }

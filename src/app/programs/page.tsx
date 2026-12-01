@@ -3,6 +3,8 @@ import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { toProgramCard } from "@/lib/toProgramCard";
 import { ProgramCard } from "@/components/ProgramCard";
+import { CompareBar } from "@/components/CompareBar";
+import { CompareSelection } from "@/components/CompareSelection";
 
 // Request-time list: the database is read per visit, never at build time.
 async function ProgramList() {
@@ -21,14 +23,18 @@ async function ProgramList() {
   // Each card is computed on the server; the page only prints the result.
   const cards = programs.map((program) => toProgramCard(program, program.reports, now));
 
+  // Picks live in client state around the list; the page itself stays a server component.
   return (
-    <ul className="grid gap-4 md:grid-cols-2">
-      {cards.map((card) => (
-        <li key={card.id}>
-          <ProgramCard card={card} />
-        </li>
-      ))}
-    </ul>
+    <CompareSelection>
+      <ul className="grid gap-4 md:grid-cols-2">
+        {cards.map((card) => (
+          <li key={card.id}>
+            <ProgramCard card={card} />
+          </li>
+        ))}
+      </ul>
+      <CompareBar />
+    </CompareSelection>
   );
 }
 

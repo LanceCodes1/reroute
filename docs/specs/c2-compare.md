@@ -1,7 +1,8 @@
 # C2 — Compare screen (decisions locked by Lance)
 
 - Route /compare?ids=a,b,c. Selection lives in the URL (shareable, server-rendered).
-- Picking (step 4): "Compare" checkbox on each /programs card; sticky bar "Compare (n) →" once 2+ are picked; other checkboxes disable at 3. Client state only on the list.
+- Picking (step 4): "Compare" checkbox on each /programs card; other checkboxes disable at 3. Client state only on the list.
+- Sticky bar (decision change): shows from the 1st pick. 1 → "1 picked — pick 1 or 2 more" (button disabled); 2 → "2 picked"; 3 → "3 picked (max)". Button "Compare →" is enabled at 2–3 and links to /compare?ids=... in pick order. "Clear" resets the picks.
 - Order: the order picked (URL order). Never sorted by pay or outcome.
 - Layout: mobile first, row by row. Rows in comparePrograms order: Pay, Where it led, Verified by, Duration, Area. Each row shows every picked program (program name above each cell). md+: grid with one column per program.
 - The comparison view starts with "← All programs" (styled like F6's back link), above the notes.
@@ -37,3 +38,13 @@ programs: objects with at least { id }. Output exactly { ordered, missingCount }
 
 ## Known limitations
 - The "Comparison unavailable" and DB-down paths are not exercised: the seed has no bad data. Revisit at L3.
+
+## togglePick(selected, id, max = 3) and buildCompareHref(ids) — src/lib/comparePick.ts
+17. togglePick: [] + "a" → ["a"]
+18. togglePick: ["a"] + "b" → ["a","b"] (pick order kept)
+19. togglePick: ["a","b"] toggle "a" → ["b"]
+20. togglePick: ["a","b","c"] + "d" → ["a","b","c"] (full: ignored)
+21. togglePick: ["a","b","c"] toggle "b" → ["a","c"]
+22. togglePick never mutates the input array
+23. buildCompareHref: ["a","b"] → "/compare?ids=a,b"
+24. buildCompareHref: ["a b","c"] → "/compare?ids=a%20b,c" (each id encoded)
