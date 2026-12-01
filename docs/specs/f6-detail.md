@@ -45,3 +45,7 @@ All tests use now = 2026-12-18T00:00:00Z and seed data unless noted.
 12. Any seed program → lastConfirmed "Nov 1, 2026" (red until the seed fix in step 2)
 13. Output has exactly the 11 keys above, and JSON.stringify(output) for every seed program contains no "score", "rank", "best", or "%"
 14. conditionsStatus "confirmed" with conditionsNote "  " → { kind: "confirmed", note: null }
+
+## Known limitations
+- Unknown or retired ids show the not-found UI but return HTTP 200, because the route streams (the shell is sent before the database lookup). Next adds `noindex`. Revisit at L6.
+- The info link renders only when `infoUrl` is set, and no seed program has one (fictional data), so the link is not exercised yet. Planned for N2/N3: a link is required (or a navigator marks "No link found"); https only; the seed gets example.org links; navigator confirm checks the link matches the org; and a "No program link listed. Ask for one before you sign up." line shows when missing.
