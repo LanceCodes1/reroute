@@ -286,3 +286,30 @@ Milestone entries: what was asked, what was done, and what was verified.
 - Revisit the error-state wording at L3.
 
 **Next:** merge the PR to `main`, check the live site, then start F6 (program detail page).
+
+## F6 — Program detail (Mon Nov 30, 2026, W11)
+
+**Goal:** `/programs/[id]` shows pay, outcome evidence, and the last confirmed date, built from tested helpers.
+
+**Key prompts:**
+- The step-3 page prompt: page, not-found page, error page, `ProgramDetail` component, and F5 card names turned into links.
+- The soft-404 decision.
+- The info-link check.
+
+**What worked:**
+- The page uses `toProgramDetail` only. There is no counting in the page.
+- The build stays partial prerender.
+- The spec wording matched on the first pass.
+
+**What I changed and why:**
+- Accepted HTTP 200 on not-found. The route streams, and Next adds `noindex`. Revisit at L6.
+- Deferred proof of the info link to N2. No seed program has a URL, by design.
+
+**What I verified and how:**
+- Lance ran `npm test`: 121 passed, 8 files.
+- Lance checked in dev:
+  - CashOut Crew shows its note and 2 of 11.
+  - Community Health Worker shows 7 navigator-verified and 3 unknown.
+  - Next Level Tech shows the hidden message.
+  - Studio Crew shows "Participants reported…".
+  - Last confirmed reads Nov 1, 2026.
