@@ -7,7 +7,10 @@ import { Button } from "@/components/ui/button";
 const MAX_NOTE = 300;
 
 export function AskAriPanel({ programs }: { programs: { id: string; name: string }[] }) {
-  const [state, formAction, pending] = useActionState<AskAriState, FormData>(askAriAction, null);
+  const [actionState, formAction, pending] = useActionState<AskAriState, FormData>(askAriAction, null);
+  // Clear hides the current result; each new ask returns a fresh object, so it shows again.
+  const [dismissed, setDismissed] = useState<AskAriState>(null);
+  const state = actionState === dismissed ? null : actionState;
   const [note, setNote] = useState("");
   const names = new Map(programs.map((p) => [p.id, p.name]));
 
@@ -38,7 +41,7 @@ export function AskAriPanel({ programs }: { programs: { id: string; name: string
           {note.length}/{MAX_NOTE} · Not saved. Leave out names and case details.
         </p>
         <Button type="submit" size="lg" disabled={pending} className="w-full px-4 sm:w-fit">
-          {pending ? "Asking Ari…" : "Ask Ari"}
+          {pending ? "Asking Ari…" : state?.ok ? "Ask Ari again" : "Ask Ari"}
         </Button>
       </form>
 
@@ -47,9 +50,22 @@ export function AskAriPanel({ programs }: { programs: { id: string; name: string
         {!pending && state && !state.ok && <p className="text-sm text-foreground">{state.message}</p>}
         {!pending && state?.ok && (
           <article className="flex flex-col gap-3 rounded-lg border bg-background p-4">
-            <h3 className="font-heading text-base font-semibold text-foreground">
-              {state.result.source === "ari" ? "Ari's take" : "Backup answer (Ari is unavailable right now)"}
-            </h3>
+            <div className="flex items-start justify-between gap-3">
+              <h3 className="font-heading text-base font-semibold text-foreground">
+                {state.result.source === "ari" ? "Ari's take" : "Backup answer (Ari is unavailable right now)"}
+              </h3>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  setDismissed(actionState);
+                  setNote("");
+                }}
+              >
+                Clear
+              </Button>
+            </div>
             <p className="text-foreground">{state.result.answer.summary}</p>
             <ul className="flex flex-col gap-2">
               {state.result.answer.programs.map((p) => {
