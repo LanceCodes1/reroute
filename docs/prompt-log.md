@@ -542,3 +542,16 @@ Milestone entries: what was asked, what was done, and what was verified.
 - npm audit: 1 critical, `cross-spawn` 7.0.6 (command injection on Windows batch files, GHSA-ghv9-86vm-4v8m), via eslint, prisma and shadcn. It was there before Clerk. Not fixed here; no `--force`.
 
 **Commits:** `0270901`, `04d99e1`, `e0685e9`, `998e1ce`, plus this one.
+
+## Dec 2, W12 Wed — Decision: switched to 3 parallel lanes (git worktrees)
+
+**Decision:** Work now runs in 3 parallel lanes, each in its own git worktree:
+- **A = core** (N1b, N4, N5). The only lane that changes the schema.
+- **B = N2** navigator forms.
+- **C = R1–R2** sample routes.
+
+A fresh reviewer subagent checks each PR, so Lance reviews flags, schema SQL and previews only. Tests first are still required for permissions and approval.
+
+**Why:** About 5 build days left, and the core is already covered by tests.
+
+**Tracker:** N1 → Done, N1b row added.
