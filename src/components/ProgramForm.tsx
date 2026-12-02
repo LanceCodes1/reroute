@@ -23,7 +23,17 @@ const inputClass = "h-11";
 const CASH = ["hourly", "per_period", "total", "milestone"];
 
 export function ProgramForm({ action, initialValues = {}, submitLabel }: Props) {
-  const [state, formAction, pending] = useActionState<ProgramFormState, FormData>(action, null);
+  // React 19 resets the DOM after an action; remounting the form after each result makes every
+  // field re-render from the submitted values instead of falling back to the first option.
+  const [attempt, setAttempt] = useState(0);
+  const [state, formAction, pending] = useActionState<ProgramFormState, FormData>(
+    async (prev, formData) => {
+      const next = await action(prev, formData);
+      setAttempt((n) => n + 1);
+      return next;
+    },
+    null,
+  );
   const values = state?.values ?? initialValues;
   const errors = state?.errors ?? {};
   const [payType, setPayType] = useState(values.payType || "not_specified");
@@ -60,7 +70,7 @@ export function ProgramForm({ action, initialValues = {}, submitLabel }: Props) 
     field(key, label, (p) => <Textarea {...p} className={textareaClass} defaultValue={values[key] ?? ""} />, hint);
 
   return (
-    <form action={formAction} className="flex flex-col gap-5" noValidate>
+    <form key={attempt} action={formAction} className="flex flex-col gap-5" noValidate>
       {state?.message && (
         <p role="alert" className="rounded-lg border border-destructive bg-card px-4 py-2 text-sm text-destructive">
           {state.message}
