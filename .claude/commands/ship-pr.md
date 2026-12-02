@@ -23,6 +23,7 @@ Show me the entry and wait for my OK.
 - Wait for the PR's `Vercel` check to pass: poll `gh pr checks <n>` every 20 s, for up to 5 min. If it fails or times out, flag it and stop.
 - Run `SMOKE_URL=<preview URL> SMOKE_REQUIRE_ARI=1 npm run smoke`.
 - If it passes, tick the preview box in the PR body (`gh pr edit <n> --body-file …`).
+- Update the entry's "Smoke on preview (SMOKE_REQUIRE_ARI=1): pending" line in `docs/prompt-log.md` to the result (e.g. "passed, Ari's take (9 s)"), commit "Update log: preview smoke result", and push. Wait for the `Vercel` check on that commit to pass before merging.
 
 ## 5. Report: FLAGS ONLY
 List only: failures (with the failing output), Codex review comments that matter (read them with `gh pr view <n> --comments` and `gh api repos/{owner}/{repo}/pulls/<n>/comments`; give Codex a few minutes and say if it hasn't replied yet), and anything off-spec.
@@ -32,4 +33,5 @@ If there are none, reply with one line: "Ready to ship".
 - `gh pr merge <n> --merge --delete-branch`, then `git checkout main && git pull`.
 - Wait for the production deploy: poll `gh api repos/{owner}/{repo}/commits/main/status` and `gh api repos/{owner}/{repo}/commits/main/check-runs` until Vercel reports success for the merge commit (up to 5 min).
 - Run `SMOKE_URL=https://reroute-puce.vercel.app SMOKE_REQUIRE_ARI=1 npm run smoke`.
+- Record the result in the entry as "Smoke on production (SMOKE_REQUIRE_ARI=1): <result>". Never push to main: make it the first commit, "Update log: production smoke result", on the next task's branch.
 - Report pass/fail in one line.

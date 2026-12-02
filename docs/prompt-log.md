@@ -435,7 +435,7 @@ Milestone entries: what was asked, what was done, and what was verified.
 - tsc: clean · lint: clean · build: OK (same 2 font-fallback warnings as before)
 - Smoke, local production build: passed ("Ari's take", about 6 s)
 - Smoke with `ARI_MODEL=not-a-model`: passes normally and fails with `SMOKE_REQUIRE_ARI=1`, saying "backup answer showed"
-- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, Ari's take (9 s)
 
 **Verified (Lance):**
 
