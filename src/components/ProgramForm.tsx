@@ -27,6 +27,9 @@ export function ProgramForm({ action, initialValues = {}, submitLabel }: Props) 
   const values = state?.values ?? initialValues;
   const errors = state?.errors ?? {};
   const [payType, setPayType] = useState(values.payType || "not_specified");
+  // Controlled so a failed save never resets what the navigator picked.
+  const [payPeriod, setPayPeriod] = useState(values.payPeriod ?? "");
+  const [conditions, setConditions] = useState(values.conditionsStatus || "unknown");
 
   // One labeled field with its error and hint right beside it.
   const field = (key: string, label: string, control: (p: object) => React.ReactNode, hint?: string) => {
@@ -101,7 +104,7 @@ export function ProgramForm({ action, initialValues = {}, submitLabel }: Props) 
               text("payMaxAmount", "Top of range (dollars)", "Only if the pay is a range. Optional.", { inputMode: "decimal" })}
             {payType === "per_period" &&
               field("payPeriod", "How often?", (p) => (
-                <select {...p} className={selectClass} defaultValue={values.payPeriod ?? ""}>
+                <select {...p} className={selectClass} value={payPeriod} onChange={(e) => setPayPeriod(e.target.value)}>
                   <option value="">Choose one</option>
                   <option value="week">Every week</option>
                   <option value="two_weeks">Every two weeks</option>
@@ -119,7 +122,7 @@ export function ProgramForm({ action, initialValues = {}, submitLabel }: Props) 
       <fieldset className="flex flex-col gap-5 rounded-xl border bg-card p-4">
         <legend className="px-1 font-heading text-lg font-semibold">Requirements</legend>
         {field("conditionsStatus", "Are there conditions to get paid?", (p) => (
-          <select {...p} className={selectClass} defaultValue={values.conditionsStatus || "unknown"}>
+          <select {...p} className={selectClass} value={conditions} onChange={(e) => setConditions(e.target.value)}>
             <option value="unknown">Unknown</option>
             <option value="reported">Reported by someone, not checked</option>
             <option value="confirmed">Confirmed by the program</option>
