@@ -468,7 +468,7 @@ Milestone entries: what was asked, what was done, and what was verified.
 - Reduce Motion (Playwright emulation): hero `animation-name` is `none`; normal: `hero-rise`
 - Screenshots checked at 390 px and 1280 px
 - Smoke, local production build on port 3001: passed (about 8 s)
-- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, Ari's take (10 s)
 
 **Verified (Lance):**
 
