@@ -496,6 +496,7 @@ Milestone entries: what was asked, what was done, and what was verified.
 - Smoke, local production build on port 3001: passed (about 8 s)
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, Ari's take (10 s)
 - After merging main (ari-clear): `prompt-log.md` conflict resolved by keeping both entries; `smoke.spec.ts` merged cleanly with the landing start and the Clear step. vitest 202, tsc, lint and build clean. Smoke on 3001: passed (8 s). Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, Ari's take, including Clear (9 s)
+- Smoke on production after merge (https://reroute-puce.vercel.app, SMOKE_REQUIRE_ARI=1, Tue Dec 1, 2026): passed, landing → browse → compare trio → Ask Ari, Ari's take (10.6 s)
 
 **Verified (Lance):**
 
