@@ -8,6 +8,16 @@ import { isNavigator } from "@/lib/isNavigator";
 import { prisma } from "@/lib/prisma";
 import { formatPay } from "@/lib/formatPay";
 import { toPayInfo } from "@/lib/toProgramCard";
+import { formatPacificDate } from "@/lib/formatPacificDate";
+import { JOB_ANSWER_LABEL } from "@/lib/reports/reportLabels";
+import { PendingReportRow } from "@/components/PendingReportRow";
+
+const SAVED_MESSAGE: Record<string, string> = {
+  created: "Program added.",
+  updated: "Program saved.",
+  approved: "Report approved. It now counts in that program's numbers.",
+  rejected: "Report rejected. It won't count.",
+};
 
 export const metadata: Metadata = { title: "Navigator | Reroute" };
 
@@ -53,16 +63,45 @@ async function NavigatorGate({ searchParams }: { searchParams: Promise<{ saved?:
 
   const { saved } = await searchParams;
   const programs = await prisma.program.findMany({ orderBy: { name: "asc" } });
+  // Oldest first, so nothing waits forever at the bottom of the queue.
+  const pending = await prisma.outcomeReport.findMany({
+    where: { status: "pending" },
+    orderBy: { createdAt: "asc" },
+    take: 100,
+    select: { id: true, exitDate: true, jobWithin90Days: true, createdAt: true, program: { select: { name: true } } },
+  });
 
   return (
     <section className="flex flex-col gap-4">
-      {(saved === "created" || saved === "updated") && (
+      {saved && SAVED_MESSAGE[saved] && (
         <p role="status" className="rounded-lg border border-primary bg-card px-4 py-2 text-sm">
-          Program {saved === "created" ? "added" : "saved"}.
+          {SAVED_MESSAGE[saved]}
         </p>
       )}
+      <h2 className="font-heading text-xl font-semibold">Pending reports</h2>
+      <p className="text-sm text-muted-foreground">
+        Reports from the public form. Only approved reports count in outcome numbers.
+      </p>
+      {pending.length === 0 ? (
+        <p className="text-muted-foreground">No reports waiting.</p>
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {pending.map((r) => (
+            <PendingReportRow
+              key={r.id}
+              report={{
+                id: r.id,
+                programName: r.program.name,
+                leftMonth: formatPacificDate(r.exitDate, "month"),
+                answer: JOB_ANSWER_LABEL[r.jobWithin90Days],
+                sentOn: formatPacificDate(r.createdAt, "day"),
+              }}
+            />
+          ))}
+        </ul>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-heading text-xl font-semibold">Programs</h2>
+        <h2 className="mt-4 font-heading text-xl font-semibold">Programs</h2>
         <Link href="/navigator/programs/new" className={buttonVariants({ size: "lg" })}>
           Add program
         </Link>
