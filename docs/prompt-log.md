@@ -586,8 +586,8 @@ A fresh reviewer subagent checks each PR, so Lance reviews flags, schema SQL and
 
 **Known limitations:**
 - The smoke user shares the 10/day limit; busy days across 3 lanes can trip SMOKE_REQUIRE_ARI.
-- Signed-in path and over-limit message not yet verified end to end (needs the smoke user).
-- Clerk testing tokens on preview/production are unverified until the preview smoke runs.
+- Signed-in path verified on preview (Ari's take via a Clerk testing token). The over-limit message isn't verified end to end yet.
+- Clerk testing tokens work on the Vercel preview; production is unverified until the post-merge smoke.
 - Parallel asks near the limit can both be refused (fails closed). Over-limit asks still add a `quick` row each. A missing API key still uses up asks (logged as backup).
 - `/sign-in` is still titled "Navigator sign-in", and its fallback redirect is `/navigator`.
 - AriAsk rows are never pruned.
