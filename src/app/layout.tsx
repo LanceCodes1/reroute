@@ -4,6 +4,7 @@ import {
   Atkinson_Hyperlegible_Next,
   Space_Grotesk,
 } from "next/font/google";
+import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
 import { MotionProvider } from "@/components/motion-provider";
 
@@ -35,7 +36,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${atkinsonSans.variable} ${atkinsonMono.variable} ${spaceGrotesk.variable} h-full`}
     >
       <body className="min-h-full flex flex-col antialiased font-sans">
-        <MotionProvider>{children}</MotionProvider>
+        {/* Not `dynamic`: the provider reads no request data, so static pages stay static. */}
+        <ClerkProvider signInUrl="/sign-in" afterSignOutUrl="/">
+          <MotionProvider>{children}</MotionProvider>
+        </ClerkProvider>
       </body>
     </html>
   );
