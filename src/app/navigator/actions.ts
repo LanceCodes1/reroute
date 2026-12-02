@@ -88,8 +88,15 @@ const lifecycleDeps: LifecycleDeps = {
   },
 };
 
-async function finish(id: string, result: LifecycleResult, saved: string): Promise<never> {
-  if (result.ok) {
+// A thrown database error becomes the same "couldn't update" banner instead of a 500 page.
+async function finish(id: string, run: () => Promise<LifecycleResult>, saved: string): Promise<never> {
+  let result: LifecycleResult | null = null;
+  try {
+    result = await run();
+  } catch {
+    result = null;
+  }
+  if (result?.ok) {
     refresh();
     revalidatePath(`/programs/${id}`);
     redirect(`/navigator?saved=${saved}`);
@@ -99,13 +106,13 @@ async function finish(id: string, result: LifecycleResult, saved: string): Promi
 
 // Bound to a program id in the list; the role is re-checked inside the core on every call.
 export async function retireProgramAction(id: string): Promise<void> {
-  await finish(id, await retireProgram(lifecycleDeps, id), "retired");
+  await finish(id, () => retireProgram(lifecycleDeps, id), "retired");
 }
 
 export async function unretireProgramAction(id: string): Promise<void> {
-  await finish(id, await unretireProgram(lifecycleDeps, id), "unretired");
+  await finish(id, () => unretireProgram(lifecycleDeps, id), "unretired");
 }
 
 export async function confirmProgramAction(id: string): Promise<void> {
-  await finish(id, await confirmProgram(lifecycleDeps, id, new Date()), "confirmed");
+  await finish(id, () => confirmProgram(lifecycleDeps, id, new Date()), "confirmed");
 }
