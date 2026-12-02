@@ -580,7 +580,7 @@ A fresh reviewer subagent checks each PR, so Lance reviews flags, schema SQL and
 - Smoke, local production build: signed-out demo path (Quick summary + sign-in link + Clear) and navigator prompt passed. The signed-in spec was skipped (no smoke user yet). With `SMOKE_REQUIRE_ARI=1` and no creds, it fails with "E2E_CLERK_USER_EMAIL is not set".
 - Signed-out asks wrote 0 AriAsk rows.
 - Reviewer subagent: 0 high, 2 medium, 7 low. Fixed: ship-pr env list, un-charge the row on a failed limit check, log Clerk auth failures.
-- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 3/3. Navigator prompt (2.1 s); signed-out demo path with Quick summary (6.0 s); signed-in Ask Ari with Ari's take via Clerk testing token (13.0 s). Clerk testing tokens work on the Vercel preview
 
 **Verified (Lance):**
 
