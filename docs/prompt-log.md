@@ -578,6 +578,7 @@ A fresh reviewer subagent checks each PR, so Lance reviews flags, schema SQL and
 - `npm run build`: passes
 - Smoke on localhost:3001: 2 passed
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, Ari's take (9.8 s)
+- Smoke on production (SMOKE_REQUIRE_ARI=1): passed, 2/2 (navigator 2.6 s; demo path with Ari 9.4 s), merge commit `67ae957`
 
 **Verified (Lance):**
 - On preview, signed in as navigator: empty submit shows field errors; "20 to 22" in pay amount is rejected; after a failed save the Hourly selection and $20 stayed (bug fix confirmed).
