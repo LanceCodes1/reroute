@@ -1,6 +1,8 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { loadComparison } from "@/lib/loadComparison";
+import { ROUTES_HREF } from "@/lib/siteLinks";
 import { CompareEmpty, CompareUnavailable, CompareView } from "@/components/CompareView";
 
 // Request-time: searchParams and the database are read per visit, inside Suspense (cacheComponents is on).
@@ -38,6 +40,9 @@ export default function ComparePage({ searchParams }: PageProps<"/compare">) {
       <Suspense fallback={<p className="text-muted-foreground">Loading comparison…</p>}>
         <CompareLoader searchParams={searchParams} />
       </Suspense>
+      <Link href={ROUTES_HREF} className="w-fit py-2 text-primary underline underline-offset-4">
+        See three sample routes
+      </Link>
     </main>
   );
 }

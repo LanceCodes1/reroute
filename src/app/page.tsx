@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { cn } from "cn";
 import { buttonVariants } from "@/components/ui/button";
+import { EXAMPLE_COMPARE_HREF, ROUTES_HREF } from "@/lib/siteLinks";
 
-const EXAMPLE_COMPARE = "/compare?ids=prog-cashout-crew,prog-gold-coast-solar,prog-big-rig-academy";
 
 const POINTS = [
   "Pay first, outcomes right next to it.",
@@ -31,10 +31,16 @@ export default function LandingPage() {
               Browse programs
             </Link>
             <Link
-              href={EXAMPLE_COMPARE}
+              href={EXAMPLE_COMPARE_HREF}
               className="self-start rounded-sm py-2 text-base text-primary underline underline-offset-4 outline-none hover:text-primary/80 focus-visible:ring-3 focus-visible:ring-ring/50 sm:self-auto"
             >
               See an example comparison
+            </Link>
+            <Link
+              href={ROUTES_HREF}
+              className="self-start rounded-sm py-2 text-base text-primary underline underline-offset-4 outline-none hover:text-primary/80 focus-visible:ring-3 focus-visible:ring-ring/50 sm:self-auto"
+            >
+              See three sample routes
             </Link>
           </div>
         </section>

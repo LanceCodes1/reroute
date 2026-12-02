@@ -7,6 +7,7 @@ import {
 import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
 import { MotionProvider } from "@/components/motion-provider";
+import { SiteHeader } from "@/components/SiteHeader";
 
 // Each font exposes a CSS variable that globals.css maps to --font-sans, --font-mono, and --font-heading.
 const atkinsonSans = Atkinson_Hyperlegible_Next({
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col antialiased font-sans">
         {/* Not `dynamic`: the provider reads no request data, so static pages stay static. */}
         <ClerkProvider signInUrl="/sign-in" afterSignOutUrl="/">
+          <SiteHeader />
           <MotionProvider>{children}</MotionProvider>
         </ClerkProvider>
       </body>

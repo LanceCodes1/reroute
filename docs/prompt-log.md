@@ -556,6 +556,101 @@ A fresh reviewer subagent checks each PR, so Lance reviews flags, schema SQL and
 
 **Tracker:** N1 → Done, N1b row added.
 
+## N2: Navigator program add/edit forms (Wed Dec 2, 2026, W12)
+
+**Goal:** Navigators can list, add and edit programs at /navigator, with server-side validation and a server-side role check on every write.
+
+**Decisions:**
+- Core logic tests-first, red→green, one commit each: `validateProgramInput` (19 tests) and `createProgram`/`updateProgram` (9 tests, stand-in auth).
+- `createProgram`/`updateProgram` check the role first, before validation or any DB call. An auth lookup error also refuses.
+- Server actions (`src/app/navigator/actions.ts`) re-read the role from Clerk on every call, so direct calls are checked too.
+- The /navigator, /navigator/programs/new and /navigator/programs/[id]/edit pages also check the role on the server before rendering.
+- Pay is entered in dollars and stored as integer cents. Fields that don't apply to the chosen pay type are cleared.
+- Retire and confirm are not in this task. `status`, `lastConfirmedAt` and `isSample` are untouched or forced true.
+- No schema change. Ari, compare, proxy.ts, root layout and landing page are untouched.
+- Fresh reviewer subagent: no high flags. Medium: selects reset after a failed save (fixed by making them controlled) and pay fields unmount when the type changes (not fixed).
+- Bug found by Lance on preview: selects showed the first option after a failed save (React 19 form reset). Reproduced with a temporary Playwright check (red), fixed by remounting the form per result (green); temp page deleted.
+
+**Verified (automated):**
+- vitest: 243 tests across 19 files, all pass
+- `npx tsc --noEmit`: clean
+- `npm run lint`: clean
+- `npm run build`: passes
+- Smoke on localhost:3001: 2 passed
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, Ari's take (9.8 s)
+
+**Verified (Lance):**
+- On preview, signed in as navigator: empty submit shows field errors; "20 to 22" in pay amount is rejected; after a failed save the Hourly selection and $20 stayed (bug fix confirmed).
+- Added "TEST – Sample" (Test Org, $20/hr) → "Program added." and it appeared in the list; edited it to $22 at phone width → "Program saved."
+- Signed out of Clerk: /navigator/programs/new returns 404.
+
+**Known limitations:**
+- Previews use the same database as production, so a program added on the preview shows on the live /programs page.
+- Signed-in add/edit flows are not in smoke. They need a navigator login, so Lance checks them by hand on the preview.
+- Pay fields unmount when the pay type changes, so typed values are lost if the type is switched.
+- A pay range with equal low and high ($18.00–$18.00) is accepted.
+- No retire or confirm control yet.
+- No "TEST – …" programs were created during this task, so nothing needs cleanup.
+
+**Commits:** `de70a63`, `d0694a2`, `6bcaa49`, `ecdadc7`, `1417111`, plus this one.
+
+## R1 + R2: Sample routes and /routes screen
+
+**Built:**
+- `routeSummary(route)`: total earned, months with no income, ending (job / no job / still in training). Tests written first and watched failing (13), then green. Invalid income counts as $0 and is reported in `invalidMonths`.
+- Three fictional routes in `src/lib/routes/sampleRoutes.ts` (no database): Tomas Reyes (stipend chaser), Denise Carter (slow and steady), Andre Whitfield (smart stacker). Program ids come from the seed.
+- `/routes`: three routes side by side (stacked on phones), neutral-color month strip on one shared scale, totals from `routeSummary`, "Sample data — fictional routes." label. No ranking, no green/red, no animation.
+
+**Test change (Lance approved):** my first `sampleRoutes.test.ts` had totals I added up wrong by hand in the plan. Corrected to what the data gives: chaser $16,100 with 6 no-income months, stacker $37,800. The route data did not change. The test was new in this task, and the correction was made after asking Lance.
+
+**Verified (automated):**
+- routeSummary: 13 tests, red against a stub first, then green. sampleRoutes data tests: 6
+- vitest: 234 passing (19 files) · tsc: clean · lint: clean · build: OK, `/routes` static (○)
+- curl on the dev server (3002): `/routes` 200, with the label, the top sentence, all three names, and totals $16,100 / $36,600 / $37,800
+- Smoke on the local production build (3000, `npm run smoke`): both specs passed (navigator 0.4 s, demo path 7.4 s)
+- Fresh-reviewer subagent on `git diff main...HEAD`: no high or medium flags. Low flags are listed below.
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, both specs; demo path with Ari (10.8 s). The smoke does not visit `/routes`.
+
+**Verified (Lance):**
+
+**Review flags (low):**
+- `dollars()` in RoutesView prints raw invalid income ("$NaN") in the month list. The summary treats it as $0. The sample data is valid.
+- The page label is "Sample data — fictional routes." as the brief says. scope.md names "Sample data, not real opportunities." for every screen.
+- routeSummary doesn't detect duplicate `month` values.
+- The personal names are plausible real names. The UI labels each "(fictional)".
+
+**Known limitations:**
+- Nothing links to `/routes` yet (layout, landing and compare are off-limits in this lane).
+- Income amounts are illustrative route data, not computed from program pay.
+
+Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /routes 200 (merge 089510e).
+
+## nav-links: Site header and nav links (Wed Dec 2, 2026, W12)
+
+**Built:**
+- Site header in the root layout: Reroute wordmark → /, Programs, Compare example, Routes, Sign in / Sign out. It wraps to two rows on phones. The header is a server component. Only `AuthLink` is client-side, using Clerk's `useAuth`, so `/` stays static.
+- "See three sample routes" link on the landing page and under the compare view.
+- `/sign-in` title is now "Sign in | Reroute". The redirect behavior is unchanged.
+- Shared hrefs in `src/lib/siteLinks.ts`.
+- Smoke edit: the navigator spec's "Sign in" locator is scoped to `main`, because the header adds a second "Sign in" link. The `href="/sign-in"` assertion is unchanged.
+
+**Verified (automated):**
+- vitest: 234 passing (19 files) · tsc: clean · lint: clean · build: OK, `/` still static (○)
+- Browser check on the local production build at 375 px and 1200 px: all five header items present, `/compare` has the routes link
+- Smoke on the local production build (3000): both specs passed (navigator 0.4 s, demo path 7.5 s)
+- Fresh-reviewer subagent: no high flags. Fixed two mediums (placeholder width, tap-target height). Remaining flags are listed below.
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, both specs; demo path with Ari (9.7 s)
+
+**Verified (Lance):**
+
+**Review flags (open):**
+- Medium: if Clerk never loads, the header shows no sign-in link at all. `/sign-in` is then reachable only through the landing footer.
+- Low: the header shows "Sign in" on the sign-in page itself, and `/sign-in` is hard-coded in `AuthLink`.
+- Low: the header is light above the dark landing page. No `aria-current` on the active link.
+
+**Known limitations:**
+- Sign-in from the header lands on `/navigator` after sign-in (the existing fallback redirect).
+
 ## N1b: Sign in to Ask Ari + daily limit (Wed Dec 2, 2026, W12)
 
 **Goal:** Access model B. Signed-out people get a free template "Quick summary" (no model call). Signed-in people get Ari's live answer, up to 10 per Pacific day.
