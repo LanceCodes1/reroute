@@ -557,7 +557,7 @@ Milestone entries: what was asked, what was done, and what was verified.
 - curl on the dev server (3002): `/routes` 200, with the label, the top sentence, all three names, and totals $16,100 / $36,600 / $37,800
 - Smoke on the local production build (3000, `npm run smoke`): both specs passed (navigator 0.4 s, demo path 7.4 s)
 - Fresh-reviewer subagent on `git diff main...HEAD`: no high or medium flags. Low flags are listed below.
-- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, both specs; demo path with Ari (10.8 s). The smoke does not visit `/routes`.
 
 **Verified (Lance):**
 
