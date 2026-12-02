@@ -676,12 +676,14 @@ Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /rout
 - Signed-out asks wrote 0 AriAsk rows.
 - Reviewer subagent: 0 high, 2 medium, 7 low. Fixed: ship-pr env list, un-charge the row on a failed limit check, log Clerk auth failures.
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 3/3. Navigator prompt (2.1 s); signed-out demo path with Quick summary (6.0 s); signed-in Ask Ari with Ari's take via Clerk testing token (13.0 s). Clerk testing tokens work on the Vercel preview
+- Merged origin/main (#11, #12, #14) into the branch; prompt-log conflict resolved by keeping every entry. Rerun: vitest 288 passing, 23 files · tsc · lint · build clean (`/` and `/routes` static) · local smoke 3/3
+- Over-limit check on preview (merge commit `5a81057`), smoke user only: INSERT 10 marked rows (`overlimit-check-01`…`10`) → signed-in ask showed "Quick summary" + "You've used today's 10 Ari answers. Back tomorrow.", no sign-in link, no model call (screenshot: `/tmp/n1b/overlimit-preview.png`, local only) → DELETE 10 (filtered on the smoke user's id and the marker prefix). Recount: 2 `ari` + 1 `quick`
+- Final smoke on preview after the merge (SMOKE_REQUIRE_ARI=1): passed, 3/3. Navigator prompt (1.7 s); signed-out Quick summary (4.4 s); signed-in Ari's take (10.1 s)
 
 **Verified (Lance):**
 
 **Known limitations:**
 - The smoke user shares the 10/day limit; busy days across 3 lanes can trip SMOKE_REQUIRE_ARI.
-- Signed-in path verified on preview (Ari's take via a Clerk testing token). The over-limit message isn't verified end to end yet.
 - Clerk testing tokens work on the Vercel preview; production is unverified until the post-merge smoke.
 - Parallel asks near the limit can both be refused (fails closed). Over-limit asks still add a `quick` row each. A missing API key still uses up asks (logged as backup).
 - `/sign-in` is still titled "Navigator sign-in", and its fallback redirect is `/navigator`.
