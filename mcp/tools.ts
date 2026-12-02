@@ -1,6 +1,7 @@
 import { comparePrograms, type Comparison } from "@/lib/comparePrograms";
 import { matchSelection } from "@/lib/matchSelection";
 import { parseCompareIds } from "@/lib/parseCompareIds";
+import { PUBLIC_PROGRAM_WHERE } from "@/lib/programVisibility";
 import { toProgramCard, type ProgramCard, type ProgramCardInput, type ProgramCardReport } from "@/lib/toProgramCard";
 import { toProgramDetail, type ProgramDetail } from "@/lib/toProgramDetail";
 
@@ -9,8 +10,8 @@ export const SAMPLE_LABEL = "Sample data, not real opportunities.";
 // A program row with all of its reports; programOutcomes keeps only approved ones.
 export type ProgramWithReports = ProgramCardInput & { reports: ProgramCardReport[] };
 
-// Defensive second filter: the queries already ask for active rows only.
-const isPublic = (p: ProgramCardInput) => p.status === "active";
+// Defensive second filter, same rule as the queries (PUBLIC_PROGRAM_WHERE).
+const isPublic = (p: ProgramCardInput) => p.status === PUBLIC_PROGRAM_WHERE.status;
 
 export interface ListProgramsResult {
   label: string;
