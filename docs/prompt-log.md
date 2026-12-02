@@ -679,6 +679,7 @@ Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /rout
 - Merged origin/main (#11, #12, #14) into the branch; prompt-log conflict resolved by keeping every entry. Rerun: vitest 288 passing, 23 files · tsc · lint · build clean (`/` and `/routes` static) · local smoke 3/3
 - Over-limit check on preview (merge commit `5a81057`), smoke user only: INSERT 10 marked rows (`overlimit-check-01`…`10`) → signed-in ask showed "Quick summary" + "You've used today's 10 Ari answers. Back tomorrow.", no sign-in link, no model call (screenshot: `/tmp/n1b/overlimit-preview.png`, local only) → DELETE 10 (filtered on the smoke user's id and the marker prefix). Recount: 2 `ari` + 1 `quick`
 - Final smoke on preview after the merge (SMOKE_REQUIRE_ARI=1): passed, 3/3. Navigator prompt (1.7 s); signed-out Quick summary (4.4 s); signed-in Ari's take (10.1 s)
+- Smoke on production (SMOKE_REQUIRE_ARI=1): passed, 3/3. Navigator prompt (1.9 s); signed-out Quick summary (5.1 s); signed-in Ari's take (12.7 s). Merge commit `6417088`
 
 **Verified (Lance):**
 
