@@ -32,3 +32,11 @@ test("landing → browse → compare trio → Ask Ari", async ({ page }) => {
   await page.getByRole("button", { name: "Clear" }).click();
   await expect(heading).toHaveCount(0);
 });
+
+// Read-only: the report form opens, but nothing is submitted (a submit would add a pending row in production).
+test("program page offers Share what happened", async ({ page }) => {
+  await page.goto("/programs/prog-cashout-crew");
+  await page.getByRole("button", { name: "Share what happened" }).click();
+  await expect(page.getByText("When did you leave the program?")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Send report" })).toBeVisible();
+});
