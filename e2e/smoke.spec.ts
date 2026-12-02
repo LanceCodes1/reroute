@@ -24,6 +24,9 @@ test("browse → compare trio → Ask Ari", async ({ page }) => {
   const heading = page.getByRole("heading", { level: 3, name: new RegExp(`^(${ARI}|${escape(BACKUP)})$`) });
   await expect(heading).toBeVisible({ timeout: 20_000 });
   if (requireAri) await expect(heading, "SMOKE_REQUIRE_ARI=1 but the backup answer showed").toHaveText(ARI);
+
+  await page.getByRole("button", { name: "Clear" }).click();
+  await expect(heading).toHaveCount(0);
 });
 
 function escape(s: string): string {

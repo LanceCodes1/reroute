@@ -445,3 +445,29 @@ Milestone entries: what was asked, what was done, and what was verified.
 - The preview URL is built from the branch name. Vercel shortens very long branch names, which would break it.
 
 **Commits:** `a396987`, `99df8cd`, plus this one.
+
+## ari-clear: Clear / ask again (Tue Dec 1, 2026, W12)
+
+**Goal:** After Ari answers, the user can wipe the answer and start over, and can jump back to program selection from the comparison.
+
+**Decisions:**
+- "Clear" (secondary button) sits beside the answer heading. It hides the answer and empties the note, so the panel looks like it did before asking.
+- Clear works by remembering which result was dismissed, since `useActionState` can't be reset. Each new ask returns a fresh result, so it shows again.
+- The submit button reads "Ask Ari again" while an answer is showing, and "Ask Ari" otherwise. Asking again with a new note was already working and is unchanged.
+- "← Change programs" link to `/programs` sits under the comparison, above the Ask Ari panel.
+- Smoke test extended: after "Ari's take", click Clear → the answer heading is gone.
+- No schema, server, or Ari contract changes.
+
+**Verified (automated):**
+- vitest: 202 passing, 16 files (no new unit tests; UI only)
+- tsc: clean · lint: clean · build: OK
+- Smoke, local production build: passed, Ari's take, including the Clear step (6.4 s)
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, Ari's take, including Clear (8 s)
+
+**Verified (Lance):**
+
+**Known limitations:**
+- Clear hides the answer on the client. The server isn't told, and nothing was saved anyway.
+- Clear is checked only on the happy path. The backup-answer case uses the same code but isn't covered.
+
+**Commits:** see `git log main..ari-clear`.

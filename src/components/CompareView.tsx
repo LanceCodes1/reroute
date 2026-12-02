@@ -136,6 +136,10 @@ export function CompareView({
         </section>
       ))}
 
+      <Link href="/programs" className="w-fit text-sm font-medium underline underline-offset-4">
+        ← Change programs
+      </Link>
+
       <AskAriPanel programs={comparison.programs.map((p) => ({ id: p.id, name: p.name }))} />
     </div>
   );
