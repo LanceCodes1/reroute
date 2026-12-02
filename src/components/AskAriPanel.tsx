@@ -1,0 +1,80 @@
+"use client";
+
+import { useActionState, useState } from "react";
+import { askAriAction, type AskAriState } from "@/app/compare/actions";
+import { Button } from "@/components/ui/button";
+
+const MAX_NOTE = 300;
+
+export function AskAriPanel({ programs }: { programs: { id: string; name: string }[] }) {
+  const [state, formAction, pending] = useActionState<AskAriState, FormData>(askAriAction, null);
+  const [note, setNote] = useState("");
+  const names = new Map(programs.map((p) => [p.id, p.name]));
+
+  return (
+    <section className="flex flex-col gap-4 rounded-xl border bg-card p-4 text-card-foreground">
+      <div className="flex flex-col gap-1">
+        <h2 className="font-heading text-lg font-semibold">Ask Ari</h2>
+        <p className="text-sm text-muted-foreground">Ari explains the numbers above. It doesn&apos;t pick for you.</p>
+      </div>
+
+      <form action={formAction} className="flex flex-col gap-3">
+        <input type="hidden" name="ids" value={programs.map((p) => p.id).join(",")} />
+        <label htmlFor="ari-note" className="text-sm font-medium text-foreground">
+          Your situation (optional)
+        </label>
+        <textarea
+          id="ari-note"
+          name="note"
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          maxLength={MAX_NOTE}
+          rows={3}
+          placeholder="For example: I need income in the next two weeks and don't have a car."
+          aria-describedby="ari-note-hint"
+          className="w-full rounded-lg border border-input bg-background px-3 py-2 text-base text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+        />
+        <p id="ari-note-hint" className="text-xs text-muted-foreground">
+          {note.length}/{MAX_NOTE} · Not saved. Leave out names and case details.
+        </p>
+        <Button type="submit" size="lg" disabled={pending} className="w-full px-4 sm:w-fit">
+          {pending ? "Asking Ari…" : "Ask Ari"}
+        </Button>
+      </form>
+
+      <div aria-live="polite">
+        {pending && <p className="text-sm text-muted-foreground">Ari is reading the comparison…</p>}
+        {!pending && state && !state.ok && <p className="text-sm text-foreground">{state.message}</p>}
+        {!pending && state?.ok && (
+          <article className="flex flex-col gap-3 rounded-lg border bg-background p-4">
+            <h3 className="font-heading text-base font-semibold text-foreground">
+              {state.result.source === "ari" ? "Ari's take" : "Backup answer (Ari is unavailable right now)"}
+            </h3>
+            <p className="text-foreground">{state.result.answer.summary}</p>
+            <ul className="flex flex-col gap-2">
+              {state.result.answer.programs.map((p) => {
+                const name = names.get(p.id) ?? p.id;
+                // Label the takeaway with its program unless it already starts with the name.
+                const named = p.takeaway.startsWith(name);
+                return (
+                  <li key={p.id} className="text-foreground">
+                    {!named && <span className="font-medium">{name}: </span>}
+                    {p.takeaway}
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="flex flex-col gap-1">
+              <h4 className="text-sm font-semibold text-muted-foreground">Questions to ask the program</h4>
+              <ul className="list-disc pl-5 text-foreground">
+                {state.result.answer.questions.map((q) => (
+                  <li key={q}>{q}</li>
+                ))}
+              </ul>
+            </div>
+          </article>
+        )}
+      </div>
+    </section>
+  );
+}

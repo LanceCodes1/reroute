@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AskAriPanel } from "@/components/AskAriPanel";
 import { formatPacificDate } from "@/lib/formatPacificDate";
 import { formatSourceLine } from "@/lib/formatSourceLine";
 import type { Comparison, ComparisonRow } from "@/lib/comparePrograms";
@@ -134,6 +135,8 @@ export function CompareView({
           )}
         </section>
       ))}
+
+      <AskAriPanel programs={comparison.programs.map((p) => ({ id: p.id, name: p.name }))} />
     </div>
   );
 }
