@@ -531,6 +531,8 @@ Milestone entries: what was asked, what was done, and what was verified.
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, both specs. Signed-out navigator prompt (3.1 s); demo path with Ari's take, including Clear (9.9 s)
 
 **Verified (Lance):**
+- On preview: signed in with Google → "You don't have navigator access"
+- Set `{"role":"navigator"}` in Clerk (Development) → reload showed the Dashboard
 
 **Known limitations:**
 - The Clerk keys are for a development instance (the sign-in card says "Development mode").
