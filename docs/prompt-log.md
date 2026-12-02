@@ -587,7 +587,7 @@ Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /rout
 - Browser check on the local production build at 375 px and 1200 px: all five header items present, `/compare` has the routes link
 - Smoke on the local production build (3000): both specs passed (navigator 0.4 s, demo path 7.5 s)
 - Fresh-reviewer subagent: no high flags. Fixed two mediums (placeholder width, tap-target height). Remaining flags are listed below.
-- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, both specs; demo path with Ari (9.7 s)
 
 **Verified (Lance):**
 
