@@ -94,7 +94,7 @@ export function ProgramDetail({ detail }: { detail: ProgramDetailData }) {
       </section>
 
       {detail.lastConfirmed && (
-        <p className="text-sm text-muted-foreground">Last confirmed {detail.lastConfirmed}</p>
+        <p className="text-sm text-muted-foreground">Confirmed {detail.lastConfirmed}</p>
       )}
     </article>
   );

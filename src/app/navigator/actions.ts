@@ -5,6 +5,13 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getMetadata } from "@/lib/navigatorAuth";
 import { createProgram, updateProgram, type ProgramDeps } from "@/lib/programActions";
+import {
+  confirmProgram,
+  retireProgram,
+  unretireProgram,
+  type LifecycleDeps,
+  type LifecycleResult,
+} from "@/lib/programLifecycle";
 import { formDataToRaw } from "@/lib/programFormValues";
 import type { ProgramErrors, RawProgramInput } from "@/lib/validateProgramInput";
 
@@ -69,4 +76,36 @@ export async function updateProgramAction(
   if ("forbidden" in result) return { errors: {}, values, message: "You don't have navigator access." };
   if ("notFound" in result) return { errors: {}, values, message: "That program no longer exists." };
   return { errors: result.errors, values };
+}
+
+// Lifecycle deps: soft status changes and a confirm stamp only; there is no delete.
+const lifecycleDeps: LifecycleDeps = {
+  getMetadata,
+  db: {
+    exists: deps.db.exists,
+    setStatus: (id, status) => prisma.program.update({ where: { id }, data: { status } }),
+    setConfirmedAt: (id, at) => prisma.program.update({ where: { id }, data: { lastConfirmedAt: at } }),
+  },
+};
+
+async function finish(id: string, result: LifecycleResult, saved: string): Promise<never> {
+  if (result.ok) {
+    refresh();
+    revalidatePath(`/programs/${id}`);
+    redirect(`/navigator?saved=${saved}`);
+  }
+  redirect("/navigator?saved=failed");
+}
+
+// Bound to a program id in the list; the role is re-checked inside the core on every call.
+export async function retireProgramAction(id: string): Promise<void> {
+  await finish(id, await retireProgram(lifecycleDeps, id), "retired");
+}
+
+export async function unretireProgramAction(id: string): Promise<void> {
+  await finish(id, await unretireProgram(lifecycleDeps, id), "unretired");
+}
+
+export async function confirmProgramAction(id: string): Promise<void> {
+  await finish(id, await confirmProgram(lifecycleDeps, id, new Date()), "confirmed");
 }
