@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { PUBLIC_PROGRAM_WHERE } from "@/lib/programVisibility";
 import { toProgramCard } from "@/lib/toProgramCard";
 import { ProgramCard } from "@/components/ProgramCard";
 import { CompareBar } from "@/components/CompareBar";
@@ -12,7 +13,7 @@ async function ProgramList() {
 
   // Active programs only, A→Z, with every report; programOutcomes filters to approved.
   const programs = await prisma.program.findMany({
-    where: { status: "active" },
+    where: PUBLIC_PROGRAM_WHERE,
     orderBy: { name: "asc" },
     include: { reports: { where: { status: "approved" } } }, // pending/rejected never leave the DB for public pages
   });

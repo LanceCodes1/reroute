@@ -7,6 +7,13 @@ import { auth, currentUser } from "@clerk/nextjs/server";
 import { getMetadata } from "@/lib/navigatorAuth";
 import { reviewReport, type ReviewDeps } from "@/lib/reports/reviewReport";
 import { createProgram, updateProgram, type ProgramDeps } from "@/lib/programActions";
+import {
+  confirmProgram,
+  retireProgram,
+  unretireProgram,
+  type LifecycleDeps,
+  type LifecycleResult,
+} from "@/lib/programLifecycle";
 import { formDataToRaw } from "@/lib/programFormValues";
 import type { ProgramErrors, RawProgramInput } from "@/lib/validateProgramInput";
 
@@ -112,4 +119,43 @@ export async function reviewReportAction(
   if ("notPending" in result) return { message: "This report was already reviewed or no longer exists." };
   if (result.error === "reason") return { message: "Keep the reason to 500 characters or fewer." };
   return { message: "That action isn't allowed." };
+}
+
+// Lifecycle deps: soft status changes and a confirm stamp only; there is no delete.
+const lifecycleDeps: LifecycleDeps = {
+  getMetadata,
+  db: {
+    exists: deps.db.exists,
+    setStatus: (id, status) => prisma.program.update({ where: { id }, data: { status } }),
+    setConfirmedAt: (id, at) => prisma.program.update({ where: { id }, data: { lastConfirmedAt: at } }),
+  },
+};
+
+// A thrown database error becomes the same "couldn't update" banner instead of a 500 page.
+async function finish(id: string, run: () => Promise<LifecycleResult>, saved: string): Promise<never> {
+  let result: LifecycleResult | null = null;
+  try {
+    result = await run();
+  } catch {
+    result = null;
+  }
+  if (result?.ok) {
+    refresh();
+    revalidatePath(`/programs/${id}`);
+    redirect(`/navigator?saved=${saved}`);
+  }
+  redirect("/navigator?saved=failed");
+}
+
+// Bound to a program id in the list; the role is re-checked inside the core on every call.
+export async function retireProgramAction(id: string): Promise<void> {
+  await finish(id, () => retireProgram(lifecycleDeps, id), "retired");
+}
+
+export async function unretireProgramAction(id: string): Promise<void> {
+  await finish(id, () => unretireProgram(lifecycleDeps, id), "unretired");
+}
+
+export async function confirmProgramAction(id: string): Promise<void> {
+  await finish(id, () => confirmProgram(lifecycleDeps, id, new Date()), "confirmed");
 }

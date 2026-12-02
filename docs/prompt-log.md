@@ -578,6 +578,7 @@ A fresh reviewer subagent checks each PR, so Lance reviews flags, schema SQL and
 - `npm run build`: passes
 - Smoke on localhost:3001: 2 passed
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, Ari's take (9.8 s)
+- Smoke on production (SMOKE_REQUIRE_ARI=1): passed, 2/2 (navigator 2.6 s; demo path with Ari 9.4 s), merge commit `67ae957`
 
 **Verified (Lance):**
 - On preview, signed in as navigator: empty submit shows field errors; "20 to 22" in pay amount is rejected; after a failed save the Hourly selection and $20 stayed (bug fix confirmed).
@@ -692,6 +693,44 @@ Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /rout
 - npm audit: new moderate `minimatch` (via shadcn → ts-morph), plus the existing `cross-spawn` critical. Not fixed here.
 
 **Commits:** see `git log main..n1b-ari-signin`.
+
+## N3: Navigator confirm and retire programs (Wed Dec 2, 2026, W12)
+
+**Goal:** Navigators can confirm and soft-retire programs. Retired programs disappear from /programs, /compare and Ari but stay on /navigator with an Un-retire button.
+
+**Decisions:**
+- No schema change. The existing `status` (active|retired) and `lastConfirmedAt` fields are used. No migration, no DELETE SQL, nothing deleted.
+- Tests first, red→green, one commit each: `PUBLIC_PROGRAM_WHERE` visibility guard (4 tests) and `retireProgram`/`unretireProgram`/`confirmProgram` (16 tests).
+- `/programs`, `/programs/[id]` and `loadComparison` (shared by /compare and Ari) all filter with the one `PUBLIC_PROGRAM_WHERE` constant. A test fails if a query goes back to an inline filter.
+- The lifecycle core checks the navigator role first, then that the program exists, then does one write. An auth error refuses. Its database interface has no delete operation.
+- Server actions re-read the role from Clerk on every call. A database error shows the "Couldn't update" banner, not a 500.
+- Program page now says "Confirmed <date>" (was "Last confirmed"); `docs/specs/f6-detail.md` updated to match.
+- Retire has no confirmation dialog because Un-retire reverses it.
+- `/routes` reads static seed data, not the database, so retiring does not affect it.
+- Local `npm ci` was needed after pulling main (new `ariAsk` table and `@clerk/testing`). It runs `prisma generate` only and does not touch the database.
+- Fresh reviewer subagent: no high flags. Medium flags fixed: database error banner, behavioral visibility test, stale spec wording. Not fixed: Confirm does not check status (harmless).
+
+**Verified (automated):**
+- vitest: 314 tests across 25 files, all pass
+- `npx tsc --noEmit`: clean
+- `npm run lint`: clean
+- `npm run build`: passes
+- Smoke on localhost:3001: 2 passed, 1 skipped (the signed-in Ari spec)
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 3/3. Navigator prompt (2.1 s); signed-out demo path (5.7 s); signed-in Ask Ari with Ari's take via Clerk ticket sign-in (12.6 s). The first two runs failed only because `E2E_CLERK_USER_EMAIL` was missing from this worktree's `.env`.
+
+**Verified (Lance):**
+- Confirm on "TEST – Sample" → "Program confirmed." and its page shows "Confirmed Dec 2, 2026".
+- Retire → "(retired)" with Un-retire on /navigator; gone from /programs; its detail page shows not found.
+- Un-retire → back on /programs. Retired it again at the end (it stays retired).
+
+**Known limitations:**
+- Previews use the same database as production, so retiring or confirming on the preview changes the live site.
+- The signed-in Retire/Un-retire/Confirm buttons are not in smoke. They need a navigator login, so Lance checks them by hand on the preview.
+- Confirm does not check status, so a stale page could stamp a just-retired program. This is harmless.
+- Retire is a single click with no dialog.
+- /routes still shows its static sample programs whatever their status.
+
+**Commits:** `b5b2943`, `d71c741`, `749d4f9`, `a8998f7`, plus this one. The branch also carries `76f871f` (N2 production smoke result).
 
 ## N4 + N5: Outcome reports with navigator approval (Wed Dec 2, 2026, W12)
 
