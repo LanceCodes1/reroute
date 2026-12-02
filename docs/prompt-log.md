@@ -716,7 +716,7 @@ Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /rout
 - /navigator: signed out → sign-in prompt only. Smoke user (not a navigator) → "You don't have navigator access.", no queue, no Approve buttons.
 - Smoke, local production build: 4/4 (navigator prompt, signed-out demo path, Share what happened opens, signed-in Ari's take).
 - Reviewer subagent: 0 high, 2 medium, 4 low. Fixed: the form now keeps its answers after duplicate or error messages.
-- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 4/4. Navigator prompt (3.0 s); signed-out Quick summary (6.1 s); Share what happened opens (0.7 s); signed-in Ari's take (12.0 s)
 
 **Verified (Lance):**
 
