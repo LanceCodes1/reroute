@@ -11,7 +11,7 @@
   - shown → "{X} of {Y} got a job within 90 days of leaving" (same size as pay, neutral color); definition line "Counts navigator-approved reports from people who left at least 90 days ago. Unknown answers aren't counted as no."; source line e.g. "4 navigator-verified · 6 self-reported" (omit zero parts); "{n} outcomes unknown (not counted)" only if n>0; "{n} still in their 90-day window" only if n>0; "Most recent exit counted: {Mon YYYY}".
   - hidden → "Not enough reports yet — fewer than 3 known outcomes so far."
   - error → "Outcome data unavailable" (pay block still shows).
-- "Last confirmed {Mon D, YYYY}" when lastConfirmedAt exists. All dates in Pacific.
+- "Confirmed {Mon D, YYYY}" when lastConfirmedAt exists. All dates in Pacific.
 - DB down → src/app/programs/[id]/error.tsx with Retry. Request-time data: connection() + Suspense. Evidence numbers never green/red, no score/rank/best/percent.
 - Seed fix: LAST_CONFIRMED in src/data/seedData.ts becomes 2026-11-01T20:00:00Z (noon Pacific). Re-seeding Neon is a separate step that needs Lance's OK.
 
