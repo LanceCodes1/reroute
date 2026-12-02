@@ -105,3 +105,19 @@ model OutcomeReport {
   @@unique([programId, reporterId]) // one report per program per account
   @@index([programId, status])
 }
+
+enum AriAskSource {
+  ari
+  backup
+  quick
+}
+
+// One row per signed-in Ask Ari request, for the daily limit. Never stores the note or the answer.
+model AriAsk {
+  id        String       @id @default(cuid())
+  userId    String // Clerk user id; signed-out asks aren't logged
+  source    AriAskSource
+  createdAt DateTime     @default(now())
+
+  @@index([userId, createdAt])
+}

@@ -16,8 +16,17 @@ async function CompareLoader({ searchParams }: Pick<PageProps<"/compare">, "sear
   }
   if (loaded.kind === "unavailable") return <CompareUnavailable />;
 
+  // Sign-in from Ask Ari comes back to this exact comparison URL.
+  const idsParam = Array.isArray(raw) ? raw.join(",") : (raw ?? "");
+  const returnTo = `/compare?${new URLSearchParams({ ids: idsParam })}`;
+
   return (
-    <CompareView comparison={loaded.comparison} missingCount={loaded.missingCount} extraCount={loaded.extraCount} />
+    <CompareView
+      comparison={loaded.comparison}
+      missingCount={loaded.missingCount}
+      extraCount={loaded.extraCount}
+      returnTo={returnTo}
+    />
   );
 }
 

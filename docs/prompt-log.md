@@ -529,6 +529,7 @@ Milestone entries: what was asked, what was done, and what was verified.
 - Smoke on the local production build (3000, `npm run smoke`): both specs passed (navigator 0.4 s, demo path 7.9 s)
 - Screenshots: Clerk sign-in card renders; `/navigator` signed-out at 390 px
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, both specs. Signed-out navigator prompt (3.1 s); demo path with Ari's take, including Clear (9.9 s)
+- Smoke on production after merge 5bf3ecb (https://reroute-puce.vercel.app, SMOKE_REQUIRE_ARI=1): passed, 2/2. Navigator prompt (1.5 s); demo path with Ari's take (11.8 s)
 
 **Verified (Lance):**
 - On preview: signed in with Google → "You don't have navigator access"
@@ -541,6 +542,19 @@ Milestone entries: what was asked, what was done, and what was verified.
 - npm audit: 1 critical, `cross-spawn` 7.0.6 (command injection on Windows batch files, GHSA-ghv9-86vm-4v8m), via eslint, prisma and shadcn. It was there before Clerk. Not fixed here; no `--force`.
 
 **Commits:** `0270901`, `04d99e1`, `e0685e9`, `998e1ce`, plus this one.
+
+## Dec 2, W12 Wed — Decision: switched to 3 parallel lanes (git worktrees)
+
+**Decision:** Work now runs in 3 parallel lanes, each in its own git worktree:
+- **A = core** (N1b, N4, N5). The only lane that changes the schema.
+- **B = N2** navigator forms.
+- **C = R1–R2** sample routes.
+
+A fresh reviewer subagent checks each PR, so Lance reviews flags, schema SQL and previews only. Tests first are still required for permissions and approval.
+
+**Why:** About 5 build days left, and the core is already covered by tests.
+
+**Tracker:** N1 → Done, N1b row added.
 
 ## N2: Navigator program add/edit forms (Wed Dec 2, 2026, W12)
 
@@ -636,3 +650,44 @@ Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /rout
 
 **Known limitations:**
 - Sign-in from the header lands on `/navigator` after sign-in (the existing fallback redirect).
+
+## N1b: Sign in to Ask Ari + daily limit (Wed Dec 2, 2026, W12)
+
+**Goal:** Access model B. Signed-out people get a free template "Quick summary" (no model call). Signed-in people get Ari's live answer, up to 10 per Pacific day.
+
+**Decisions:**
+- New table `AriAsk` (id, userId = Clerk id, source `ari | backup | quick`, createdAt), index on (userId, createdAt). It never stores the note or the answer. Migration `20261202175047_add_ari_ask` is additive only (1 enum, 1 table, 1 index). Lance reviewed the SQL before it was applied.
+- `canAskAri({ signedIn, asksToday, limit })` is the permission check. Signed out → quick. Signed in → live until the limit. Bad counts or limits fail closed (over_limit).
+- `startOfPacificDay(now)` gives the UTC instant of Pacific midnight, correct on both DST days.
+- The limit counts `ari` + `backup` rows (every model attempt, including timeouts and failed checks) since Pacific midnight. Lance chose this.
+- The server action decides on the server: `auth()` → no userId = quick summary, with no DB write and no model call. When signed in, it reserves a row first and then counts the others, so parallel asks can't both slip under 10. If the limit check fails, it shows the backup with no model call and relabels the row `quick`. If Clerk fails, the ask is treated as signed out and logged as `[ari] auth_failed`.
+- Panel headings: "Ari's take" / "Backup answer (Ari is unavailable right now)" / "Quick summary". Quick adds "Sign in for Ari's full take" → `/sign-in?redirect_url=<this /compare URL>`. Over the limit: "You've used today's 10 Ari answers. Back tomorrow." (the 10 comes from the server).
+- `fallbackAnswer(comparison, "quick")` keeps the same facts but drops "Ari is unavailable" from the summary.
+- Proxy matcher adds `/compare`, because `auth()` throws unless `clerkMiddleware()` ran and the server action POSTs to `/compare`. That page was already request-time. `/` stays static, and `/programs` gets no Clerk headers. No cacheComponents conflict.
+- Smoke: `smoke.spec.ts` (signed out) now expects "Quick summary" and the sign-in link. New `ari-signed-in.spec.ts` uses `@clerk/testing` ticket sign-in (`E2E_CLERK_USER_EMAIL`). With `SMOKE_REQUIRE_ARI=1` it must show "Ari's take" and fails if the creds are missing or the user is over the limit.
+- `/ship-pr` gains step 1b: a fresh reviewer subagent.
+- **Banning a user:** Clerk Dashboard → Users → pick the user → "Ban user". This ends their sessions, so `auth()` sees no user and they get the Quick summary.
+
+**Verified (automated):**
+- canAskAri: 13 tests, red (stub) then green. startOfPacificDay: 10 tests, red then green (the invalid-Date test passed against the stub only because the stub threw).
+- vitest: 241 passing, 19 files · tsc: clean · lint: clean · build: OK, `/` static (○), `/compare` partial prerender (◐)
+- curl on the local production build: `/` and `/programs` have no Clerk headers; `/compare` and `/navigator` have Clerk headers
+- Smoke, local production build: signed-out demo path (Quick summary + sign-in link + Clear) and navigator prompt passed. The signed-in spec was skipped (no smoke user yet). With `SMOKE_REQUIRE_ARI=1` and no creds, it fails with "E2E_CLERK_USER_EMAIL is not set".
+- Signed-out asks wrote 0 AriAsk rows.
+- Reviewer subagent: 0 high, 2 medium, 7 low. Fixed: ship-pr env list, un-charge the row on a failed limit check, log Clerk auth failures.
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 3/3. Navigator prompt (2.1 s); signed-out demo path with Quick summary (6.0 s); signed-in Ask Ari with Ari's take via Clerk testing token (13.0 s). Clerk testing tokens work on the Vercel preview
+- Merged origin/main (#11, #12, #14) into the branch; prompt-log conflict resolved by keeping every entry. Rerun: vitest 288 passing, 23 files · tsc · lint · build clean (`/` and `/routes` static) · local smoke 3/3
+- Over-limit check on preview (merge commit `5a81057`), smoke user only: INSERT 10 marked rows (`overlimit-check-01`…`10`) → signed-in ask showed "Quick summary" + "You've used today's 10 Ari answers. Back tomorrow.", no sign-in link, no model call (screenshot: `/tmp/n1b/overlimit-preview.png`, local only) → DELETE 10 (filtered on the smoke user's id and the marker prefix). Recount: 2 `ari` + 1 `quick`
+- Final smoke on preview after the merge (SMOKE_REQUIRE_ARI=1): passed, 3/3. Navigator prompt (1.7 s); signed-out Quick summary (4.4 s); signed-in Ari's take (10.1 s)
+
+**Verified (Lance):**
+
+**Known limitations:**
+- The smoke user shares the 10/day limit; busy days across 3 lanes can trip SMOKE_REQUIRE_ARI.
+- Clerk testing tokens work on the Vercel preview; production is unverified until the post-merge smoke.
+- Parallel asks near the limit can both be refused (fails closed). Over-limit asks still add a `quick` row each. A missing API key still uses up asks (logged as backup).
+- `/sign-in` is still titled "Navigator sign-in", and its fallback redirect is `/navigator`.
+- AriAsk rows are never pruned.
+- npm audit: new moderate `minimatch` (via shadcn → ts-morph), plus the existing `cross-spawn` critical. Not fixed here.
+
+**Commits:** see `git log main..n1b-ari-signin`.

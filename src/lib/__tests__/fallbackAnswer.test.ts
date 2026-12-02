@@ -64,4 +64,25 @@ describe("fallbackAnswer", () => {
       expect(checkAriAnswer(JSON.stringify(answer), comparison), ids[i]).toEqual({ ok: true, answer });
     }
   });
+
+  it("5. quick kind: same facts, summary without 'Ari is unavailable'", () => {
+    const comparison = seedComparison(TRIO_IDS);
+    const quick = fallbackAnswer(comparison, "quick");
+    const backup = fallbackAnswer(comparison);
+    expect(quick.summary).toBe(
+      "This is a plain readout of the numbers above for CashOut Crew, Gold Coast Solar Fellowship, and Big Rig Academy. Nothing here is a pick.",
+    );
+    expect(quick.summary).not.toMatch(/unavailable/i);
+    expect(quick.programs).toEqual(backup.programs);
+    expect(quick.questions).toEqual(backup.questions);
+  });
+
+  it.each([
+    ["the trio", TRIO_IDS],
+    ["the hidden pair", HIDDEN_PAIR_IDS],
+  ])("6. quick kind passes checkAriAnswer for %s", (_label, ids) => {
+    const comparison = seedComparison(ids);
+    const answer = fallbackAnswer(comparison, "quick");
+    expect(checkAriAnswer(JSON.stringify(answer), comparison)).toEqual({ ok: true, answer });
+  });
 });

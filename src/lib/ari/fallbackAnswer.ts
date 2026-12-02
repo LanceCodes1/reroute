@@ -14,11 +14,18 @@ function joinNames(names: string[]): string {
   return `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`;
 }
 
+// "backup" = Ari failed; "quick" = signed out or over the daily limit (Ari wasn't asked).
+export type FallbackKind = "backup" | "quick";
+
 // Templates only, no AI: the backup restates the computed facts and never picks.
-export function fallbackAnswer(comparison: Comparison): AriAnswer {
+export function fallbackAnswer(comparison: Comparison, kind: FallbackKind = "backup"): AriAnswer {
   const input = toAriInput(comparison);
+  const names = joinNames(input.programs.map((p) => p.name));
   return {
-    summary: `This is a plain readout of the numbers above for ${joinNames(input.programs.map((p) => p.name))}. Ari is unavailable right now, so nothing here is a pick.`,
+    summary:
+      kind === "quick"
+        ? `This is a plain readout of the numbers above for ${names}. Nothing here is a pick.`
+        : `This is a plain readout of the numbers above for ${names}. Ari is unavailable right now, so nothing here is a pick.`,
     programs: input.programs.map((p) => ({
       id: p.id,
       takeaway: p.outcome
