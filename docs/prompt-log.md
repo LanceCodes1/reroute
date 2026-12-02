@@ -528,7 +528,7 @@ Milestone entries: what was asked, what was done, and what was verified.
 - Proxy matcher check: Clerk runs on `/sign-in`, `/sign-in/sso-callback`, `/sign-in/factor-one` and `/sign-in/a/b`. It doesn't run on `/programs`, `/compare` or `/sign-inx`. Smoke reran after: both passed
 - Smoke on the local production build (3000, `npm run smoke`): both specs passed (navigator 0.4 s, demo path 7.9 s)
 - Screenshots: Clerk sign-in card renders; `/navigator` signed-out at 390 px
-- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, both specs. Signed-out navigator prompt (3.1 s); demo path with Ari's take, including Clear (9.9 s)
 
 **Verified (Lance):**
 
