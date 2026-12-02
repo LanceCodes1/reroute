@@ -573,7 +573,7 @@ Milestone entries: what was asked, what was done, and what was verified.
 
 Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /routes 200 (merge 089510e).
 
-## N2: Site header and nav links
+## nav-links: Site header and nav links (Wed Dec 2, 2026, W12)
 
 **Built:**
 - Site header in the root layout: Reroute wordmark → /, Programs, Compare example, Routes, Sign in / Sign out. It wraps to two rows on phones. The header is a server component. Only `AuthLink` is client-side, using Clerk's `useAuth`, so `/` stays static.
