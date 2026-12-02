@@ -15,7 +15,7 @@ export async function loadComparison(raw: string | string[] | undefined): Promis
   // Active programs only; a retired or unknown id counts as missing.
   const rows = await prisma.program.findMany({
     where: { id: { in: ids }, status: "active" },
-    include: { reports: true },
+    include: { reports: { where: { status: "approved" } } }, // pending/rejected never leave the DB for public pages
   });
   const { ordered, missingCount } = matchSelection(ids, rows);
 

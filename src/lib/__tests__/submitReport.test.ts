@@ -16,7 +16,7 @@ function makeDeps(opts: { active?: boolean; existing?: { programId: string; hash
       const times = existing.filter((e) => e.programId === programId && e.hash === hash).map((e) => e.at.getTime());
       return times.length ? new Date(Math.max(...times)) : null;
     }),
-    create: vi.fn(async (_data: NewReport) => ({ id: "rep_new" })),
+    create: vi.fn<(data: NewReport) => Promise<{ id: string }>>(async () => ({ id: "rep_new" })),
   };
   const deps: SubmitDeps = { db };
   return { deps, db };

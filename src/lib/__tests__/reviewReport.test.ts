@@ -6,7 +6,7 @@ const NAV = { userId: "user_nav", metadata: { role: "navigator" } };
 
 // Stand-in for Clerk + DB: `pending` is whether the report is still pending.
 function makeDeps(caller: unknown, pending = true) {
-  const db = { reviewPending: vi.fn(async (_id: string, _data: ReviewData) => (pending ? 1 : 0)) };
+  const db = { reviewPending: vi.fn<(id: string, data: ReviewData) => Promise<number>>(async () => (pending ? 1 : 0)) };
   const getCaller = typeof caller === "function" ? (caller as ReviewDeps["getCaller"]) : async () => caller as never;
   const deps: ReviewDeps = { getCaller, db };
   return { deps, db };
