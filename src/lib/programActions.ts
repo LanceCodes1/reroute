@@ -23,7 +23,7 @@ export type ProgramActionResult =
   | { ok: false; errors: ProgramErrors };
 
 // Role check comes first, before any validation or database access; any auth failure means refuse.
-async function allowed(deps: ProgramDeps): Promise<boolean> {
+export async function allowed(deps: Pick<ProgramDeps, "getMetadata">): Promise<boolean> {
   try {
     return isNavigator(await deps.getMetadata());
   } catch {
