@@ -506,3 +506,34 @@ Milestone entries: what was asked, what was done, and what was verified.
 - The smoke now also depends on the "Browse programs" link text and the h1 wording.
 
 **Commits:** `ef6bcee`, plus this one.
+
+## N1: Clerk navigator sign-in (Tue Dec 1, 2026, W12)
+
+**Goal:** Navigators can sign in with Clerk. `/navigator` shows a different screen for signed-out people, signed-in people without the role, and navigators. Public pages stay public.
+
+**Decisions:**
+- `@clerk/nextjs` 7.10.11. Its peer ranges cover Next 16.4.6 and React 19.3.0.
+- Clerk runs from `src/proxy.ts` (Next 16's name for middleware), matching only `/navigator` and `/sign-in`. It blocks nothing. `/`, `/programs`, `/programs/[id]`, `/compare` and Ask Ari never pass through it.
+- `ClerkProvider` sits in the root layout without `dynamic`, so it reads no request data and `/` stays static (○).
+- cacheComponents conflict found in the build: `<SignIn>` calls `usePathname()`, so it's wrapped in `<Suspense>`. The `/navigator` session read also sits inside `<Suspense>`.
+- The role lives in Clerk `publicMetadata.role` and is checked only on the server: `auth()` for signed-in, then `currentUser()` → `isNavigator(publicMetadata)`. The default session token doesn't carry publicMetadata, so this costs one Clerk API call per `/navigator` visit.
+- `isNavigator` is strict. Only a plain object whose own `role` is exactly `"navigator"` passes. Casing, whitespace, arrays, non-string roles and inherited properties all fail.
+- `/sign-in` sends people to `/navigator` after sign-in. "Navigator sign-in" link in the landing footer.
+- New smoke `e2e/navigator.spec.ts`: footer link → signed-out `/navigator` shows the sign-in prompt and no dashboard.
+
+**Verified (automated):**
+- isNavigator: 13 tests, red against a stub first, then green
+- vitest: 215 passing, 17 files · tsc: clean · lint: clean · build: OK, `/` still static
+- curl on the local production build: `/`, `/programs`, `/navigator`, `/sign-in` all 200. No Clerk headers on `/programs`; `/navigator` reports `signed-out`
+- Smoke on the local production build (3001): both specs passed (navigator 0.4 s, demo path 8 s)
+- Screenshots: Clerk sign-in card renders; `/navigator` signed-out at 390 px
+
+**Verified (Lance):**
+
+**Known limitations:**
+- The Clerk keys are for a development instance (the sign-in card says "Development mode").
+- Anyone can create a Clerk account. They only get "You don't have navigator access."
+- The signed-in states (no role, navigator) are checked by hand, not in smoke.
+- npm audit: 1 critical, `cross-spawn` 7.0.6 (command injection on Windows batch files, GHSA-ghv9-86vm-4v8m), via eslint, prisma and shadcn. It was there before Clerk. Not fixed here; no `--force`.
+
+**Commits:** `0270901`, `04d99e1`, `e0685e9`, plus this one.
