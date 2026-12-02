@@ -471,3 +471,37 @@ Milestone entries: what was asked, what was done, and what was verified.
 - Clear is checked only on the happy path. The backup-answer case uses the same code but isn't covered.
 
 **Commits:** see `git log main..ari-clear`.
+
+## M3: Landing page (Tue Dec 1, 2026, W12)
+
+**Goal:** "/" becomes a real landing page instead of a redirect. It explains Reroute in one dark "Night drive" screen and sends people into the browse → compare → Ask Ari path.
+
+**Decisions:**
+- Removed the temporary `/` → `/programs` redirect from `next.config.ts`.
+- `src/app/page.tsx` is a static server component with no database read and no client JS. A `.dark` wrapper scopes the dark tokens to this screen; `<body>` stays light.
+- Hero: H1 "See where paid programs actually lead.", the subhead, an amber "Browse programs" button (`buttonVariants` on a `next/link`) → `/programs`, and "See an example comparison" → `/compare?ids=prog-cashout-crew,prog-gold-coast-solar,prog-big-rig-academy`.
+- Three points as a list: "Pay first, outcomes right next to it." / "No scores. You decide." / "Ask Ari to explain the numbers in plain words."
+- Placeholder art: `.night-road` in `globals.css`. A gradient sky, an amber road edge and a dashed amber centre line, drawn with `clip-path` trapezoids. It's decorative (`aria-hidden`), has no images and doesn't move. M2 art replaces it. (A first try with a 3D `rotateX` road pushed most of the road out of frame, so I switched to flat trapezoids.)
+- Motion: the hero fades up once (800 ms, opacity + translateY, ease-out), using values that match `DURATION.hero`/`EASE_OUT` in `src/lib/motion.ts`. It's done in CSS instead of Motion. The rule sits inside `@media (prefers-reduced-motion: no-preference)`, so with Reduce Motion on nothing moves at all, not even a fade, and the HTML never starts hidden.
+- "Sample data, not real opportunities." label and the footer "Built by Lance Gonzalez · Next Chapter Fall '26".
+- Smoke now starts at `/`, checks the h1, clicks "Browse programs", expects `/programs`, then runs the existing path unchanged.
+
+**Verified (automated):**
+- vitest: 202 passing, 16 files (no change)
+- tsc: clean · lint: clean · build: OK, `/` is static (○); same 2 font-fallback warnings as before
+- Contrast on the dark tokens: foreground/background 17.0:1, muted/background 5.2:1, button text on amber 9.8:1, amber on background 10.4:1
+- One `<h1>`. Both link hrefs, the label and the footer are in the server HTML.
+- Reduce Motion (Playwright emulation): hero `animation-name` is `none`; normal: `hero-rise`
+- Screenshots checked at 390 px and 1280 px
+- Smoke, local production build on port 3001: passed (about 8 s)
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, Ari's take (10 s)
+- After merging main (ari-clear): `prompt-log.md` conflict resolved by keeping both entries; `smoke.spec.ts` merged cleanly with the landing start and the Clear step. vitest 202, tsc, lint and build clean. Smoke on 3001: passed (8 s). Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, Ari's take, including Clear (9 s)
+
+**Verified (Lance):**
+
+**Known limitations:**
+- Placeholder art only, until M2.
+- `<body>` stays light, so iOS overscroll can show a light edge around the dark landing.
+- The smoke now also depends on the "Browse programs" link text and the h1 wording.
+
+**Commits:** `ef6bcee`, plus this one.
