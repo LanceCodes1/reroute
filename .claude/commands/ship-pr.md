@@ -17,7 +17,6 @@ Show me the entry and wait for my OK.
 ## 3. After my OK
 - Commit `Log <task>` and push the branch.
 - Open the PR with gh: title `<TASK>: <name>`. Body sections: What this adds · Known limitations · Checks (ticked boxes for step 1, plus an unticked `- [ ] Smoke on preview (SMOKE_REQUIRE_ARI=1)`) · Preview (the preview URL).
-- Comment `@codex review` on the PR.
 
 ## 4. Preview smoke
 - Wait for the PR's `Vercel` check to pass: poll `gh pr checks <n>` every 20 s, for up to 5 min. If it fails or times out, flag it and stop.
@@ -26,7 +25,7 @@ Show me the entry and wait for my OK.
 - Update the entry's "Smoke on preview (SMOKE_REQUIRE_ARI=1): pending" line in `docs/prompt-log.md` to the result (e.g. "passed, Ari's take (9 s)"), commit "Update log: preview smoke result", and push. Wait for the `Vercel` check on that commit to pass before merging.
 
 ## 5. Report: FLAGS ONLY
-List only: failures (with the failing output), Codex review comments that matter (read them with `gh pr view <n> --comments` and `gh api repos/{owner}/{repo}/pulls/<n>/comments`; give Codex a few minutes and say if it hasn't replied yet), and anything off-spec.
+List only: failures (with the failing output) and anything off-spec. (Codex review is skipped until it is connected to the repo.)
 If there are none, reply with one line: "Ready to ship".
 
 ## 6. When Lance says "ship it"
