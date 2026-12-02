@@ -692,3 +692,40 @@ Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /rout
 - npm audit: new moderate `minimatch` (via shadcn → ts-morph), plus the existing `cross-spawn` critical. Not fixed here.
 
 **Commits:** see `git log main..n1b-ari-signin`.
+
+## N4 + N5: Outcome reports with navigator approval (Wed Dec 2, 2026, W12)
+
+**Goal:** Anyone can share what happened after a program (no sign-in). Reports save as pending; navigators approve or reject them on /navigator. Only approved reports ever count in outcome numbers.
+
+**Decisions:**
+- Migration `20261202193106_add_report_review_fields`, additive only: `OutcomeReport` gains nullable `submitterHash`, `reviewedBy`, `rejectionReason`, plus index (programId, submitterHash, createdAt). Lance reviewed the SQL before it was applied.
+- Fingerprint (Lance chose): a random UUID in an httpOnly, Secure, SameSite=Lax cookie `rr_reporter` (1 year). Only its SHA-256 hash is stored. No IP is stored and no new secret is needed. Shared reentry-center computers aren't blocked for separate browser sessions.
+- Exit date (Lance chose): month + year, stored as the last instant of that Pacific month, so a report can never mature early. The current month is allowed and counts as "still in their 90-day window."
+- Approval keeps `verification = self_reported` (Lance chose). Approval means "OK to count," not "verified."
+- `hashSubmitter`, `validateReportInput`, `submitReport` (fails closed on a bad hash; status/verification/isSample are fixed on the server; same program + same hash within 24 h = duplicate, a future timestamp also blocks), `reviewReport` (role check first; Clerk errors = forbidden; reason trimmed, max 500 chars, dropped on approve; conditional update only while still pending, so a decision can't be flipped).
+- Two guards for "only approved counts": `programOutcomes` already filtered on approved. Now the `/programs`, `/programs/[id]` and `loadComparison` queries also load only approved reports, so pending rows never leave the DB for public pages or Ari.
+- Program page: "Share what happened" opens a panel (no new shadcn dependency). After submit it states exactly what is stored and that a navigator reviews it first.
+- /navigator: "Pending reports" (oldest first, up to 100) above Programs. Approve, or Reject with an optional reason. A banner confirms the decision.
+- Smoke: new read-only check that the form opens. It never submits, so production gets no junk rows.
+
+**Verified (automated):**
+- Tests first, red → green: hashSubmitter 10 (red: the 5 "throws" cases passed only because the stub threw), validateReportInput 37, submitReport 15, reviewReport 24.
+- onlyApprovedCounts: 6 regression tests across card, detail and compare. They passed on the first run (the filter already existed); with the filter temporarily changed to let pending count, all 6 failed; reverted, never committed.
+- vitest: 380 passing, 28 files · tsc: clean · lint: clean · build: OK
+- Local browser check (dev): an empty submit shows field errors; a valid submit (fictional: Cashout Crew, Mar 2026, Yes) shows the stored-data text; the cookie is httpOnly/Secure/Lax; after reload the count is still "2 of 11"; a second submit is blocked as a duplicate.
+- /navigator: signed out → sign-in prompt only. Smoke user (not a navigator) → "You don't have navigator access.", no queue, no Approve buttons.
+- Smoke, local production build: 4/4 (navigator prompt, signed-out demo path, Share what happened opens, signed-in Ari's take).
+- Reviewer subagent: 0 high, 2 medium, 4 low. Fixed: the form now keeps its answers after duplicate or error messages.
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+
+**Verified (Lance):**
+
+**Known limitations:**
+- Local and production use the same Neon database, so the migration was live in production before this PR merged (additive only; `main` kept working).
+- Clearing cookies, a private window, or a script without the cookie gets around the 24 h duplicate check. There is no other limit on public submissions. The queue shows the oldest 100, with no bulk reject. A per-program submission cap is a later task (Lance's call).
+- Two simultaneous submits from one browser can both pass the duplicate check (no lock).
+- Safari on plain-http localhost drops the Secure cookie, so the duplicate check can't be tested there (production is https).
+- Rejected reports are kept, never pruned.
+- Approve/reject as a real navigator was not browser-tested by automation (no navigator test account).
+
+**Commits:** see `git log main..n4-n5-reports`.
