@@ -555,6 +555,7 @@ Milestone entries: what was asked, what was done, and what was verified.
 - Retire and confirm are not in this task. `status`, `lastConfirmedAt` and `isSample` are untouched or forced true.
 - No schema change. Ari, compare, proxy.ts, root layout and landing page are untouched.
 - Fresh reviewer subagent: no high flags. Medium: selects reset after a failed save (fixed by making them controlled) and pay fields unmount when the type changes (not fixed).
+- Bug found by Lance on preview: selects showed the first option after a failed save (React 19 form reset). Reproduced with a temporary Playwright check (red), fixed by remounting the form per result (green); temp page deleted.
 
 **Verified (automated):**
 - vitest: 243 tests across 19 files, all pass
