@@ -541,3 +541,16 @@ Milestone entries: what was asked, what was done, and what was verified.
 - npm audit: 1 critical, `cross-spawn` 7.0.6 (command injection on Windows batch files, GHSA-ghv9-86vm-4v8m), via eslint, prisma and shadcn. It was there before Clerk. Not fixed here; no `--force`.
 
 **Commits:** `0270901`, `04d99e1`, `e0685e9`, `998e1ce`, plus this one.
+
+## R1 + R2: Sample routes and /routes screen
+
+**Built:**
+- `routeSummary(route)`: total earned, months with no income, ending (job / no job / still in training). Tests written first and watched failing (13), then green. Invalid income counts as $0 and is reported in `invalidMonths`.
+- Three fictional routes in `src/lib/routes/sampleRoutes.ts` (no database): Tomas Reyes (stipend chaser), Denise Carter (slow and steady), Andre Whitfield (smart stacker). Program ids come from the seed.
+- `/routes`: three routes side by side (stacked on phones), neutral-color month strip on one shared scale, totals from `routeSummary`, "Sample data — fictional routes." label. No ranking, no green/red, no animation.
+
+**Test change (Lance approved):** my first `sampleRoutes.test.ts` had totals I added up wrong by hand in the plan. Corrected to what the data gives: chaser $16,100 with 6 no-income months, stacker $37,800. The route data did not change. The test was new in this task, and the correction was made after asking Lance.
+
+**Known limitations:**
+- Nothing links to `/routes` yet (layout, landing and compare are off-limits in this lane).
+- Income amounts are illustrative route data, not computed from program pay.
