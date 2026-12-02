@@ -542,6 +542,44 @@ Milestone entries: what was asked, what was done, and what was verified.
 
 **Commits:** `0270901`, `04d99e1`, `e0685e9`, `998e1ce`, plus this one.
 
+## N2: Navigator program add/edit forms (Wed Dec 2, 2026, W12)
+
+**Goal:** Navigators can list, add and edit programs at /navigator, with server-side validation and a server-side role check on every write.
+
+**Decisions:**
+- Core logic tests-first, red→green, one commit each: `validateProgramInput` (19 tests) and `createProgram`/`updateProgram` (9 tests, stand-in auth).
+- `createProgram`/`updateProgram` check the role first, before validation or any DB call. An auth lookup error also refuses.
+- Server actions (`src/app/navigator/actions.ts`) re-read the role from Clerk on every call, so direct calls are checked too.
+- The /navigator, /navigator/programs/new and /navigator/programs/[id]/edit pages also check the role on the server before rendering.
+- Pay is entered in dollars and stored as integer cents. Fields that don't apply to the chosen pay type are cleared.
+- Retire and confirm are not in this task. `status`, `lastConfirmedAt` and `isSample` are untouched or forced true.
+- No schema change. Ari, compare, proxy.ts, root layout and landing page are untouched.
+- Fresh reviewer subagent: no high flags. Medium: selects reset after a failed save (fixed by making them controlled) and pay fields unmount when the type changes (not fixed).
+- Bug found by Lance on preview: selects showed the first option after a failed save (React 19 form reset). Reproduced with a temporary Playwright check (red), fixed by remounting the form per result (green); temp page deleted.
+
+**Verified (automated):**
+- vitest: 243 tests across 19 files, all pass
+- `npx tsc --noEmit`: clean
+- `npm run lint`: clean
+- `npm run build`: passes
+- Smoke on localhost:3001: 2 passed
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, Ari's take (9.8 s)
+
+**Verified (Lance):**
+- On preview, signed in as navigator: empty submit shows field errors; "20 to 22" in pay amount is rejected; after a failed save the Hourly selection and $20 stayed (bug fix confirmed).
+- Added "TEST – Sample" (Test Org, $20/hr) → "Program added." and it appeared in the list; edited it to $22 at phone width → "Program saved."
+- Signed out of Clerk: /navigator/programs/new returns 404.
+
+**Known limitations:**
+- Previews use the same database as production, so a program added on the preview shows on the live /programs page.
+- Signed-in add/edit flows are not in smoke. They need a navigator login, so Lance checks them by hand on the preview.
+- Pay fields unmount when the pay type changes, so typed values are lost if the type is switched.
+- A pay range with equal low and high ($18.00–$18.00) is accepted.
+- No retire or confirm control yet.
+- No "TEST – …" programs were created during this task, so nothing needs cleanup.
+
+**Commits:** `de70a63`, `d0694a2`, `6bcaa49`, `ecdadc7`, `1417111`, plus this one.
+
 ## R1 + R2: Sample routes and /routes screen
 
 **Built:**
