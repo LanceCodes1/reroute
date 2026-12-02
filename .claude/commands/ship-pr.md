@@ -3,6 +3,7 @@ Ship the current branch. Reports are FLAGS ONLY. Never merge until Lance says "s
 Preview URL: `https://reroute-git-<branch>-lance-codes-1.vercel.app` (branch = `git branch --show-current`).
 Production URL: `https://reroute-puce.vercel.app`.
 Previews are behind Vercel Authentication. Smoke runs against them need `VERCEL_AUTOMATION_BYPASS_SECRET` set in the shell (never print it). If it's unset, stop and say so.
+The signed-in smoke (`e2e/ari-signed-in.spec.ts`) also needs `E2E_CLERK_USER_EMAIL`, `CLERK_SECRET_KEY` and `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` (from `.env`; never print them). With `SMOKE_REQUIRE_ARI=1` it fails on purpose if they're missing. If any is unset, stop and say so; never drop `SMOKE_REQUIRE_ARI` to get past it.
 
 ## 1. Local checks (stop on the first failure)
 Run in order: `npx vitest run` → `npx tsc --noEmit` → `npm run lint` → `npm run build`.

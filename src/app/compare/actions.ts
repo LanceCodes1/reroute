@@ -43,12 +43,13 @@ export async function askAriAction(_prev: AskAriState, formData: FormData): Prom
   try {
     userId = (await auth()).userId;
   } catch {
-    userId = null; // Clerk unreachable: treat as signed out (quick summary, no model call)
+    console.warn("[ari] auth_failed"); // Clerk unreachable: treat as signed out (quick summary, no model call)
+    userId = null;
   }
   if (!userId) return reply(quickAnswer(comparison), canAskAri({ signedIn: false, asksToday: 0, limit: ARI_DAILY_LIMIT }));
 
   // Reserve a row first, then count the others, so simultaneous asks can't both slip under the limit.
-  let askId: string;
+  let askId: string | undefined;
   let access: AriAccess;
   try {
     const reserved = await prisma.ariAsk.create({ data: { userId, source: "ari" }, select: { id: true } });
@@ -63,7 +64,8 @@ export async function askAriAction(_prev: AskAriState, formData: FormData): Prom
     });
     access = canAskAri({ signedIn: true, asksToday, limit: ARI_DAILY_LIMIT });
   } catch {
-    // Fail closed: if the limit can't be checked, no model call.
+    // Fail closed: if the limit can't be checked, no model call; un-charge the reserved row if there is one.
+    if (askId) await prisma.ariAsk.update({ where: { id: askId }, data: { source: "quick" } }).catch(() => {});
     return reply(backup(comparison, "limit_check_failed"), "live");
   }
 
