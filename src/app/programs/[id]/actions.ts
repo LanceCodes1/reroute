@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { PUBLIC_PROGRAM_WHERE } from "@/lib/programVisibility";
 import { formatPacificDate } from "@/lib/formatPacificDate";
 import { hashSubmitter } from "@/lib/reports/hashSubmitter";
 import { submitReport, type SubmitDeps } from "@/lib/reports/submitReport";
@@ -23,7 +24,8 @@ const ONE_YEAR_S = 60 * 60 * 24 * 365;
 
 const deps: SubmitDeps = {
   db: {
-    programIsActive: async (id) => (await prisma.program.count({ where: { id, status: "active" } })) > 0,
+    // Same visibility rule as the public pages: only a publicly listed program can take reports.
+    programIsActive: async (id) => (await prisma.program.count({ where: { id, ...PUBLIC_PROGRAM_WHERE } })) > 0,
     lastSubmittedAt: async (programId, submitterHash) =>
       (
         await prisma.outcomeReport.findFirst({
