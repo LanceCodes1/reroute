@@ -608,3 +608,31 @@ Milestone entries: what was asked, what was done, and what was verified.
 **Known limitations:**
 - Nothing links to `/routes` yet (layout, landing and compare are off-limits in this lane).
 - Income amounts are illustrative route data, not computed from program pay.
+
+Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /routes 200 (merge 089510e).
+
+## nav-links: Site header and nav links (Wed Dec 2, 2026, W12)
+
+**Built:**
+- Site header in the root layout: Reroute wordmark → /, Programs, Compare example, Routes, Sign in / Sign out. It wraps to two rows on phones. The header is a server component. Only `AuthLink` is client-side, using Clerk's `useAuth`, so `/` stays static.
+- "See three sample routes" link on the landing page and under the compare view.
+- `/sign-in` title is now "Sign in | Reroute". The redirect behavior is unchanged.
+- Shared hrefs in `src/lib/siteLinks.ts`.
+- Smoke edit: the navigator spec's "Sign in" locator is scoped to `main`, because the header adds a second "Sign in" link. The `href="/sign-in"` assertion is unchanged.
+
+**Verified (automated):**
+- vitest: 234 passing (19 files) · tsc: clean · lint: clean · build: OK, `/` still static (○)
+- Browser check on the local production build at 375 px and 1200 px: all five header items present, `/compare` has the routes link
+- Smoke on the local production build (3000): both specs passed (navigator 0.4 s, demo path 7.5 s)
+- Fresh-reviewer subagent: no high flags. Fixed two mediums (placeholder width, tap-target height). Remaining flags are listed below.
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, both specs; demo path with Ari (9.7 s)
+
+**Verified (Lance):**
+
+**Review flags (open):**
+- Medium: if Clerk never loads, the header shows no sign-in link at all. `/sign-in` is then reachable only through the landing footer.
+- Low: the header shows "Sign in" on the sign-in page itself, and `/sign-in` is hard-coded in `AuthLink`.
+- Low: the header is light above the dark landing page. No `aria-current` on the active link.
+
+**Known limitations:**
+- Sign-in from the header lands on `/navigator` after sign-in (the existing fallback redirect).

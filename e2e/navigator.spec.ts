@@ -7,7 +7,8 @@ test("signed-out /navigator shows the sign-in prompt", async ({ page }) => {
   await expect(page).toHaveURL(/\/navigator$/);
 
   await expect(page.getByText("Sign in to use navigator tools.")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Sign in", exact: true })).toHaveAttribute("href", "/sign-in");
+  // Scoped to main: the site header also has a "Sign in" link.
+  await expect(page.getByRole("main").getByRole("link", { name: "Sign in", exact: true })).toHaveAttribute("href", "/sign-in");
   await expect(page.getByRole("heading", { name: "Dashboard" })).toHaveCount(0);
   await expect(page.getByText("You don't have navigator access.")).toHaveCount(0);
 });
