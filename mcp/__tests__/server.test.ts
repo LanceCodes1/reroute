@@ -61,4 +61,22 @@ describe("Reroute MCP server (protocol)", () => {
     const ids = ["prog-cashout-crew", "prog-gold-coast-solar", "prog-big-rig-academy"];
     expect(await call(client, "compare_programs", { ids })).toEqual(asJson(compareProgramsResult(ids, ROWS, NOW)));
   });
+
+  it("hides database error text behind a fixed message", async () => {
+    const failing: ProgramSource = {
+      listActive: async () => {
+        throw new Error('password authentication failed for user "secret_user" at db.example.internal');
+      },
+      getActive: async () => null,
+      getActiveMany: async () => [],
+    };
+    const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
+    await createRerouteServer(failing, () => NOW).connect(serverSide);
+    const client = new Client({ name: "test", version: "0.0.0" });
+    await client.connect(clientSide);
+    const res = await client.callTool({ name: "list_programs", arguments: {} });
+    expect(res.isError).toBe(true);
+    expect(JSON.stringify(res)).not.toMatch(/secret_user|example\.internal|password/);
+    expect(JSON.stringify(res)).toContain(SAMPLE_LABEL);
+  });
 });
