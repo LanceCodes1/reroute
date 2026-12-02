@@ -551,6 +551,22 @@ Milestone entries: what was asked, what was done, and what was verified.
 
 **Test change (Lance approved):** my first `sampleRoutes.test.ts` had totals I added up wrong by hand in the plan. Corrected to what the data gives: chaser $16,100 with 6 no-income months, stacker $37,800. The route data did not change. The test was new in this task, and the correction was made after asking Lance.
 
+**Verified (automated):**
+- routeSummary: 13 tests, red against a stub first, then green. sampleRoutes data tests: 6
+- vitest: 234 passing (19 files) · tsc: clean · lint: clean · build: OK, `/routes` static (○)
+- curl on the dev server (3002): `/routes` 200, with the label, the top sentence, all three names, and totals $16,100 / $36,600 / $37,800
+- Smoke on the local production build (3000, `npm run smoke`): both specs passed (navigator 0.4 s, demo path 7.4 s)
+- Fresh-reviewer subagent on `git diff main...HEAD`: no high or medium flags. Low flags are listed below.
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+
+**Verified (Lance):**
+
+**Review flags (low):**
+- `dollars()` in RoutesView prints raw invalid income ("$NaN") in the month list. The summary treats it as $0. The sample data is valid.
+- The page label is "Sample data — fictional routes." as the brief says. scope.md names "Sample data, not real opportunities." for every screen.
+- routeSummary doesn't detect duplicate `month` values.
+- The personal names are plausible real names. The UI labels each "(fictional)".
+
 **Known limitations:**
 - Nothing links to `/routes` yet (layout, landing and compare are off-limits in this lane).
 - Income amounts are illustrative route data, not computed from program pay.
