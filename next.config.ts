@@ -3,8 +3,6 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /* config options here */
-  // Temporary until M3 landing page: / sends visitors to the program list.
-  redirects: async () => [{ source: "/", destination: "/programs", permanent: false }],
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

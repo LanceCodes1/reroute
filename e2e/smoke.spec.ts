@@ -1,12 +1,15 @@
 import { expect, test } from "@playwright/test";
 
-// Demo path: pick the trio, compare, ask Ari. SMOKE_REQUIRE_ARI=1 means the backup answer fails the run.
+// Demo path: landing → pick the trio, compare, ask Ari. SMOKE_REQUIRE_ARI=1 means the backup answer fails the run.
 const requireAri = process.env.SMOKE_REQUIRE_ARI === "1";
 const ARI = "Ari's take";
 const BACKUP = "Backup answer (Ari is unavailable right now)";
 
-test("browse → compare trio → Ask Ari", async ({ page }) => {
-  await page.goto("/programs");
+test("landing → browse → compare trio → Ask Ari", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("See where paid programs actually lead.");
+  await page.getByRole("link", { name: "Browse programs" }).click();
+  await expect(page).toHaveURL(/\/programs$/);
 
   for (const name of ["CashOut Crew", "Gold Coast Solar Fellowship", "Big Rig Academy"]) {
     await page.getByRole("checkbox", { name: `Compare ${name}` }).check();
