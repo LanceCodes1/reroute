@@ -30,7 +30,7 @@ export function ShareReport({ programId, currentYear }: { programId: string; cur
 
   const years = Array.from({ length: currentYear - FIRST_YEAR + 1 }, (_, i) => String(currentYear - i));
   const errors = state?.kind === "errors" ? state.errors : {};
-  const values = state?.kind === "errors" ? state.values : { month: "", year: "", job: "" };
+  const values = state && state.kind !== "saved" ? state.values : { month: "", year: "", job: "" };
   const exitError = errors.exitMonth;
 
   return (

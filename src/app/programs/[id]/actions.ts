@@ -12,9 +12,11 @@ import type { ReportErrors } from "@/lib/reports/validateReportInput";
 export type ShareReportState =
   | null
   | { kind: "saved"; month: string; answer: "yes" | "no" | "unknown" }
-  | { kind: "duplicate" }
-  | { kind: "errors"; errors: ReportErrors; values: { month: string; year: string; job: string } }
-  | { kind: "message"; message: string };
+  | { kind: "duplicate"; values: ShareValues }
+  | { kind: "errors"; errors: ReportErrors; values: ShareValues }
+  | { kind: "message"; message: string; values: ShareValues };
+
+type ShareValues = { month: string; year: string; job: string };
 
 const COOKIE = "rr_reporter";
 const ONE_YEAR_S = 60 * 60 * 24 * 365;
@@ -72,11 +74,13 @@ export async function shareReportAction(_prev: ShareReportState, formData: FormD
       revalidatePath("/navigator");
       return { kind: "saved", month: formatPacificDate(result.data.exitDate, "month"), answer: result.data.jobWithin90Days };
     }
-    if ("duplicate" in result) return { kind: "duplicate" };
-    if ("errors" in result) return { kind: "errors", errors: result.errors, values: { month, year, job } };
-    if ("notFound" in result) return { kind: "message", message: "This program is no longer listed." };
-    return { kind: "message", message: "We couldn't save this. Please try again." };
+    // Every non-saved result echoes the answers back so the form keeps them.
+    const values = { month, year, job };
+    if ("duplicate" in result) return { kind: "duplicate", values };
+    if ("errors" in result) return { kind: "errors", errors: result.errors, values };
+    if ("notFound" in result) return { kind: "message", message: "This program is no longer listed.", values };
+    return { kind: "message", message: "We couldn't save this. Please try again.", values };
   } catch {
-    return { kind: "message", message: "Something went wrong saving. Please try again." };
+    return { kind: "message", message: "Something went wrong saving. Please try again.", values: { month, year, job } };
   }
 }
