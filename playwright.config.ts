@@ -1,3 +1,4 @@
+import "dotenv/config";
 import { defineConfig, devices } from "@playwright/test";
 
 // Protected Vercel previews need the automation bypass header; only sent when the secret is set.

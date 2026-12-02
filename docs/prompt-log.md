@@ -406,7 +406,7 @@ Milestone entries: what was asked, what was done, and what was verified.
 - Dev: hidden pair (Next Level + Gold Coast): Next Level shows no outcome numbers.
 - Dev: the narrow window stacks cleanly; the loading state shows.
 - Backup path: checked by Claude Code on a production build (ARI_MODEL=not-a-model).
-- Preview: pending, checked after the PR opens.
+- Preview (Lance): Ari's take on the Vercel preview; numbers match. Live (Lance): Ari's take on production.
 
 **Known limitations:**
 - No rate limit, and every click is one model call (no caching).
@@ -415,3 +415,33 @@ Milestone entries: what was asked, what was done, and what was verified.
 - No streaming, so the backup can take up to 10 s to appear.
 
 **Commits:** `21d7843`, `b4f6562`, `82599a1`, `680a704`, `c30e774`, `e1c5b37`, `37e861c`, `6eab33c`, plus this one.
+
+## chore-smoke: Autopilot checks (Tue Dec 1, 2026, W12)
+
+**Goal:** Every PR gets the same automated checks, including a browser smoke test of the demo path. Reports from Claude Code are flags only, and merging waits for "ship it."
+
+**Decisions:**
+- Playwright smoke test in `e2e/smoke.spec.ts`, outside Vitest's `src/**/*.test.ts` pattern. `npm run smoke` runs it.
+- The test walks the demo path: `/programs` → pick CashOut Crew, Gold Coast Solar Fellowship and Big Rig Academy → Compare → → the outcome row shows "2 of 11", "8 of 10" and "6 of 7" → Ask Ari → within 20 s the answer is titled "Ari's take" or "Backup answer…".
+- `SMOKE_URL` sets the target (default `http://localhost:3000`). `SMOKE_REQUIRE_ARI=1` makes a backup answer fail the run.
+- The compare screen has no `<table>` element (it's built from grid sections), so the counts are checked in the "Where it led" row.
+- Vercel previews sit behind Vercel Authentication (302 to the SSO login). The test sends `x-vercel-protection-bypass` only when `VERCEL_AUTOMATION_BYPASS_SECRET` is set. `playwright.config.ts` loads `.env` (`dotenv/config`), so the secret lives there, never in the repo.
+- `/ship-pr` rewritten: local checks + local smoke → draft log → (OK) commit, PR, `@codex review` → wait for the Vercel preview, smoke it with Ari required → flags-only report → on "ship it": merge, production deploy, smoke production.
+- CLAUDE.md: "Reports are flags only. Merge only after Lance says 'ship it'."
+- No app code changed.
+
+**Verified (automated):**
+- vitest: 202 passing, 16 files (no change; `e2e/` isn't picked up)
+- tsc: clean · lint: clean · build: OK (same 2 font-fallback warnings as before)
+- Smoke, local production build: passed ("Ari's take", about 6 s)
+- Smoke with `ARI_MODEL=not-a-model`: passes normally and fails with `SMOKE_REQUIRE_ARI=1`, saying "backup answer showed"
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+
+**Verified (Lance):**
+
+**Known limitations:**
+- One happy path only, and it depends on the sample data counts staying as they are.
+- With `SMOKE_REQUIRE_ARI=1`, each run makes one real model call.
+- The preview URL is built from the branch name. Vercel shortens very long branch names, which would break it.
+
+**Commits:** `a396987`, `99df8cd`, plus this one.
