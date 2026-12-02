@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { PUBLIC_PROGRAM_WHERE } from "@/lib/programVisibility";
 import { toProgramDetail } from "@/lib/toProgramDetail";
 import { ProgramDetail } from "@/components/ProgramDetail";
 
@@ -13,7 +14,7 @@ async function ProgramDetailLoader({ params }: { params: Promise<{ id: string }>
 
   // Active only: a retired or unknown id shows the not-found page.
   const program = await prisma.program.findFirst({
-    where: { id, status: "active" },
+    where: { id, ...PUBLIC_PROGRAM_WHERE },
     include: { reports: true },
   });
   // Renders the not-found UI but still returns HTTP 200: the shell has already streamed (known limitation).
