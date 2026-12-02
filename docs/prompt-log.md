@@ -562,7 +562,7 @@ Milestone entries: what was asked, what was done, and what was verified.
 - `npm run lint`: clean
 - `npm run build`: passes
 - Smoke on localhost:3001: 2 passed
-- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, Ari's take (9.8 s)
 
 **Verified (Lance):**
 
