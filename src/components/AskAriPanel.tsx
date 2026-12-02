@@ -1,12 +1,19 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { askAriAction, type AskAriState } from "@/app/compare/actions";
 import { Button } from "@/components/ui/button";
 
 const MAX_NOTE = 300;
 
-export function AskAriPanel({ programs }: { programs: { id: string; name: string }[] }) {
+const HEADINGS = {
+  ari: "Ari's take",
+  backup: "Backup answer (Ari is unavailable right now)",
+  quick: "Quick summary",
+} as const;
+
+export function AskAriPanel({ programs, returnTo }: { programs: { id: string; name: string }[]; returnTo: string }) {
   const [actionState, formAction, pending] = useActionState<AskAriState, FormData>(askAriAction, null);
   // Clear hides the current result; each new ask returns a fresh object, so it shows again.
   const [dismissed, setDismissed] = useState<AskAriState>(null);
@@ -51,9 +58,7 @@ export function AskAriPanel({ programs }: { programs: { id: string; name: string
         {!pending && state?.ok && (
           <article className="flex flex-col gap-3 rounded-lg border bg-background p-4">
             <div className="flex items-start justify-between gap-3">
-              <h3 className="font-heading text-base font-semibold text-foreground">
-                {state.result.source === "ari" ? "Ari's take" : "Backup answer (Ari is unavailable right now)"}
-              </h3>
+              <h3 className="font-heading text-base font-semibold text-foreground">{HEADINGS[state.result.source]}</h3>
               <Button
                 type="button"
                 variant="secondary"
@@ -66,6 +71,19 @@ export function AskAriPanel({ programs }: { programs: { id: string; name: string
                 Clear
               </Button>
             </div>
+            {state.access === "quick" && (
+              <Link
+                href={`/sign-in?${new URLSearchParams({ redirect_url: returnTo })}`}
+                className="w-fit text-sm font-medium text-primary underline underline-offset-4"
+              >
+                Sign in for Ari&apos;s full take
+              </Link>
+            )}
+            {state.access === "over_limit" && (
+              <p className="text-sm text-muted-foreground">
+                You&apos;ve used today&apos;s {state.dailyLimit} Ari answers. Back tomorrow.
+              </p>
+            )}
             <p className="text-foreground">{state.result.answer.summary}</p>
             <ul className="flex flex-col gap-2">
               {state.result.answer.programs.map((p) => {

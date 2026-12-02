@@ -75,10 +75,12 @@ export function CompareView({
   comparison,
   missingCount,
   extraCount,
+  returnTo,
 }: {
   comparison: Comparison;
   missingCount: number;
   extraCount: number;
+  returnTo: string;
 }) {
   const columns = GRID_COLUMNS[comparison.programs.length];
 
@@ -140,7 +142,7 @@ export function CompareView({
         ← Change programs
       </Link>
 
-      <AskAriPanel programs={comparison.programs.map((p) => ({ id: p.id, name: p.name }))} />
+      <AskAriPanel programs={comparison.programs.map((p) => ({ id: p.id, name: p.name }))} returnTo={returnTo} />
     </div>
   );
 }

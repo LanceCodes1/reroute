@@ -18,7 +18,7 @@ export interface AriClient {
 }
 
 export interface AriResult {
-  source: "ari" | "backup";
+  source: "ari" | "backup" | "quick";
   answer: AriAnswer;
 }
 
@@ -27,9 +27,14 @@ class AriTimeout extends Error {
 }
 
 // Logs only a reason code, never the note or an error message (which could echo it).
-function backup(comparison: Comparison, reason: string): AriResult {
+export function backup(comparison: Comparison, reason: string): AriResult {
   console.warn(`[ari] backup answer: ${reason}`);
   return { source: "backup", answer: fallbackAnswer(comparison) };
+}
+
+// Template answer for signed-out or over-limit asks; Ari is never called.
+export function quickAnswer(comparison: Comparison): AriResult {
+  return { source: "quick", answer: fallbackAnswer(comparison, "quick") };
 }
 
 // Ari's words, the server's facts: any failure or unchecked answer becomes the template backup.
