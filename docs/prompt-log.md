@@ -715,7 +715,7 @@ Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /rout
 - `npm run lint`: clean
 - `npm run build`: passes
 - Smoke on localhost:3001: 2 passed, 1 skipped (the signed-in Ari spec)
-- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 3/3. Navigator prompt (2.1 s); signed-out demo path (5.7 s); signed-in Ask Ari with Ari's take via Clerk ticket sign-in (12.6 s). The first two runs failed only because `E2E_CLERK_USER_EMAIL` was missing from this worktree's `.env`.
 
 **Verified (Lance):**
 
