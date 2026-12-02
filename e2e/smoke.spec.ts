@@ -1,9 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-// Demo path: landing → pick the trio, compare, ask Ari. SMOKE_REQUIRE_ARI=1 means the backup answer fails the run.
-const requireAri = process.env.SMOKE_REQUIRE_ARI === "1";
-const ARI = "Ari's take";
-const BACKUP = "Backup answer (Ari is unavailable right now)";
+// Demo path, signed out: landing → pick the trio, compare, ask Ari → the template "Quick summary" (no model call).
+// SMOKE_REQUIRE_ARI applies to ari-signed-in.spec.ts; signed-out asks never reach Ari.
+const QUICK = "Quick summary";
 
 test("landing → browse → compare trio → Ask Ari", async ({ page }) => {
   await page.goto("/");
@@ -24,14 +23,12 @@ test("landing → browse → compare trio → Ask Ari", async ({ page }) => {
   }
 
   await page.getByRole("button", { name: "Ask Ari" }).click();
-  const heading = page.getByRole("heading", { level: 3, name: new RegExp(`^(${ARI}|${escape(BACKUP)})$`) });
+  const heading = page.getByRole("heading", { level: 3, name: QUICK, exact: true });
   await expect(heading).toBeVisible({ timeout: 20_000 });
-  if (requireAri) await expect(heading, "SMOKE_REQUIRE_ARI=1 but the backup answer showed").toHaveText(ARI);
+  // The sign-in link returns to this same comparison.
+  const signIn = page.getByRole("link", { name: "Sign in for Ari's full take" });
+  await expect(signIn).toHaveAttribute("href", /^\/sign-in\?redirect_url=%2Fcompare%3Fids%3D/);
 
   await page.getByRole("button", { name: "Clear" }).click();
   await expect(heading).toHaveCount(0);
 });
-
-function escape(s: string): string {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}

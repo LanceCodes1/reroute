@@ -1,0 +1,37 @@
+import { expect, test } from "@playwright/test";
+import { clerk } from "@clerk/testing/playwright";
+
+// Signed in (dedicated Clerk test user): Ask Ari gives the live answer. SMOKE_REQUIRE_ARI=1 means anything else fails.
+const requireAri = process.env.SMOKE_REQUIRE_ARI === "1";
+const email = process.env.E2E_CLERK_USER_EMAIL;
+const ARI = "Ari's take";
+const BACKUP = "Backup answer (Ari is unavailable right now)";
+const QUICK = "Quick summary";
+const TRIO = "/compare?ids=prog-cashout-crew,prog-gold-coast-solar,prog-big-rig-academy";
+
+test("signed in → compare trio → Ask Ari gives Ari's take", async ({ page }) => {
+  if (!email) {
+    // A required-Ari run must not pass silently without the signed-in check.
+    expect(requireAri, "SMOKE_REQUIRE_ARI=1 but E2E_CLERK_USER_EMAIL is not set").toBe(false);
+    test.skip(true, "E2E_CLERK_USER_EMAIL not set; signed-in smoke skipped");
+  }
+
+  await page.goto(TRIO);
+  await clerk.signIn({ page, emailAddress: email! });
+  await page.reload();
+
+  await page.getByRole("button", { name: "Ask Ari" }).click();
+  const heading = page.getByRole("heading", { level: 3, name: new RegExp(`^(${ARI}|${escape(BACKUP)}|${QUICK})$`) });
+  await expect(heading).toBeVisible({ timeout: 20_000 });
+
+  // Quick summary while signed in means the daily limit was hit (or the session didn't reach the server).
+  const overLimit = page.getByText(/You've used today's \d+ Ari answers/);
+  if (await overLimit.isVisible()) throw new Error("smoke user over today's limit");
+  await expect(heading, "signed in but got the quick summary (session not seen by the server)").not.toHaveText(QUICK);
+  await expect(page.getByRole("link", { name: "Sign in for Ari's full take" })).toHaveCount(0);
+  if (requireAri) await expect(heading, "SMOKE_REQUIRE_ARI=1 but the backup answer showed").toHaveText(ARI);
+});
+
+function escape(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
