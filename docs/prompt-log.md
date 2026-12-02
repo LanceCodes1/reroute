@@ -462,7 +462,7 @@ Milestone entries: what was asked, what was done, and what was verified.
 - vitest: 202 passing, 16 files (no new unit tests; UI only)
 - tsc: clean · lint: clean · build: OK
 - Smoke, local production build: passed, Ari's take, including the Clear step (6.4 s)
-- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, Ari's take, including Clear (8 s)
 
 **Verified (Lance):**
 
