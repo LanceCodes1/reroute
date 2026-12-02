@@ -529,6 +529,7 @@ Milestone entries: what was asked, what was done, and what was verified.
 - Smoke on the local production build (3000, `npm run smoke`): both specs passed (navigator 0.4 s, demo path 7.9 s)
 - Screenshots: Clerk sign-in card renders; `/navigator` signed-out at 390 px
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, both specs. Signed-out navigator prompt (3.1 s); demo path with Ari's take, including Clear (9.9 s)
+- Smoke on production after merge 5bf3ecb (https://reroute-puce.vercel.app, SMOKE_REQUIRE_ARI=1): passed, 2/2. Navigator prompt (1.5 s); demo path with Ari's take (11.8 s)
 
 **Verified (Lance):**
 - On preview: signed in with Google → "You don't have navigator access"
