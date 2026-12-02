@@ -525,15 +525,17 @@ Milestone entries: what was asked, what was done, and what was verified.
 - isNavigator: 13 tests, red against a stub first, then green
 - vitest: 215 passing, 17 files · tsc: clean · lint: clean · build: OK, `/` still static
 - curl on the local production build: `/`, `/programs`, `/navigator`, `/sign-in` all 200. No Clerk headers on `/programs`; `/navigator` reports `signed-out`
-- Smoke on the local production build (3001): both specs passed (navigator 0.4 s, demo path 8 s)
+- Proxy matcher check: Clerk runs on `/sign-in`, `/sign-in/sso-callback`, `/sign-in/factor-one` and `/sign-in/a/b`. It doesn't run on `/programs`, `/compare` or `/sign-inx`. Smoke reran after: both passed
+- Smoke on the local production build (3000, `npm run smoke`): both specs passed (navigator 0.4 s, demo path 7.9 s)
 - Screenshots: Clerk sign-in card renders; `/navigator` signed-out at 390 px
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
 
 **Verified (Lance):**
 
 **Known limitations:**
 - The Clerk keys are for a development instance (the sign-in card says "Development mode").
 - Anyone can create a Clerk account. They only get "You don't have navigator access."
-- The signed-in states (no role, navigator) are checked by hand, not in smoke.
+- The signed-in states (no role, navigator) aren't in smoke. Lance checks them by hand after setting his role.
 - npm audit: 1 critical, `cross-spawn` 7.0.6 (command injection on Windows batch files, GHSA-ghv9-86vm-4v8m), via eslint, prisma and shadcn. It was there before Clerk. Not fixed here; no `--force`.
 
-**Commits:** `0270901`, `04d99e1`, `e0685e9`, plus this one.
+**Commits:** `0270901`, `04d99e1`, `e0685e9`, `998e1ce`, plus this one.
