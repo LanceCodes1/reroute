@@ -718,6 +718,9 @@ Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /rout
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 3/3. Navigator prompt (2.1 s); signed-out demo path (5.7 s); signed-in Ask Ari with Ari's take via Clerk ticket sign-in (12.6 s). The first two runs failed only because `E2E_CLERK_USER_EMAIL` was missing from this worktree's `.env`.
 
 **Verified (Lance):**
+- Confirm on "TEST – Sample" → "Program confirmed." and its page shows "Confirmed Dec 2, 2026".
+- Retire → "(retired)" with Un-retire on /navigator; gone from /programs; its detail page shows not found.
+- Un-retire → back on /programs. Retired it again at the end (it stays retired).
 
 **Known limitations:**
 - Previews use the same database as production, so retiring or confirming on the preview changes the live site.
