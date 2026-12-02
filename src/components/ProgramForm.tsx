@@ -1,0 +1,142 @@
+"use client";
+
+import Link from "next/link";
+import { useActionState, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import type { ProgramFormState } from "@/app/navigator/actions";
+import type { RawProgramInput } from "@/lib/validateProgramInput";
+
+type Props = {
+  action: (prev: ProgramFormState, formData: FormData) => Promise<ProgramFormState>;
+  initialValues?: RawProgramInput;
+  submitLabel: string;
+};
+
+const selectClass =
+  "h-11 w-full rounded-lg border border-input bg-background px-2.5 text-base text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none aria-invalid:border-destructive";
+const textareaClass = "min-h-24 text-base";
+const inputClass = "h-11";
+
+const CASH = ["hourly", "per_period", "total", "milestone"];
+
+export function ProgramForm({ action, initialValues = {}, submitLabel }: Props) {
+  const [state, formAction, pending] = useActionState<ProgramFormState, FormData>(action, null);
+  const values = state?.values ?? initialValues;
+  const errors = state?.errors ?? {};
+  const [payType, setPayType] = useState(values.payType || "not_specified");
+
+  // One labeled field with its error and hint right beside it.
+  const field = (key: string, label: string, control: (p: object) => React.ReactNode, hint?: string) => {
+    const err = errors[key];
+    const props = {
+      id: key,
+      name: key,
+      "aria-invalid": err ? true : undefined,
+      "aria-describedby": err ? `${key}-error` : hint ? `${key}-hint` : undefined,
+    };
+    return (
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor={key}>{label}</Label>
+        {control(props)}
+        {hint && !err && (
+          <p id={`${key}-hint`} className="text-sm text-muted-foreground">{hint}</p>
+        )}
+        {err && (
+          <p id={`${key}-error`} role="alert" className="text-sm text-destructive">{err}</p>
+        )}
+      </div>
+    );
+  };
+
+  const text = (key: string, label: string, hint?: string, extra: object = {}) =>
+    field(key, label, (p) => <Input {...p} {...extra} className={inputClass} defaultValue={values[key] ?? ""} />, hint);
+  const area = (key: string, label: string, hint?: string) =>
+    field(key, label, (p) => <Textarea {...p} className={textareaClass} defaultValue={values[key] ?? ""} />, hint);
+
+  return (
+    <form action={formAction} className="flex flex-col gap-5" noValidate>
+      {state?.message && (
+        <p role="alert" className="rounded-lg border border-destructive bg-card px-4 py-2 text-sm text-destructive">
+          {state.message}
+        </p>
+      )}
+      {Object.keys(errors).length > 0 && (
+        <p role="alert" className="rounded-lg border border-destructive bg-card px-4 py-2 text-sm text-destructive">
+          Please fix the highlighted fields below.
+        </p>
+      )}
+
+      {text("name", "Program name")}
+      {text("orgName", "Organization running it")}
+      {text("area", "Area", "City or neighborhood. Optional.")}
+      {area("shortDescription", "Short description", "One or two sentences. Optional.")}
+      {text("infoUrl", "Info link", "Full web address, like https://example.org/apply. Optional.", { inputMode: "url" })}
+      {text("duration", "How long it lasts", "For example, 12 weeks. Optional.")}
+
+      <fieldset className="flex flex-col gap-5 rounded-xl border bg-card p-4">
+        <legend className="px-1 font-heading text-lg font-semibold">Pay</legend>
+        {field("payType", "How does it pay?", (p) => (
+          <select
+            {...p}
+            className={selectClass}
+            value={payType}
+            onChange={(e) => setPayType(e.target.value)}
+          >
+            <option value="not_specified">Not specified</option>
+            <option value="hourly">Hourly</option>
+            <option value="per_period">Per week, two weeks, or month</option>
+            <option value="total">One total amount</option>
+            <option value="milestone">Paid in milestones</option>
+            <option value="non_cash">No cash (items or services)</option>
+          </select>
+        ))}
+
+        {CASH.includes(payType) && (
+          <>
+            {text("payAmount", payType === "milestone" ? "Total pay (dollars)" : "Pay amount (dollars)", "Numbers only, like 18.50.", { inputMode: "decimal" })}
+            {payType !== "milestone" &&
+              text("payMaxAmount", "Top of range (dollars)", "Only if the pay is a range. Optional.", { inputMode: "decimal" })}
+            {payType === "per_period" &&
+              field("payPeriod", "How often?", (p) => (
+                <select {...p} className={selectClass} defaultValue={values.payPeriod ?? ""}>
+                  <option value="">Choose one</option>
+                  <option value="week">Every week</option>
+                  <option value="two_weeks">Every two weeks</option>
+                  <option value="month">Every month</option>
+                </select>
+              ))}
+            {payType === "milestone" &&
+              text("payMilestones", "Number of milestones", "A whole number, like 3.", { inputMode: "numeric" })}
+            {area("payExtras", "Extras on top of pay", "One per line, like “Bus pass”. Optional.")}
+          </>
+        )}
+        {payType === "non_cash" && area("payItems", "What do people get?", "One item per line, like “Work boots”.")}
+      </fieldset>
+
+      <fieldset className="flex flex-col gap-5 rounded-xl border bg-card p-4">
+        <legend className="px-1 font-heading text-lg font-semibold">Requirements</legend>
+        {field("conditionsStatus", "Are there conditions to get paid?", (p) => (
+          <select {...p} className={selectClass} defaultValue={values.conditionsStatus || "unknown"}>
+            <option value="unknown">Unknown</option>
+            <option value="reported">Reported by someone, not checked</option>
+            <option value="confirmed">Confirmed by the program</option>
+          </select>
+        ))}
+        {text("conditionsNote", "Conditions note", "What the conditions are. Optional.")}
+        {text("conditionsSource", "Where you learned this", "Optional.")}
+      </fieldset>
+
+      <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center">
+        <Link href="/navigator" className="inline-flex h-11 items-center justify-center rounded-lg border px-4 text-sm font-medium hover:bg-muted">
+          Cancel
+        </Link>
+        <Button type="submit" size="lg" disabled={pending} className="h-11">
+          {pending ? "Saving…" : submitLabel}
+        </Button>
+      </div>
+    </form>
+  );
+}
