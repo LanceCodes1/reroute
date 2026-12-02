@@ -570,3 +570,5 @@ Milestone entries: what was asked, what was done, and what was verified.
 **Known limitations:**
 - Nothing links to `/routes` yet (layout, landing and compare are off-limits in this lane).
 - Income amounts are illustrative route data, not computed from program pay.
+
+Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /routes 200 (merge 089510e).
