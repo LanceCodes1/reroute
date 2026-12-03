@@ -32,3 +32,34 @@ test("landing → browse → compare trio → Ask Ari", async ({ page }) => {
   await page.getByRole("button", { name: "Clear" }).click();
   await expect(heading).toHaveCount(0);
 });
+
+// Read-only: the report form opens, but nothing is submitted (a submit would add a pending row in production).
+test("program page offers Share what happened", async ({ page }) => {
+  await page.goto("/programs/prog-cashout-crew");
+  await page.getByRole("button", { name: "Share what happened" }).click();
+  await expect(page.getByText("When did you leave the program?")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Send report" })).toBeVisible();
+});
+
+// React 19 resets forms after an action. A result (here a validation error, so nothing is written to the
+// database) must keep every answer: same render path as the "already shared in 24 hours" error.
+test("share form keeps answers after an error", async ({ page }) => {
+  await page.goto("/programs/prog-cashout-crew");
+  await page.getByRole("button", { name: "Share what happened" }).click();
+
+  // 1) Month + year chosen, no answer → error; month and year stay.
+  await page.getByLabel("Month").selectOption("03");
+  await page.getByLabel("Year").selectOption("2026");
+  await page.getByRole("button", { name: "Send report" }).click();
+  await expect(page.getByText("Choose Yes, No, or Not sure.")).toBeVisible();
+  await expect(page.getByLabel("Month")).toHaveValue("03");
+  await expect(page.getByLabel("Year")).toHaveValue("2026");
+
+  // 2) Answer chosen, year cleared → error; the answer and month stay.
+  await page.getByLabel("No", { exact: true }).check();
+  await page.getByLabel("Year").selectOption("");
+  await page.getByRole("button", { name: "Send report" }).click();
+  await expect(page.getByText("Choose the month and year you left.")).toBeVisible();
+  await expect(page.getByLabel("No", { exact: true })).toBeChecked();
+  await expect(page.getByLabel("Month")).toHaveValue("03");
+});
