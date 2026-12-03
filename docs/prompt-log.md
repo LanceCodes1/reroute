@@ -816,11 +816,11 @@ Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /rout
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 5/5. Navigator prompt (2.8 s); signed-out demo path (6.7 s); Share what happened opens (0.8 s); answers kept after an error (1.9 s); signed-in Ari's take (12.5 s)
 
 **Verified (Lance):**
+- Dec 3, Claude in Chrome, Lance watched live: fixed the two copy issues from review through /navigator Edit (no SQL). Sparks description → 'Wiring basics and safety certs. A new cohort finished this fall.' Coastline condition note → 'Stipend is reduced for months with more than two missed days.' Both showed 'Program saved.', and the live detail pages show the new text with unchanged outcomes. GIF p2_navigator_copy_edits.gif.
 
 **Known limitations:**
 - Too-early reports mature between about Jan 13 and Feb 13, 2027. Sparks will then show 3 of 4 and Coastline 6 of 9. The original 10 drift the same way.
 - Coastline's pending report is in the live navigator queue on purpose. Approving it makes Coastline 5 of 7.
-- Copy that doesn't quite match the data, already live: Sparks says "First cohort just finished" but has one exit from earlier in 2026; Coastline's per-week attendance rule sits on a monthly stipend. Fixing either needs an UPDATE on production rows, which this task forbids.
 - P2 reports carry `reviewedAt` Nov 20, before their programs' Dec 3 confirm date. Not shown anywhere today.
 - `npx prisma db seed` would now upsert all 15 programs and reset their confirm dates. Still never run it against production.
 
