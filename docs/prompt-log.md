@@ -730,3 +730,15 @@ Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /rout
 - /routes still shows its static sample programs whatever their status.
 
 **Commits:** `b5b2943`, `d71c741`, `749d4f9`, `a8998f7`, plus this one. The branch also carries `76f871f` (N2 production smoke result).
+
+## P1 — Clickable program cards + "What Reroute is" section
+
+**Prompt:** Make the whole ProgramCard a link (hover/focus lift, keyboard accessible, Compare checkbox still independent). Add a short "What Reroute is / isn't" section under the landing hero. Don't touch `src/app/programs/*`, actions, prisma, or Ari. Keep `/` static.
+
+**What was built:**
+- Stretched-link pattern: the title link's `::after` covers the card; the Compare label is `relative z-10` so it sits above it. No nested interactive elements.
+- Lift on hover, and on link focus-visible only (not checkbox focus). Movement is `motion-safe` only.
+- Landing: two-column "Reroute is / isn't" section (stacked on mobile). POINTS left unchanged per Lance.
+
+**Verified (automated):** tsc clean, lint clean, vitest 314/314, build passes with `/` still static (○).
+**Not verified:** no browser or curl check of the card click and checkbox behavior (the dev-server command was denied). Lance should click-test on the preview.
