@@ -29,7 +29,8 @@ function program(p: Partial<SeedProgram> & Pick<SeedProgram, "id" | "name" | "or
   };
 }
 
-export const SEED_PROGRAMS: SeedProgram[] = [
+// The original 10 sample programs (F1).
+const BASE_PROGRAMS: SeedProgram[] = [
   program({
     id: "prog-cashout-crew",
     name: "CashOut Crew",
@@ -141,6 +142,80 @@ export const SEED_PROGRAMS: SeedProgram[] = [
   }),
 ];
 
+// P2: programs added on Dec 3, 2026. Inserted with prisma/seed-p2.ts (insert-if-missing only).
+// Noon Pacific on Dec 3 (20:00 UTC): the day these were added, not the original Nov 1 confirm date.
+const P2_CONFIRMED = new Date("2026-12-03T20:00:00Z");
+
+export const P2_PROGRAMS: SeedProgram[] = [
+  program({
+    id: "prog-greenway-landscape",
+    name: "Greenway Landscape Crew",
+    orgName: "Arroyo Green Jobs Fund",
+    area: "Pasadena",
+    shortDescription: "Parks and landscaping crew. Paid every Friday.",
+    duration: "10 weeks",
+    payType: "hourly",
+    payAmountCents: 1950,
+    payMaxAmountCents: 2150,
+    conditionsStatus: "confirmed",
+    conditionsNote: "Park sites require a background check",
+    lastConfirmedAt: P2_CONFIRMED,
+  }),
+  program({
+    id: "prog-transit-ready",
+    name: "Transit Ready Pathway",
+    orgName: "Valley Line Mobility Partners",
+    area: "Van Nuys",
+    shortDescription: "Train for bus operator and maintenance jobs.",
+    duration: "14 weeks",
+    payType: "per_period",
+    payAmountCents: 60000,
+    payPeriod: "week",
+    payExtras: ["transit pass"],
+    conditionsStatus: "reported",
+    lastConfirmedAt: P2_CONFIRMED,
+  }),
+  program({
+    id: "prog-sparks-electrical",
+    name: "Sparks Electrical Pre-Apprenticeship",
+    orgName: "Gateway Electrical Training Trust",
+    area: "El Monte",
+    shortDescription: "Wiring basics and safety certs. First cohort just finished.",
+    duration: "16 weeks",
+    payType: "milestone",
+    payAmountCents: 240000,
+    payMilestones: 4,
+    lastConfirmedAt: P2_CONFIRMED,
+  }),
+  program({
+    id: "prog-print-shop",
+    name: "Print & Sign Shop Training",
+    orgName: "Lincoln Heights Makers Co-op",
+    area: "Lincoln Heights",
+    shortDescription: "Run the presses and cutters in a working sign shop.",
+    duration: "8 weeks",
+    payType: "non_cash",
+    payItems: ["Forklift certification", "Monthly bus pass"],
+    lastConfirmedAt: P2_CONFIRMED,
+  }),
+  program({
+    id: "prog-coastline-hospitality",
+    name: "Coastline Hospitality Bridge",
+    orgName: "Bayfront Hotel Training Partnership",
+    area: "Torrance",
+    shortDescription: "Front desk, kitchen, and housekeeping rotations at partner hotels.",
+    duration: "12 weeks",
+    payType: "per_period",
+    payAmountCents: 180000,
+    payPeriod: "month",
+    conditionsStatus: "confirmed",
+    conditionsNote: "Stipend paid only for weeks with no more than one missed day",
+    lastConfirmedAt: P2_CONFIRMED,
+  }),
+];
+
+export const SEED_PROGRAMS: SeedProgram[] = [...BASE_PROGRAMS, ...P2_PROGRAMS];
+
 type Job = SeedReport["jobWithin90Days"];
 type Status = SeedReport["status"];
 type Verif = SeedReport["verification"];
@@ -190,7 +265,7 @@ function reports(programId: string, slug: string, programIndex: number, groups: 
   return rows;
 }
 
-export const SEED_REPORTS: SeedReport[] = [
+const BASE_REPORTS: SeedReport[] = [
   // 2 of 11
   ...reports("prog-cashout-crew", "cashout", 1, [
     { job: "yes", count: 2 },
@@ -247,3 +322,41 @@ export const SEED_REPORTS: SeedReport[] = [
     { job: "unknown", count: 3, verification: "navigator_verified" },
   ]),
 ];
+
+// P2 reports: every row points at a P2 program, so inserting them never changes an existing program's numbers.
+export const P2_REPORTS: SeedReport[] = [
+  // 2 of 9 (weak)
+  ...reports("prog-greenway-landscape", "greenway", 11, [
+    { job: "yes", count: 2 },
+    { job: "no", count: 7 },
+  ]),
+  // 7 of 8 (strong, plus 1 unknown)
+  ...reports("prog-transit-ready", "transit", 12, [
+    { job: "yes", count: 7, verification: "org_confirmed" },
+    { job: "no", count: 1, verification: "org_confirmed" },
+    { job: "unknown", count: 1, verification: "org_confirmed" },
+  ]),
+  // hidden: new cohort, 1 matured answer, the rest too early
+  ...reports("prog-sparks-electrical", "sparks", 13, [
+    { job: "yes", count: 1 },
+    { job: "yes", count: 2, tooEarly: true },
+    { job: "no", count: 1, tooEarly: true },
+    { job: "unknown", count: 1, tooEarly: true },
+  ]),
+  // hidden: only 2 known answers (plus 1 unknown), nothing too early
+  ...reports("prog-print-shop", "print", 14, [
+    { job: "yes", count: 1 },
+    { job: "no", count: 1 },
+    { job: "unknown", count: 1 },
+  ]),
+  // 4 of 7, 2 still in their 90-day window; the pending report must not count
+  ...reports("prog-coastline-hospitality", "coastline", 15, [
+    { job: "yes", count: 2, verification: "navigator_verified" },
+    { job: "yes", count: 2 },
+    { job: "no", count: 3 },
+    { job: "yes", count: 2, tooEarly: true },
+    { job: "yes", count: 1, status: "pending" },
+  ]),
+];
+
+export const SEED_REPORTS: SeedReport[] = [...BASE_REPORTS, ...P2_REPORTS];

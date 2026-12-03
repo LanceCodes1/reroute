@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { SEED_PROGRAMS, SEED_REPORTS, type SeedProgram } from "@/data/seedData";
+import { P2_PROGRAMS, P2_REPORTS, SEED_PROGRAMS, SEED_REPORTS, type SeedProgram } from "@/data/seedData";
 import { formatPay, type PayInfo } from "@/lib/formatPay";
 import { programOutcomes } from "@/lib/programOutcomes";
 
@@ -32,13 +32,27 @@ const EXPECTED: { id: string; name: string; result: { job: number; known: number
   { id: "prog-eastside-culinary", name: "Eastside Culinary Collective", result: { job: 0, known: 5 } },
   { id: "prog-chair-ready", name: "Chair Ready Barber Apprenticeship", result: { job: 4, known: 6 } },
   { id: "prog-chw-fellowship", name: "Community Health Worker Fellowship", result: { job: 5, known: 7 } },
+  // P2 (Dec 3, 2026)
+  { id: "prog-greenway-landscape", name: "Greenway Landscape Crew", result: { job: 2, known: 9 } },
+  { id: "prog-transit-ready", name: "Transit Ready Pathway", result: { job: 7, known: 8 } },
+  { id: "prog-sparks-electrical", name: "Sparks Electrical Pre-Apprenticeship", result: null },
+  { id: "prog-print-shop", name: "Print & Sign Shop Training", result: null },
+  { id: "prog-coastline-hospitality", name: "Coastline Hospitality Bridge", result: { job: 4, known: 7 } },
+];
+
+const P2_IDS = [
+  "prog-greenway-landscape",
+  "prog-transit-ready",
+  "prog-sparks-electrical",
+  "prog-print-shop",
+  "prog-coastline-hospitality",
 ];
 
 describe("seed data: programs", () => {
-  it("1. has exactly 10 unique, active sample programs", () => {
-    expect(SEED_PROGRAMS).toHaveLength(10);
-    expect(new Set(SEED_PROGRAMS.map((p) => p.id)).size).toBe(10);
-    expect(new Set(SEED_PROGRAMS.map((p) => p.name)).size).toBe(10);
+  it("1. has exactly 15 unique, active sample programs (10 original + 5 from P2)", () => {
+    expect(SEED_PROGRAMS).toHaveLength(15);
+    expect(new Set(SEED_PROGRAMS.map((p) => p.id)).size).toBe(15);
+    expect(new Set(SEED_PROGRAMS.map((p) => p.name)).size).toBe(15);
     expect(SEED_PROGRAMS.every((p) => p.isSample === true)).toBe(true);
     expect(SEED_PROGRAMS.every((p) => p.status === "active")).toBe(true);
   });
@@ -64,7 +78,7 @@ describe("seed data: reports", () => {
 describe("seed data: pay", () => {
   it("3. runs every program through formatPay; only Chair Ready Barber is Not specified", () => {
     const results = SEED_PROGRAMS.map((p) => ({ id: p.id, text: formatPay(toPayInfo(p)) }));
-    expect(results).toHaveLength(10);
+    expect(results).toHaveLength(15);
     expect(results.filter((r) => r.text === "Not specified").map((r) => r.id)).toEqual(["prog-chair-ready"]);
   });
 
@@ -100,5 +114,73 @@ describe.each([
       expect(summary.jobCount).toBe(result.job);
       expect(summary.knownCount).toBe(result.known);
     }
+  });
+});
+
+describe("seed data: P2 additions", () => {
+  const p2Ids = new Set(P2_PROGRAMS.map((p) => p.id));
+  const has = (fn: (p: SeedProgram) => boolean) => P2_PROGRAMS.some(fn);
+
+  it("6. adds exactly the 5 agreed programs, with ids and names that don't collide with the original 10", () => {
+    expect(P2_PROGRAMS.map((p) => p.id).sort()).toEqual([...P2_IDS].sort());
+    const base = SEED_PROGRAMS.filter((p) => !p2Ids.has(p.id));
+    expect(base).toHaveLength(10);
+    const baseNames = new Set(base.map((p) => p.name));
+    expect(P2_PROGRAMS.some((p) => baseNames.has(p.name))).toBe(false);
+  });
+
+  it("7. every P2 program is active, fictional sample data with a fresh confirmed date", () => {
+    expect(P2_PROGRAMS.every((p) => p.isSample === true && p.status === "active")).toBe(true);
+    expect(P2_PROGRAMS.every((p) => p.lastConfirmedAt?.toISOString() === "2026-12-03T20:00:00.000Z")).toBe(true);
+  });
+
+  it("8. every P2 program has real pay text (never Not specified)", () => {
+    for (const p of P2_PROGRAMS) expect(formatPay(toPayInfo(p)), p.id).not.toBe("Not specified");
+  });
+
+  it("9. P2 mixes pay types: hourly, stipend, milestone, non-cash", () => {
+    expect(has((p) => p.payType === "hourly")).toBe(true);
+    expect(has((p) => p.payType === "per_period")).toBe(true);
+    expect(has((p) => p.payType === "milestone")).toBe(true);
+    expect(has((p) => p.payType === "non_cash")).toBe(true);
+  });
+
+  it("10. P2 mixes conditions: confirmed (with a note), reported, unknown", () => {
+    expect(has((p) => p.conditionsStatus === "confirmed" && !!p.conditionsNote?.trim())).toBe(true);
+    expect(has((p) => p.conditionsStatus === "reported")).toBe(true);
+    expect(has((p) => p.conditionsStatus === "unknown")).toBe(true);
+  });
+
+  it("11. P2 report ids are unique, sample-only, and never point at an original program", () => {
+    expect(P2_REPORTS.length).toBeGreaterThan(0);
+    expect(new Set(P2_REPORTS.map((r) => r.id)).size).toBe(P2_REPORTS.length);
+    expect(P2_REPORTS.every((r) => p2Ids.has(r.programId))).toBe(true);
+    expect(P2_REPORTS.every((r) => r.isSample === true && r.reporterId === null && r.submitterHash === null)).toBe(true);
+    const baseReportIds = new Set(SEED_REPORTS.filter((r) => !p2Ids.has(r.programId)).map((r) => r.id));
+    expect(P2_REPORTS.some((r) => baseReportIds.has(r.id))).toBe(false);
+  });
+
+  it.each([
+    ["now (2026-11-24)", NOW],
+    ["demo date (2026-12-18)", DEMO],
+  ])("12. outcome stories at %s: shown ones have at least 3 known; one hidden; one with too-early reports", (_l, when) => {
+    const summaries = P2_PROGRAMS.map((p) =>
+      programOutcomes(
+        P2_REPORTS.filter((r) => r.programId === p.id),
+        when,
+      ),
+    );
+    for (const s of summaries) if (!s.hidden) expect(s.knownCount).toBeGreaterThanOrEqual(3);
+    expect(summaries.some((s) => s.hidden)).toBe(true);
+    expect(summaries.some((s) => !s.hidden)).toBe(true);
+    // Too early: approved reports whose exit is under 90 days before `when` (counted for shown, present for hidden).
+    const tooEarly = P2_REPORTS.filter(
+      (r) => r.status === "approved" && when.getTime() - r.exitDate.getTime() < 90 * 24 * 60 * 60 * 1000,
+    );
+    expect(tooEarly.length).toBeGreaterThan(0);
+  });
+
+  it("13. a pending P2 report exists and doesn't count (Coastline stays 4 of 7)", () => {
+    expect(P2_REPORTS.some((r) => r.status === "pending" && r.programId === "prog-coastline-hospitality")).toBe(true);
   });
 });
