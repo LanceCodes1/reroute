@@ -761,6 +761,7 @@ Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /rout
 - Smoke on preview after the merge (SMOKE_REQUIRE_ARI=1): passed, 4/4. Navigator prompt (3.2 s); signed-out Quick summary (5.4 s); Share what happened opens (0.8 s); signed-in Ari's take (13.1 s)
 - Bug found by Lance before ship: after the "already shared in the last 24 hours" error, the form cleared Month/Year and the answer (React 19 form reset, same as N2: the remount was there but the fields were uncontrolled). New smoke test "share form keeps answers after an error" uses validation errors (no DB write, the same result → remount path): red (Month "" instead of "03"), then green after making Month/Year/answer controlled.
 - After the fix: vitest 406 passing, 30 files · tsc · lint · build clean · local smoke 5/5. Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 5/5. Navigator prompt (3.2 s); signed-out Quick summary (6.2 s); Share what happened opens (1.0 s); answers kept after an error (2.3 s); signed-in Ari's take (12.2 s)
+- Smoke on production (SMOKE_REQUIRE_ARI=1): passed 5/5 (navigator 1.6 s, demo path 5.1 s, Share what happened 0.8 s, answers kept after an error 1.9 s, Ari's take 10.3 s), merge a3456c2.
 
 **Verified (Lance):**
 - Verified (Claude in Chrome, Lance approved each step; GIF n4n5_navigator_check.gif): duplicate blocked within 24 hours ✅; navigator rejected 2 test reports with reason "test", banner shown ✅; Big Rig still 6 of 7 after rejecting ✅; seed Chair Ready pending reports left alone ✅.
