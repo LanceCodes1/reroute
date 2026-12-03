@@ -764,6 +764,7 @@ Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /rout
 
 **Verified (Lance):**
 - Verified (Claude in Chrome, Lance approved each step; GIF n4n5_navigator_check.gif): duplicate blocked within 24 hours ✅; navigator rejected 2 test reports with reason "test", banner shown ✅; Big Rig still 6 of 7 after rejecting ✅; seed Chair Ready pending reports left alone ✅.
+- Dec 3, Claude in Chrome, Lance watched live: on the preview after the fix, a second Big Rig report (Feb 2026, No) was blocked with the 24-hour message, and Month, Year and the answer stayed filled in. Big Rig still 6 of 7. GIF n4n5_duplicate_keeps_answers.gif.
 
 **Known limitations:**
 - Local and production use the same Neon database, so the migration was live in production before this PR merged (additive only; `main` kept working).
