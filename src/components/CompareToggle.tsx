@@ -3,6 +3,7 @@
 import { useComparePicks } from "@/components/CompareSelection";
 import { MAX_PICKS } from "@/lib/comparePick";
 
+// Disabled (full): the label ignores the pointer so clicks fall through to the card link.
 // A real checkbox: the visible label is "Compare", the accessible name adds the program.
 export function CompareToggle({ id, name }: { id: string; name: string }) {
   const { picks, toggle } = useComparePicks();
@@ -11,7 +12,7 @@ export function CompareToggle({ id, name }: { id: string; name: string }) {
 
   return (
     <label
-      className={`relative z-10 flex w-fit items-center gap-2 py-1 text-sm text-foreground ${disabled ? "opacity-50" : "cursor-pointer"}`}
+      className={`relative z-10 flex w-fit items-center gap-2 py-1 text-sm text-foreground ${disabled ? "pointer-events-none opacity-50" : "cursor-pointer"}`}
     >
       <input
         type="checkbox"
