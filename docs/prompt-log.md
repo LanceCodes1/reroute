@@ -813,7 +813,7 @@ Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /rout
 - Reviewer subagent: 0 high, 1 medium, 7 low.
   - Fixed: the test 12 reason is logged here (medium); test 13 renamed to match what it checks.
   - The rest are under Known limitations.
-- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 5/5. Navigator prompt (2.8 s); signed-out demo path (6.7 s); Share what happened opens (0.8 s); answers kept after an error (1.9 s); signed-in Ari's take (12.5 s)
 
 **Verified (Lance):**
 
