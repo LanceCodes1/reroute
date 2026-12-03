@@ -730,3 +730,34 @@ Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /rout
 - /routes still shows its static sample programs whatever their status.
 
 **Commits:** `b5b2943`, `d71c741`, `749d4f9`, `a8998f7`, plus this one. The branch also carries `76f871f` (N2 production smoke result).
+
+## B1: Reroute MCP server, read-only spike (Thu Dec 3, 2026, W12)
+
+**Built:**
+- `/mcp`: stdio MCP server on `@modelcontextprotocol/sdk` 1.32.2 (zod ^4.6.7 declared directly). Three tools, all marked read-only: `list_programs`, `get_program`, `compare_programs`.
+- Numbers come from the site's own functions: `toProgramCard`, `toProgramDetail`, and `parseCompareIds` → `matchSelection` → `comparePrograms` (the same path as `loadComparison`). No number is computed in `/mcp`.
+- Queries use `PUBLIC_PROGRAM_WHERE` and `ORDER BY name`, like the site. A second `isPublic` filter drops retired rows. Only approved reports count (`programOutcomes`).
+- Every response carries "Sample data, not real opportunities." Database errors return a fixed "unavailable" message, never the error text.
+- `mcp/README.md`: Claude Desktop config with absolute `tsx` + `--tsconfig`. `DATABASE_URL` goes only in your own Desktop config, never committed.
+- `vitest.config.mts` now also runs `mcp/**/*.test.ts`.
+
+**Test change (Lance approved):** "matches the site's card data, A→Z" expected JavaScript's sort. Lance asked to keep the database's ORDER BY name instead, so the test now expects input order, and a new test fails on any re-sort (checked by re-adding the sort: 2 failures).
+
+**Verified (automated):**
+- MCP tests: 18 (12 tool-output, 6 protocol over an in-memory transport). Retired-filter mutation check: 3 failures, then restored.
+- vitest: 332 passing (27 files) · tsc: clean · lint: clean · build: OK, `/` static
+- Smoke on the local production build (3002): 3 passed (navigator 0.4 s, demo path 3.2 s, signed-in Ari 8.3 s)
+- Read-only live DB check, started from `/` like Claude Desktop: 11 programs, X of Y matches the seed tests, compare pay row first; without `DATABASE_URL` it prints the Desktop-config hint
+- Reviewers: 2 fresh subagents (second one given the task text verbatim). High fixed (Desktop launch crash). Medium fixed (missing-URL message). Lows below.
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+
+**Verified (Lance):**
+
+**Review flags (open, low):**
+- The Prisma queries in `mcp/data.ts` have no automated test (covered by the manual live check and the `isPublic` second filter).
+- Read-only is enforced by the code, not the database role. The README recommends a read-only role.
+- `get_program` trims the id; `/programs/[id]` doesn't.
+
+**Known limitations:**
+- The live DB has a non-seed program, "TEST – Sample", which MCP shows just as the site does.
+- Not tried in the Claude Desktop app itself. The launch was checked with the SDK's stdio client from `/`.
