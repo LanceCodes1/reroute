@@ -680,6 +680,7 @@ Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /rout
 - Merged origin/main (#11, #12, #14) into the branch; prompt-log conflict resolved by keeping every entry. Rerun: vitest 288 passing, 23 files · tsc · lint · build clean (`/` and `/routes` static) · local smoke 3/3
 - Over-limit check on preview (merge commit `5a81057`), smoke user only: INSERT 10 marked rows (`overlimit-check-01`…`10`) → signed-in ask showed "Quick summary" + "You've used today's 10 Ari answers. Back tomorrow.", no sign-in link, no model call (screenshot: `/tmp/n1b/overlimit-preview.png`, local only) → DELETE 10 (filtered on the smoke user's id and the marker prefix). Recount: 2 `ari` + 1 `quick`
 - Final smoke on preview after the merge (SMOKE_REQUIRE_ARI=1): passed, 3/3. Navigator prompt (1.7 s); signed-out Quick summary (4.4 s); signed-in Ari's take (10.1 s)
+- Smoke on production (SMOKE_REQUIRE_ARI=1): passed, 3/3. Navigator prompt (1.9 s); signed-out Quick summary (5.1 s); signed-in Ari's take (12.7 s). Merge commit `6417088`
 
 **Verified (Lance):**
 
@@ -716,11 +717,12 @@ Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /rout
 - `npm run build`: passes
 - Smoke on localhost:3001: 2 passed, 1 skipped (the signed-in Ari spec)
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 3/3. Navigator prompt (2.1 s); signed-out demo path (5.7 s); signed-in Ask Ari with Ari's take via Clerk ticket sign-in (12.6 s). The first two runs failed only because `E2E_CLERK_USER_EMAIL` was missing from this worktree's `.env`.
+- Smoke on production (SMOKE_REQUIRE_ARI=1): passed 3/3 (navigator 1.3 s, demo path 4.0 s, Ari's take 10.4 s), merge 1e4d35c.
 
 **Verified (Lance):**
 - Confirm on "TEST – Sample" → "Program confirmed." and its page shows "Confirmed Dec 2, 2026".
 - Retire → "(retired)" with Un-retire on /navigator; gone from /programs; its detail page shows not found.
-- Un-retire → back on /programs. Retired it again at the end (it stays retired).
+- Un-retire → back on /programs. Correction (Dec 3): TEST – Sample was still active after the N3 check. It was retired on Dec 3 by Claude in Chrome (Lance approved) and is confirmed hidden from the live /programs page.
 
 **Known limitations:**
 - Previews use the same database as production, so retiring or confirming on the preview changes the live site.
@@ -730,3 +732,46 @@ Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /rout
 - /routes still shows its static sample programs whatever their status.
 
 **Commits:** `b5b2943`, `d71c741`, `749d4f9`, `a8998f7`, plus this one. The branch also carries `76f871f` (N2 production smoke result).
+
+## N4 + N5: Outcome reports with navigator approval (Wed Dec 2, 2026, W12)
+
+**Goal:** Anyone can share what happened after a program (no sign-in). Reports save as pending; navigators approve or reject them on /navigator. Only approved reports ever count in outcome numbers.
+
+**Decisions:**
+- Migration `20261202193106_add_report_review_fields`, additive only: `OutcomeReport` gains nullable `submitterHash`, `reviewedBy`, `rejectionReason`, plus index (programId, submitterHash, createdAt). Lance reviewed the SQL before it was applied.
+- Fingerprint (Lance chose): a random UUID in an httpOnly, Secure, SameSite=Lax cookie `rr_reporter` (1 year). Only its SHA-256 hash is stored. No IP is stored and no new secret is needed. Shared reentry-center computers aren't blocked for separate browser sessions.
+- Exit date (Lance chose): month + year, stored as the last instant of that Pacific month, so a report can never mature early. The current month is allowed and counts as "still in their 90-day window."
+- Approval keeps `verification = self_reported` (Lance chose). Approval means "OK to count," not "verified."
+- `hashSubmitter`, `validateReportInput`, `submitReport` (fails closed on a bad hash; status/verification/isSample are fixed on the server; same program + same hash within 24 h = duplicate, a future timestamp also blocks), `reviewReport` (role check first; Clerk errors = forbidden; reason trimmed, max 500 chars, dropped on approve; conditional update only while still pending, so a decision can't be flipped).
+- Two guards for "only approved counts": `programOutcomes` already filtered on approved. Now the `/programs`, `/programs/[id]` and `loadComparison` queries also load only approved reports, so pending rows never leave the DB for public pages or Ari.
+- Program page: "Share what happened" opens a panel (no new shadcn dependency). After submit it states exactly what is stored and that a navigator reviews it first.
+- /navigator: "Pending reports" (oldest first, up to 100) above Programs. Approve, or Reject with an optional reason. A banner confirms the decision.
+- Smoke: new read-only check that the form opens. It never submits, so production gets no junk rows.
+
+**Verified (automated):**
+- Tests first, red → green: hashSubmitter 10 (red: the 5 "throws" cases passed only because the stub threw), validateReportInput 37, submitReport 15, reviewReport 24.
+- onlyApprovedCounts: 6 regression tests across card, detail and compare. They passed on the first run (the filter already existed); with the filter temporarily changed to let pending count, all 6 failed; reverted, never committed.
+- vitest: 380 passing, 28 files · tsc: clean · lint: clean · build: OK
+- Local browser check (dev): an empty submit shows field errors; a valid submit (fictional: Cashout Crew, Mar 2026, Yes) shows the stored-data text; the cookie is httpOnly/Secure/Lax; after reload the count is still "2 of 11"; a second submit is blocked as a duplicate.
+- /navigator: signed out → sign-in prompt only. Smoke user (not a navigator) → "You don't have navigator access.", no queue, no Approve buttons.
+- Smoke, local production build: 4/4 (navigator prompt, signed-out demo path, Share what happened opens, signed-in Ari's take).
+- Reviewer subagent: 0 high, 2 medium, 4 low. Fixed: the form now keeps its answers after duplicate or error messages.
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 4/4. Navigator prompt (3.0 s); signed-out Quick summary (6.1 s); Share what happened opens (0.7 s); signed-in Ari's take (12.0 s)
+- Merged origin/main (N3, #15) into the branch. Both guards kept: public queries use `PUBLIC_PROGRAM_WHERE` and load only approved reports, and `programIsActive` uses `PUBLIC_PROGRAM_WHERE`. Both navigator feature sets kept. Prompt-log: every entry kept. Rerun: vitest 406 passing, 30 files · tsc · lint · build clean · local smoke 4/4 (Ari's take 9.5 s)
+- Smoke on preview after the merge (SMOKE_REQUIRE_ARI=1): passed, 4/4. Navigator prompt (3.2 s); signed-out Quick summary (5.4 s); Share what happened opens (0.8 s); signed-in Ari's take (13.1 s)
+- Bug found by Lance before ship: after the "already shared in the last 24 hours" error, the form cleared Month/Year and the answer (React 19 form reset, same as N2: the remount was there but the fields were uncontrolled). New smoke test "share form keeps answers after an error" uses validation errors (no DB write, the same result → remount path): red (Month "" instead of "03"), then green after making Month/Year/answer controlled.
+- After the fix: vitest 406 passing, 30 files · tsc · lint · build clean · local smoke 5/5. Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 5/5. Navigator prompt (3.2 s); signed-out Quick summary (6.2 s); Share what happened opens (1.0 s); answers kept after an error (2.3 s); signed-in Ari's take (12.2 s)
+
+**Verified (Lance):**
+- Verified (Claude in Chrome, Lance approved each step; GIF n4n5_navigator_check.gif): duplicate blocked within 24 hours ✅; navigator rejected 2 test reports with reason "test", banner shown ✅; Big Rig still 6 of 7 after rejecting ✅; seed Chair Ready pending reports left alone ✅.
+- Dec 3, Claude in Chrome, Lance watched live: on the preview after the fix, a second Big Rig report (Feb 2026, No) was blocked with the 24-hour message, and Month, Year and the answer stayed filled in. Big Rig still 6 of 7. GIF n4n5_duplicate_keeps_answers.gif.
+
+**Known limitations:**
+- Local and production use the same Neon database, so the migration was live in production before this PR merged (additive only; `main` kept working).
+- Clearing cookies, a private window, or a script without the cookie gets around the 24 h duplicate check. There is no other limit on public submissions. The queue shows the oldest 100, with no bulk reject. A per-program submission cap is a later task (Lance's call).
+- Two simultaneous submits from one browser can both pass the duplicate check (no lock).
+- Safari on plain-http localhost drops the Secure cookie, so the duplicate check can't be tested there (production is https).
+- Rejected reports are kept, never pruned.
+- Approve/reject as a real navigator was not browser-tested by automation (no navigator test account).
+
+**Commits:** see `git log main..n4-n5-reports`.

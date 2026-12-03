@@ -179,7 +179,10 @@ function reports(programId: string, slug: string, programIndex: number, groups: 
         status,
         verification: g.verification ?? "self_reported",
         reporterId: null,
+        submitterHash: null,
         reviewedAt: status === "pending" ? null : REVIEWED_AT,
+        reviewedBy: null,
+        rejectionReason: null,
         isSample: true,
       });
     }

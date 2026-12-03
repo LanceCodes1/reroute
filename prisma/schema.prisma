@@ -98,12 +98,16 @@ model OutcomeReport {
   status          ReportStatus @default(pending) // only approved reports count
   verification    Verification @default(self_reported)
   reporterId      String? // Clerk user id; null for sample data
+  submitterHash   String? // SHA-256 of an anonymous browser cookie id, for the 24h duplicate check; null for sample data
   reviewedAt      DateTime?
+  reviewedBy      String? // Clerk user id of the navigator who approved/rejected
+  rejectionReason String? // optional, max 500 chars
   isSample        Boolean      @default(true)
   createdAt       DateTime     @default(now())
 
   @@unique([programId, reporterId]) // one report per program per account
   @@index([programId, status])
+  @@index([programId, submitterHash, createdAt])
 }
 
 enum AriAskSource {

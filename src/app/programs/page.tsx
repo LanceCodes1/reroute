@@ -15,7 +15,7 @@ async function ProgramList() {
   const programs = await prisma.program.findMany({
     where: PUBLIC_PROGRAM_WHERE,
     orderBy: { name: "asc" },
-    include: { reports: true },
+    include: { reports: { where: { status: "approved" } } }, // pending/rejected never leave the DB for public pages
   });
 
   if (programs.length === 0) return <p className="text-muted-foreground">No programs to show yet.</p>;
