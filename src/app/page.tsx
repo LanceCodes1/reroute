@@ -4,6 +4,18 @@ import { buttonVariants } from "@/components/ui/button";
 import { EXAMPLE_COMPARE_HREF, ROUTES_HREF } from "@/lib/siteLinks";
 
 
+const IS = [
+  "A way to compare paid programs by where people actually ended up.",
+  "Pay shown first, in the unit the program uses.",
+  "All sample data. None of these are real opportunities.",
+];
+
+const ISNT = [
+  "Not a job board. You can't apply here.",
+  "Not a ranking. No scores, no \"best program.\"",
+  "Ari explains the numbers but doesn't pick for you.",
+];
+
 const POINTS = [
   "Pay first, outcomes right next to it.",
   "No scores. You decide.",
@@ -46,6 +58,27 @@ export default function LandingPage() {
         </section>
 
         <div aria-hidden className="night-road h-40 rounded-xl sm:h-56" />
+
+        <section aria-labelledby="what-reroute-is" className="flex flex-col gap-4">
+          <h2 id="what-reroute-is" className="text-2xl font-semibold tracking-tight">
+            What Reroute is, and isn&apos;t
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {[
+              { title: "Reroute is", items: IS },
+              { title: "Reroute isn't", items: ISNT },
+            ].map(({ title, items }) => (
+              <div key={title} className="rounded-lg border bg-card px-4 py-4 text-card-foreground">
+                <h3 className="mb-2 font-medium text-primary">{title}</h3>
+                <ul className="flex list-disc flex-col gap-1.5 pl-5 text-foreground/85">
+                  {items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
 
         <ul className="grid gap-3 sm:grid-cols-3">
           {POINTS.map((point) => (
