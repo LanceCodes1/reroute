@@ -180,7 +180,7 @@ describe("seed data: P2 additions", () => {
     expect(tooEarly.length).toBeGreaterThan(0);
   });
 
-  it("13. a pending P2 report exists and doesn't count (Coastline stays 4 of 7)", () => {
+  it("13. Coastline has a pending report (test 5 checks it doesn't count: still 4 of 7)", () => {
     expect(P2_REPORTS.some((r) => r.status === "pending" && r.programId === "prog-coastline-hospitality")).toBe(true);
   });
 });
