@@ -874,7 +874,7 @@ Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /rout
 - Reviewers: 2 fresh subagents (second one given the task text verbatim). High fixed (Desktop launch crash). Medium fixed (missing-URL message). Lows below.
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): passed 3/3; signed-in Ari's take (12.0 s)
 - After merging P1 + P2: vitest 443 passing (32 files) · tsc · lint · build OK · local smoke (3002) 8/8
-- Smoke on preview after merge (SMOKE_REQUIRE_ARI=1): pending
+- Smoke on preview after merge (SMOKE_REQUIRE_ARI=1): passed 8/8; signed-in Ari's take (11.1 s)
 
 **Verified (Lance):**
 
