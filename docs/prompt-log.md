@@ -814,6 +814,7 @@ Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /rout
   - Fixed: the test 12 reason is logged here (medium); test 13 renamed to match what it checks.
   - The rest are under Known limitations.
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 5/5. Navigator prompt (2.8 s); signed-out demo path (6.7 s); Share what happened opens (0.8 s); answers kept after an error (1.9 s); signed-in Ari's take (12.5 s)
+- After syncing seedData.ts to the navigator copy edits and pointing /ship-pr's production smoke at https://reroutenav.com: smoke on preview (SMOKE_REQUIRE_ARI=1) passed, 5/5, with Lane A's own smoke user (+smoke-a, Clerk Development). Navigator prompt (2.4 s); signed-out demo path (5.4 s); Share what happened opens (0.6 s); answers kept after an error (1.9 s); signed-in Ari's take (12.2 s). An earlier rerun failed only because the smoke user was over the shared daily limit, and the next one because +smoke-a didn't exist in Clerk yet.
 
 **Verified (Lance):**
 - Dec 3, Claude in Chrome, Lance watched live: fixed the two copy issues from review through /navigator Edit (no SQL). Sparks description → 'Wiring basics and safety certs. A new cohort finished this fall.' Coastline condition note → 'Stipend is reduced for months with more than two missed days.' Both showed 'Program saved.', and the live detail pages show the new text with unchanged outcomes. GIF p2_navigator_copy_edits.gif.
