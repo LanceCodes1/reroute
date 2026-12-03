@@ -24,13 +24,17 @@ const byId = (id: string) => ROWS.find((p) => p.id === id)!;
 const RETIRED: ProgramWithReports = { ...byId("prog-gold-coast-solar"), id: "prog-retired", name: "Retired Program", status: "retired" };
 
 describe("list_programs", () => {
-  it("matches the site's card data for every active program, A→Z", () => {
+  it("matches the site's card data for every active program", () => {
     const result = listProgramsResult(ROWS, NOW);
-    const expected = [...ROWS]
-      .sort((a, b) => a.name.localeCompare(b.name))
-      .map((p) => toProgramCard(p, p.reports, NOW));
-    expect(result.programs).toEqual(expected);
+    expect(result.programs).toEqual(ROWS.map((p) => toProgramCard(p, p.reports, NOW)));
     expect(result.label).toBe(SAMPLE_LABEL);
+  });
+
+  it("keeps the database's order (ORDER BY name), never re-sorting", () => {
+    // Byte order puts "Zeta" before "alpha"; JS localeCompare would flip them.
+    const zeta = { ...byId("prog-cashout-crew"), id: "z", name: "Zeta" };
+    const alpha = { ...byId("prog-gold-coast-solar"), id: "a", name: "alpha" };
+    expect(listProgramsResult([zeta, alpha], NOW).programs.map((p) => p.id)).toEqual(["z", "a"]);
   });
 
   it("excludes retired programs", () => {

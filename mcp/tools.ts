@@ -18,12 +18,9 @@ export interface ListProgramsResult {
   programs: ProgramCard[];
 }
 
-// Same card data as /programs: pay text from formatPay, outcome from programOutcomes.
+// Same card data as /programs. Order is the database's ORDER BY name, as on the site; never re-sorted here.
 export function listProgramsResult(programs: ProgramWithReports[], now: Date): ListProgramsResult {
-  const cards = programs
-    .filter(isPublic)
-    .sort((a, b) => a.name.localeCompare(b.name))
-    .map((p) => toProgramCard(p, p.reports, now));
+  const cards = programs.filter(isPublic).map((p) => toProgramCard(p, p.reports, now));
   return { label: SAMPLE_LABEL, programs: cards };
 }
 
