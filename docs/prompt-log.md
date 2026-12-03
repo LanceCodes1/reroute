@@ -763,7 +763,7 @@ Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /rout
 - After the fix: vitest 406 passing, 30 files · tsc · lint · build clean · local smoke 5/5. Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 5/5. Navigator prompt (3.2 s); signed-out Quick summary (6.2 s); Share what happened opens (1.0 s); answers kept after an error (2.3 s); signed-in Ari's take (12.2 s)
 
 **Verified (Lance):**
-- Verified (Claude in Chrome; Lance watched and confirmed): duplicate blocked within 24 hours ✅; navigator rejected 2 test reports with reason "test", banner shown ✅; Big Rig still 6 of 7 after rejecting ✅; seed Chair Ready pending reports left alone ✅.
+- Verified (Claude in Chrome, Lance approved each step; GIF n4n5_navigator_check.gif): duplicate blocked within 24 hours ✅; navigator rejected 2 test reports with reason "test", banner shown ✅; Big Rig still 6 of 7 after rejecting ✅; seed Chair Ready pending reports left alone ✅.
 
 **Known limitations:**
 - Local and production use the same Neon database, so the migration was live in production before this PR merged (additive only; `main` kept working).
