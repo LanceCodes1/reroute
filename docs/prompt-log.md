@@ -852,3 +852,4 @@ Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /rout
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 8/8 including Ari's take (11.4 s)
 
 **Verified (Lance):**
+- Dec 3, Claude in Chrome, Lance watched live: on the preview, hover shows the card shadow and title underline; ticking Compare on CashOut Crew kept the page on /programs with "1 picked"; clicking the Big Rig card body opened its page; the "What Reroute is, and isn't" section shows on the landing page. GIF p1_cards_about_check.gif.
