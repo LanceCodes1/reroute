@@ -826,3 +826,30 @@ Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /rout
 - `npx prisma db seed` would now upsert all 15 programs and reset their confirm dates. Still never run it against production.
 
 **Commits:** see `git log main..p2-more-programs`.
+
+## P1 — Clickable program cards + "What Reroute is" section
+
+**Prompt:** Make the whole ProgramCard a link (hover/focus lift, keyboard accessible, Compare checkbox still independent). Add a short "What Reroute is / isn't" section under the landing hero. Don't touch `src/app/programs/*`, actions, prisma, or Ari. Keep `/` static.
+
+**What was built:**
+- Stretched-link pattern: the title link's `::after` covers the card; the Compare label is `relative z-10`, so it sits above the link and there are no nested interactives.
+- Lift on hover, and on link focus-visible only (not checkbox focus). Movement is `motion-safe` only.
+- Disabled Compare label (3 picked) is `pointer-events-none`, so clicks fall through to the card link and open the page (reviewer medium, fixed per Lance).
+- New `e2e/program-card.spec.ts` (reviewer medium, fixed): card body opens the program page; the checkbox toggles without navigating; a disabled label opens the program.
+- Landing: two-column "Reroute is / isn't" section (stacked on mobile). POINTS unchanged per Lance.
+- Merged origin/main (PR #18); all prompt-log entries kept.
+
+**Review notes (fresh reviewer, no high flags):**
+- Low, not fixed: the link uses `outline-none` and relies on the card ring (`:has()`), so forced-colors mode may show no focus ring.
+- Low, not fixed: "Pay shown first…" in "Reroute is" overlaps the existing POINTS line.
+
+**Verified (automated):**
+- vitest: 425 tests across 30 files, all pass
+- `npx tsc --noEmit`: clean
+- `npm run lint`: clean
+- `npm run build`: passes, `/` still static (○)
+- Smoke local (`npm start`, localhost:3000): 8 passed
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 8/8 including Ari's take (11.4 s)
+
+**Verified (Lance):**
+- Dec 3, Claude in Chrome, Lance watched live: on the preview, hover shows the card shadow and title underline; ticking Compare on CashOut Crew kept the page on /programs with "1 picked"; clicking the Big Rig card body opened its page; the "What Reroute is, and isn't" section shows on the landing page. GIF p1_cards_about_check.gif.
