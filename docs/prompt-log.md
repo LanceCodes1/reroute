@@ -722,7 +722,7 @@ Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /rout
 **Verified (Lance):**
 - Confirm on "TEST – Sample" → "Program confirmed." and its page shows "Confirmed Dec 2, 2026".
 - Retire → "(retired)" with Un-retire on /navigator; gone from /programs; its detail page shows not found.
-- Un-retire → back on /programs. Retired it again at the end (it stays retired).
+- Un-retire → back on /programs. Correction (Dec 3): TEST – Sample was still active after the N3 check. It was retired on Dec 3 by Claude in Chrome (Lance approved) and is confirmed hidden from the live /programs page.
 
 **Known limitations:**
 - Previews use the same database as production, so retiring or confirming on the preview changes the live site.
