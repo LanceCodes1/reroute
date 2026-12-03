@@ -1,7 +1,7 @@
 Ship the current branch. Reports are FLAGS ONLY. Never merge until Lance says "ship it".
 
 Preview URL: `https://reroute-git-<branch>-lance-codes-1.vercel.app` (branch = `git branch --show-current`).
-Production URL: `https://reroute-puce.vercel.app`.
+Production URL: `https://reroutenav.com`.
 Previews are behind Vercel Authentication. Smoke runs against them need `VERCEL_AUTOMATION_BYPASS_SECRET` set in the shell (never print it). If it's unset, stop and say so.
 The signed-in smoke (`e2e/ari-signed-in.spec.ts`) also needs `E2E_CLERK_USER_EMAIL`, `CLERK_SECRET_KEY` and `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` (from `.env`; never print them). With `SMOKE_REQUIRE_ARI=1` it fails on purpose if they're missing. If any is unset, stop and say so; never drop `SMOKE_REQUIRE_ARI` to get past it.
 
@@ -40,6 +40,6 @@ If there are none, reply with one line: "Ready to ship".
 ## 6. When Lance says "ship it"
 - `gh pr merge <n> --merge --delete-branch`, then `git checkout main && git pull`.
 - Wait for the production deploy: poll `gh api repos/{owner}/{repo}/commits/main/status` and `gh api repos/{owner}/{repo}/commits/main/check-runs` until Vercel reports success for the merge commit (up to 5 min).
-- Run `SMOKE_URL=https://reroute-puce.vercel.app SMOKE_REQUIRE_ARI=1 npm run smoke`.
+- Run `SMOKE_URL=https://reroutenav.com SMOKE_REQUIRE_ARI=1 npm run smoke`.
 - Record the result in the entry as "Smoke on production (SMOKE_REQUIRE_ARI=1): <result>". Never push to main: make it the first commit, "Update log: production smoke result", on the next task's branch.
 - Report pass/fail in one line.
