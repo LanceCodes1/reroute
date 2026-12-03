@@ -22,15 +22,23 @@ export function ShareReport({ programId, currentYear }: { programId: string; cur
   const [open, setOpen] = useState(false);
   // Remount after each result so the selects re-render from the submitted values (React 19 form reset).
   const [attempt, setAttempt] = useState(0);
+  // Controlled answers: React 19's form reset can't clear them, so an error never loses what was picked.
+  const [month, setMonth] = useState("");
+  const [year, setYear] = useState("");
+  const [job, setJob] = useState("");
   const [state, formAction, pending] = useActionState<ShareReportState, FormData>(async (prev, formData) => {
     const next = await shareReportAction(prev, formData);
+    if (next && next.kind !== "saved") {
+      setMonth(next.values.month);
+      setYear(next.values.year);
+      setJob(next.values.job);
+    }
     setAttempt((n) => n + 1);
     return next;
   }, null);
 
   const years = Array.from({ length: currentYear - FIRST_YEAR + 1 }, (_, i) => String(currentYear - i));
   const errors = state?.kind === "errors" ? state.errors : {};
-  const values = state && state.kind !== "saved" ? state.values : { month: "", year: "", job: "" };
   const exitError = errors.exitMonth;
 
   return (
@@ -85,7 +93,8 @@ export function ShareReport({ programId, currentYear }: { programId: string; cur
                 <select
                   id="report-month"
                   name="month"
-                  defaultValue={values.month}
+                  value={month}
+                  onChange={(e) => setMonth(e.target.value)}
                   className={selectClass}
                   aria-invalid={exitError ? true : undefined}
                   aria-describedby={exitError ? "report-exit-error" : undefined}
@@ -103,7 +112,8 @@ export function ShareReport({ programId, currentYear }: { programId: string; cur
                 <select
                   id="report-year"
                   name="year"
-                  defaultValue={values.year}
+                  value={year}
+                  onChange={(e) => setYear(e.target.value)}
                   className={selectClass}
                   aria-invalid={exitError ? true : undefined}
                   aria-describedby={exitError ? "report-exit-error" : undefined}
@@ -137,7 +147,8 @@ export function ShareReport({ programId, currentYear }: { programId: string; cur
                     type="radio"
                     name="jobWithin90Days"
                     value={a.value}
-                    defaultChecked={values.job === a.value}
+                    checked={job === a.value}
+                    onChange={() => setJob(a.value)}
                     className="size-5 accent-primary"
                   />
                   {a.label}
