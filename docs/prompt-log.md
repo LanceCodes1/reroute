@@ -849,6 +849,6 @@ Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /rout
 - `npm run lint`: clean
 - `npm run build`: passes, `/` still static (○)
 - Smoke local (`npm start`, localhost:3000): 8 passed
-- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 8/8 including Ari's take (11.4 s)
 
 **Verified (Lance):**
