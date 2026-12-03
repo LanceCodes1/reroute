@@ -11,7 +11,7 @@ export function CompareToggle({ id, name }: { id: string; name: string }) {
 
   return (
     <label
-      className={`flex w-fit items-center gap-2 py-1 text-sm text-foreground ${disabled ? "opacity-50" : "cursor-pointer"}`}
+      className={`relative z-10 flex w-fit items-center gap-2 py-1 text-sm text-foreground ${disabled ? "opacity-50" : "cursor-pointer"}`}
     >
       <input
         type="checkbox"

@@ -20,11 +20,12 @@ function OutcomeLine({ outcome }: { outcome: ProgramCardOutcome }) {
 
 export function ProgramCard({ card }: { card: ProgramCardData }) {
   return (
-    <article className="flex h-full flex-col gap-2 rounded-xl border bg-card p-5 text-card-foreground">
+    // Stretched link: the title link's ::after covers the card; the Compare checkbox sits above it (z-10).
+    <article className="relative flex h-full flex-col gap-2 rounded-xl border bg-card p-5 text-card-foreground transition-[transform,box-shadow] motion-safe:hover:-translate-y-0.5 hover:shadow-md motion-safe:has-[a:focus-visible]:-translate-y-0.5 has-[a:focus-visible]:shadow-md has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring">
       <h2 className="font-heading text-lg font-semibold text-primary">
         <Link
           href={`/programs/${card.id}`}
-          className="underline-offset-4 hover:underline focus-visible:underline"
+          className="underline-offset-4 outline-none after:absolute after:inset-0 after:rounded-xl hover:underline focus-visible:underline"
         >
           {card.name}
         </Link>
