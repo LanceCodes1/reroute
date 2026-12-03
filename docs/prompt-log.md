@@ -832,9 +832,23 @@ Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /rout
 **Prompt:** Make the whole ProgramCard a link (hover/focus lift, keyboard accessible, Compare checkbox still independent). Add a short "What Reroute is / isn't" section under the landing hero. Don't touch `src/app/programs/*`, actions, prisma, or Ari. Keep `/` static.
 
 **What was built:**
-- Stretched-link pattern: the title link's `::after` covers the card; the Compare label is `relative z-10` so it sits above it. No nested interactive elements.
+- Stretched-link pattern: the title link's `::after` covers the card; the Compare label is `relative z-10`, so it sits above the link and there are no nested interactives.
 - Lift on hover, and on link focus-visible only (not checkbox focus). Movement is `motion-safe` only.
-- Landing: two-column "Reroute is / isn't" section (stacked on mobile). POINTS left unchanged per Lance.
+- Disabled Compare label (3 picked) is `pointer-events-none`, so clicks fall through to the card link and open the page (reviewer medium, fixed per Lance).
+- New `e2e/program-card.spec.ts` (reviewer medium, fixed): card body opens the program page; the checkbox toggles without navigating; a disabled label opens the program.
+- Landing: two-column "Reroute is / isn't" section (stacked on mobile). POINTS unchanged per Lance.
+- Merged origin/main (PR #18); all prompt-log entries kept.
 
-**Verified (automated):** tsc clean, lint clean, vitest 314/314, build passes with `/` still static (○).
-**Not verified:** no browser or curl check of the card click and checkbox behavior (the dev-server command was denied). Lance should click-test on the preview.
+**Review notes (fresh reviewer, no high flags):**
+- Low, not fixed: the link uses `outline-none` and relies on the card ring (`:has()`), so forced-colors mode may show no focus ring.
+- Low, not fixed: "Pay shown first…" in "Reroute is" overlaps the existing POINTS line.
+
+**Verified (automated):**
+- vitest: 425 tests across 30 files, all pass
+- `npx tsc --noEmit`: clean
+- `npm run lint`: clean
+- `npm run build`: passes, `/` still static (○)
+- Smoke local (`npm start`, localhost:3000): 8 passed
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+
+**Verified (Lance):**
