@@ -761,6 +761,7 @@ Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /rout
 - Smoke on preview after the merge (SMOKE_REQUIRE_ARI=1): passed, 4/4. Navigator prompt (3.2 s); signed-out Quick summary (5.4 s); Share what happened opens (0.8 s); signed-in Ari's take (13.1 s)
 - Bug found by Lance before ship: after the "already shared in the last 24 hours" error, the form cleared Month/Year and the answer (React 19 form reset, same as N2: the remount was there but the fields were uncontrolled). New smoke test "share form keeps answers after an error" uses validation errors (no DB write, the same result → remount path): red (Month "" instead of "03"), then green after making Month/Year/answer controlled.
 - After the fix: vitest 406 passing, 30 files · tsc · lint · build clean · local smoke 5/5. Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 5/5. Navigator prompt (3.2 s); signed-out Quick summary (6.2 s); Share what happened opens (1.0 s); answers kept after an error (2.3 s); signed-in Ari's take (12.2 s)
+- Smoke on production (SMOKE_REQUIRE_ARI=1): passed 5/5 (navigator 1.6 s, demo path 5.1 s, Share what happened 0.8 s, answers kept after an error 1.9 s, Ari's take 10.3 s), merge a3456c2.
 
 **Verified (Lance):**
 - Verified (Claude in Chrome, Lance approved each step; GIF n4n5_navigator_check.gif): duplicate blocked within 24 hours ✅; navigator rejected 2 test reports with reason "test", banner shown ✅; Big Rig still 6 of 7 after rejecting ✅; seed Chair Ready pending reports left alone ✅.
@@ -775,3 +776,53 @@ Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /rout
 - Approve/reject as a real navigator was not browser-tested by automation (no navigator test account).
 
 **Commits:** see `git log main..n4-n5-reports`.
+
+## P2: More sample programs (Thu Dec 3, 2026, W12)
+
+**Goal:** Add 5 fictional LA-area programs (10 → 15), mixing pay types, conditions and outcome stories, without touching existing rows. Production shares the database.
+
+**Decisions:**
+- 5 new programs (all `isSample: true`, labeled Sample data):
+  - Greenway Landscape Crew: hourly $19.50–$21.50, confirmed conditions, weak 2 of 9.
+  - Transit Ready Pathway: $600/week + transit pass, reported conditions, strong 7 of 8.
+  - Sparks Electrical Pre-Apprenticeship: $2,400 in 4 milestones, hidden (1 matured answer, 4 too early).
+  - Print & Sign Shop Training: non-cash, hidden (2 known + 1 unknown).
+  - Coastline Hospitality Bridge: $1,800/month, confirmed conditions, 4 of 7 with 2 too early and 1 pending.
+- `P2_PROGRAMS` / `P2_REPORTS` in `seedData.ts`, appended to `SEED_PROGRAMS` / `SEED_REPORTS`. Every P2 report points at a P2 program, so the insert can't change an original program's numbers.
+- The new programs get Confirmed Dec 3, 2026 (the day they were added), not the original Nov 1.
+- Coastline's condition note was reworded from "90% attendance" because the detail-page test bans "%" anywhere in the page data. The test was right; the data changed.
+- **Test change (Lance's OK):** `toProgramDetail` test 12 ("every seed program shows last confirmed Nov 1, 2026") was narrowed: the original 10 must show Nov 1, 2026 and the 5 P2 programs Dec 3, 2026. All 15 dates are still pinned. Reason: the P2 programs were added Dec 3, and showing Nov 1 would be false.
+- Seed tests 1 and 3 updated from 10 to 15 programs (a spec change, not a weaker test).
+- `prisma/seed-p2.ts`: dry run by default; `--apply` inserts only missing P2 rows with `createMany({ skipDuplicates: true })` (INSERT … ON CONFLICT DO NOTHING) in one transaction. No update or delete path. The full seed (`npx prisma db seed`) was not run.
+- Commit 2 added `docs/session-log.md` (Lane A only) with Lance's Dec 3 morning entry.
+
+**Verified (automated):**
+- Tests first: P2 stubs + tests ran red (20 failing; tests 7 and 8 passed only because the P2 list was empty), then green after the data.
+- vitest: 425 passing, 30 files · tsc: clean · lint: clean · build: OK
+- DB (Lance OK'd each step):
+  - Dry run: 5 programs / 36 reports to insert, 0 present.
+  - `--apply`: "Inserted 5 programs and 36 reports."
+  - Dry run again: "0 to insert, 5 already present" and "0 to insert, 36 already present".
+  - Correction: the pre-run summary said 37 reports; the real count is 36 (Greenway 9, Transit 9, Sparks 5, Print 3, Coastline 10). The data never changed.
+- Production, read-only:
+  - `/programs`: 15 cards, the original 10 unchanged (Big Rig 6 of 7, Confirmed Nov 1).
+  - New outcomes: Greenway 2 of 9, Transit 7 of 8, Coastline 4 of 7 with "2 still in their 90-day window"; Sparks and Print "Not enough reports yet".
+  - New programs show Confirmed Dec 3, 2026.
+  - `/compare` with Transit, Greenway and Sparks: pay row first, then 7 of 8 / 2 of 9 / Not enough reports yet; no score.
+- Smoke, local production build: 5/5.
+- Reviewer subagent: 0 high, 1 medium, 7 low.
+  - Fixed: the test 12 reason is logged here (medium); test 13 renamed to match what it checks.
+  - The rest are under Known limitations.
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 5/5. Navigator prompt (2.8 s); signed-out demo path (6.7 s); Share what happened opens (0.8 s); answers kept after an error (1.9 s); signed-in Ari's take (12.5 s)
+- After syncing seedData.ts to the navigator copy edits and pointing /ship-pr's production smoke at https://reroutenav.com: smoke on preview (SMOKE_REQUIRE_ARI=1) passed, 5/5, with Lane A's own smoke user (+smoke-a, Clerk Development). Navigator prompt (2.4 s); signed-out demo path (5.4 s); Share what happened opens (0.6 s); answers kept after an error (1.9 s); signed-in Ari's take (12.2 s). An earlier rerun failed only because the smoke user was over the shared daily limit, and the next one because +smoke-a didn't exist in Clerk yet.
+
+**Verified (Lance):**
+- Dec 3, Claude in Chrome, Lance watched live: fixed the two copy issues from review through /navigator Edit (no SQL). Sparks description → 'Wiring basics and safety certs. A new cohort finished this fall.' Coastline condition note → 'Stipend is reduced for months with more than two missed days.' Both showed 'Program saved.', and the live detail pages show the new text with unchanged outcomes. GIF p2_navigator_copy_edits.gif.
+
+**Known limitations:**
+- Too-early reports mature between about Jan 13 and Feb 13, 2027. Sparks will then show 3 of 4 and Coastline 6 of 9. The original 10 drift the same way.
+- Coastline's pending report is in the live navigator queue on purpose. Approving it makes Coastline 5 of 7.
+- P2 reports carry `reviewedAt` Nov 20, before their programs' Dec 3 confirm date. Not shown anywhere today.
+- `npx prisma db seed` would now upsert all 15 programs and reset their confirm dates. Still never run it against production.
+
+**Commits:** see `git log main..p2-more-programs`.
