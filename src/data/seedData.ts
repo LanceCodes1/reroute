@@ -180,7 +180,7 @@ export const P2_PROGRAMS: SeedProgram[] = [
     name: "Sparks Electrical Pre-Apprenticeship",
     orgName: "Gateway Electrical Training Trust",
     area: "El Monte",
-    shortDescription: "Wiring basics and safety certs. First cohort just finished.",
+    shortDescription: "Wiring basics and safety certs. A new cohort finished this fall.",
     duration: "16 weeks",
     payType: "milestone",
     payAmountCents: 240000,
@@ -209,7 +209,7 @@ export const P2_PROGRAMS: SeedProgram[] = [
     payAmountCents: 180000,
     payPeriod: "month",
     conditionsStatus: "confirmed",
-    conditionsNote: "Stipend paid only for weeks with no more than one missed day",
+    conditionsNote: "Stipend is reduced for months with more than two missed days.",
     lastConfirmedAt: P2_CONFIRMED,
   }),
 ];
