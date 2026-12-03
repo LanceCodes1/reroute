@@ -873,6 +873,8 @@ Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /rout
 - Read-only live DB check, started from `/` like Claude Desktop: 11 programs, X of Y matches the seed tests, compare pay row first; without `DATABASE_URL` it prints the Desktop-config hint
 - Reviewers: 2 fresh subagents (second one given the task text verbatim). High fixed (Desktop launch crash). Medium fixed (missing-URL message). Lows below.
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): passed 3/3; signed-in Ari's take (12.0 s)
+- After merging P1 + P2: vitest 443 passing (32 files) · tsc · lint · build OK · local smoke (3002) 8/8
+- Smoke on preview after merge (SMOKE_REQUIRE_ARI=1): pending
 
 **Verified (Lance):**
 
