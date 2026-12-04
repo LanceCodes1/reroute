@@ -32,6 +32,27 @@ function ends(a: number | null, b: number | null): Ends | null {
 }
 
 const midOf = (e: Ends) => (e.low + e.high) / 2;
+
+// Impossible inputs (negative pay, hours or days; a zero-day program; growth that would make pay negative)
+// are treated as missing, so they show as unknown instead of producing a wrong or negative number.
+function cleanInputs(p: ProjectionProgram): ProjectionProgram {
+  const atLeast = (v: number | null, min: number) => (v === null || v < min ? null : v);
+  return {
+    ...p,
+    payAmountCents: atLeast(p.payAmountCents, 0),
+    payMaxAmountCents: atLeast(p.payMaxAmountCents, 0),
+    durationDays: atLeast(p.durationDays, 1),
+    totalHours: atLeast(p.totalHours, 0),
+    hoursPerWeek: atLeast(p.hoursPerWeek, 0),
+    firstPayAfterDays: atLeast(p.firstPayAfterDays, 0),
+    wageAfterLowCents: atLeast(p.wageAfterLowCents, 0),
+    wageAfterHighCents: atLeast(p.wageAfterHighCents, 0),
+    hoursAfterPerWeek: atLeast(p.hoursAfterPerWeek, 0),
+    yearlyGrowthBps: atLeast(p.yearlyGrowthBps, -10000),
+  };
+}
+
+const isMonth = (v: number | null): v is number => v !== null && Number.isInteger(v) && v >= 1;
 const roundOne = (n: number) => Math.round(n * 10) / 10;
 
 // hours/week: given, or derived from total hours over the program's length.
@@ -126,10 +147,14 @@ function stopsOf(reports: ProjectionReport[], programMonths: number | null, now:
     groups.set(key, g);
   };
   for (const r of counted) {
-    if (r.leftEarlyMonth !== null) add("LEFT_EARLY", r.leftEarlyMonth);
+    // A stop month below 1 is impossible and ignored. One report, one stop.
+    if (isMonth(r.leftEarlyMonth)) add("LEFT_EARLY", r.leftEarlyMonth);
     // Program end is unknown without a length; only left-early stops can be placed then.
     else if (r.jobWithin90Days === "no" && programMonths !== null) add("NO_JOB_YET", programMonths + 3);
-    if (r.jobEndedMonth !== null && programMonths !== null) add("JOB_ENDED", programMonths + r.jobEndedMonth);
+    // "Job ended" needs a job.
+    else if (r.jobWithin90Days === "yes" && isMonth(r.jobEndedMonth) && programMonths !== null) {
+      add("JOB_ENDED", programMonths + r.jobEndedMonth);
+    }
   }
   const outOf = counted.length;
   return [...groups.values()]
@@ -147,8 +172,9 @@ function toMonth(month: number, v: MonthValue): MonthProjection {
   return { month, low, mid, high };
 }
 
-export function projectPath(program: ProjectionProgram, reports: ProjectionReport[], now: Date): PathProjection {
+export function projectPath(input: ProjectionProgram, reports: ProjectionReport[], now: Date): PathProjection {
   if (!(now instanceof Date) || Number.isNaN(now.getTime())) throw new Error("projectPath: now is not a valid Date");
+  const program = cleanInputs(input);
 
   const base = {
     programId: program.id,
@@ -222,7 +248,8 @@ export function projectPath(program: ProjectionProgram, reports: ProjectionRepor
       const factor = (1 + program.yearlyGrowthBps / 10000) ** (m / 12 - 1);
       after = { low: after.low * factor, high: after.high * factor };
     }
-    if (!after) return unknownMonth(m);
+    // Late, not lost: owed program pay landing after the program still shows when the wage part is unknown.
+    if (!after) return owed && owed.high > 0 ? toMonth(m, owed) : unknownMonth(m);
     const extra = owed ?? { low: 0, mid: 0, high: 0 };
     return toMonth(m, { low: after.low + extra.low, mid: midOf(after) + extra.mid, high: after.high + extra.high });
   });

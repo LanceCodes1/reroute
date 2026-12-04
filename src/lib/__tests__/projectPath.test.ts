@@ -224,6 +224,26 @@ describe("projectPath: first payment is late, not lost", () => {
     }
   });
 
+  it("15b. late pay landing after the program still shows when the after-wage is hidden (no reports)", () => {
+    // $600/week for 14 days = $1,200 owed; first pay at day 45 lands in month 2, after the program ends.
+    const p = projectPath(program({ durationDays: 14, firstPayAfterDays: 45 }), [], NOW);
+    expect(p.hidden).toBe(true);
+    expect(month(p, 1)).toEqual({ month: 1, low: 0, mid: 0, high: 0 });
+    expect(month(p, 2)).toEqual({ month: 2, low: 120000, mid: 120000, high: 120000 });
+    expect(month(p, 3).mid).toBeNull();
+  });
+
+  it("15c. ...and when the after-wage is unknown on a path that isn't hidden", () => {
+    const p = projectPath(program({ durationDays: 14, firstPayAfterDays: 45, hoursAfterPerWeek: null }), FOUR_KNOWN, NOW);
+    expect(month(p, 2)).toEqual({ month: 2, low: 120000, mid: 120000, high: 120000 });
+  });
+
+  it("15d. ...and is added to a known after-wage in that month", () => {
+    const p = projectPath(program({ durationDays: 14, firstPayAfterDays: 45 }), FOUR_KNOWN, NOW);
+    expect(month(p, 2).mid).toBe(120000 + Math.round(wageMonth(2200, 40, 0.75)));
+    expect(month(p, 3).mid).toBe(Math.round(wageMonth(2200, 40, 0.75)));
+  });
+
   it("15. a missing firstPayAfterDays means no delay", () => {
     const p = projectPath(program({ firstPayAfterDays: null }), FOUR_KNOWN, NOW);
     expect(month(p, 1).mid).toBe(260714);
@@ -413,6 +433,29 @@ describe("projectPath: stops (approved reports only)", () => {
     }
   });
 
+  it("33c. stop months below 1 are ignored (no stop at month 0 or earlier); the report still counts in outOf", () => {
+    const base = projectPath(program(), STOP_REPORTS, NOW);
+    const bad = projectPath(
+      program(),
+      [...STOP_REPORTS, report("no", { leftEarlyMonth: 0 }), report("yes", { jobEndedMonth: -1 })],
+      NOW,
+    );
+    expect(bad.stops.every((st) => st.month >= 1)).toBe(true);
+    // The bad left-early report falls back to "finished, no job yet"; the bad job-ended one adds nothing.
+    expect(bad.stops.map((st) => [st.type, st.month, st.count])).toEqual([
+      ["LEFT_EARLY", 1, 2],
+      ["NO_JOB_YET", 6, 2],
+      ["JOB_ENDED", 7, 1],
+    ]);
+    expect(bad.stops.every((st) => st.outOf === 8)).toBe(true);
+    expect(base.stops.every((st) => st.outOf === 6)).toBe(true);
+  });
+
+  it("33d. one report, one stop: 'job ended' needs a job (jobWithin90Days yes)", () => {
+    const p = projectPath(program(), [report("no", { jobEndedMonth: 2 }), report("yes"), report("yes")], NOW);
+    expect(p.stops).toEqual([{ type: "NO_JOB_YET", month: 6, count: 1, outOf: 3, share: 1 / 3 }]);
+  });
+
   it("34. a JOB path places job-ended stops from month 0 (no program phase)", () => {
     const p = projectPath(
       program({ pathType: "JOB", payType: "hourly", payAmountCents: 2000, payPeriod: null, durationDays: null, hoursPerWeek: 40 }),
@@ -472,6 +515,8 @@ describe("projectPath: always safe numbers", () => {
     ["job", { pathType: "JOB", payType: "hourly", payAmountCents: 2000, payPeriod: null, durationDays: null, hoursPerWeek: 40 }, []],
     ["all missing", { payType: "not_specified", payAmountCents: null, payPeriod: null, durationDays: null, hoursPerWeek: null, wageAfterLowCents: null, wageAfterHighCents: null, hoursAfterPerWeek: null, yearlyGrowthBps: null, firstPayAfterDays: null }, []],
     ["year-long program", { payPeriod: "month", payAmountCents: 180000, durationDays: 365 }, FOUR_KNOWN],
+    ["late pay after a short program", { durationDays: 14, firstPayAfterDays: 45 }, []],
+    ["impossible inputs", { yearlyGrowthBps: -15000, payAmountCents: -1, wageAfterLowCents: -5, hoursAfterPerWeek: -40 }, FOUR_KNOWN],
   ];
 
   it.each(FIXTURES)("37. %s: low ≤ mid ≤ high, integers, no NaN or Infinity", (_label, overrides, reports) => {
@@ -491,6 +536,26 @@ describe("projectPath: always safe numbers", () => {
         expect(m.mid!).toBeLessThanOrEqual(m.high!);
       }
     }
+  });
+
+  it("37b. impossible inputs are treated as unknown, never negative pay", () => {
+    const growth = projectPath(program({ yearlyGrowthBps: -15000 }), FOUR_KNOWN, NOW);
+    for (const m of [24, 36, 60]) expect(month(growth, m).mid).toBeNull();
+    const negPay = projectPath(program({ payAmountCents: -60000 }), FOUR_KNOWN, NOW);
+    expect(mids(negPay, [1, 2, 3])).toEqual([null, null, null]);
+    const negHours = projectPath(
+      program({ payType: "hourly", payAmountCents: 2000, payPeriod: null, hoursPerWeek: -30 }),
+      FOUR_KNOWN,
+      NOW,
+    );
+    expect(negHours.effort.level).toBeNull();
+    expect(month(negHours, 1).mid).toBeNull();
+    const zeroDays = projectPath(program({ durationDays: 0 }), FOUR_KNOWN, NOW);
+    for (const m of PROJECTION_MONTHS) expect(month(zeroDays, m).mid).toBeNull();
+    const negWage = projectPath(program({ wageAfterLowCents: -2000, wageAfterHighCents: -2400 }), FOUR_KNOWN, NOW);
+    expect(month(negWage, 4).mid).toBeNull();
+    const negFirstPay = projectPath(program({ firstPayAfterDays: -10 }), FOUR_KNOWN, NOW);
+    expect(month(negFirstPay, 1).mid).toBe(260714);
   });
 
   it("38. throws for an invalid now (loud, never a silently wrong number)", () => {
