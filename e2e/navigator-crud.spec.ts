@@ -1,5 +1,5 @@
 import path from "node:path";
-import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import { expect as baseExpect, test, type BrowserContext, type Page } from "@playwright/test";
 import { clerk } from "@clerk/testing/playwright";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
@@ -7,7 +7,13 @@ import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 // N6: one program's whole life as a navigator would run it. Opt-in only (E2E_NAVIGATOR=1), never in the
 // default smoke. Production and previews share ONE database: nothing is deleted, every test row is named
 // "E2E – <timestamp>" and ends retired (program) / rejected (report), even when a step fails.
+// Keep E2E_NAVIGATOR out of .env: playwright.config.ts loads .env, so it would turn this on for every smoke run.
 const enabled = process.env.E2E_NAVIGATOR === "1";
+
+// Server actions on a cold database or Clerk can take a few seconds; 20 s for every check, not the 5 s default.
+const expect = baseExpect.configure({ timeout: 20_000 });
+
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const navigatorEmail = process.env.E2E_CLERK_NAVIGATOR_EMAIL;
 
 const PACIFIC_DAY = new Intl.DateTimeFormat("en-US", {
@@ -63,8 +69,9 @@ test("navigator CRUD end to end: create → edit → confirm → report → reje
   const edited = `${name} (edited)`;
   const today = PACIFIC_DAY.format(new Date());
 
-  // What exists so far, so cleanup knows what to retire/reject if a step fails.
-  const state = { id: null as string | null, currentName: name, retired: false, reported: false, rejected: false };
+  // Cleanup doesn't trust this bookkeeping alone: it re-finds rows by the unique stamp. These flags are set
+  // BEFORE each write, so a write that succeeds but whose check fails is still cleaned up.
+  const state = { id: null as string | null, createClicked: false, reported: false, rejected: false };
 
   const navContext: BrowserContext = await newContext();
   const nav = await navContext.newPage();
@@ -88,6 +95,7 @@ test("navigator CRUD end to end: create → edit → confirm → report → reje
       await field(nav, "Area").fill("E2E");
       await field(nav, "How does it pay?").selectOption("hourly");
       await field(nav, "Pay amount (dollars)").fill("20");
+      state.createClicked = true;
       await nav.getByRole("button", { name: "Add program" }).click();
       await expect(banner(nav, "Program added.")).toBeVisible();
       const row = programRow(nav, name);
@@ -105,7 +113,6 @@ test("navigator CRUD end to end: create → edit → confirm → report → reje
       await field(nav, "Pay amount (dollars)").fill("22");
       await nav.getByRole("button", { name: "Save changes" }).click();
       await expect(banner(nav, "Program saved.")).toBeVisible();
-      state.currentName = edited;
       await nav.goto("/navigator");
       await expect(programRow(nav, edited)).toContainText("$22/hr");
     });
@@ -132,9 +139,9 @@ test("navigator CRUD end to end: create → edit → confirm → report → reje
       await field(pub, "Month").selectOption("01");
       await field(pub, "Year").selectOption(PACIFIC_YEAR.format(new Date()));
       await field(pub, "Yes").check();
+      state.reported = true;
       await pub.getByRole("button", { name: "Send report" }).click();
       await expect(pub.getByRole("status").filter({ hasText: "waiting for review" })).toBeVisible();
-      state.reported = true;
       await pub.reload();
       await expect(pub.getByText(/Not enough reports yet/)).toBeVisible({ timeout: 30_000 });
     });
@@ -167,7 +174,6 @@ test("navigator CRUD end to end: create → edit → confirm → report → reje
       await nav.goto("/navigator");
       await programRow(nav, edited).getByRole("button", { name: `Retire ${edited}`, exact: true }).click();
       await expect(banner(nav, "Program retired.")).toBeVisible();
-      state.retired = true;
       await expect(programRow(nav, edited)).toContainText("(retired)");
     });
 
@@ -189,28 +195,52 @@ test("navigator CRUD end to end: create → edit → confirm → report → reje
       expect(one.found, "MCP get_program hides it").toBe(false);
     });
   } finally {
-    // Cleanup through the navigator UI only (never delete): retire the program and reject the report if a step failed.
-    if (state.id && (!state.retired || (state.reported && !state.rejected))) {
+    // Cleanup through the navigator UI only (never delete). Always runs once a create was clicked, and re-finds
+    // rows by the unique stamp (both names start with it), so it also catches writes whose checks failed.
+    if (state.createClicked) {
+      const problems: string[] = [];
+      const ownLink = nav.getByRole("link", { name: new RegExp(`^Edit ${escapeRe(name)}`) });
+      const programLi = nav.locator("li").filter({ has: ownLink });
+      const reportLis = nav.locator("li").filter({ hasText: name }).filter({ hasText: /Sent / });
+
       try {
         await nav.goto("/navigator");
-        if (state.reported && !state.rejected) {
-          const reject = nav.getByRole("button", { name: `Reject… report for ${state.currentName}`, exact: true });
-          if ((await reject.count()) > 0) {
-            await reject.first().click();
-            await field(nav, "Reason (optional)").first().fill("E2E test (cleanup)");
-            await nav.getByRole("button", { name: "Reject report" }).first().click();
-            await expect(banner(nav, "Report rejected.")).toBeVisible();
-          }
+        await expect(nav.getByRole("heading", { name: "Pending reports" })).toBeVisible();
+        if (!state.id && (await ownLink.count()) > 0) {
+          state.id = (await ownLink.first().getAttribute("href"))?.match(/programs\/([^/]+)\/edit/)?.[1] ?? null;
         }
-        if (!state.retired) {
+
+        // Reject every pending report on this program (normally none: step 6 already did).
+        for (let i = 0; i < 3 && (await reportLis.count()) > 0; i++) {
+          const li = reportLis.first();
+          await li.getByRole("button", { name: /^Reject… report for / }).click();
+          await field(nav, "Reason (optional)").first().fill("E2E test (cleanup)");
+          await li.getByRole("button", { name: "Reject report" }).click();
+          await expect(banner(nav, "Report rejected.")).toBeVisible();
           await nav.goto("/navigator");
-          await programRow(nav, state.currentName)
-            .getByRole("button", { name: `Retire ${state.currentName}`, exact: true })
-            .click();
-          await expect(banner(nav, "Program retired.")).toBeVisible();
         }
-      } catch {
-        console.error(`[e2e] CLEANUP FAILED: retire program ${state.id} ("${state.currentName}") by hand on /navigator.`);
+        if ((await reportLis.count()) > 0) problems.push("a report is still pending");
+        // The queue lists only the oldest 100: a report we sent but can't see may still be pending.
+        if (state.reported && !state.rejected) problems.push("report sent but its rejection wasn't confirmed");
+
+        // Retire the program if it exists and isn't retired yet.
+        if ((await programLi.count()) > 0 && !(await programLi.first().innerText()).includes("(retired)")) {
+          await programLi.first().getByRole("button", { name: /^Retire / }).click();
+          await expect(banner(nav, "Program retired.")).toBeVisible();
+          await nav.goto("/navigator");
+        }
+        if ((await programLi.count()) > 0 && !(await programLi.first().innerText()).includes("(retired)")) {
+          problems.push("program is still active");
+        }
+      } catch (error) {
+        problems.push(`cleanup error: ${error instanceof Error ? error.message.split("\n")[0] : String(error)}`);
+      }
+
+      if (problems.length > 0) {
+        console.error(
+          `[e2e] CLEANUP FAILED for ${state.id ?? "unknown id"} ("${name}…"): ${problems.join("; ")}. ` +
+            "Retire the program and reject its report by hand on /navigator.",
+        );
       }
     }
     await navContext.close();
