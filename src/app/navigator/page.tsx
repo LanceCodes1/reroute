@@ -10,10 +10,12 @@ import { formatPay } from "@/lib/formatPay";
 import { toPayInfo } from "@/lib/toProgramCard";
 import { formatPacificDate } from "@/lib/formatPacificDate";
 import { confirmProgramAction, retireProgramAction, unretireProgramAction } from "./actions";
+import { ConfirmButton, LifecycleButton } from "@/components/LifecycleButtons";
+import { splitByStatus } from "@/lib/lifecycleConfirm";
 import { JOB_ANSWER_LABEL } from "@/lib/reports/reportLabels";
 import { PendingReportRow } from "@/components/PendingReportRow";
 
-export const metadata: Metadata = { title: "Navigator | Reroute" };
+export const metadata: Metadata = { title: "Admin · Navigator | Reroute" };
 
 function SignOut() {
   return (
@@ -22,6 +24,31 @@ function SignOut() {
         Sign out
       </button>
     </SignOutButton>
+  );
+}
+
+type ProgramRow = Awaited<ReturnType<typeof prisma.program.findMany>>[number];
+
+function ProgramSummary({ program: p }: { program: ProgramRow }) {
+  return (
+    <div className="min-w-0">
+      <p className="font-medium">
+        {p.name}
+        {p.status === "retired" && <span className="ml-2 text-sm text-muted-foreground">(retired)</span>}
+      </p>
+      <p className="text-sm text-muted-foreground">{p.orgName} · {formatPay(toPayInfo(p))}</p>
+      <p className="text-sm text-muted-foreground">
+        {p.lastConfirmedAt ? `Confirmed ${formatPacificDate(p.lastConfirmedAt, "day")}` : "Not confirmed yet"}
+      </p>
+    </div>
+  );
+}
+
+function EditLink({ id, name }: { id: string; name: string }) {
+  return (
+    <Link href={`/navigator/programs/${id}/edit`} className={buttonVariants({ variant: "outline" })}>
+      Edit<span className="sr-only"> {name}</span>
+    </Link>
   );
 }
 
@@ -35,9 +62,8 @@ const SAVED_MESSAGES: Record<string, string> = {
   approved: "Report approved. It now counts in that program's numbers.",
   rejected: "Report rejected. It won't count.",
   failed: "Couldn't update that program. Please try again.",
+  unconfirmed: "Nothing changed: that action needs the \"Yes\" step to confirm.",
 };
-
-const actionButton = buttonVariants({ variant: "outline" }) + " cursor-pointer";
 
 async function NavigatorGate({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
   const { userId } = await auth();
@@ -45,7 +71,7 @@ async function NavigatorGate({ searchParams }: { searchParams: Promise<{ saved?:
   if (!userId) {
     return (
       <section className="flex flex-col items-start gap-4">
-        <p>Sign in to use navigator tools.</p>
+        <p>Sign in to use Admin · Navigator tools.</p>
         <Link href="/sign-in" className={buttonVariants()}>
           Sign in
         </Link>
@@ -59,7 +85,7 @@ async function NavigatorGate({ searchParams }: { searchParams: Promise<{ saved?:
   if (!isNavigator(user?.publicMetadata)) {
     return (
       <section className="flex flex-col items-start gap-4">
-        <p>You don&apos;t have navigator access.</p>
+        <p>You don&apos;t have Admin · Navigator access.</p>
         <p className="text-sm text-muted-foreground">
           If you think this is wrong, ask the Reroute team to add the navigator role to your account.
         </p>
@@ -70,6 +96,8 @@ async function NavigatorGate({ searchParams }: { searchParams: Promise<{ saved?:
 
   const { saved } = await searchParams;
   const programs = await prisma.program.findMany({ orderBy: { name: "asc" } });
+  // Retired programs live in their own section, so Un-retire is never where Retire was.
+  const { active, retired } = splitByStatus(programs);
   // Oldest first, so nothing waits forever at the bottom of the queue.
   const pending = await prisma.outcomeReport.findMany({
     where: { status: "pending" },
@@ -83,7 +111,7 @@ async function NavigatorGate({ searchParams }: { searchParams: Promise<{ saved?:
       {saved && SAVED_MESSAGES[saved] && (
         <p
           role="status"
-          className={`rounded-lg border bg-card px-4 py-2 text-sm ${saved === "failed" ? "border-destructive text-destructive" : "border-primary"}`}
+          className={`rounded-lg border bg-card px-4 py-2 text-sm ${saved === "failed" || saved === "unconfirmed" ? "border-destructive text-destructive" : "border-primary"}`}
         >
           {SAVED_MESSAGES[saved]}
         </p>
@@ -116,53 +144,48 @@ async function NavigatorGate({ searchParams }: { searchParams: Promise<{ saved?:
           Add program
         </Link>
       </div>
-      {programs.length === 0 ? (
-        <p className="text-muted-foreground">No programs yet.</p>
+      {active.length === 0 ? (
+        <p className="text-muted-foreground">No active programs.</p>
       ) : (
         <ul className="flex flex-col gap-3">
-          {programs.map((p) => (
+          {active.map((p) => (
             <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4">
-              <div className="min-w-0">
-                <p className="font-medium">
-                  {p.name}
-                  {p.status === "retired" && (
-                    <span className="ml-2 text-sm text-muted-foreground">(retired)</span>
-                  )}
-                </p>
-                <p className="text-sm text-muted-foreground">{p.orgName} · {formatPay(toPayInfo(p))}</p>
-                <p className="text-sm text-muted-foreground">
-                  {p.lastConfirmedAt ? `Confirmed ${formatPacificDate(p.lastConfirmedAt, "day")}` : "Not confirmed yet"}
-                </p>
-              </div>
+              <ProgramSummary program={p} />
               <div className="flex flex-wrap items-center gap-2">
-                <Link href={`/navigator/programs/${p.id}/edit`} className={buttonVariants({ variant: "outline" })}>
-                  Edit<span className="sr-only"> {p.name}</span>
-                </Link>
-                {p.status === "active" ? (
-                  <>
-                    <form action={confirmProgramAction.bind(null, p.id)}>
-                      <button type="submit" className={actionButton}>
-                        Confirm<span className="sr-only"> {p.name}</span>
-                      </button>
-                    </form>
-                    <form action={retireProgramAction.bind(null, p.id)}>
-                      <button type="submit" className={actionButton}>
-                        Retire<span className="sr-only"> {p.name}</span>
-                      </button>
-                    </form>
-                  </>
-                ) : (
-                  <form action={unretireProgramAction.bind(null, p.id)}>
-                    <button type="submit" className={actionButton}>
-                      Un-retire<span className="sr-only"> {p.name}</span>
-                    </button>
-                  </form>
-                )}
+                <EditLink id={p.id} name={p.name} />
+                <ConfirmButton programName={p.name} action={confirmProgramAction.bind(null, p.id)} />
+                <LifecycleButton kind="retire" programName={p.name} action={retireProgramAction.bind(null, p.id)} />
               </div>
             </li>
           ))}
         </ul>
       )}
+      {/* Collapsed by default; Un-retire only exists down here. */}
+      <details className="mt-4 rounded-xl border p-4">
+        <summary className="cursor-pointer font-heading text-xl font-semibold">
+          Retired programs ({retired.length})
+        </summary>
+        <p className="mt-2 text-sm text-muted-foreground">Hidden from public pages, compare, Ari and MCP.</p>
+        {retired.length === 0 ? (
+          <p className="mt-3 text-muted-foreground">No retired programs.</p>
+        ) : (
+          <ul className="mt-3 flex flex-col gap-3">
+            {retired.map((p) => (
+              <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4">
+                <ProgramSummary program={p} />
+                <div className="flex flex-wrap items-center gap-2">
+                  <EditLink id={p.id} name={p.name} />
+                  <LifecycleButton
+                    kind="unretire"
+                    programName={p.name}
+                    action={unretireProgramAction.bind(null, p.id)}
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </details>
       <div>
         <SignOut />
       </div>
@@ -176,7 +199,11 @@ export default function NavigatorPage({ searchParams }: { searchParams: Promise<
       <p className="rounded-lg border bg-card px-4 py-2 text-sm text-muted-foreground">
         Sample data, not real opportunities.
       </p>
-      <h1 className="font-heading text-3xl font-semibold text-primary">Navigator</h1>
+      <h1 className="font-heading text-3xl font-semibold text-primary">Admin · Navigator</h1>
+      <p className="text-sm text-muted-foreground">
+        <span className="font-medium text-foreground">Role-based access:</span> only admins can add, edit, confirm,
+        retire, and approve reports.
+      </p>
       <Suspense fallback={<p className="text-muted-foreground">Checking sign-in…</p>}>
         <NavigatorGate searchParams={searchParams} />
       </Suspense>

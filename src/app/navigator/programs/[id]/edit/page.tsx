@@ -8,7 +8,7 @@ import { prisma } from "@/lib/prisma";
 import { programToFormValues } from "@/lib/programFormValues";
 import { updateProgramAction } from "../../../actions";
 
-export const metadata: Metadata = { title: "Edit program | Reroute" };
+export const metadata: Metadata = { title: "Edit program · Admin · Navigator | Reroute" };
 
 // The role is checked on the server before any program data is loaded.
 async function Gate({ params }: { params: Promise<{ id: string }> }) {

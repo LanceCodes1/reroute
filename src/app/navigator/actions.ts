@@ -15,6 +15,7 @@ import {
   type LifecycleResult,
 } from "@/lib/programLifecycle";
 import { formDataToRaw } from "@/lib/programFormValues";
+import { isConfirmed } from "@/lib/lifecycleConfirm";
 import type { ProgramErrors, RawProgramInput } from "@/lib/validateProgramInput";
 
 export type ProgramFormState = null | {
@@ -53,7 +54,7 @@ export async function createProgramAction(
     refresh();
     redirect("/navigator?saved=created");
   }
-  if ("forbidden" in result) return { errors: {}, values, message: "You don't have navigator access." };
+  if ("forbidden" in result) return { errors: {}, values, message: "You don't have Admin · Navigator access." };
   if ("notFound" in result) return { errors: {}, values, message: "That program no longer exists." };
   return { errors: result.errors, values };
 }
@@ -75,7 +76,7 @@ export async function updateProgramAction(
     revalidatePath(`/programs/${id}`);
     redirect("/navigator?saved=updated");
   }
-  if ("forbidden" in result) return { errors: {}, values, message: "You don't have navigator access." };
+  if ("forbidden" in result) return { errors: {}, values, message: "You don't have Admin · Navigator access." };
   if ("notFound" in result) return { errors: {}, values, message: "That program no longer exists." };
   return { errors: result.errors, values };
 }
@@ -115,7 +116,7 @@ export async function reviewReportAction(
     revalidatePath("/programs/[id]", "page");
     redirect(`/navigator?saved=${result.status}`);
   }
-  if ("forbidden" in result) return { message: "You don't have navigator access." };
+  if ("forbidden" in result) return { message: "You don't have Admin · Navigator access." };
   if ("notPending" in result) return { message: "This report was already reviewed or no longer exists." };
   if (result.error === "reason") return { message: "Keep the reason to 500 characters or fewer." };
   return { message: "That action isn't allowed." };
@@ -148,11 +149,14 @@ async function finish(id: string, run: () => Promise<LifecycleResult>, saved: st
 }
 
 // Bound to a program id in the list; the role is re-checked inside the core on every call.
-export async function retireProgramAction(id: string): Promise<void> {
+// Retire and Un-retire only act on the second-step "Yes" button, which alone sends confirm=yes.
+export async function retireProgramAction(id: string, formData: FormData): Promise<void> {
+  if (!isConfirmed(formData)) redirect("/navigator?saved=unconfirmed");
   await finish(id, () => retireProgram(lifecycleDeps, id), "retired");
 }
 
-export async function unretireProgramAction(id: string): Promise<void> {
+export async function unretireProgramAction(id: string, formData: FormData): Promise<void> {
+  if (!isConfirmed(formData)) redirect("/navigator?saved=unconfirmed");
   await finish(id, () => unretireProgram(lifecycleDeps, id), "unretired");
 }
 
