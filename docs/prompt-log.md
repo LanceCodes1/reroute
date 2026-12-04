@@ -876,8 +876,10 @@ Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /rout
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): passed 3/3; signed-in Ari's take (12.0 s)
 - After merging P1 + P2: vitest 443 passing (32 files) · tsc · lint · build OK · local smoke (3002) 8/8
 - Smoke on preview after merge (SMOKE_REQUIRE_ARI=1): passed 8/8; signed-in Ari's take (11.1 s)
+- Smoke on production (SMOKE_REQUIRE_ARI=1): passed 8/8, merge d655017.
 
 **Verified (Lance):**
+- Dec 3, Lance watched live: Reroute MCP connected in Claude Desktop (local stdio); list_programs, get_program and compare_programs returned live data matching the site.
 
 **Review flags (open, low):**
 - The Prisma queries in `mcp/data.ts` have no automated test (covered by the manual live check and the `isPublic` second filter).
