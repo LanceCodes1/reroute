@@ -43,13 +43,17 @@ async function mcp(tool: string, args: Record<string, unknown> = {}): Promise<Re
 const programRow = (page: Page, name: string) =>
   page.locator("li").filter({ has: page.getByRole("link", { name: `Edit ${name}`, exact: true }) });
 
-const banner = (page: Page, text: string) => page.getByRole("status").filter({ hasText: text });
+const banner = (page: Page, text: string) => page.getByRole("status").filter({ hasText: text, visible: true });
+
+// Next 16 (Cache Components) keeps up to 3 earlier routes in the DOM, hidden with <Activity>, so a form field
+// label can match a hidden copy from a previous page. Form fields are always taken from the visible page.
+const field = (page: Page, label: string) => page.getByLabel(label).filter({ visible: true });
 
 test("navigator CRUD end to end: create → edit → confirm → report → reject → retire → hidden", async ({ browser }) => {
   test.skip(!enabled, "E2E_NAVIGATOR not set; navigator CRUD e2e skipped");
   // Enabled but no navigator user must fail loudly, never pass by skipping.
   expect(navigatorEmail, "E2E_CLERK_NAVIGATOR_EMAIL is not set").toBeTruthy();
-  test.setTimeout(240_000);
+  test.setTimeout(300_000);
 
   const { baseURL, extraHTTPHeaders } = test.info().project.use;
   const newContext = () => browser.newContext({ baseURL, extraHTTPHeaders });
@@ -66,6 +70,8 @@ test("navigator CRUD end to end: create → edit → confirm → report → reje
   const nav = await navContext.newPage();
   const publicContext: BrowserContext = await newContext(); // fresh browser: no Clerk session, no report cookie
   const pub = await publicContext.newPage();
+  // Fail a stuck step in 20 s, so the finally block still has time to retire and reject.
+  for (const page of [nav, pub]) page.setDefaultTimeout(20_000);
 
   try {
     await test.step("navigator signs in", async () => {
@@ -77,11 +83,11 @@ test("navigator CRUD end to end: create → edit → confirm → report → reje
 
     await test.step("1. create the program", async () => {
       await nav.goto("/navigator/programs/new");
-      await nav.getByLabel("Program name").fill(name);
-      await nav.getByLabel("Organization running it").fill("E2E test org");
-      await nav.getByLabel("Area").fill("E2E");
-      await nav.getByLabel("How does it pay?").selectOption("hourly");
-      await nav.getByLabel("Pay amount (dollars)").fill("20");
+      await field(nav, "Program name").fill(name);
+      await field(nav, "Organization running it").fill("E2E test org");
+      await field(nav, "Area").fill("E2E");
+      await field(nav, "How does it pay?").selectOption("hourly");
+      await field(nav, "Pay amount (dollars)").fill("20");
       await nav.getByRole("button", { name: "Add program" }).click();
       await expect(banner(nav, "Program added.")).toBeVisible();
       const row = programRow(nav, name);
@@ -89,15 +95,18 @@ test("navigator CRUD end to end: create → edit → confirm → report → reje
       const href = await row.getByRole("link", { name: `Edit ${name}`, exact: true }).getAttribute("href");
       state.id = href?.match(/\/navigator\/programs\/([^/]+)\/edit$/)?.[1] ?? null;
       expect(state.id, "new program id from the Edit link").toBeTruthy();
+      console.log(`[e2e] created ${state.id} ("${name}")`);
     });
 
     await test.step("2. edit name and pay", async () => {
-      await programRow(nav, name).getByRole("link", { name: `Edit ${name}`, exact: true }).click();
-      await nav.getByLabel("Program name").fill(edited);
-      await nav.getByLabel("Pay amount (dollars)").fill("22");
+      // A fresh page load, not a <Link> click: no hidden copy of the Add form is left in the DOM.
+      await nav.goto(`/navigator/programs/${state.id}/edit`);
+      await field(nav, "Program name").fill(edited);
+      await field(nav, "Pay amount (dollars)").fill("22");
       await nav.getByRole("button", { name: "Save changes" }).click();
       await expect(banner(nav, "Program saved.")).toBeVisible();
       state.currentName = edited;
+      await nav.goto("/navigator");
       await expect(programRow(nav, edited)).toContainText("$22/hr");
     });
 
@@ -110,6 +119,7 @@ test("navigator CRUD end to end: create → edit → confirm → report → reje
     });
 
     await test.step("4. confirm", async () => {
+      await nav.goto("/navigator");
       await programRow(nav, edited).getByRole("button", { name: `Confirm ${edited}`, exact: true }).click();
       await expect(banner(nav, "Program confirmed.")).toBeVisible();
       await expect(programRow(nav, edited)).toContainText(`Confirmed ${today}`);
@@ -119,9 +129,9 @@ test("navigator CRUD end to end: create → edit → confirm → report → reje
 
     await test.step("5. a public report lands as pending and doesn't count", async () => {
       await pub.getByRole("button", { name: "Share what happened" }).click();
-      await pub.getByLabel("Month").selectOption("01");
-      await pub.getByLabel("Year").selectOption(PACIFIC_YEAR.format(new Date()));
-      await pub.getByLabel("Yes").check();
+      await field(pub, "Month").selectOption("01");
+      await field(pub, "Year").selectOption(PACIFIC_YEAR.format(new Date()));
+      await field(pub, "Yes").check();
       await pub.getByRole("button", { name: "Send report" }).click();
       await expect(pub.getByRole("status").filter({ hasText: "waiting for review" })).toBeVisible();
       state.reported = true;
@@ -131,10 +141,8 @@ test("navigator CRUD end to end: create → edit → confirm → report → reje
 
     await test.step("6. navigator rejects it", async () => {
       await nav.goto("/navigator");
-      const pending = nav
-        .locator("li")
-        .filter({ hasText: edited })
-        .filter({ has: nav.getByRole("button", { name: `Reject… report for ${edited}`, exact: true }) });
+      // A report row shows "Sent <date>" (program rows don't), and keeps it after Reject… swaps in the reason form.
+      const pending = nav.locator("li").filter({ hasText: edited }).filter({ hasText: /Sent / });
       await expect(pending).toHaveCount(1);
       await pending.getByRole("button", { name: `Reject… report for ${edited}`, exact: true }).click();
       await pending.getByLabel("Reason (optional)").fill("E2E test");
@@ -189,7 +197,7 @@ test("navigator CRUD end to end: create → edit → confirm → report → reje
           const reject = nav.getByRole("button", { name: `Reject… report for ${state.currentName}`, exact: true });
           if ((await reject.count()) > 0) {
             await reject.first().click();
-            await nav.getByLabel("Reason (optional)").first().fill("E2E test (cleanup)");
+            await field(nav, "Reason (optional)").first().fill("E2E test (cleanup)");
             await nav.getByRole("button", { name: "Reject report" }).first().click();
             await expect(banner(nav, "Report rejected.")).toBeVisible();
           }
