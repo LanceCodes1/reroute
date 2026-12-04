@@ -1,0 +1,268 @@
+"use client";
+
+import { useId, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import { ShapeMark, pathColor, pathShape } from "@/components/PathSwatch";
+import { formatMoneyCents } from "@/lib/pathChart/formatMoney";
+import { effortBadge } from "@/lib/pathChart/effortText";
+import { spreadLabels, wrapLabel } from "@/lib/pathChart/layout";
+import { buildRuns, gapExtent, interpolateMid, monthToX, niceMax, valueToY } from "@/lib/pathChart/scale";
+import { groupStops } from "@/lib/pathChart/stopLabels";
+import type { PathProjection } from "@/lib/projection/types";
+
+// All drawing numbers come from the pure helpers in lib/pathChart; the server computed every dollar.
+const VBW = 960;
+const VBH = 340;
+const M = { l: 70, r: 176, t: 26, b: 0 };
+const PLOT_W = VBW - M.l - M.r;
+const VALUES_H = 244; // $0 sits at the bottom of this area
+const LANE_Y = VALUES_H + 8; // the stops lane lives below the $0 line, so it never reads as $0
+const LANE_H = 20;
+const AXIS_LABEL_Y = LANE_Y + LANE_H + 18;
+const TICKS = [0, 0.25, 0.5, 0.75, 1];
+const MONTH_TICKS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 24, 36, 60];
+
+interface ActiveStop {
+  pathIndex: number;
+  month: number;
+}
+
+export function PathChart({ paths }: { paths: PathProjection[] }) {
+  const uid = useId().replace(/:/g, "");
+  const reduce = useReducedMotion();
+  const [active, setActive] = useState<ActiveStop | null>(null);
+
+  const knownHighs = paths.flatMap((p) => p.months.map((m) => m.high)).filter((v): v is number => v !== null);
+  const max = niceMax(knownHighs.length ? Math.max(...knownHighs) : null);
+  const x = (month: number) => monthToX(month, PLOT_W);
+  const y = (cents: number) => valueToY(cents, max, VALUES_H);
+
+  const drawn = paths.map((p) => ({ path: p, ...buildRuns(p.months) }));
+
+  // Right-margin labels: anchored to each line's last known point, spread so they never overlap.
+  const anchors = drawn.map(({ runs }) => {
+    const last = runs.at(-1)?.points.at(-1);
+    return last ? { x: x(last.month), y: y(last.mid!) } : null;
+  });
+  const labelTops = spreadLabels(
+    anchors.map((a) => (a ? a.y - 20 : VALUES_H / 2)),
+    64,
+    0,
+    VALUES_H - 52,
+  );
+
+  const delay = (i: number) => (reduce ? 0 : i * 0.3);
+  const drawTime = reduce ? 0 : 1.6;
+  const tooltipPath = active ? paths[active.pathIndex] : null;
+  const tooltipGroup = tooltipPath ? groupStops(tooltipPath.stops).find((g) => g.month === active!.month) : null;
+
+  function markerPos(pathIndex: number, month: number, count: number) {
+    const mid = interpolateMid(paths[pathIndex].months, month);
+    if (mid !== null) return { x: x(month), y: y(mid), inLane: false };
+    // Unknown pay at that month: sit in the stops lane, nudged apart from other paths' markers.
+    return { x: x(month) + (pathIndex - (count - 1) / 2) * 11, y: LANE_Y + LANE_H / 2 - 2, inLane: true };
+  }
+
+  return (
+    <div className="overflow-x-auto" role="region" aria-label="Earnings projection chart. Scrolls sideways on small screens." tabIndex={0}>
+      <div className="relative min-w-[780px]">
+        <svg viewBox={`0 0 ${VBW} ${VBH}`} className="block h-auto w-full" role="group" aria-label="Projected earnings per month for each path. The table after the chart has the same numbers.">
+          <defs>
+            {paths.map((_, i) => (
+              <pattern key={i} id={`${uid}-hatch-${i}`} patternUnits="userSpaceOnUse" width="9" height="9" patternTransform={`rotate(${i % 2 ? -45 : 45})`}>
+                <line x1="0" y1="0" x2="0" y2="9" stroke={pathColor(i)} strokeWidth="2" strokeOpacity="0.4" />
+              </pattern>
+            ))}
+          </defs>
+
+          <g transform={`translate(${M.l} ${M.t})`}>
+            {/* Captions for the two halves of the timeline */}
+            <text x={0} y={-10} fontSize="11" fill="var(--muted-foreground)">Year 1, month by month</text>
+            <text x={x(12) + 14} y={-10} fontSize="11" fill="var(--muted-foreground)">Year 2, 3 and 5</text>
+
+            {/* Money gridlines and labels (per month) */}
+            {TICKS.map((t) => (
+              <g key={t}>
+                <line x1={0} x2={PLOT_W} y1={y(max * t)} y2={y(max * t)} stroke="var(--border)" strokeWidth={t === 0 ? 1.5 : 1} />
+                <text x={-10} y={y(max * t) + 4} textAnchor="end" fontSize="11" fill="var(--muted-foreground)">
+                  {formatMoneyCents(max * t)}
+                </text>
+              </g>
+            ))}
+            <text transform={`translate(-60 ${VALUES_H / 2}) rotate(-90)`} textAnchor="middle" fontSize="11" fill="var(--muted-foreground)">
+              Earnings per month
+            </text>
+            <line x1={x(12)} x2={x(12)} y1={0} y2={LANE_Y + LANE_H} stroke="var(--border)" strokeDasharray="3 4" />
+
+            {/* Stops lane */}
+            <rect x={0} y={LANE_Y} width={PLOT_W} height={LANE_H} rx={4} fill="var(--muted)" fillOpacity={0.5} />
+            <text x={-10} y={LANE_Y + LANE_H / 2 + 4} textAnchor="end" fontSize="11" fill="var(--muted-foreground)">Stops</text>
+
+            {/* Month labels */}
+            {MONTH_TICKS.map((m) => (
+              <text key={m} x={x(m)} y={AXIS_LABEL_Y} textAnchor="middle" fontSize="11" fill="var(--muted-foreground)">
+                {m <= 12 ? m : `Year ${m / 12}`}
+              </text>
+            ))}
+
+            {/* Unknown months: hatched column, never a line at $0 */}
+            {drawn.map(({ path, gaps }, i) =>
+              gaps.map((gap) => {
+                const { x0, x1 } = gapExtent(gap, PLOT_W);
+                const wide = x1 - x0 > 110;
+                const cx = (x0 + x1) / 2;
+                const cy = VALUES_H * 0.5 + (i - (paths.length - 1) / 2) * 22;
+                return (
+                  <g key={`${path.programId}-${gap.startMonth}`} aria-hidden="true">
+                    <rect x={x0} y={0} width={x1 - x0} height={VALUES_H} fill={`url(#${uid}-hatch-${i})`} />
+                    <text
+                      x={wide ? cx : cx + (i - (paths.length - 1) / 2) * 12}
+                      y={wide ? cy : VALUES_H / 2}
+                      transform={wide ? undefined : `rotate(-90 ${cx + (i - (paths.length - 1) / 2) * 12} ${VALUES_H / 2})`}
+                      textAnchor="middle"
+                      fontSize="10"
+                      fill="var(--foreground)"
+                      stroke="var(--card)"
+                      strokeWidth="3"
+                      paintOrder="stroke"
+                    >
+                      Not enough info
+                    </text>
+                  </g>
+                );
+              }),
+            )}
+
+            {/* Bands and lines, drawn left to right like a route being driven */}
+            {drawn.map(({ path, runs }, i) => (
+              <g key={path.programId} aria-hidden="true">
+                {runs.map((run, r) => {
+                  const pts = run.points;
+                  if (pts.length === 1) {
+                    const p = pts[0];
+                    return (
+                      <g key={r}>
+                        <line x1={x(p.month)} x2={x(p.month)} y1={y(p.high!)} y2={y(p.low!)} stroke={pathColor(i)} strokeOpacity={0.35} strokeWidth={6} strokeLinecap="round" />
+                        <circle cx={x(p.month)} cy={y(p.mid!)} r={4} fill={pathColor(i)} />
+                      </g>
+                    );
+                  }
+                  const top = pts.map((p) => `${x(p.month)},${y(p.high!)}`);
+                  const bottom = [...pts].reverse().map((p) => `${x(p.month)},${y(p.low!)}`);
+                  const line = pts.map((p, k) => `${k ? "L" : "M"}${x(p.month)},${y(p.mid!)}`).join(" ");
+                  return (
+                    <g key={r}>
+                      <motion.path
+                        d={`M${top.join(" L")} L${bottom.join(" L")} Z`}
+                        fill={pathColor(i)}
+                        initial={{ opacity: reduce ? 0.16 : 0 }}
+                        animate={{ opacity: 0.16 }}
+                        transition={{ duration: reduce ? 0 : 0.8, delay: delay(i) + drawTime * 0.6 }}
+                      />
+                      <motion.path
+                        d={line}
+                        fill="none"
+                        stroke={pathColor(i)}
+                        strokeWidth={3}
+                        strokeLinejoin="round"
+                        strokeLinecap="round"
+                        initial={{ pathLength: reduce ? 1 : 0 }}
+                        animate={{ pathLength: 1 }}
+                        transition={{ duration: drawTime, delay: delay(i), ease: "easeInOut" }}
+                      />
+                    </g>
+                  );
+                })}
+              </g>
+            ))}
+
+            {/* End labels: name, effort badge, and a dotted leader from the line's last point */}
+            {drawn.map(({ path }, i) => {
+              const top = labelTops[i];
+              const anchor = anchors[i];
+              const lines = wrapLabel(path.name, 19, 2);
+              const badge = effortBadge(path.effort);
+              const badgeY = top + 8 + lines.length * 15;
+              return (
+                <motion.g
+                  key={path.programId}
+                  initial={{ opacity: reduce ? 1 : 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: reduce ? 0 : 0.5, delay: delay(i) + drawTime }}
+                >
+                  {anchor && (
+                    <line x1={anchor.x + 6} y1={anchor.y} x2={PLOT_W + 8} y2={top + 14} stroke={pathColor(i)} strokeDasharray="2 3" aria-hidden="true" />
+                  )}
+                  <ShapeMark kind={pathShape(i)} cx={PLOT_W + 18} cy={top + 10} r={5} fill={pathColor(i)} />
+                  <text fontSize="12" fontWeight="600" fill="var(--foreground)">
+                    {lines.map((line, k) => (
+                      <tspan key={k} x={PLOT_W + 30} y={top + 14 + k * 15}>{line}</tspan>
+                    ))}
+                  </text>
+                  <rect x={PLOT_W + 30} y={badgeY} width={badge.length * 6.4 + 16} height={18} rx={9} fill="var(--card)" stroke={pathColor(i)} strokeWidth={1.5} />
+                  <text x={PLOT_W + 38} y={badgeY + 13} fontSize="11" fill="var(--foreground)">{badge}</text>
+                  <title>{`${path.name}: effort ${badge}`}</title>
+                </motion.g>
+              );
+            })}
+
+            {/* Stop markers: hollow circles; counts only in the tooltip. Reachable by keyboard. */}
+            {drawn.map(({ path }, i) => {
+              const groups = groupStops(path.stops);
+              return groups.map((g) => {
+                const pos = markerPos(i, g.month, paths.length);
+                const isActive = active?.pathIndex === i && active.month === g.month;
+                const label = `${path.name}, ${g.heading}: ${g.lines.join("; ")}`;
+                return (
+                  <motion.g
+                    key={`${path.programId}-${g.month}`}
+                    initial={{ opacity: reduce ? 1 : 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: reduce ? 0 : 0.4, delay: delay(i) + drawTime }}
+                  >
+                    <g
+                      tabIndex={0}
+                      role="button"
+                      aria-label={label}
+                      aria-describedby={isActive ? `${uid}-tip` : undefined}
+                      className="cursor-pointer outline-none"
+                      onMouseEnter={() => setActive({ pathIndex: i, month: g.month })}
+                      onMouseLeave={() => setActive(null)}
+                      onFocus={() => setActive({ pathIndex: i, month: g.month })}
+                      onBlur={() => setActive(null)}
+                      onClick={() => setActive(isActive ? null : { pathIndex: i, month: g.month })}
+                      onKeyDown={(e) => e.key === "Escape" && setActive(null)}
+                    >
+                      <circle cx={pos.x} cy={pos.y} r={15} fill="transparent" />
+                      {isActive && <circle cx={pos.x} cy={pos.y} r={11} fill="none" stroke="var(--foreground)" strokeWidth={2} />}
+                      <circle cx={pos.x} cy={pos.y} r={6} fill="var(--card)" stroke={pathColor(i)} strokeWidth={2.5} />
+                    </g>
+                  </motion.g>
+                );
+              });
+            })}
+          </g>
+        </svg>
+
+        {/* Tooltip: plain HTML so text wraps and stays readable; positioned from the same coordinates. */}
+        {tooltipPath && tooltipGroup && active && (
+          <div
+            id={`${uid}-tip`}
+            role="tooltip"
+            className="pointer-events-none absolute z-10 w-56 -translate-x-1/2 -translate-y-full rounded-lg border bg-popover px-3 py-2 text-sm text-popover-foreground shadow-md"
+            style={{
+              left: `${Math.min(Math.max(((M.l + markerPos(active.pathIndex, active.month, paths.length).x) / VBW) * 100, 14), 86)}%`,
+              top: `${((M.t + markerPos(active.pathIndex, active.month, paths.length).y - 14) / VBH) * 100}%`,
+            }}
+          >
+            <p className="font-medium">{tooltipPath.name}</p>
+            <p className="text-xs text-muted-foreground">{tooltipGroup.heading}</p>
+            {tooltipGroup.lines.map((line) => (
+              <p key={line}>{line}</p>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

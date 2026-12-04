@@ -15,6 +15,9 @@ test("landing → browse → compare trio → Ask Ari", async ({ page }) => {
   }
   await page.getByRole("link", { name: "Compare →" }).click();
   await expect(page).toHaveURL(/\/compare/);
+  // Path Builder shows right away, labeled as a projection, with the same numbers in a screen-reader table.
+  await expect(page.getByRole("heading", { name: "Path Builder" })).toBeVisible();
+  await expect(page.getByText("Projection from sample data — not a promise", { exact: true })).toBeVisible();
 
   // The comparison is grid sections, not a <table>; check the "Where it led" row.
   const outcomes = page.locator("section").filter({ has: page.getByRole("heading", { name: "Where it led" }) });
