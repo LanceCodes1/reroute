@@ -25,6 +25,23 @@ function program(p: Partial<SeedProgram> & Pick<SeedProgram, "id" | "name" | "or
     status: "active",
     lastConfirmedAt: LAST_CONFIRMED,
     isSample: true,
+    // Path Builder inputs start empty: projections stay unknown until a fill task sets them.
+    pathType: null,
+    format: null,
+    durationDays: null,
+    totalHours: null,
+    hoursPerWeek: null,
+    firstPayAfterDays: null,
+    credentialEarned: null,
+    wageAfterLowCents: null,
+    wageAfterHighCents: null,
+    hoursAfterPerWeek: null,
+    yearlyGrowthBps: null,
+    requirementTags: [],
+    whatYouDo: [],
+    rules: null,
+    verificationStatus: "UNVERIFIED",
+    verifiedAt: null,
     ...p,
   };
 }
@@ -258,6 +275,8 @@ function reports(programId: string, slug: string, programIndex: number, groups: 
         reviewedAt: status === "pending" ? null : REVIEWED_AT,
         reviewedBy: null,
         rejectionReason: null,
+        leftEarlyMonth: null,
+        jobEndedMonth: null,
         isSample: true,
       });
     }

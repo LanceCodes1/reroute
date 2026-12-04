@@ -38,6 +38,40 @@ enum ProgramStatus {
   retired
 }
 
+// Whether a navigator has checked the program's projection inputs (pay, hours, wages after). Shown on Path Builder.
+enum ProgramVerification {
+  VERIFIED
+  UNVERIFIED
+}
+
+// How a path earns: paid while learning, unpaid training then a job, or a job from day one.
+enum PathType {
+  PAID_PROGRAM
+  TRAINING
+  JOB
+}
+
+enum ProgramFormat {
+  IN_PERSON
+  ONLINE
+  HYBRID
+}
+
+enum RequirementTag {
+  GED
+  DRIVERS_LICENSE
+  OWN_CAR
+  BACKGROUND_CHECK
+  TB_TEST
+  LIFT_50
+  NIGHTS_WEEKENDS
+  EXPERIENCE_1Y
+  COUNTY_RESIDENT
+  GROUP_ELIGIBILITY
+  REFERRAL_REQUIRED
+  ID_DOCUMENTS
+}
+
 enum JobOutcome {
   yes
   no
@@ -78,12 +112,30 @@ model Program {
   conditionsNote   String?
   conditionsSource String?
 
-  duration        String? // free text: "8 weeks, up to 300 hours"
-  status          ProgramStatus @default(active) // retire, never hard-delete
-  lastConfirmedAt DateTime?
-  isSample        Boolean       @default(true) // fictional data, labeled "Sample data"
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+  duration String? // free text: "8 weeks, up to 300 hours"
+
+  // Path Builder projection inputs (all optional; a missing input shows as unknown, never a guess).
+  pathType           PathType? // PAID_PROGRAM: pays during; TRAINING: $0 during, then wage; JOB: wage from month 1
+  format             ProgramFormat?
+  durationDays       Int? // length in days (1-day workshops to year-long programs); free-text duration stays for display
+  totalHours         Int? // e.g. 400; hours/week is derived from this when hoursPerWeek is empty
+  hoursPerWeek       Int? // time commitment while in the program
+  firstPayAfterDays  Int? // days from start until the first payment
+  credentialEarned   String? // e.g. "Class A CDL"
+  wageAfterLowCents  Int? // typical hourly wage after the program (or the job's wage), low end, integer cents
+  wageAfterHighCents Int? // high end
+  hoursAfterPerWeek  Int? // typical weekly hours in that job, turns the hourly wage into monthly
+  yearlyGrowthBps    Int? // yearly wage growth in basis points (300 = 3 in 100); internal, never shown as a percent
+  requirementTags    RequirementTag[] // what it takes to get in
+  whatYouDo          String[] // short bullets
+  rules              String? // program rules people should know
+  verificationStatus ProgramVerification @default(UNVERIFIED)
+  verifiedAt         DateTime?
+  status             ProgramStatus       @default(active) // retire, never hard-delete
+  lastConfirmedAt    DateTime?
+  isSample           Boolean             @default(true) // fictional data, labeled "Sample data"
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
 
   reports OutcomeReport[]
 }
@@ -94,6 +146,8 @@ model OutcomeReport {
   program   Program @relation(fields: [programId], references: [id])
 
   exitDate        DateTime // when they left the program (UTC)
+  leftEarlyMonth  Int? // set only if they left before finishing: the program month they left (1 = first month)
+  jobEndedMonth   Int? // set only if they were hired and then lost the job: months after leaving the program
   jobWithin90Days JobOutcome   @default(unknown) // unknown answers are excluded from Y, not counted as failures
   status          ReportStatus @default(pending) // only approved reports count
   verification    Verification @default(self_reported)
