@@ -49,6 +49,12 @@ async function mcp(tool: string, args: Record<string, unknown> = {}): Promise<Re
 const programRow = (page: Page, name: string) =>
   page.locator("li").filter({ has: page.getByRole("link", { name: `Edit ${name}`, exact: true }) });
 
+// The Retired programs section is collapsed by default; open it (only if closed) before checking retired rows.
+const openRetired = async (page: Page) => {
+  const section = page.locator("details").filter({ hasText: "Retired programs" });
+  if ((await section.getAttribute("open")) === null) await section.locator("summary").click();
+};
+
 const banner = (page: Page, text: string) => page.getByRole("status").filter({ hasText: text, visible: true });
 
 // Next 16 (Cache Components) keeps up to 3 earlier routes in the DOM, hidden with <Activity>, so a form field
@@ -183,10 +189,12 @@ test("navigator CRUD end to end: create → edit → confirm → report → reje
       await programRow(nav, edited).getByRole("button", { name: `Yes, retire ${edited}`, exact: true }).dblclick();
       await expect(banner(nav, "Program retired.")).toBeVisible();
       await expect(banner(nav, "Program un-retired.")).toHaveCount(0);
+      await openRetired(nav);
       await expect(programRow(nav, edited)).toContainText("(retired)");
 
       // Fresh load: still retired, and Un-retire lives only in the Retired programs section.
       await nav.goto("/navigator");
+      await openRetired(nav);
       await expect(programRow(nav, edited)).toContainText("(retired)");
       const retiredSection = nav.locator("details").filter({ hasText: "Retired programs" });
       await expect(retiredSection.getByRole("button", { name: `Un-retire ${edited}`, exact: true })).toHaveCount(1);
