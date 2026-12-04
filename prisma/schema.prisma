@@ -122,12 +122,12 @@ model Program {
   hoursPerWeek       Int? // time commitment while in the program
   firstPayAfterDays  Int? // days from start until the first payment
   credentialEarned   String? // e.g. "Class A CDL"
-  wageAfterLowCents  Int? // typical hourly wage after the program (or the job's wage), low end, integer cents
+  wageAfterLowCents  Int? // typical hourly wage after the program, low end, integer cents (JOB rows use their pay fields instead)
   wageAfterHighCents Int? // high end
   hoursAfterPerWeek  Int? // typical weekly hours in that job, turns the hourly wage into monthly
   yearlyGrowthBps    Int? // yearly wage growth in basis points (300 = 3 in 100); internal, never shown as a percent
-  requirementTags    RequirementTag[] // what it takes to get in
-  whatYouDo          String[] // short bullets
+  requirementTags    RequirementTag[]    @default([]) // what it takes to get in
+  whatYouDo          String[]            @default([]) // short bullets
   rules              String? // program rules people should know
   verificationStatus ProgramVerification @default(UNVERIFIED)
   verifiedAt         DateTime?
