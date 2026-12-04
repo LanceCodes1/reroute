@@ -915,6 +915,8 @@ Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /rout
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 8 passed, 1 skipped (N6). Navigator prompt (2.2 s); program-card specs (3.4 s, 0.6 s, 0.8 s); demo path (4.7 s); Share what happened opens (0.8 s); answers kept after an error (2.1 s); signed-in Ari's take (12.4 s)
 - Navigator spec on preview: **all steps passed (33.7 s)** after the review fixes. It created, rejected the report for, and retired `cmx8i9pmw000102m84j4yhi43` ("E2E – 2026-12-04T04:50:36Z (edited)"). No CLEANUP FAILED. That makes **4 retired E2E programs** in total.
 
+- Smoke on production (SMOKE_REQUIRE_ARI=1, https://reroutenav.com): passed, 8 passed, 1 skipped (N6 navigator spec, not run on production). Navigator prompt 2.3 s, program-card 3.3 / 0.7 / 1.0 s, demo path 5.2 s, Share 0.8 s, answers kept 1.9 s, Ari's take 10.8 s. Merge 3410e8d.
+
 **Verified (Lance):**
 - Lance watched the live preview check in Chrome: no E2E programs on /programs, /navigator signed-out prompt works, PR checks green.
 
@@ -927,3 +929,62 @@ Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /rout
 - Smoke output now reads "N passed, 1 skipped".
 
 **Commits:** see `git log main..n6-crud-e2e`.
+
+## Dec 4 notes (Fri Dec 4, 2026, W12)
+
+- **Incident: E2E program un-retired.** `cmx8hlohd0000ue9k03k3gare` ("E2E – 2026-12-04T04:31:57Z", from N6 run 1) was retired around 04:37 UTC on Dec 4 but was active again by about 17:50 UTC. Lance re-retired it via /navigator at about 17:57 UTC. Root cause still open. A read-only check found only one code path that sets an existing program back to active (the /navigator Un-retire action); seeds, specs, scripts, MCP and the other lanes were ruled out. The re-retire overwrote `updatedAt`, so the time of the un-retire is lost. Likely cause: Un-retire clicked by a signed-in navigator (Retire and Un-retire share one button spot, so a double-click undoes a retire). Fix planned in admin polish.
+- Dec 4 1:1 with Shawn (instructor): sample data is fine for Demo Day, add more of it. Core promise: users build their own month-by-month earnings graph for 2–3 paths (today / 1 year / long term) with effort shown. Ari explains the long view. MCP is done — mention only. Rename Navigator to Admin (RBAC). Keep landing page, replace its image. Add an About page.
+
+## Projection core: Path Builder numbers (Fri Dec 4, 2026, W12)
+
+**Goal:** Users pick 2–3 paths; code computes each path's month-by-month earnings (Year 1 by month, then Years 2, 3, 5), where people tend to stop, and the effort. Code owns every number; Ari explains later. In scope since the Dec 4 Shawn 1:1 (`docs/scope.md` updated; "no percentages" kept).
+
+**Decisions:**
+- **Migration `20261204225806_add_projection_inputs`** (additive; Lance reviewed the SQL and said "apply"):
+  - 4 enums: `ProgramVerification`, `PathType`, `ProgramFormat`, `RequirementTag` (12 tags).
+  - Program, 16 nullable or defaulted columns: `pathType`, `format`, `durationDays`, `totalHours`, `hoursPerWeek`, `firstPayAfterDays`, `credentialEarned`, `wageAfterLowCents`/`wageAfterHighCents` (hourly, in cents), `hoursAfterPerWeek`, `yearlyGrowthBps` (internal, never shown), `requirementTags`, `whatYouDo`, `rules`, `verificationStatus` (default UNVERIFIED), `verifiedAt`.
+  - OutcomeReport: `leftEarlyMonth`, `jobEndedMonth`.
+  - Existing pay fields (`payType`, `payAmountCents`, `payMaxAmountCents`, `payPeriod`) are reused. No DAILY option.
+- **Migration `20261204233641_default_empty_lists`** (Lance said "apply"): `@default([])` for `requirementTags` and `whatYouDo`, plus a NULL-only backfill UPDATE on those two columns. A read-only check afterwards found 0 of 20 programs with NULL lists.
+- **Contract `src/lib/projection/types.ts`** (for Lane B):
+  - `PathProjection`, `PathSummary`, `PROJECTION_LABEL`, `PROJECTION_MONTHS`, `HIDDEN_REASON`.
+  - Approved changes A–D: month values are `number | null` cents; stops carry `count`/`outOf` (UI shows X of Y) plus `share` for sorting; `effort.level` can be null; retired paths are hidden and skipped by `summarizePaths`.
+- **`projectPath(program, reports, now)`** is a pure function. `now` is needed for the 90-day maturity rule.
+  - **Time:** one month = 365/12 days (365/84 weeks) everywhere. Program months = ceil(durationDays × 12/365).
+  - **Program pay:** accrues per day and is rounded on the running total, so the months add up exactly. Total and milestone pay are spread evenly.
+  - **Late pay:** late, not lost. Pay owed before `firstPayAfterDays` lands in month ceil(days ÷ 365/12), even after the program ends.
+  - **Path types:** TRAINING pays $0 during the program. JOB earns its own pay fields from month 1 (no hire rate). A missing `pathType` counts as a paid program.
+  - **After the program:** wage × `hoursAfterPerWeek` × weeks per month × hire rate. The hire rate is X of Y from `programOutcomes`: approved, matured, hidden below 3 known.
+  - **Years 2, 3, 5:** × (1 + growth)^(years after Year 1). Missing growth → null.
+  - **Stops:** approved reports at least 90 days past exit only; one report makes one stop.
+    - LEFT_EARLY at `leftEarlyMonth`.
+    - NO_JOB_YET at program end + 3.
+    - JOB_ENDED at program end + `jobEndedMonth`, only if hired.
+  - **Effort:** Light under 20 hrs/week, Medium 20–34, Heavy 35+. Under 7 days long, total hours are used instead.
+  - **Unknown, never guessed:** missing or impossible inputs give `null`. Retired programs are hidden, with every number null.
+- **`summarizePaths`:** most today (month 1), most over Year 1 (total of months 1–12), most at Year 5 (month 60). Ties keep every id; unknown values never win.
+
+**Verified (automated):**
+- Tests first: 58 red (one passed only because the stub throws) → 62 green. Lance's two changes (stop maturity; under-a-week effort) were tested first.
+- Reviewer subagent: 1 high, 3 medium, 4 low.
+  - High fixed: late pay that landed after the program vanished when the after-wage was hidden or unknown.
+  - Mediums:
+    - JOB fields: kept as built; schema comment fixed.
+    - Empty lists: follow-up migration applied.
+    - `hoursAfterPerWeek`: confirmed it was in the approved SQL.
+  - Lows fixed (8 new tests, 6 red first): bad stop months, one report = one stop, impossible inputs.
+  - Low kept: the after-wage starts the month after the program's last, partial month.
+  - 70 projection tests.
+- vitest: 513 passing, 34 files · tsc: clean · lint: clean · build: OK · local smoke: 8 passed, 1 skipped (N6)
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 8 passed, 1 skipped (N6). Navigator prompt (2.4 s); program-card (3.3 / 1.4 / 0.7 s); demo path (5.6 s); Share (1.0 s); answers kept (2.1 s); signed-in Ari's take (11.5 s)
+
+**Verified (Lance):**
+
+**Known limitations:**
+- No program has projection inputs yet, so every projection starts null or hidden. Next task: a fill-if-null script for the 15 sample programs (dry run first; writes only the new null columns).
+- The after-program wage starts the month after the program's last, partial month, so that month shows stipend only.
+- Late pay that would land after month 12 (first pay more than 335 days in) doesn't appear in Year 1.
+- A 1-day program's derived hours/week is only used for pay maths; effort uses its total hours.
+- No UI yet (Lane B builds against the contract). Ari doesn't read projections yet.
+
+**Commits:** see `git log main..feat/projection-core`.

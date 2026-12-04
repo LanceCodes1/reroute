@@ -16,6 +16,14 @@ Put two or three paid programs side by side and see where each one actually led 
 - Participant reports saved as pending; navigators approve/reject.
 - Three fictional sample routes: stipend chaser, slow and steady, smart stacker.
 
+## Path Builder (in scope since Dec 4, 2026: Shawn 1:1)
+- Users pick 2–3 paths and see a month-by-month earnings projection per path: Year 1 by month, then Years 2, 3 and 5. Shows where people tend to stop (left early, no job yet, job ended) and the effort (hours, length).
+- Code owns every number (`lib/projection`: pure functions). Ari only explains the long view later.
+- Same evidence rules: approved reports only; outcome-based numbers hidden below 3 known answers; retired programs never count; missing inputs show as unknown, never guessed.
+- No percentages: stops show as "X of Y"; yearly growth is stored in basis points and used internally only, never shown.
+- Every projection is labeled "Projection from sample data — not a promise".
+- No "best path" score; summaries only name which path earns most today, over Year 1, and at Year 5.
+
 ## Data model: two tables only (Clerk holds accounts; no User table)
 - Program, OutcomeReport. Fields are decided per task (F1) with Lance.
 
@@ -27,4 +35,4 @@ Put two or three paid programs side by side and see where each one actually led 
 Server computes every number. Ari gets only the selected programs' computed data plus an optional "your situation" note. Fixed answer format; server rejects any number not in the input; fallback comparison on failure. Ari never recommends a program and says when the quick-cash option fits.
 
 ## Later (not now)
-Doors, build-your-own route, route sharing, status taps, Flyer Drop, Reroute Inside, mixed pay types, participant-reported conditions.
+Doors, route sharing, status taps, Flyer Drop, Reroute Inside, mixed pay types, participant-reported conditions.

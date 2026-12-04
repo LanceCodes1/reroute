@@ -26,6 +26,8 @@ function row(status: Status, job: Job): ProgramCardReport {
     reviewedAt: null,
     reviewedBy: null,
     rejectionReason: null,
+    leftEarlyMonth: null,
+    jobEndedMonth: null,
     isSample: false,
   };
 }
