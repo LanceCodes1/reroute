@@ -179,14 +179,14 @@ test("navigator CRUD end to end: create → edit → confirm → report → reje
     await test.step("8. retire (two-step), and a double-click never undoes it", async () => {
       await nav.goto("/navigator");
       const row = programRow(nav, edited);
-      // A double-click on Retire only arms the confirm step: its second click lands on Cancel, nothing is saved.
       await row.getByRole("button", { name: `Retire ${edited}`, exact: true }).dblclick();
-      await expect(row.getByRole("button", { name: `Retire ${edited}`, exact: true })).toBeVisible();
+      // A double-click on Retire only opens the confirm step: nothing is saved and the program stays active.
+      await expect(row.getByRole("button", { name: `Yes, retire ${edited}`, exact: true })).toBeVisible();
       await expect(banner(nav, "Program retired.")).toHaveCount(0);
+      await expect(row).not.toContainText("(retired)");
 
-      await row.getByRole("button", { name: `Retire ${edited}`, exact: true }).click();
       // Double-click the "Yes" step (the Dec 4 incident): it must end retired, never un-retired.
-      await programRow(nav, edited).getByRole("button", { name: `Yes, retire ${edited}`, exact: true }).dblclick();
+      await row.getByRole("button", { name: `Yes, retire ${edited}`, exact: true }).dblclick();
       await expect(banner(nav, "Program retired.")).toBeVisible();
       await expect(banner(nav, "Program un-retired.")).toHaveCount(0);
       await openRetired(nav);

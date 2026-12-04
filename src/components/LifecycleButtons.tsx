@@ -32,7 +32,7 @@ function ConfirmStep({
   const t = TEXT[kind];
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {/* Cancel takes the spot the first button held, so the second half of a double-click lands here. */}
+      {/* "Yes" stays disabled for CONFIRM_DELAY_MS, so a double-click on the first button can never confirm. */}
       <button type="button" className={outline} onClick={onCancel} disabled={pending} autoFocus>
         Cancel<span className="sr-only"> {t.start.toLowerCase()} {programName}</span>
       </button>
