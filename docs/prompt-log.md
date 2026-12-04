@@ -887,3 +887,42 @@ Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /rout
 **Known limitations:**
 - "TEST – Sample" is now retired, so MCP hides it just as the site does. The live DB has 15 programs.
 - Not tried in the Claude Desktop app itself. The launch was checked with the SDK's stdio client from `/`.
+
+## N6: Full CRUD tested end to end (Thu Dec 3, 2026, W12)
+
+**Goal:** Prove one program's whole life works as a navigator would run it: create → edit → shows on /programs → confirm → a public report lands as pending → navigator rejects it → retire → hidden from /programs, /compare and MCP.
+
+**Decisions:**
+- One opt-in Playwright spec, `e2e/navigator-crud.spec.ts`. It runs only with `E2E_NAVIGATOR=1` (`npm run e2e:navigator`) and is skipped in the default smoke. With the flag on but `E2E_CLERK_NAVIGATOR_EMAIL` missing, it fails rather than skips.
+- Navigator test user: `E2E_CLERK_NAVIGATOR_EMAIL`, a Clerk Development user with Public metadata `{"role": "navigator"}` (Lance created it). `global.setup.ts` now runs Clerk setup when either smoke user is set.
+- Shared database rules: nothing is deleted. Each run creates one `E2E – <UTC timestamp>` program (renamed "… (edited)") and one report, and ends with the program retired and the report rejected (reason "E2E test").
+- MCP is checked with the real stdio server (`tsx mcp/index.ts`) through the SDK client, as Claude Desktop runs it. It reads the shared database. The spec checks the program is there before retiring and gone after, so the "hidden" check can't pass vacuously.
+- Next 16 with Cache Components keeps up to 3 earlier routes in the DOM, hidden with `<Activity>`. The spec therefore loads each step's page fresh and only fills visible form fields.
+- Cleanup always runs once a create was clicked. It works only through the navigator UI. It re-finds the program and its pending reports by the unique timestamp, rejects any pending report, retires the program if it's still active, and logs `CLEANUP FAILED` with the id for anything it can't confirm. Flags are set before each write, and every check waits up to 20 s.
+- Lance's decisions: leftover retired E2E rows are accepted; a ~30–60 s public window per run is acceptable; the spec runs manually, not in `/ship-pr`; the oldest-100 queue limit is logged, not fixed.
+
+**Verified (automated):**
+- Red check: with `E2E_NAVIGATOR=1` and no navigator user, it failed with "E2E_CLERK_NAVIGATOR_EMAIL is not set". Without the flag: 1 skipped.
+- Local production build, 3 runs:
+  - Run 1: step 1 passed, created `cmx8hlohd0000ue9k03k3gare` ("E2E – 2026-12-04T04:31:57Z"). Step 2 failed: the edit field matched a hidden copy of the Add form kept by Next. The test hit its 4-minute timeout, so cleanup couldn't run. **The program stayed active, and so was public on production, for about 5 minutes (about 04:32–04:37 UTC, Dec 4).** Claude retired it through /navigator with a one-off script, and checked that reroutenav.com /programs showed no "E2E –" rows. No report was created in this run.
+  - Run 2: steps 1–5 passed. Step 6 failed: its pending-row locator broke after "Reject…" swapped in the reason form. Cleanup rejected the report and retired `cmx8hsa7q0001ue9k2xd2wfut`.
+  - Run 3: **all steps passed (23.6 s).** It created, rejected the report for, and retired `cmx8hthhv0003ue9k63l2g38p` ("E2E – 2026-12-04T04:38:02Z (edited)").
+- After the runs: **3 retired E2E programs** (ids above) and 0 pending E2E reports on /navigator.
+- vitest: 443 passing, 32 files · tsc: clean · lint: clean · build: OK · local smoke: 8 passed, 1 skipped (N6)
+- Reviewer subagent: 2 high, 2 medium, 3 low.
+  - Fixed, both highs and both mediums: cleanup could miss rows whose writes succeeded but whose checks failed; checks used the 5 s default; a pending report could be skipped silently; cleanup searched by a possibly stale name.
+  - Lows are under Known limitations.
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+- Navigator spec on preview: pending
+
+**Verified (Lance):**
+
+**Known limitations:**
+- Each run leaves one retired `E2E – …` program and one rejected report forever. They show in /navigator's Programs list as "(retired)".
+- Each run makes the test program public on production for about 30–60 s, because the database is shared.
+- The step 5 "doesn't count" check can't fail with only one report: outcomes are hidden below 3 known answers anyway. Unit tests cover the "only approved counts" rule.
+- `playwright.config.ts` loads `.env`. If `E2E_NAVIGATOR=1` were ever put in `.env`, every smoke run, including production, would run the CRUD flow. Keep it in the shell only.
+- The /navigator queue lists only the oldest 100 pending reports. If more than 100 are pending, step 6 can't find the test report, and cleanup logs CLEANUP FAILED.
+- Smoke output now reads "N passed, 1 skipped".
+
+**Commits:** see `git log main..n6-crud-e2e`.
