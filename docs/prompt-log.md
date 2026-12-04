@@ -976,7 +976,7 @@ Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /rout
   - Low kept: the after-wage starts the month after the program's last, partial month.
   - 70 projection tests.
 - vitest: 513 passing, 34 files · tsc: clean · lint: clean · build: OK · local smoke: 8 passed, 1 skipped (N6)
-- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 8 passed, 1 skipped (N6). Navigator prompt (2.4 s); program-card (3.3 / 1.4 / 0.7 s); demo path (5.6 s); Share (1.0 s); answers kept (2.1 s); signed-in Ari's take (11.5 s)
 
 **Verified (Lance):**
 
