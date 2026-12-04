@@ -170,11 +170,27 @@ test("navigator CRUD end to end: create → edit → confirm → report → reje
       expect(one.found, "MCP get_program finds it").toBe(true);
     });
 
-    await test.step("8. retire", async () => {
+    await test.step("8. retire (two-step), and a double-click never undoes it", async () => {
       await nav.goto("/navigator");
-      await programRow(nav, edited).getByRole("button", { name: `Retire ${edited}`, exact: true }).click();
+      const row = programRow(nav, edited);
+      // A double-click on Retire only arms the confirm step: its second click lands on Cancel, nothing is saved.
+      await row.getByRole("button", { name: `Retire ${edited}`, exact: true }).dblclick();
+      await expect(row.getByRole("button", { name: `Retire ${edited}`, exact: true })).toBeVisible();
+      await expect(banner(nav, "Program retired.")).toHaveCount(0);
+
+      await row.getByRole("button", { name: `Retire ${edited}`, exact: true }).click();
+      // Double-click the "Yes" step (the Dec 4 incident): it must end retired, never un-retired.
+      await programRow(nav, edited).getByRole("button", { name: `Yes, retire ${edited}`, exact: true }).dblclick();
       await expect(banner(nav, "Program retired.")).toBeVisible();
+      await expect(banner(nav, "Program un-retired.")).toHaveCount(0);
       await expect(programRow(nav, edited)).toContainText("(retired)");
+
+      // Fresh load: still retired, and Un-retire lives only in the Retired programs section.
+      await nav.goto("/navigator");
+      await expect(programRow(nav, edited)).toContainText("(retired)");
+      const retiredSection = nav.locator("details").filter({ hasText: "Retired programs" });
+      await expect(retiredSection.getByRole("button", { name: `Un-retire ${edited}`, exact: true })).toHaveCount(1);
+      await expect(nav.getByRole("button", { name: `Retire ${edited}`, exact: true })).toHaveCount(0);
     });
 
     await test.step("9. hidden from /programs, its page, /compare and MCP", async () => {
@@ -226,6 +242,7 @@ test("navigator CRUD end to end: create → edit → confirm → report → reje
         // Retire the program if it exists and isn't retired yet.
         if ((await programLi.count()) > 0 && !(await programLi.first().innerText()).includes("(retired)")) {
           await programLi.first().getByRole("button", { name: /^Retire / }).click();
+          await programLi.first().getByRole("button", { name: /^Yes, retire / }).click();
           await expect(banner(nav, "Program retired.")).toBeVisible();
           await nav.goto("/navigator");
         }
