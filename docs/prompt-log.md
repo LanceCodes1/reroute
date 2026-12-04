@@ -916,6 +916,7 @@ Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /rout
 - Navigator spec on preview: **all steps passed (33.7 s)** after the review fixes. It created, rejected the report for, and retired `cmx8i9pmw000102m84j4yhi43` ("E2E – 2026-12-04T04:50:36Z (edited)"). No CLEANUP FAILED. That makes **4 retired E2E programs** in total.
 
 **Verified (Lance):**
+- Lance watched the live preview check in Chrome: no E2E programs on /programs, /navigator signed-out prompt works, PR checks green.
 
 **Known limitations:**
 - Each run leaves one retired `E2E – …` program and one rejected report forever. They show in /navigator's Programs list as "(retired)".
