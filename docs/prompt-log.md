@@ -915,6 +915,8 @@ Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /rout
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 8 passed, 1 skipped (N6). Navigator prompt (2.2 s); program-card specs (3.4 s, 0.6 s, 0.8 s); demo path (4.7 s); Share what happened opens (0.8 s); answers kept after an error (2.1 s); signed-in Ari's take (12.4 s)
 - Navigator spec on preview: **all steps passed (33.7 s)** after the review fixes. It created, rejected the report for, and retired `cmx8i9pmw000102m84j4yhi43` ("E2E – 2026-12-04T04:50:36Z (edited)"). No CLEANUP FAILED. That makes **4 retired E2E programs** in total.
 
+- Smoke on production (SMOKE_REQUIRE_ARI=1, https://reroutenav.com): passed, 8 passed, 1 skipped (N6 navigator spec, not run on production). Navigator prompt 2.3 s, program-card 3.3 / 0.7 / 1.0 s, demo path 5.2 s, Share 0.8 s, answers kept 1.9 s, Ari's take 10.8 s. Merge 3410e8d.
+
 **Verified (Lance):**
 - Lance watched the live preview check in Chrome: no E2E programs on /programs, /navigator signed-out prompt works, PR checks green.
 
@@ -927,3 +929,8 @@ Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /rout
 - Smoke output now reads "N passed, 1 skipped".
 
 **Commits:** see `git log main..n6-crud-e2e`.
+
+## Dec 4 notes (Fri Dec 4, 2026, W12)
+
+- **Incident: E2E program un-retired.** `cmx8hlohd0000ue9k03k3gare` ("E2E – 2026-12-04T04:31:57Z", from N6 run 1) was retired around 04:37 UTC on Dec 4 but was active again by about 17:50 UTC. Lance re-retired it via /navigator at about 17:57 UTC. Root cause still open. A read-only check found only one code path that sets an existing program back to active (the /navigator Un-retire action); seeds, specs, scripts, MCP and the other lanes were ruled out. The re-retire overwrote `updatedAt`, so the time of the un-retire is lost. Likely cause: Un-retire clicked by a signed-in navigator (Retire and Un-retire share one button spot, so a double-click undoes a retire). Fix planned in admin polish.
+- Dec 4 1:1 with Shawn (instructor): sample data is fine for Demo Day, add more of it. Core promise: users build their own month-by-month earnings graph for 2–3 paths (today / 1 year / long term) with effort shown. Ari explains the long view. MCP is done — mention only. Rename Navigator to Admin (RBAC). Keep landing page, replace its image. Add an About page.
