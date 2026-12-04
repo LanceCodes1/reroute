@@ -912,8 +912,8 @@ Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /rout
 - Reviewer subagent: 2 high, 2 medium, 3 low.
   - Fixed, both highs and both mediums: cleanup could miss rows whose writes succeeded but whose checks failed; checks used the 5 s default; a pending report could be skipped silently; cleanup searched by a possibly stale name.
   - Lows are under Known limitations.
-- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
-- Navigator spec on preview: pending
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 8 passed, 1 skipped (N6). Navigator prompt (2.2 s); program-card specs (3.4 s, 0.6 s, 0.8 s); demo path (4.7 s); Share what happened opens (0.8 s); answers kept after an error (2.1 s); signed-in Ari's take (12.4 s)
+- Navigator spec on preview: **all steps passed (33.7 s)** after the review fixes. It created, rejected the report for, and retired `cmx8i9pmw000102m84j4yhi43` ("E2E – 2026-12-04T04:50:36Z (edited)"). No CLEANUP FAILED. That makes **4 retired E2E programs** in total.
 
 **Verified (Lance):**
 
