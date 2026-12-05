@@ -274,3 +274,22 @@
     animation-name: page-enter;
   }
 }
+
+/* Path Builder line colors (Okabe-Ito family, no red/green). Light uses darker orange/purple so lines clear 3:1 on cards. */
+:root {
+  --path-1: #0072b2;
+  --path-2: #b35900;
+  --path-3: #a23b72;
+}
+.dark {
+  --path-1: #56b4e9;
+  --path-2: #e69f00;
+  --path-3: #cc79a7;
+}
+
+/* Path Builder: until hydration, hide the marks that will animate. Reduced-motion users see the final chart from first paint. */
+@media (prefers-reduced-motion: no-preference) {
+  .pb-pending {
+    opacity: 0;
+  }
+}

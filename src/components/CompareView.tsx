@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { AskAriPanel } from "@/components/AskAriPanel";
+import { PathBuilder } from "@/components/PathBuilder";
+import type { PathBuilderData } from "@/lib/loadComparison";
 import { formatPacificDate } from "@/lib/formatPacificDate";
 import { formatSourceLine } from "@/lib/formatSourceLine";
 import type { Comparison, ComparisonRow } from "@/lib/comparePrograms";
@@ -73,11 +75,13 @@ function NotesBox({ notes: list }: { notes: string[] }) {
 
 export function CompareView({
   comparison,
+  projection,
   missingCount,
   extraCount,
   returnTo,
 }: {
   comparison: Comparison;
+  projection: PathBuilderData | null;
   missingCount: number;
   extraCount: number;
   returnTo: string;
@@ -114,6 +118,8 @@ export function CompareView({
           );
         })}
       </ul>
+
+      <PathBuilder data={projection} />
 
       {/* One section per row, in comparePrograms order; every program's cell is labeled by name on small screens. */}
       {comparison.rows.map((row) => (

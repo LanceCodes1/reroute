@@ -3,9 +3,16 @@ import { PUBLIC_PROGRAM_WHERE } from "@/lib/programVisibility";
 import { comparePrograms, type Comparison } from "@/lib/comparePrograms";
 import { matchSelection } from "@/lib/matchSelection";
 import { parseCompareIds } from "@/lib/parseCompareIds";
+import { projectPath } from "@/lib/projection/projectPath";
+import { summarizePaths } from "@/lib/projection/summarizePaths";
+import type { PathProjection, PathSummary } from "@/lib/projection/types";
+
+// Path Builder numbers, computed on the server. null means the projection failed; the comparison still works.
+// pathTypes comes from the program rows (not the projection) so the UI can say "if hired" for JOB paths.
+export type PathBuilderData = { paths: PathProjection[]; summary: PathSummary; pathTypes: Record<string, string | null> };
 
 export type LoadedComparison =
-  | { kind: "ok"; comparison: Comparison; missingCount: number; extraCount: number }
+  | { kind: "ok"; comparison: Comparison; projection: PathBuilderData | null; missingCount: number; extraCount: number }
   | { kind: "empty"; missingCount: number; extraCount: number }
   | { kind: "unavailable" };
 
@@ -23,9 +30,22 @@ export async function loadComparison(raw: string | string[] | undefined): Promis
   if (ordered.length < 2) return { kind: "empty", missingCount, extraCount };
 
   // Only comparePrograms is guarded: a bad report row means "unavailable", never a partial table.
+  const now = new Date();
+  let comparison: Comparison;
   try {
-    return { kind: "ok", comparison: comparePrograms(ordered, new Date()), missingCount, extraCount };
+    comparison = comparePrograms(ordered, now);
   } catch {
     return { kind: "unavailable" };
   }
+
+  // Guarded on its own: a projection failure hides the chart, never the comparison table or Ask Ari.
+  let projection: PathBuilderData | null = null;
+  try {
+    const paths = ordered.map((row) => projectPath(row, row.reports, now));
+    const pathTypes = Object.fromEntries(ordered.map((row) => [row.id, row.pathType ?? null]));
+    projection = { paths, summary: summarizePaths(paths), pathTypes };
+  } catch {
+    projection = null;
+  }
+  return { kind: "ok", comparison, projection, missingCount, extraCount };
 }
