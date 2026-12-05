@@ -19,7 +19,7 @@ const byId = (id: string) => {
 const mid = (p: PathProjection, m: number) => p.months.find((x) => x.month === m)!.mid;
 const programMonths = (p: SeedProgram) => (p.durationDays === null ? null : Math.ceil((p.durationDays * 12) / 365 - 1e-9));
 
-const P3_IDS = ["prog-pathway-counselor", "prog-night-aide", "prog-studio-assistant", "prog-block-builders"];
+const P3_IDS = ["prog-peer-support", "prog-night-aide", "prog-studio-assistant", "prog-block-builders"];
 
 describe("data fill: programs", () => {
   it("1. 19 sample programs: the 15 existing plus the 4 agreed new ones", () => {
@@ -113,7 +113,7 @@ describe("data fill: reports and stops", () => {
   });
 
   it("9. the new programs have the agreed shapes", () => {
-    expect(byId("prog-pathway-counselor").pathType).toBe("TRAINING");
+    expect(byId("prog-peer-support").pathType).toBe("TRAINING");
     expect(byId("prog-night-aide").pathType).toBe("JOB");
     expect(byId("prog-night-aide").requirementTags).toContain("NIGHTS_WEEKENDS");
     expect(byId("prog-studio-assistant").pathType).toBe("JOB");
@@ -147,13 +147,13 @@ describe.each([
   });
 
   it("12. demo trio: a different path wins today, over Year 1, and at Year 5", () => {
-    expect(DEMO_TRIO).toEqual(["prog-cashout-crew", "prog-night-aide", "prog-pathway-counselor"]);
+    expect(DEMO_TRIO).toEqual(["prog-cashout-crew", "prog-night-aide", "prog-peer-support"]);
     const paths = DEMO_TRIO.map((id) => project(byId(id), when));
     const s = summarizePaths(paths);
     expect(s).toEqual({
       mostToday: ["prog-cashout-crew"],
       mostAtYear1: ["prog-night-aide"],
-      mostAtYear5: ["prog-pathway-counselor"],
+      mostAtYear5: ["prog-peer-support"],
     });
     expect(s.mostToday).not.toEqual(s.mostAtYear5);
   });

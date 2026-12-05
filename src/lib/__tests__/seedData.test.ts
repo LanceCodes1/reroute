@@ -39,7 +39,7 @@ const EXPECTED: { id: string; name: string; result: { job: number; known: number
   { id: "prog-print-shop", name: "Print & Sign Shop Training", result: null },
   { id: "prog-coastline-hospitality", name: "Coastline Hospitality Bridge", result: { job: 4, known: 7 } },
   // Data fill (Dec 4, 2026): 4 new programs. Spec change approved by Lance.
-  { id: "prog-pathway-counselor", name: "Pathway Counselor Certificate", result: { job: 7, known: 8 } },
+  { id: "prog-peer-support", name: "Peer Support Specialist Scholarship", result: { job: 7, known: 8 } },
   { id: "prog-night-aide", name: "Overnight Resident Aide", result: { job: 6, known: 7 } },
   { id: "prog-studio-assistant", name: "Studio Assistant (Part-Time)", result: { job: 3, known: 4 } },
   { id: "prog-block-builders", name: "Block Builders Stipend", result: { job: 3, known: 5 } },

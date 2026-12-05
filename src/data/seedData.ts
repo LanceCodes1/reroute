@@ -238,8 +238,8 @@ const VERIFIED_AT = new Date("2026-12-04T20:00:00Z");
 
 export const P3_PROGRAMS: SeedProgram[] = [
   program({
-    id: "prog-pathway-counselor",
-    name: "Pathway Counselor Certificate",
+    id: "prog-peer-support",
+    name: "Peer Support Specialist Scholarship",
     orgName: "Riverbend Recovery Institute",
     area: "Lynwood",
     shortDescription: "Get certified to counsel people in recovery. Tuition covered.",
@@ -400,11 +400,11 @@ export const PROJECTION_INPUTS: Record<string, Partial<SeedProgram>> = {
     whatYouDo: ["Front desk, kitchen, and housekeeping rotations", "Guest service practice"],
     rules: "Rotations include some weekend shifts.",
   },
-  "prog-pathway-counselor": {
+  "prog-peer-support": {
     pathType: "TRAINING", format: "HYBRID", durationDays: 182, totalHours: 600,
     wageAfterLowCents: 2400, wageAfterHighCents: 2800, hoursAfterPerWeek: 40, yearlyGrowthBps: 500,
     requirementTags: ["GED", "BACKGROUND_CHECK", "TB_TEST", "REFERRAL_REQUIRED"],
-    credentialEarned: "Substance use counselor certificate",
+    credentialEarned: "Peer Support Specialist certification",
     whatYouDo: ["Counseling classes two evenings a week", "240 unpaid intern hours at a recovery center", "Certification exam prep"],
     rules: "Intern hours must be finished before the exam.",
     verificationStatus: "VERIFIED", verifiedAt: VERIFIED_AT,
@@ -437,7 +437,7 @@ export const SEED_PROGRAMS: SeedProgram[] = [...BASE_PROGRAMS, ...P2_PROGRAMS, .
 }));
 
 // Lance's demo story: quick cash that fades, training that climbs, and a steady job.
-export const DEMO_TRIO: string[] = ["prog-cashout-crew", "prog-night-aide", "prog-pathway-counselor"];
+export const DEMO_TRIO: string[] = ["prog-cashout-crew", "prog-night-aide", "prog-peer-support"];
 
 type Job = SeedReport["jobWithin90Days"];
 type Status = SeedReport["status"];
@@ -603,7 +603,7 @@ export const P2_REPORTS: SeedReport[] = [
 // P3 reports: every row points at a new P3 program.
 export const P3_REPORTS: SeedReport[] = [
   // 7 of 8 (+1 unknown); one left in month 2, one lost the job 9 months after finishing
-  ...reports("prog-pathway-counselor", "counselor", 16, [
+  ...reports("prog-peer-support", "counselor", 16, [
     { job: "yes", count: 3, verification: "navigator_verified" },
     { job: "yes", count: 3 },
     { job: "yes", count: 1, jobEndedMonth: 9 },
