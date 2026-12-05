@@ -586,3 +586,37 @@ describe("checkAriAnswer: M3, 'pays from Month 1' and 'no $0 months' need a know
     expect(checkAriAnswer(demoWith((a) => (a.paths[2].longView = "It pays from Month 1.")), demo)).toEqual({ ok: false, reason: "misplaced_amount" });
   });
 });
+
+// Lance's M2 correction (Dec 5, 2026): "no $0 months" is checked against the path in its own clause, like "N months at $0".
+describe("checkAriAnswer: 'no $0 months' checks the path in its own clause", () => {
+  it.each([
+    "Peer Support has 6 months at $0, while CashOut Crew has no $0 months.",
+    "CashOut Crew has no $0 months, but Peer Support has 6 months at $0.",
+  ])("72. accepts a true contrast: %s", (tradeoff) => {
+    expect(checkAriAnswer(demoWith((a) => (a.tradeoff = tradeoff)), demo).ok).toBe(true);
+  });
+  it("73. still rejects it for the path in its own clause (Peer Support has 6)", () => {
+    const tradeoff = "CashOut Crew has 6 months at $0, while Peer Support has no $0 months.";
+    expect(checkAriAnswer(demoWith((a) => (a.tradeoff = tradeoff)), demo)).toEqual({ ok: false, reason: "misplaced_amount" });
+  });
+});
+
+// Hidden-name check also matches the short name (trailing Fellowship/Program/Training/Academy/Apprenticeship dropped).
+describe("checkAriAnswer: hidden program's short name", () => {
+  const hiddenLv = toAriInput(seedComparison(HIDDEN_PAIR_IDS), seedProjection(HIDDEN_PAIR_IDS));
+  const base = (summary: string): AriAnswer => ({
+    summary,
+    paths: [
+      { id: "prog-next-level-tech", longView: "Next Level Tech Fellowship pays $2,500/month today.", stops: "Not enough reports yet.", effort: "Ask about hours." },
+      { id: "prog-gold-coast-solar", longView: "Gold Coast Solar Fellowship pays $25/hr.", stops: "See the chart.", effort: "Ask about hours." },
+    ],
+    tradeoff: "Gold Coast Solar Fellowship shows 8 of 10 got a job.",
+    questions: ["How many have finished?", "What is a typical week?"],
+  });
+  it("74. rejects 'Next Level Tech shows 8 of 10 got a job.'", () => {
+    expect(checkAriAnswer(raw(base("Next Level Tech shows 8 of 10 got a job.")), hiddenLv)).toEqual({ ok: false, reason: "hidden_outcome" });
+  });
+  it("75. the short name with no pair is fine", () => {
+    expect(checkAriAnswer(raw(base("Next Level Tech doesn't have enough reports yet.")), hiddenLv).ok).toBe(true);
+  });
+});

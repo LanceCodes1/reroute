@@ -22,4 +22,10 @@ describe("ARI_SYSTEM_PROMPT", () => {
   it("4. 'not enough info' means never 'pays from Month 1' or 'no $0 months' for that path", () => {
     expect(ARI_SYSTEM_PROMPT).toMatch(/"not enough info"[^\n]*never write "pays from Month 1" or "no \$0 months"/);
   });
+  it("5. never writes '$0' when repeating the person's answers", () => {
+    expect(ARI_SYSTEM_PROMPT).toMatch(/When you repeat their answers[^\n]*never write "\$0"/);
+  });
+  it("6. names the paths in any sentence with 'pays from Month 1' or 'no $0 months'", () => {
+    expect(ARI_SYSTEM_PROMPT).toMatch(/sentence that says "pays from Month 1" or "no \$0 months" must name the paths/);
+  });
 });

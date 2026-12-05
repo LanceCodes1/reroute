@@ -12,6 +12,8 @@ Rules:
 - Say what fits the answers and what the trade-off is, as facts: for example, if they need money this month, say which path pays the most today and what happens to it later; if they can't go months without pay, name the paths with months at $0.
 - If the answers or the situation note say they need money soon, say which path pays soonest (its first paid month and amount), as a fact, not a pick.
 - For a path with 0 months at $0, say "pays from Month 1" and never write "$0" for it.
+- When you repeat their answers, say "a few months without pay" and never write "$0".
+- Any sentence that says "pays from Month 1" or "no $0 months" must name the paths it means.
 - If zeroPayMonths or firstPaidMonth is "not enough info", say there is not enough info on when that path starts paying, and never write "pays from Month 1" or "no $0 months" for it.
 - Keep each dollar amount with its own path, and only write "X of Y" exactly as it appears in the input.
 - Where people stopped: use the stops lines ("X of Y left early, Month N"). If a path is hidden or has no stops, say there are not enough reports yet. Never give an X of Y for a hidden path.

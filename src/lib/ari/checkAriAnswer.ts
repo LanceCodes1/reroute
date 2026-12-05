@@ -197,7 +197,7 @@ function hasUnknownPair(text: string, pairs: Set<string>, programCount: number):
 
 type PathFacts = { zero: Map<string, number | null>; firstPaid: Map<string, string | null> };
 // Which paths a phrase is about: a path's own line → that path; in a shared sentence → see describedIn.
-type Resolver = (at: number, kind: "described" | "all") => string[];
+type Resolver = (at: number, kind: "described") => string[];
 
 // Checks the "$0" and "pays from Month 1" phrases against the path they describe. Returns the text with the
 // allowed "$0" phrases removed (so the number checks skip them), or null if a phrase doesn't fit its path.
@@ -208,7 +208,7 @@ function settlePathPhrases(text: string, resolve: Resolver, facts: PathFacts): s
     if (!fits(resolve(m.index!, "described"), (id) => facts.zero.get(id) === n)) return null;
   }
   for (const m of text.matchAll(NO_ZERO_MONTHS_RE)) {
-    if (!fits(resolve(m.index!, "all"), (id) => facts.zero.get(id) === 0)) return null;
+    if (!fits(resolve(m.index!, "described"), (id) => facts.zero.get(id) === 0)) return null;
   }
   for (const m of text.matchAll(PAYS_FROM_MONTH_ONE_RE)) {
     if (!fits(resolve(m.index! + m[0].length - 1, "described"), (id) => facts.firstPaid.get(id) === "Month 1")) return null;
@@ -217,7 +217,7 @@ function settlePathPhrases(text: string, resolve: Resolver, facts: PathFacts): s
 }
 
 // In a shared sentence: the paths named in the phrase's clause; else the nearest path named before it ("it");
-// else every path named. "all" (for "no $0 months") is every path named in the sentence.
+// else every path named in the sentence.
 function describedIn(sentence: string, names: Map<string, string[]>): Resolver {
   const lower = sentence.toLowerCase();
   const mentions: { at: number; id: string }[] = [];
@@ -226,8 +226,7 @@ function describedIn(sentence: string, names: Map<string, string[]>): Resolver {
   }
   mentions.sort((x, y) => x.at - y.at);
   const unique = (ids: string[]) => [...new Set(ids)];
-  return (at, kind) => {
-    if (kind === "all") return unique(mentions.map((m) => m.id));
+  return (at) => {
     let start = 0;
     let end = sentence.length;
     for (const b of sentence.matchAll(CLAUSE_BREAK_RE)) {
@@ -358,8 +357,11 @@ export function checkAriAnswer(raw: string, input: AriInput): AriCheck {
   const shared = [...sentences(answer.summary), ...sentences(answer.tradeoff)];
   for (const p of hidden) {
     const own = answer.paths[expectedIds.indexOf(p.id)];
-    const name = p.name.toLowerCase();
-    const leaksInShared = shared.some((s) => s.toLowerCase().includes(name) && hasPair(s));
+    // Full name or short name ("Next Level Tech" for "Next Level Tech Fellowship").
+    const full = p.name.toLowerCase();
+    const short = full.replace(/(?:\s+(?:fellowship|program|training|academy|apprenticeship))+$/, "");
+    const hiddenNames = short && short !== full ? [full, short] : [full];
+    const leaksInShared = shared.some((s) => hiddenNames.some((n) => s.toLowerCase().includes(n)) && hasPair(s));
     if ([own.longView, own.stops, own.effort].some(hasPair) || leaksInShared) {
       return { ok: false, reason: "hidden_outcome" };
     }
