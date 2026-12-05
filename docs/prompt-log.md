@@ -977,6 +977,7 @@ Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /rout
   - 70 projection tests.
 - vitest: 513 passing, 34 files · tsc: clean · lint: clean · build: OK · local smoke: 8 passed, 1 skipped (N6)
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 8 passed, 1 skipped (N6). Navigator prompt (2.4 s); program-card (3.3 / 1.4 / 0.7 s); demo path (5.6 s); Share (1.0 s); answers kept (2.1 s); signed-in Ari's take (11.5 s)
+- Smoke on production (SMOKE_REQUIRE_ARI=1, https://reroutenav.com): passed, 8 passed, 1 skipped (N6 navigator spec, not run on production). Navigator prompt 2.4 s, program-card 2.9 / 0.7 / 0.7 s, demo path 4.7 s, Share 0.8 s, answers kept 1.8 s, Ari's take 11.2 s. Merge 68f9104.
 
 **Verified (Lance):**
 
