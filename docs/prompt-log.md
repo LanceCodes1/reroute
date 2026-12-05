@@ -168,3 +168,77 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
 **Known limitations:**
 - Not tried: a frontend-design skill (none installed) and Claude in Chrome (not available here); Lance checks the preview in Chrome.
 - Sample routes is reachable from the sidebar and the landing page and Compare links; the header's "Routes" link no longer exists on app pages.
+
+## B: Ari long view on /compare (Sat Dec 5, 2026, W12)
+
+**Prompt:** On /compare, Ari first asks 2–3 tap questions, then explains the Path Builder's long view in plain words tailored to the answers: pay today, over Year 1 and at Year 5, where people tended to stop, and the effort. Code owns the facts; Ari gets only server-computed numbers plus the tap answers. Extend the number guard. Never pick, rank or use percentages. Keep the fallback for failures, signed-out visitors and the daily limit. Don't touch projection, prisma or the chart files.
+
+**What was built:**
+- **Tap questions** (`lib/ari/tapAnswers`), as Lance approved:
+  - "Do you need money coming in this month?"
+  - "Could you go a few months earning $0 while you train?"
+  - "How many hours a week can you work?"
+  - The answers are fixed values, re-parsed on the server; anything else counts as "not sure". Ari gets plain phrases only.
+- **Long-view input** (`lib/ari/longViewInput`), built on the server from the projection:
+  - today, Year 1 total and Year 5, in whole dollars
+  - months at $0 in Year 1, and the first paid month
+  - stops as "X of Y …, Month N"
+  - effort, with "Ongoing" for JOB
+  - "if hired" on JOB paths
+  - summary-row lines ("Most today: CashOut Crew, $3,802/month")
+- **New answer shape:** `{summary, paths[{id, longView, stops, effort}], tradeoff, questions}`.
+  - The existing Ari tests (24 checker, 9 askAri, 6 fallback) were reshaped with identical cases and expected results, Lance OK. Reason: the answer shape changed, not the rules.
+  - Old test 16's one-sentence rule now applies to `stops`.
+- **Guard extended:**
+  - Long-view amounts, stop counts, effort numbers and the picked hours range are allowed.
+  - "Year 1/2/3/5" and "Month N" (data months only) are labels, not numbers.
+  - A number after "$" must be a real dollar amount from the input. This closed a hole where a verification count of 0 let "$0" through.
+  - Never-pick phrases are banned (better, worse, go with, I'd pick, the right one, you should go).
+  - Hidden-path X of Y is checked in `stops` and `tradeoff` too.
+- **Guard fixes after review 1 (Lance OK, tests first):**
+  - "X of Y" must be a real pair (a shown outcome or a stop).
+  - Each path's lines may use only that path's own dollar amounts. In the summary and trade-off, an amount must belong to a path named in the same sentence or be a summary-row amount.
+  - Number words, including those above twenty ("forty thousand"), go through the same check.
+  - The quick-cash prompt rule is back: if they need money soon, say which path pays soonest, as a fact, not a pick.
+  - Also banned: "clear winner", "on top", "I'd suggest".
+- **Guard change: "$0" (Lance OK, tests first).** "$0" counts for a named path only in "N months at $0" (N equals that path's months-at-$0 count) or "no $0 months" (only if that count is 0). "CashOut Crew pays $0 today" still fails. The prompt now says: for a path with 0 months at $0, say "pays from Month 1" and never write "$0" for it. **Reason:** live-ask round 2 had 2 of 6 fall back on true statements ("0 months at $0", "no $0 months" for paths that pay from Month 1).
+- **Fallback:** restates each path's long view, stops and effort.
+  - Answer-aware lines use the exact summary-row wording, e.g. "You said you need money coming in this month — Most today: CashOut Crew, $3,802/month."
+  - Tested to pass the guard for every seed pair × every answer combination × both kinds.
+- **Fixed during tests:** the first paid month no longer treats unknown months as unpaid.
+- **Lance's call:** Ari's own "pays the most today" wording is kept, since it states the summary-row fact.
+- **Merged origin/main** (C2 app shell, PR #25).
+
+**Live asks (6 each round, demo trio, same answer mixes, real model through `askAri` + guard, no limit rows written):**
+- Round 1 (before the review fixes): 6 of 6 passed, 4.9–6.9 s. Lance's side-by-side read found no wrong facts and no picks.
+- Round 2 (after the review fixes): 4 of 6 passed. Asks 3 and 6 fell back with `misplaced_amount` on true "$0" phrases. Stopped and asked; Lance chose the guard change above.
+- Round 3 (after the $0 change): 6 of 6 passed, 4.8–7.0 s. Paths with no unpaid months say "pays from Month 1"; Peer Support says "6 months at $0, first pays in Month 7".
+
+**Review notes:**
+- Review 1 (fresh reviewer, no high): mediums 1–4 fixed (above). Medium 5 ("$0" rejected for a path that pays in Month 1, then has $0 months: a needless fallback, not an unsafe pass) stays open.
+- Review 2 (fresh reviewer, no high). Mediums, open for Lance:
+  - M1: "X out of Y", "X of the Y" and "X/Y" skip the pair check and the hidden-path check ("Next Level Tech Fellowship: 8 out of 10 got a job" passed). "About half" also passes.
+  - M2: a "$0" phrase in a shared sentence is checked against any path named there, not the one it describes ("CashOut Crew and Peer Support … have no $0 months" passed).
+  - M3: the months-at-$0 count uses known months only, so "no $0 months" / "pays from Month 1" can pass when some Year 1 months are unknown (Next Level Tech: Months 7–12 unknown, count 0).
+  - M4: months, hours and counts are allowed across paths ("CashOut Crew pays from Month 7" passed). Only dollars are tied to their path.
+- Lows, open (both reviews):
+  - A summary-row amount can be pinned on the wrong path in the summary or trade-off.
+  - More pick phrasings pass ("you should take", "go for").
+  - Short names of hidden paths aren't checked in shared sentences.
+  - "Half", "twice", "a dozen", "one in three" skip the number check.
+  - The prompt says "not enough reports yet" for paths that simply have no stops.
+  - `12` is allowed everywhere.
+  - In the fallback, "(if hired)" sits only after the Year 5 amount.
+  - The fallback ignores the hours answer.
+  - "What fits your answers" shows even with no taps.
+  - The summary wording is duplicated from `summaryText.ts`.
+
+**Verified (automated):**
+- vitest: 724 tests across 46 files, all pass
+- `npx tsc --noEmit`: clean
+- `npm run lint`: clean
+- `npm run build`: passes, `/compare` partially prerendered (◐)
+- Smoke local (`npm start`, localhost:3000): 8 passed, 1 skipped, including signed-in Ari's take with the tap questions
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+
+**Verified (Lance):**
