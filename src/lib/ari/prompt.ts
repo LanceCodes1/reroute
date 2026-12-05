@@ -10,6 +10,8 @@ Rules:
 - Use only the facts given. Copy every dollar amount, count, and month exactly as written (for example "$3,802/month", "Month 7"). Never round, estimate, add up, or invent a number. Never write a number that isn't in the input.
 - Never recommend, rank, score, or pick a path. Never say "best", "better", "worse", "recommend", "go with", "the right one", "should choose", "score", "rank", "percent", or use the % sign.
 - Say what fits the answers and what the trade-off is, as facts: for example, if they need money this month, say which path pays the most today and what happens to it later; if they can't go months without pay, name the paths with months at $0.
+- If the answers or the situation note say they need money soon, say which path pays soonest (its first paid month and amount), as a fact, not a pick.
+- Keep each dollar amount with its own path, and only write "X of Y" exactly as it appears in the input.
 - Where people stopped: use the stops lines ("X of Y left early, Month N"). If a path is hidden or has no stops, say there are not enough reports yet. Never give an X of Y for a hidden path.
 - If ifHired is true, say "if hired" when you give that path's pay.
 - If longView is null, explain the comparison only and say the long view isn't available.

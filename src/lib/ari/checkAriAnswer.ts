@@ -1,4 +1,14 @@
-import { allowedDollars, allowedMonths, allowedNumbers, dollarsIn, numbersIn, type AriInput } from "@/lib/ari/ariInput";
+import {
+  allowedDollars,
+  allowedMonths,
+  allowedNumbers,
+  allowedPairs,
+  dollarsIn,
+  numbersIn,
+  pathDollars,
+  summaryDollars,
+  type AriInput,
+} from "@/lib/ari/ariInput";
 
 export interface AriPathAnswer {
   id: string;
@@ -21,6 +31,8 @@ export type AriRejectReason =
   | "empty_text"
   | "too_many_sentences"
   | "unknown_number"
+  | "unknown_pair"
+  | "misplaced_amount"
   | "banned_word"
   | "hidden_outcome";
 
@@ -36,12 +48,33 @@ const MAX_QUESTIONS = 3;
 const NUMBER_WORDS: Record<string, number> = {
   zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
   eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17,
-  eighteen: 18, nineteen: 19, twenty: 20,
+  eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70,
+  eighty: 80, ninety: 90,
 };
-const NUMBER_WORD_RE = new RegExp(`\\b(${Object.keys(NUMBER_WORDS).join("|")})\\b`, "gi");
-const NUMBER_TOKEN = `(?:\\d[\\d,]*|${Object.keys(NUMBER_WORDS).join("|")})`;
+const SCALE_WORDS: Record<string, number> = { hundred: 100, thousand: 1000, million: 1_000_000 };
+const WORD = `(?:${[...Object.keys(NUMBER_WORDS), ...Object.keys(SCALE_WORDS)].join("|")})`;
+// A run of number words: "forty thousand", "twenty-three", "three thousand eight hundred and two".
+const NUMBER_RUN_RE = new RegExp(`\\b${WORD}(?:(?:\\s+and\\s+|[\\s-]+)${WORD})*\\b`, "gi");
+const NUMBER_TOKEN = `(?:\\d[\\d,]*|${WORD}(?:-${WORD})?)`;
 // "8 of 10" or "eight of ten": an outcome-style count.
 const X_OF_Y_RE = new RegExp(`\\b${NUMBER_TOKEN}\\s+of\\s+${NUMBER_TOKEN}\\b`, "i");
+const X_OF_Y_ALL_RE = new RegExp(`\\b(${NUMBER_TOKEN})\\s+of\\s+(${NUMBER_TOKEN})\\b`, "gi");
+
+// Value of a run of number words ("forty thousand" → 40000); digits are read as digits.
+function wordsValue(run: string): number {
+  if (/^\d/.test(run)) return Number(run.replace(/,/g, ""));
+  let total = 0;
+  let current = 0;
+  for (const w of run.toLowerCase().split(/\s+and\s+|[\s-]+/)) {
+    if (w in NUMBER_WORDS) current += NUMBER_WORDS[w];
+    else if (w === "hundred") current = (current || 1) * 100;
+    else if (w in SCALE_WORDS) {
+      total += (current || 1) * SCALE_WORDS[w];
+      current = 0;
+    }
+  }
+  return total + current;
+}
 
 // Ari explains; it never picks, ranks, or scores, and never shows a percentage.
 const BANNED: RegExp[] = [
@@ -59,6 +92,9 @@ const BANNED: RegExp[] = [
   /\bpick\s+(?:this|that|it|one)\b/i,
   /\bthe\s+right\s+one\b/i,
   /\byou\s+should\s+(?:choose|pick|go)\b/i,
+  /\bclear\s+winner\b/i,
+  /\bon\s+top\b/i,
+  /\bi(?:'d|\s+would)\s+suggest\b/i,
 ];
 
 function isPlainObject(v: unknown): v is Record<string, unknown> {
@@ -115,10 +151,53 @@ function hasUnknownNumber(
   const text = withoutTimeLabels(raw, months);
   if (numbersIn(text).some((n) => !allowed.has(n))) return true;
   if (dollarsIn(text).some((n) => !dollars.has(n))) return true; // a count is never a dollar amount
-  for (const match of text.matchAll(NUMBER_WORD_RE)) {
-    const n = NUMBER_WORDS[match[1].toLowerCase()];
-    if (n === 1 || n === programCount) continue;
+  for (const match of text.matchAll(NUMBER_RUN_RE)) {
+    const run = match[0];
+    const n = wordsValue(run);
+    const single = !/[\s-]/.test(run.trim());
+    if (single && (n === 1 || n === programCount)) continue; // "one", "three paths"
     if (!allowed.has(n)) return true;
+  }
+  return false;
+}
+
+// Every "X of Y" must be a real pair from the input, not two allowed numbers put together.
+function hasUnknownPair(text: string, pairs: Set<string>): boolean {
+  for (const m of text.matchAll(X_OF_Y_ALL_RE)) {
+    if (!pairs.has(`${wordsValue(m[1])}/${wordsValue(m[2])}`)) return true;
+  }
+  return false;
+}
+
+// Names a sentence can use for a path: the full name, or its first two words when the name is longer and
+// no other path shares them ("Peer Support").
+function pathNames(input: AriInput): Map<string, string[]> {
+  const short = (name: string) => name.toLowerCase().split(/\s+/).slice(0, 2).join(" ");
+  const counts = new Map<string, number>();
+  for (const p of input.programs) counts.set(short(p.name), (counts.get(short(p.name)) ?? 0) + 1);
+  return new Map(
+    input.programs.map((p) => {
+      const names = [p.name.toLowerCase()];
+      if (p.name.split(/\s+/).length > 2 && counts.get(short(p.name)) === 1) names.push(short(p.name));
+      return [p.id, names];
+    }),
+  );
+}
+
+// Dollar amounts stay with their path: in a path's lines, only its own; in shared sentences, a named path's or the summary row's.
+function hasMisplacedAmount(answer: AriAnswer, input: AriInput): boolean {
+  const own = pathDollars(input);
+  for (const p of answer.paths) {
+    const mine = own.get(p.id) ?? new Set<number>();
+    if ([p.longView, p.stops, p.effort].some((t) => dollarsIn(t).some((n) => !mine.has(n)))) return true;
+  }
+  const names = pathNames(input);
+  const summaryRow = summaryDollars(input);
+  for (const sentence of [...sentences(answer.summary), ...sentences(answer.tradeoff)]) {
+    const lower = sentence.toLowerCase();
+    const ok = new Set(summaryRow);
+    for (const [id, aliases] of names) if (aliases.some((a) => lower.includes(a))) own.get(id)?.forEach((n) => ok.add(n));
+    if (dollarsIn(sentence).some((n) => !ok.has(n))) return true;
   }
   return false;
 }
@@ -161,6 +240,11 @@ export function checkAriAnswer(raw: string, input: AriInput): AriCheck {
   if (texts.some((t) => hasUnknownNumber(t, allowed, input.programCount, months, dollars))) {
     return { ok: false, reason: "unknown_number" };
   }
+
+  const pairs = allowedPairs(input);
+  if (texts.some((t) => hasUnknownPair(t, pairs))) return { ok: false, reason: "unknown_pair" };
+
+  if (hasMisplacedAmount(answer, input)) return { ok: false, reason: "misplaced_amount" };
 
   if (texts.some((t) => BANNED.some((re) => re.test(t)))) return { ok: false, reason: "banned_word" };
 

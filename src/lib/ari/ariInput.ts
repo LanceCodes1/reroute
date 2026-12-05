@@ -138,6 +138,31 @@ export function allowedDollars(input: AriInput): Set<number> {
   return dollars;
 }
 
+// Real "X of Y" pairs: each shown outcome (job count of known count) and each stop (count of total).
+export function allowedPairs(input: AriInput): Set<string> {
+  const pairs = new Set<string>();
+  for (const p of input.programs) if (p.outcome) pairs.add(`${p.outcome.jobCount}/${p.outcome.knownCount}`);
+  for (const p of input.longView?.paths ?? []) for (const s of p.stops) pairs.add(`${s.count}/${s.outOf}`);
+  return pairs;
+}
+
+// Each path's own dollar amounts: its pay line and its long-view amounts.
+export function pathDollars(input: AriInput): Map<string, Set<number>> {
+  const byPath = new Map<string, Set<number>>();
+  for (const p of input.programs) {
+    const own = new Set<number>(numbersIn(p.pay));
+    const lv = input.longView?.paths.find((x) => x.id === p.id);
+    for (const t of [lv?.today, lv?.year1Total, lv?.year5]) dollarsIn(t ?? "").forEach((n) => own.add(n));
+    byPath.set(p.id, own);
+  }
+  return byPath;
+}
+
+// Amounts printed in the summary row; fine anywhere in Ari's summary and trade-off.
+export function summaryDollars(input: AriInput): Set<number> {
+  return new Set((input.longView?.summary ?? []).flatMap(dollarsIn));
+}
+
 // Months Ari may name as "Month N": stop months and first paid months from the long view.
 export function allowedMonths(input: AriInput): Set<number> {
   const months = new Set<number>();

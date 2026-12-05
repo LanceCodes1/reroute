@@ -354,3 +354,87 @@ describe("checkAriAnswer: hidden paths in the long view", () => {
     expect(checkAriAnswer(raw(a), hiddenLv)).toEqual({ ok: false, reason: "hidden_outcome" });
   });
 });
+
+// ── Review round 1 fixes (Dec 5, 2026): pairs, dollar placement, number words, more never-pick phrases ──
+describe("checkAriAnswer: every X of Y is a real pair", () => {
+  it("39. rejects '20 of 30' built from the picked hours range", () => {
+    expect(checkAriAnswer(demoWith((a) => (a.paths[1].stops = "20 of 30 got a job.")), demo)).toEqual({ ok: false, reason: "unknown_pair" });
+  });
+  it("40. rejects '5 of 8' built from a stop count and 8 weeks", () => {
+    expect(checkAriAnswer(demoWith((a) => (a.paths[0].stops = "5 of 8 got a job.")), demo)).toEqual({ ok: false, reason: "unknown_pair" });
+  });
+  it("41. rejects a made-up pair written in words (five of eight)", () => {
+    expect(checkAriAnswer(demoWith((a) => (a.tradeoff = "Five of eight people left early.")), demo)).toEqual({ ok: false, reason: "unknown_pair" });
+  });
+  it("42. accepts real pairs: an outcome (6 of 7) and a stop (1 of 9)", () => {
+    const answer = demoWith((a) => {
+      a.paths[1].stops = "6 of 7 got a job within 90 days of leaving.";
+      a.paths[2].stops = "1 of 9 left early around Month 2.";
+    });
+    expect(checkAriAnswer(answer, demo).ok).toBe(true);
+  });
+});
+
+describe("checkAriAnswer: dollar amounts stay with their path", () => {
+  it("43. rejects another path's amount inside a path's own lines", () => {
+    expect(checkAriAnswer(demoWith((a) => (a.paths[0].longView = "CashOut Crew comes to $23,725 over Year 1.")), demo)).toEqual({
+      ok: false,
+      reason: "misplaced_amount",
+    });
+    expect(checkAriAnswer(demoWith((a) => (a.paths[2].effort = "It pays less than $3,802/month at first.")), demo)).toEqual({
+      ok: false,
+      reason: "misplaced_amount",
+    });
+  });
+  it("44. in the trade-off, an amount must belong to a path named in that sentence", () => {
+    expect(checkAriAnswer(demoWith((a) => (a.tradeoff = "CashOut Crew comes to $23,725 over Year 1.")), demo)).toEqual({
+      ok: false,
+      reason: "misplaced_amount",
+    });
+    expect(checkAriAnswer(demoWith((a) => (a.tradeoff = "Peer Support Specialist Scholarship comes to $23,725 over Year 1.")), demo).ok).toBe(true);
+  });
+  it("45. a path's short name (its first two words) counts as naming it", () => {
+    expect(checkAriAnswer(demoWith((a) => (a.tradeoff = "Peer Support has 6 months at $0 and comes to $23,725 over Year 1.")), demo).ok).toBe(true);
+  });
+  it("46. summary-row amounts are fine in the summary and trade-off", () => {
+    expect(checkAriAnswer(demoWith((a) => (a.summary = "The highest Year 1 total is $41,714.")), demo).ok).toBe(true);
+  });
+  it("47. one sentence may name two paths and give both their amounts", () => {
+    const tradeoff = "CashOut Crew pays $3,802/month today, while Peer Support Specialist Scholarship pays $0/month today.";
+    expect(checkAriAnswer(demoWith((a) => (a.tradeoff = tradeoff)), demo).ok).toBe(true);
+  });
+});
+
+describe("checkAriAnswer: number words above twenty", () => {
+  it("48. rejects 'forty thousand' (not in the input)", () => {
+    expect(checkAriAnswer(demoWith((a) => (a.paths[1].longView = "If hired, it comes to about forty thousand over Year 1.")), demo)).toEqual({
+      ok: false,
+      reason: "unknown_number",
+    });
+  });
+  it("49. 'thirty hours' only when 30 is in the input (picked 'About 20 to 30')", () => {
+    const line = (a: AriAnswer) => (a.paths[0].effort = "It asks more than thirty hours a week.");
+    expect(checkAriAnswer(demoWith(line), demo).ok).toBe(true);
+    const noHours = toAriInput(seedComparison(DEMO_IDS), seedProjection(DEMO_IDS), { money: "not_sure", zeroPay: "not_sure", hours: "under_20" });
+    const a = demoAnswer();
+    a.summary = "Here is how the three paths line up.";
+    line(a);
+    expect(checkAriAnswer(raw(a), noHours)).toEqual({ ok: false, reason: "unknown_number" });
+  });
+  it("50. accepts compound words that are in the input (twenty-three hours)", () => {
+    expect(checkAriAnswer(demoWith((a) => (a.paths[2].effort = "It asks twenty-three hours a week.")), demo).ok).toBe(true);
+  });
+  it("51. 'one' and the program count as a word are still fine", () => {
+    expect(checkAriAnswer(demoWith((a) => (a.tradeoff = "One of the three paths starts at $0/month, Peer Support.")), demo).ok).toBe(true);
+  });
+});
+
+describe("checkAriAnswer: never picks (round 1 phrases)", () => {
+  it.each([
+    ["clear winner", "Peer Support Specialist Scholarship is the clear winner at Year 5."],
+    ["on top", "Overnight Resident Aide comes out on top over Year 1."],
+    ["I'd suggest", "I'd suggest looking at CashOut Crew first."],
+  ])("52. rejects %s", (_w, tradeoff) => {
+    expect(checkAriAnswer(demoWith((a) => (a.tradeoff = tradeoff)), demo)).toEqual({ ok: false, reason: "banned_word" });
+  });
+});
