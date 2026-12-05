@@ -252,6 +252,8 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
 - Wrong dummy secret: setup fails with "answered 302 with 1 cookie(s)", with no secret printed
 - N6 on the preview (E2E_NAVIGATOR=1): 1 passed (38.7 s), cleanup OK
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): 8 passed, 1 skipped (N6); signed-in Ari's take (9.8 s)
+- Post-merge (origin/main with B #27 and A #29 merged in; prompt-log conflicts kept all entries): vitest 815 passing (48 files), tsc clean, lint clean, build OK. Preview smoke (SMOKE_REQUIRE_ARI=1) on the new head: 8 passed, 1 skipped (N6); signed-in Ari's take (9.6 s), with a fresh smoke user. N6 not rerun (shared database).
+- Unexplained: local smoke run 1 (3002, after merging B) failed at `ari-signed-in.spec.ts:35`, the `toHaveText(ARI)` check. It printed `toHaveText(expected)` with no `not`, so it wasn't line 33; the heading was therefore not "Ari's take". Answer on whether a backup answer causes that: yes. That line expects the level-3 heading to read "Ari's take", and a backup answer shows "Backup answer (Ari is unavailable right now)" whatever the backup reason (e.g. too_many_sentences). I didn't save the trace, so the reason is unknown, and the cause is unconfirmed. The next two local runs passed, then the shared smoke user hit its daily limit. Two later preview failures were not Ari: the over-limit user, then a Clerk email that didn't exist.
 - Reviewer subagent (task text verbatim): 1 high (N6 context plumbing, fixed above); 1 medium (unprotected preview would fail setup, fixed with tests); 2 mediums logged below.
 
 **Verified (Lance):**
