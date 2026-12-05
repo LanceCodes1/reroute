@@ -73,6 +73,21 @@ describe("formatEffort", () => {
   });
 });
 
+describe("formatEffort: whole hours and JOB length", () => {
+  it("rounds hours per week to a whole number, never a decimal", () => {
+    expect(formatEffort({ level: "Heavy", hoursPerWeek: 23.1, weeks: 8 })).toBe("23 hrs/week · 8 weeks · Heavy");
+    expect(formatEffort({ level: "Heavy", hoursPerWeek: 37.5, weeks: 8 })).toBe("38 hrs/week · 8 weeks · Heavy");
+    expect(formatEffort({ level: "Light", hoursPerWeek: 1.2, weeks: 2 })).toBe("1 hr/week · 2 weeks · Light");
+  });
+  it("JOB paths have no set length: 'Ongoing', not 'Length not specified'", () => {
+    expect(formatEffort({ level: "Heavy", hoursPerWeek: 40, weeks: null }, "JOB")).toBe("40 hrs/week · Ongoing · Heavy");
+    expect(formatEffort({ level: null, hoursPerWeek: null, weeks: null }, "JOB")).toBe("Hours not specified · Ongoing · Level not specified");
+  });
+  it("other path types still say Length not specified", () => {
+    expect(formatEffort({ level: "Heavy", hoursPerWeek: 40, weeks: null }, "PAID_PROGRAM")).toBe("40 hrs/week · Length not specified · Heavy");
+  });
+});
+
 describe("effortBadge", () => {
   it("shows the level, or Not specified", () => {
     expect(effortBadge({ level: "Heavy", hoursPerWeek: 40, weeks: 10 })).toBe("Heavy");

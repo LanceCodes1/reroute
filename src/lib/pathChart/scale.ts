@@ -16,12 +16,15 @@ export function monthToX(month: number, width: number): number {
   return yearOneWidth + slot * i + (slot * (m - a)) / (b - a);
 }
 
-// Axis max in cents: the next 1, 2 or 5 × a power of ten. Nothing to scale → $1,000.
+// Fine steps so the axis max lands just above the data instead of doubling it.
+const NICE_STEPS = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 7.5, 10];
+
+// Axis max in cents: the next nice step × a power of ten. Nothing to scale → $1,000.
 export function niceMax(maxCents: number | null): number {
   if (maxCents === null || maxCents <= 0) return 100000;
   const power = 10 ** Math.floor(Math.log10(maxCents));
-  const step = [1, 2, 5, 10].find((s) => maxCents <= s * power) ?? 10;
-  return step * power;
+  const step = NICE_STEPS.find((s) => maxCents <= s * power) ?? 10;
+  return Math.round(step * power);
 }
 
 // SVG y: 0 at the bottom, max at the top.

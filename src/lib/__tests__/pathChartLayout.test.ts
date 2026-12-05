@@ -37,6 +37,9 @@ describe("wrapLabel", () => {
       "Commercial Driv…", // 15 characters + the ellipsis fits the 16-character line
     ]);
   });
+  it("three lines fit a long program name without cutting it", () => {
+    expect(wrapLabel("Peer Support Specialist Scholarship", 19, 3)).toEqual(["Peer Support", "Specialist", "Scholarship"]);
+  });
   it("cuts a single very long word", () => {
     expect(wrapLabel("Supercalifragilisticexpialidocious", 10, 2)).toEqual(["Supercali…"]);
   });

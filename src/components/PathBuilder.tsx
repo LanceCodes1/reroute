@@ -22,7 +22,7 @@ function EffortRows({ data }: { data: PathBuilderData }) {
             )}
           </p>
           <p className="text-sm text-muted-foreground">Effort</p>
-          <p className="text-sm text-foreground">{formatEffort(p.effort)}</p>
+          <p className="text-sm text-foreground">{formatEffort(p.effort, data.pathTypes[p.programId])}</p>
         </li>
       ))}
     </ul>

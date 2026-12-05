@@ -70,12 +70,15 @@ export function PathChart({ paths, pathTypes }: { paths: PathProjection[]; pathT
     return last ? { x: x(last.month), y: y(last.mid!) } : null;
   });
   const notes = paths.map((p) => ifHiredNote(pathTypes[p.programId]));
-  const anyNote = notes.some(Boolean);
+  const nameLines = paths.map((p) => wrapLabel(p.name, 19, 3)); // up to 3 lines before cutting
+  // Label block: name lines + optional "if hired" line, then the effort badge.
+  const blockHeights = paths.map((_, i) => 8 + (nameLines[i].length + (notes[i] ? 1 : 0)) * 15 + 18);
+  const tallest = Math.max(0, ...blockHeights);
   const labelTops = spreadLabels(
     anchors.map((a) => (a ? a.y - 20 : VALUES_H / 2)),
-    anyNote ? 76 : 64,
+    tallest + 8,
     0,
-    VALUES_H - (anyNote ? 64 : 52),
+    VALUES_H + LANE_H - tallest,
   );
 
   const delay = (i: number) => (animating ? i * 0.3 : 0);
@@ -230,7 +233,7 @@ export function PathChart({ paths, pathTypes }: { paths: PathProjection[]; pathT
             {drawn.map(({ path }, i) => {
               const top = labelTops[i];
               const anchor = anchors[i];
-              const lines = wrapLabel(path.name, 19, 2);
+              const lines = nameLines[i];
               const note = notes[i];
               const badge = effortBadge(path.effort);
               const badgeY = top + 8 + (lines.length + (note ? 1 : 0)) * 15;

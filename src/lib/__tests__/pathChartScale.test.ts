@@ -46,12 +46,21 @@ describe("monthToX", () => {
 });
 
 describe("niceMax", () => {
-  it("rounds up to 1, 2 or 5 times a power of ten (in cents)", () => {
-    expect(niceMax(123456)).toBe(200000);
+  // Steps changed by Lance (Dec 4 visual review): 1/2/5 left a ~$5k line under a $10k max, squashing the chart.
+  it("rounds up to 1, 1.5, 2, 2.5, 3, 4, 5, 6, 7.5 or 10 times a power of ten (in cents)", () => {
+    expect(niceMax(123456)).toBe(150000);
     expect(niceMax(450000)).toBe(500000);
     expect(niceMax(500000)).toBe(500000);
-    expect(niceMax(500001)).toBe(1000000);
+    expect(niceMax(500001)).toBe(600000);
     expect(niceMax(99999)).toBe(100000);
+    expect(niceMax(210000)).toBe(250000);
+    expect(niceMax(260000)).toBe(300000);
+    expect(niceMax(310000)).toBe(400000);
+    expect(niceMax(610000)).toBe(750000);
+    expect(niceMax(760000)).toBe(1000000);
+  });
+  it("a ~$5k top line gets a max just above it, not $10k", () => {
+    expect(niceMax(560000)).toBe(600000);
   });
   it("falls back to $1,000 when there is nothing to scale", () => {
     expect(niceMax(0)).toBe(100000);
