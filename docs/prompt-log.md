@@ -112,6 +112,6 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
   - `emulateMedia({ reducedMotion: "reduce" })`: the chart shows before hydration, with no animation and no hydration warnings.
   - No preference: the chart is hidden until mount, then animates, with no hydration warnings.
 - Local `/compare` with the filled sample data (CashOut, Gold Coast, Big Rig): renders with 6 stop markers and no console errors.
-- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 8/8 including Ari's take (11.1 s)
 
 **Verified (Lance):**
