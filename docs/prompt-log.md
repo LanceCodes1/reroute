@@ -239,6 +239,6 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
 - `npm run lint`: clean
 - `npm run build`: passes, `/compare` partially prerendered (◐)
 - Smoke local (`npm start`, localhost:3000): 8 passed, 1 skipped, including signed-in Ari's take with the tap questions
-- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 8/8 including Ari's take (12.7 s)
 
 **Verified (Lance):**
