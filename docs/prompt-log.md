@@ -88,9 +88,15 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
 - Retired paths can't reach `/compare`. `PUBLIC_PROGRAM_WHERE` is `{ status: "active" }`, covered by the existing "a retired id never reaches the comparison" test. The hidden-path note text was left as is.
 - Smoke checks the Path Builder heading, the projection label and the three per-path table sections on `/compare`.
 - Merged origin/main after PR #21 (projection core) and PR #23 (data fill).
+- Lance's preview visual review (demo trio), 4 fixes, tests first:
+  - `niceMax` uses finer steps (1, 1.5, 2, 2.5, 3, 4, 5, 6, 7.5, 10 × 10ⁿ), so the max sits just above the data. The demo trio's axis max went from $10,000 to $6,000. Two existing `niceMax` expectations changed with Lance's OK, because the step list is his new spec. The reason is logged in the test.
+  - End labels wrap to 3 lines before cutting ("Peer Support Specialist Scholarship" now fits).
+  - JOB paths show "Ongoing" instead of "Length not specified".
+  - Hours per week are whole numbers ("23 hrs/week", not "23.1").
 
 **Review notes (two fresh reviewers, no high flags; all mediums fixed):**
 - Low, open: the axis dollar labels are scale ticks derived in the UI, not data. Whole-dollar rounding may differ from `formatPay`.
+- Low, open: weeks can still show one decimal (the projection rounds `durationDays / 7` to one place). Only hours were asked to be whole.
 - Low, open: without JavaScript, devices that allow motion see a blank chart (reduced-motion devices see it).
 - Low, open:
   - A sideways swipe that starts outside a marker closes the tooltip.
@@ -99,7 +105,7 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
   - The line has no non-color cue apart from the end-label shape.
 
 **Verified (automated):**
-- vitest: 622 tests across 42 files, all pass
+- vitest: 627 tests across 42 files, all pass
 - `npx tsc --noEmit`: clean
 - `npm run lint`: clean
 - `npm run build`: passes, `/compare` is partially prerendered (◐), `/` still static
@@ -112,6 +118,7 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
   - `emulateMedia({ reducedMotion: "reduce" })`: the chart shows before hydration, with no animation and no hydration warnings.
   - No preference: the chart is hidden until mount, then animates, with no hydration warnings.
 - Local `/compare` with the filled sample data (CashOut, Gold Coast, Big Rig): renders with 6 stop markers and no console errors.
-- Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 8/8 including Ari's take (11.1 s)
+- Local `/compare` with the demo trio (CashOut, Night Aide, Peer Support) after the polish: $6,000 axis, full names, "40 hrs/week · Ongoing · Heavy", "23 hrs/week · 26 weeks · Medium", no console errors.
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending (rerun after the polish)
 
 **Verified (Lance):**
