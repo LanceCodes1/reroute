@@ -165,6 +165,7 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
 - Merged origin/main (#24, Path Builder chart). Then: vitest 650 passing (42 files) · tsc · lint · build OK · local smoke 8 passed, 1 skipped (N6).
 - Reviewer subagent: 0 high, 1 medium (this entry), 3 low (below). It also confirmed the chart helpers handle the new shapes (a month-15 stop, a 365-day and a 14-day program).
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 8 passed, 1 skipped (N6). Navigator prompt (1.9 s); program-card (3.3 / 1.0 / 0.8 s); demo path (5.4 s); Share (0.7 s); answers kept (1.7 s); signed-in Ari's take (9.7 s)
+- Merged origin/main (#25, C2) before shipping; prompt-log conflict resolved by keeping both entries. Rerun: vitest 665 passing (43 files) · tsc · lint · build OK · local smoke 8 passed, 1 skipped · smoke on preview (SMOKE_REQUIRE_ARI=1): 8 passed, 1 skipped; signed-in Ari's take (10.5 s)
 
 **Verified (Lance):**
 
