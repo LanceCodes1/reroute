@@ -179,11 +179,12 @@ export function ShellFrame({ pathname, children }: { pathname: string | null; ch
             type="button"
             onClick={toggle}
             aria-expanded={!collapsed}
-            title={collapsed ? "Open sidebar" : "Close sidebar"}
+            title="Sidebar"
             className={`${ROW} mt-auto cursor-pointer text-muted-foreground hover:bg-muted`}
           >
+            {/* Fixed name; aria-expanded carries the state, so screen readers don't hear it twice. */}
             {collapsed ? <PanelLeftOpen aria-hidden className="size-5" /> : <PanelLeftClose aria-hidden className="size-5" />}
-            <span className={collapsed ? "sr-only" : undefined}>{collapsed ? "Open sidebar" : "Close sidebar"}</span>
+            <span className={collapsed ? "sr-only" : undefined}>Sidebar</span>
           </button>
         </aside>
 
