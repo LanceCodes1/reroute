@@ -27,15 +27,29 @@ test("landing → browse → compare trio → Ask Ari", async ({ page }) => {
     await expect(outcomes).toContainText(`${count} got a job`);
   }
 
+  // Ari's three tap questions show first; tapping one shapes the (template) answer with summary-row wording.
+  for (const q of [
+    "Do you need money coming in this month?",
+    "Could you go a few months earning $0 while you train?",
+    "How many hours a week can you work?",
+  ]) {
+    await expect(page.getByRole("group", { name: q })).toBeVisible();
+  }
+  const needNow = page.getByRole("radio", { name: "Yes, this month" });
+  await needNow.check({ force: true }); // the radio is visually hidden inside its chip label
+  await expect(needNow).toBeChecked();
+
   await page.getByRole("button", { name: "Ask Ari" }).click();
   const heading = page.getByRole("heading", { level: 3, name: QUICK, exact: true });
   await expect(heading).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/^You said you need money coming in this month — Most today: /)).toBeVisible();
   // The sign-in link returns to this same comparison.
   const signIn = page.getByRole("link", { name: "Sign in for Ari's full take" });
   await expect(signIn).toHaveAttribute("href", /^\/sign-in\?redirect_url=%2Fcompare%3Fids%3D/);
 
   await page.getByRole("button", { name: "Clear" }).click();
   await expect(heading).toHaveCount(0);
+  await expect(needNow).not.toBeChecked();
 });
 
 // Read-only: the report form opens, but nothing is submitted (a submit would add a pending row in production).
