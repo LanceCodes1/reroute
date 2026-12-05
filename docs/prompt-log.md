@@ -265,7 +265,7 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
 - Setup relies on Vercel answering the bypass request with a 307 and Set-Cookie.
 - Not reproduced: the old behavior (header to Clerk hosts); that would deliberately send the secret to them.
 - Earlier failed N6 runs left three "E2E –" programs (Lance is retiring them by hand). The last run's cleanup was clean.
-- Local run 1 failed at ari-signed-in.spec.ts:35. A backup answer fails that line, and Ari fell back 1 in 6 times in B's live asks, so the signed-in smoke can fail on a backup. Follow-up for Lane B.
+- A backup answer fails ari-signed-in.spec.ts:35, and Ari fell back twice today (local run 1, and A's first production run after #29), so the signed-in smoke can fail on a backup. Follow-up for Lane B.
 - Smoke users share one daily Ari limit per user across all lanes; give each lane its own user.
 
 ## Seed guard: `prisma db seed` refuses a non-empty database (Sat Dec 5, 2026, W12)
