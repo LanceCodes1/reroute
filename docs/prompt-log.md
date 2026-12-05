@@ -311,3 +311,26 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
 
 **Known limitations:**
 - Ari sometimes says 'a few months without pay' for Peer Support instead of '6 months at $0'. Post–Demo Day: a prompt line requiring the exact count for a path.
+
+## Ari demo limit: raised daily limit for allowlisted accounts (Sat Dec 5, 2026, W12)
+
+**Prompt:** Demo Day risk: Ari allows 10 asks per Pacific day per user, and the shared smoke user ran out mid-pipeline. Lance chose Option B: an allowlist of Clerk user ids in `ARI_RAISED_LIMIT_USER_IDS` (his admin account and one demo account, set in Vercel by Lance; ids never in chat or code). Raised limit 50, fixed in code. Smoke users' limit and the `canAskAri` test unchanged.
+
+**What was built:**
+- `src/lib/ari/ariDailyLimit.ts`: `ariDailyLimit({ userId, raisedIds })`. It returns 50 when the user id exactly matches an entry in the comma-separated list, otherwise 10. Entries are trimmed and empty ones skipped; missing or garbled config raises nobody. Both limits are constants in code.
+- `askAriAction` passes the Clerk `auth()` user id and the env value to it. That limit goes to `canAskAri` and into the "used today's N answers" message. Signed-out visitors, counting, fail-closed and the quick summary are unchanged.
+
+**Tests:** `ariDailyLimit.test.ts` (8), red against a stub first, then green. No existing test changed.
+
+**Verified (automated):**
+- vitest: 792 tests across 47 files, all pass
+- `npx tsc --noEmit`: clean
+- `npm run lint`: clean
+- `npm run build`: passes
+- Smoke local: 7 passed, 1 failed: "smoke user over today's limit" (about 10 smoke runs today on the long-view PR; the smoke user isn't on the allowlist, so its limit is still 10). Rerun after the Pacific midnight reset: pending.
+- Hand check (raised limit end to end): pending Lance's OK
+
+**Verified (Lance):**
+
+**Known limitations:**
+- User ids come from Clerk's Dev setup; if the Clerk Production switch happens, the allowlist must be redone.
