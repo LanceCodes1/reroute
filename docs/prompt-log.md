@@ -120,6 +120,7 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
 - Local `/compare` with the filled sample data (CashOut, Gold Coast, Big Rig): renders with 6 stop markers and no console errors.
 - Local `/compare` with the demo trio (CashOut, Night Aide, Peer Support) after the polish: $6,000 axis, full names, "40 hrs/week · Ongoing · Heavy", "23 hrs/week · 26 weeks · Medium", no console errors.
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 8/8 including Ari's take (10.3 s), after the polish
+- Smoke on production (SMOKE_REQUIRE_ARI=1, https://reroutenav.com): 8/8 including Ari's take (10.9 s), merge 916513c.
 - Preview `/compare` with the demo trio: matches local, 0 console errors
 
 **Verified (Lance):**
