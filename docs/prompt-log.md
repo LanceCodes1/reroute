@@ -305,5 +305,9 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
 - `npm run build`: passes, `/compare` partially prerendered (◐)
 - Smoke local (`npm start`, localhost:3000): 8 passed, 1 skipped, including signed-in Ari's take with the tap questions
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 8/8 including Ari's take (12.7 s), before the last guard round; rerun after it: passed, 8/8 including Ari's take (11.2 s)
+- Smoke on production (SMOKE_REQUIRE_ARI=1, https://reroutenav.com): 8/8 including Ari's take (12.5 s), merge baddf98.
 
 **Verified (Lance):**
+
+**Known limitations:**
+- Ari sometimes says 'a few months without pay' for Peer Support instead of '6 months at $0'. Post–Demo Day: a prompt line requiring the exact count for a path.
