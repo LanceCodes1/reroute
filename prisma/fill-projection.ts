@@ -103,7 +103,7 @@ async function main() {
       `Applied: ${p.programUpdates.length} programs filled, ${p.reportUpdates.length} reports given a stop, ` +
         `${programs.count} programs and ${reports.count} reports inserted.`,
     );
-  });
+  }, { timeout: 30_000 }); // ~40 sequential round trips; the 5 s default can expire on a cold connection
 }
 
 main()
