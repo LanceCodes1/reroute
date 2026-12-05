@@ -164,7 +164,7 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
 - Org rename, read-only check: the row shows the new org name with `name`, `isSample` and `updatedAt` unchanged; 0 rows contain Harborlight / Harbor Light; live /programs shows "Crescent Valley Counseling Institute" and no "Harborlight".
 - Merged origin/main (#24, Path Builder chart). Then: vitest 650 passing (42 files) · tsc · lint · build OK · local smoke 8 passed, 1 skipped (N6).
 - Reviewer subagent: 0 high, 1 medium (this entry), 3 low (below). It also confirmed the chart helpers handle the new shapes (a month-15 stop, a 365-day and a 14-day program).
-- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 8 passed, 1 skipped (N6). Navigator prompt (1.9 s); program-card (3.3 / 1.0 / 0.8 s); demo path (5.4 s); Share (0.7 s); answers kept (1.7 s); signed-in Ari's take (9.7 s)
 
 **Verified (Lance):**
 
