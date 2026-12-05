@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { PUBLIC_PROGRAM_WHERE } from "@/lib/programVisibility";
 import { toProgramDetail } from "@/lib/toProgramDetail";
 import { ProgramDetail } from "@/components/ProgramDetail";
+import { PageShell } from "@/components/PageShell";
 import { ShareReport } from "@/components/ShareReport";
 
 // Request-time: params and the database are read per visit, inside Suspense (cacheComponents is on).
@@ -34,7 +35,7 @@ async function ProgramDetailLoader({ params }: { params: Promise<{ id: string }>
 
 export default function ProgramDetailPage({ params }: PageProps<"/programs/[id]">) {
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 bg-background px-4 py-8">
+    <PageShell width="reading">
       <Link
         href="/programs"
         className="w-fit text-sm text-primary underline-offset-4 hover:underline focus-visible:underline"
@@ -47,6 +48,6 @@ export default function ProgramDetailPage({ params }: PageProps<"/programs/[id]"
       <Suspense fallback={<p className="text-muted-foreground">Loading program…</p>}>
         <ProgramDetailLoader params={params} />
       </Suspense>
-    </main>
+    </PageShell>
   );
 }

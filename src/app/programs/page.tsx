@@ -6,6 +6,7 @@ import { toProgramCard } from "@/lib/toProgramCard";
 import { ProgramCard } from "@/components/ProgramCard";
 import { CompareBar } from "@/components/CompareBar";
 import { CompareSelection } from "@/components/CompareSelection";
+import { PageShell } from "@/components/PageShell";
 
 // Request-time list: the database is read per visit, never at build time.
 async function ProgramList() {
@@ -41,7 +42,7 @@ async function ProgramList() {
 
 export default function ProgramsPage() {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 bg-background px-4 py-8">
+    <PageShell width="wide">
       <p className="rounded-lg border bg-card px-4 py-2 text-sm text-muted-foreground">
         Sample data, not real opportunities.
       </p>
@@ -49,6 +50,6 @@ export default function ProgramsPage() {
       <Suspense fallback={<p className="text-muted-foreground">Loading programs…</p>}>
         <ProgramList />
       </Suspense>
-    </main>
+    </PageShell>
   );
 }

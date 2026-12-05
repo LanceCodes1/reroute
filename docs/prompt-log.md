@@ -123,3 +123,47 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
 - Preview `/compare` with the demo trio: matches local, 0 console errors
 
 **Verified (Lance):**
+
+## C2: App shell + polish (Fri Dec 4, 2026, W12)
+
+**Goal:** A sidebar for app pages (not the landing page), plus a light polish pass on Browse, program detail and Admin.
+
+**Built:**
+- Sidebar on every page except `/`: Browse · Compare · Ask Ari · Sample routes · Admin (admins only). Ask Ari and Compare both open the example comparison, since Ari lives inside Compare. Desktop: collapsible, remembered per browser (localStorage in try/catch; if storage is blocked it still toggles for that visit), sticky so the toggle stays in view. Phone: a Menu button opens a slide-over with a backdrop; Escape, a link tap, or navigating closes it; Tab stays inside it; focus returns to the button.
+- The sidebar toggle has a fixed accessible name, "Sidebar", and `aria-expanded` carries the open/closed state, so screen readers no longer hear "Close sidebar, expanded".
+- The shell is a presentational `ShellFrame` rendered inside `<Suspense>` with the same frame as its fallback (`usePathname` needs Suspense on dynamic routes), so `/` and `/routes` stay static (○).
+- Admin link visibility is display-only (Clerk's browser-side `publicMetadata` through `isNavigator`); `/navigator` and its actions still check the role on the server.
+- `EXAMPLE_COMPARE_HREF` now points at the demo trio (prog-cashout-crew, prog-night-aide, prog-peer-support). No smoke selector depended on it.
+- Polish: one shared `PageShell` (width, padding, spacing) for Browse, program detail and Admin; Admin row buttons one height (h-10); consistent hover/focus states on the sidebar. No new colors that mean good/bad.
+- Page-enter is CSS (`.page-enter` in `globals.css`), not the Motion library. Reason: Motion put `opacity: 0` and an 8 px offset into the server HTML, so the page stayed invisible until JavaScript loaded, and Reduce Motion users still got the offset. CSS fades and slides over 250 ms (DURATION.base, EASE_OUT); under Reduce Motion it only fades. Lance approved.
+- New pure logic in `src/lib/appShell.ts`: `showShell`, `navItems`, `activeKey`, `readSidebarState`, `writeSidebarState`.
+
+**Test changes:** none to existing tests. `appShell.test.ts` is new. Its "My routes" assertions were my own, changed on Lance's instruction (the disabled "My routes" item became a live "Sample routes" link to /routes). The changed assertions: the label list, the Admin-last list, "every item is a live link and Sample routes points at /routes" (replacing "My routes is a placeholder"), `/routes` active, and `/routesx` not active. They failed first (4 red), then went green.
+
+**Verified (automated):**
+- New unit tests: 15 (`appShell`), red against stubs first, then green
+- vitest: 642 passing (43 files) · tsc: clean · lint: clean · build: OK, `/` and `/routes` static
+- Merged origin/main (#24 Path Builder). `globals.css` conflicted (both sides added CSS); kept both and checked no line of Lane B's was lost.
+- Local smoke (3002): 8 passed, 1 skipped (N6)
+- Browser checks, local production build (Playwright, throwaway spec, not committed):
+  - Landing has no sidebar; sidebar items, `aria-current`, collapse persists across reload, toggle works with storage blocked, toggle name is "Sidebar" and `aria-expanded` flips
+  - Phone menu opens, Escape closes and returns focus, link tap closes, Tab and Shift+Tab stay inside
+  - Admin link only for the admin, and highlights on /navigator
+  - Real chart on /compare (demo trio) at 390 px: box 324 px, content 780 px, scrolled 300 px sideways, page does not overflow sideways, keyboard-focusable. At 1200 px it fits beside the open sidebar.
+  - Reduce Motion: no slide (transform stays none)
+  - "Sign in" shows in the top bar at 390 and 1200 px
+- Before/after screenshots at 390 and 1200 px (landing, browse, detail, compare, routes, admin): /tmp/c2-shots/before and /after, plus chart-390-viewport.png
+- Reviewer subagent (task text verbatim): no high. 2 mediums fixed (Tab not trapped in the phone menu; toggle far below the fold on long pages). 1 medium (chart scroll unverified) verified above. 1 medium (this log entry) is this entry. Lows below.
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+
+**Verified (Lance):**
+
+**Review flags (open, low):**
+- First paint shows the sidebar open for someone who closed it, then it snaps to the narrow width (server can't read localStorage).
+- Compare and Ask Ari share one link, so Ask Ari never shows as the active item.
+- `/navigator/programs/new`, `/navigator/programs/[id]/edit`, `/compare`, `/routes` and `/sign-in` keep their own `<main>` (no PageShell), so they get no page-enter animation.
+- `e2e/ari-signed-in.spec.ts` still uses the old trio URL. It isn't a selector dependency, but it no longer matches the site's example link.
+
+**Known limitations:**
+- Not tried: a frontend-design skill (none installed) and Claude in Chrome (not available here); Lance checks the preview in Chrome.
+- Sample routes is reachable from the sidebar and the landing page and Compare links; the header's "Routes" link no longer exists on app pages.
