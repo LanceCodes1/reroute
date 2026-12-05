@@ -60,6 +60,11 @@ const NUMBER_TOKEN = `(?:\\d[\\d,]*|${WORD}(?:-${WORD})?)`;
 const X_OF_Y_RE = new RegExp(`\\b${NUMBER_TOKEN}\\s+of\\s+${NUMBER_TOKEN}\\b`, "i");
 const X_OF_Y_ALL_RE = new RegExp(`\\b(${NUMBER_TOKEN})\\s+of\\s+(${NUMBER_TOKEN})\\b`, "gi");
 
+// "$0" for a path that never pays $0 (guard change, Lance OK Dec 5): only "N months at $0" with N equal to a named
+// path's months-at-$0 count, or "no $0 months" when that count is 0.
+const ZERO_MONTHS_RE = new RegExp(`\\b(${NUMBER_TOKEN})\\s+months?\\s+at\\s+\\$0\\b`, "gi");
+const NO_ZERO_MONTHS_RE = /\bno\s+\$0\s+months?\b/gi;
+
 // Value of a run of number words ("forty thousand" → 40000); digits are read as digits.
 function wordsValue(run: string): number {
   if (/^\d/.test(run)) return Number(run.replace(/,/g, ""));
@@ -161,6 +166,15 @@ function hasUnknownNumber(
   return false;
 }
 
+// Removes the two allowed "$0" phrases when a named path's count matches; null when a phrase's count matches none.
+function settleZeroPhrases(text: string, counts: number[]): string | null {
+  let mismatch = false;
+  const settled = text
+    .replace(ZERO_MONTHS_RE, (whole, n: string) => (counts.includes(wordsValue(n)) ? " " : ((mismatch = true), whole)))
+    .replace(NO_ZERO_MONTHS_RE, (whole) => (counts.includes(0) ? " " : ((mismatch = true), whole)));
+  return mismatch ? null : settled;
+}
+
 // Every "X of Y" must be a real pair from the input, not two allowed numbers put together.
 function hasUnknownPair(text: string, pairs: Set<string>): boolean {
   for (const m of text.matchAll(X_OF_Y_ALL_RE)) {
@@ -234,17 +248,45 @@ export function checkAriAnswer(raw: string, input: AriInput): AriCheck {
     return { ok: false, reason: "too_many_sentences" };
   }
 
+  // Settle the "$0" phrases against each named path's months-at-$0 count before any number check.
+  const names = pathNames(input);
+  const zeroCount = new Map((input.longView?.paths ?? []).map((p) => [p.id, p.zeroPayMonths]));
+  const countsFor = (ids: string[]) => ids.map((id) => zeroCount.get(id)).filter((n): n is number => typeof n === "number");
+  const namedIn = (sentence: string) => {
+    const lower = sentence.toLowerCase();
+    return [...names].filter(([, aliases]) => aliases.some((a) => lower.includes(a))).map(([id]) => id);
+  };
+  let zeroMismatch = false;
+  const settle = (text: string, counts: number[]) => {
+    const out = settleZeroPhrases(text, counts);
+    if (out === null) zeroMismatch = true;
+    return out ?? text;
+  };
+  const settleShared = (text: string) => sentences(text).map((sn) => settle(sn, countsFor(namedIn(sn)))).join(" ");
+  const cleaned: AriAnswer = {
+    summary: settleShared(answer.summary),
+    paths: answer.paths.map((p) => ({
+      id: p.id,
+      longView: settle(p.longView, countsFor([p.id])),
+      stops: settle(p.stops, countsFor([p.id])),
+      effort: settle(p.effort, countsFor([p.id])),
+    })),
+    tradeoff: settleShared(answer.tradeoff),
+    questions: answer.questions,
+  };
+  const cleanTexts = [cleaned.summary, ...cleaned.paths.flatMap((p) => [p.longView, p.stops, p.effort]), cleaned.tradeoff, ...cleaned.questions];
+
   const allowed = allowedNumbers(input);
   const months = allowedMonths(input);
   const dollars = allowedDollars(input);
-  if (texts.some((t) => hasUnknownNumber(t, allowed, input.programCount, months, dollars))) {
+  if (cleanTexts.some((t) => hasUnknownNumber(t, allowed, input.programCount, months, dollars))) {
     return { ok: false, reason: "unknown_number" };
   }
 
   const pairs = allowedPairs(input);
-  if (texts.some((t) => hasUnknownPair(t, pairs))) return { ok: false, reason: "unknown_pair" };
+  if (cleanTexts.some((t) => hasUnknownPair(t, pairs))) return { ok: false, reason: "unknown_pair" };
 
-  if (hasMisplacedAmount(answer, input)) return { ok: false, reason: "misplaced_amount" };
+  if (zeroMismatch || hasMisplacedAmount(cleaned, input)) return { ok: false, reason: "misplaced_amount" };
 
   if (texts.some((t) => BANNED.some((re) => re.test(t)))) return { ok: false, reason: "banned_word" };
 

@@ -438,3 +438,52 @@ describe("checkAriAnswer: never picks (round 1 phrases)", () => {
     expect(checkAriAnswer(demoWith((a) => (a.tradeoff = tradeoff)), demo)).toEqual({ ok: false, reason: "banned_word" });
   });
 });
+
+// ── Guard change (Lance OK, Dec 5, 2026): "$0" for a path that never pays $0 ─────────────────────────
+// Reason: live asks 3 and 6 fell back on true lines like "CashOut Crew … 0 months at $0" / "no $0 months".
+// "$0" now counts for a named path only in "N months at $0" (N = that path's months-at-$0 count) or
+// "no $0 months" (only when that count is 0). Any other "$0" still has to be the path's own amount.
+describe("checkAriAnswer: narrow $0 rule", () => {
+  it("53. accepts '0 months at $0' for paths whose count is 0 (live ask 3)", () => {
+    const tradeoff =
+      "CashOut Crew and Overnight Resident Aide both pay from Month 1 with 0 months at $0, but CashOut Crew drops to $523/month at Year 5.";
+    expect(checkAriAnswer(demoWith((a) => (a.tradeoff = tradeoff)), demo).ok).toBe(true);
+  });
+  it("54. accepts 'no $0 months' for paths whose count is 0 (live ask 6)", () => {
+    const tradeoff = "CashOut Crew and Overnight Resident Aide fit your need for pay with no $0 months.";
+    expect(checkAriAnswer(demoWith((a) => (a.tradeoff = tradeoff)), demo).ok).toBe(true);
+  });
+  it("55. still rejects '<path> pays $0 today' for a path that pays in Month 1", () => {
+    expect(checkAriAnswer(demoWith((a) => (a.tradeoff = "CashOut Crew pays $0 today.")), demo)).toEqual({ ok: false, reason: "misplaced_amount" });
+    expect(checkAriAnswer(demoWith((a) => (a.paths[0].longView = "CashOut Crew pays $0 today.")), demo)).toEqual({
+      ok: false,
+      reason: "misplaced_amount",
+    });
+  });
+  it("56. rejects a wrong count ('CashOut Crew has 6 months at $0'; its count is 0)", () => {
+    expect(checkAriAnswer(demoWith((a) => (a.tradeoff = "CashOut Crew has 6 months at $0.")), demo)).toEqual({ ok: false, reason: "misplaced_amount" });
+  });
+  it("57. rejects 'no $0 months' for a path that has them (Peer Support has 6)", () => {
+    expect(checkAriAnswer(demoWith((a) => (a.tradeoff = "Peer Support has no $0 months.")), demo)).toEqual({ ok: false, reason: "misplaced_amount" });
+  });
+  it("58. accepts the right count in words ('six months at $0' for Peer Support)", () => {
+    expect(checkAriAnswer(demoWith((a) => (a.tradeoff = "Peer Support has six months at $0.")), demo).ok).toBe(true);
+  });
+  it("59. works in a path's own lines too ('It has no $0 months.' for CashOut Crew)", () => {
+    expect(checkAriAnswer(demoWith((a) => (a.paths[0].stops = "It has no $0 months, and 3 of 11 left early, Month 1.")), demo).ok).toBe(true);
+  });
+  it("60. with no $0 path in the comparison: the phrase passes, '$0 today' still fails", () => {
+    const pair = ["prog-cashout-crew", "prog-night-aide"];
+    const input = toAriInput(seedComparison(pair), seedProjection(pair));
+    const lv = input.longView!;
+    const answer = (tradeoff: string): AriAnswer => ({
+      summary: "Here is the long view.",
+      paths: lv.paths.map((p) => ({ id: p.id, longView: `${p.name} pays ${p.today} today.`, stops: "See the chart.", effort: `It asks ${p.effort}.` })),
+      tradeoff,
+      questions: ["When does pay start?", "Is the schedule fixed?"],
+    });
+    expect(checkAriAnswer(raw(answer("CashOut Crew and Overnight Resident Aide have no $0 months.")), input).ok).toBe(true);
+    expect(checkAriAnswer(raw(answer("CashOut Crew pays $0 today.")), input).ok).toBe(false);
+    expect(checkAriAnswer(raw(answer("Both have no $0 months.")), input).ok).toBe(false); // no path named
+  });
+});

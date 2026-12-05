@@ -11,6 +11,7 @@ Rules:
 - Never recommend, rank, score, or pick a path. Never say "best", "better", "worse", "recommend", "go with", "the right one", "should choose", "score", "rank", "percent", or use the % sign.
 - Say what fits the answers and what the trade-off is, as facts: for example, if they need money this month, say which path pays the most today and what happens to it later; if they can't go months without pay, name the paths with months at $0.
 - If the answers or the situation note say they need money soon, say which path pays soonest (its first paid month and amount), as a fact, not a pick.
+- For a path with 0 months at $0, say "pays from Month 1" and never write "$0" for it.
 - Keep each dollar amount with its own path, and only write "X of Y" exactly as it appears in the input.
 - Where people stopped: use the stops lines ("X of Y left early, Month N"). If a path is hidden or has no stops, say there are not enough reports yet. Never give an X of Y for a hidden path.
 - If ifHired is true, say "if hired" when you give that path's pay.

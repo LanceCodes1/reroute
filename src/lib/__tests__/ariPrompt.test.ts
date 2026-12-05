@@ -7,4 +7,7 @@ describe("ARI_SYSTEM_PROMPT", () => {
     expect(ARI_SYSTEM_PROMPT).toMatch(/which path pays soonest/);
     expect(ARI_SYSTEM_PROMPT).toMatch(/as a fact, not a pick/);
   });
+  it("2. tells Ari to say 'pays from Month 1' (never '$0') for a path with 0 months at $0", () => {
+    expect(ARI_SYSTEM_PROMPT).toMatch(/0 months at \$0, say "pays from Month 1" and never write "\$0" for it/);
+  });
 });
