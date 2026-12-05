@@ -293,6 +293,7 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
   - Logged: see Known limitations, plus this entry (the missing log entry).
 - Merged origin/main (#27, B Ari long view); prompt-log conflict resolved by keeping all entries. Rerun: vitest 796 passing (47 files) · tsc · lint · build OK · local smoke 8 passed, 1 skipped (N6)
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 8 passed, 1 skipped (N6). Navigator prompt (2.2 s); program-card (3.4 / 0.6 / 0.8 s); demo path (4.7 s); Share (1.7 s); answers kept (2.0 s); signed-in Ari's take (11.3 s)
+- Smoke on production run 1 (merge 347cafa): 7 passed, 1 failed, 1 skipped; the signed-in spec got the backup answer (18.6 s). Vercel logs: [ari] backup answer: too_many_sentences at 2:51 PM PT. Run 2: 8 passed, 1 skipped; Ari's take 11.4 s.
 
 **Verified (Lance):**
 
@@ -388,3 +389,12 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 8/8 including Ari's take (12.7 s), before the last guard round; rerun after it: passed, 8/8 including Ari's take (11.2 s)
 
 **Verified (Lance):**
+
+## Session: Sat Dec 5, 2026 (W12): three merges, Ari limit built
+Goal: ship B #27, A #29, C3 #28; start the Ari demo limit.
+Shipped: #27 Ari long view (baddf98, prod 8/8) · #29 seed guard (347cafa, prod run 1 backup answer: too_many_sentences; run 2 8/8) · #28 C3 bypass (1b37850, prod 8/8).
+Decisions locked: merge order B → A → C3 (no file overlap); Ari demo limit = allowlist of Clerk user ids, 50/day, constants in code; one smoke user per lane (C = +smoked); demo on a separate demo account.
+What I changed (and why): moved Lane C to a new smoke user, because the Ari limit is per user and lanes were sharing one.
+Verified: prod smoke after each merge; seed refusal on the real DB (38 programs, nothing written); the Ari limit with 16 tests, including a check that the old limit makes them fail.
+Open: Ari fallbacks are too_many_sentences (2 today); Clerk Production switch timing vs. the allowlist.
+Next: B smoke + PR after the midnight reset; A plans the fallback fix; C plans the About page.
