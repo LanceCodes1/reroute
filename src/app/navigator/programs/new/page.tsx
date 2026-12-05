@@ -6,7 +6,7 @@ import { ProgramForm } from "@/components/ProgramForm";
 import { navigatorAccess } from "@/lib/navigatorAuth";
 import { createProgramAction } from "../../actions";
 
-export const metadata: Metadata = { title: "Add program | Reroute" };
+export const metadata: Metadata = { title: "Add program · Admin · Navigator | Reroute" };
 
 // The role is checked on the server before the form renders.
 async function Gate() {

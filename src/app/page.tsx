@@ -92,7 +92,7 @@ export default function LandingPage() {
       <footer className="border-t px-4 py-6 text-center text-sm text-muted-foreground">
         Built by Lance Gonzalez · Next Chapter Fall &apos;26 ·{" "}
         <Link href="/navigator" className="underline underline-offset-4 hover:text-foreground">
-          Navigator sign-in
+          Admin · Navigator sign-in
         </Link>
       </footer>
     </div>

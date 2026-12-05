@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { P2_PROGRAMS, SEED_PROGRAMS, SEED_REPORTS, type SeedProgram } from "@/data/seedData";
+import { P2_PROGRAMS, P3_PROGRAMS, SEED_PROGRAMS, SEED_REPORTS, type SeedProgram } from "@/data/seedData";
 import { toProgramDetail, type ProgramDetail } from "@/lib/toProgramDetail";
 import type { ProgramCardReport } from "@/lib/toProgramCard";
 
@@ -91,9 +91,11 @@ describe("toProgramDetail: seed programs", () => {
   });
 
   // Narrowed in P2 with Lance's OK: the original 10 were confirmed Nov 1; the 5 P2 programs were added Dec 3.
-  it("12. the original 10 show last confirmed Nov 1, 2026; the P2 programs show Dec 3, 2026", () => {
+  // Extended in the data fill (Dec 4, 2026) with Lance's OK: the 4 new programs were added and confirmed Dec 4.
+  it("12. the original 10 show last confirmed Nov 1, 2026; P2 shows Dec 3; the data-fill 4 show Dec 4", () => {
     const p2 = new Set(P2_PROGRAMS.map((p) => p.id));
-    const original = SEED_PROGRAMS.filter((p) => !p2.has(p.id));
+    const p3 = new Set(P3_PROGRAMS.map((p) => p.id));
+    const original = SEED_PROGRAMS.filter((p) => !p2.has(p.id) && !p3.has(p.id));
     expect(original).toHaveLength(10);
     for (const p of original) {
       expect(toProgramDetail(p, reportsFor(p.id), NOW).lastConfirmed, p.id).toBe("Nov 1, 2026");
@@ -101,6 +103,10 @@ describe("toProgramDetail: seed programs", () => {
     expect(P2_PROGRAMS).toHaveLength(5);
     for (const p of P2_PROGRAMS) {
       expect(toProgramDetail(p, reportsFor(p.id), NOW).lastConfirmed, p.id).toBe("Dec 3, 2026");
+    }
+    expect(P3_PROGRAMS).toHaveLength(4);
+    for (const p of P3_PROGRAMS) {
+      expect(toProgramDetail(p, reportsFor(p.id), NOW).lastConfirmed, p.id).toBe("Dec 4, 2026");
     }
   });
 
