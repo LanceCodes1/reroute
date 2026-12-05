@@ -1025,6 +1025,7 @@ Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /rout
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): 8 passed, 1 skipped (N6); signed-in Ari's take (16.9 s)
 - After merging PR #21 (projection core): vitest 524 passing (35 files) · tsc · lint · build OK · local smoke (3002) 8 passed, 1 skipped
 - Smoke on preview after merge (SMOKE_REQUIRE_ARI=1): 8 passed, 1 skipped (N6); signed-in Ari's take (12.0 s)
+- Smoke on production (SMOKE_REQUIRE_ARI=1, https://reroutenav.com): 8 passed, 1 skipped (N6); signed-in Ari's take (10.5 s), merge 5c7eea3.
 
 **Verified (Lance):**
 
