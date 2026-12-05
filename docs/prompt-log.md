@@ -222,3 +222,42 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
 **Known limitations:**
 - Not tried: a frontend-design skill (none installed) and Claude in Chrome (not available here); Lance checks the preview in Chrome.
 - Sample routes is reachable from the sidebar and the landing page and Compare links; the header's "Routes" link no longer exists on app pages.
+
+## C3: Vercel bypass scoped to the preview host (Sat Dec 5, 2026, W12)
+
+**Goal:** Playwright sent the Vercel bypass secret as a header on every request to every host, including Clerk's. Send it only to the preview host.
+
+**Built:**
+- Pure logic in `src/lib/previewBypass.ts`: `needsBypass` (https `*.vercel.app` only), `cookiesFromSetCookie` (every cookie pinned to the preview host, any Domain attribute ignored), `bypassOutcome` (cookie / unprotected / failed).
+- `e2e/global.setup.ts`: for a preview, one Node request to the preview host with the secret and `x-vercel-set-bypass-cookie: true`. Vercel answers with a cookie, which is saved as a Playwright `storageState` file under git-ignored `node_modules/.cache/`. It logs host names only. A rejected secret fails setup with the status code and never prints the secret. An unprotected preview writes an empty state and passes.
+- `playwright.config.ts`: `extraHTTPHeaders` removed; `storageState` is set only for previews. Local and production runs no longer send the secret anywhere (the old config also sent it to production).
+- Deviation from the "e.g. route handler" suggestion: a route handler wouldn't cover `browser.newContext()` (N6 makes its own contexts), so the host-scoped cookie is used instead.
+
+**Test changes (Lance approved each; same assertions, same text):**
+- `navigator-crud.spec.ts` 70–71, test plumbing: the manual contexts took `extraHTTPHeaders` from the config, which is now empty, and `browser.newContext()` doesn't inherit `storageState`. They now pass `{ baseURL, storageState }`.
+- Line 140 and line 152, selector, cause (a): hidden `<Activity>` copy of the previous page. Added `.filter({ visible: true })`.
+- Lines 170 and 171, selector, cause (b): the heading name matched by substring, and the Path Builder's "… : where people stopped" `h3` matched too. Added `exact: true`.
+- Reason for 140–171: N6 hadn't run since C1, and C2/#24 (Path Builder, shell) introduced these. They aren't caused by C3. Claude in Chrome diagnosed the Activity cause on reroutenav.com at Lance's request.
+
+**Verified (automated):**
+- New unit tests: 19 (`previewBypass`), red first (14 against a missing module, 5 against a stub), then green
+- vitest: 684 passing (44 files, after merging origin/main with P4) · tsc: clean · lint: clean · build: OK
+- Local smoke (3002): 8 passed, 1 skipped (N6; no bypass step ran locally)
+- Request log on a protected preview, by host (names and counts only):
+  - preview host: 72 requests, bypass header on 0, bypass cookie on 53
+  - `*.clerk.accounts.dev`: 26 requests; `*.client.protect.clerk.com`: 9; `cdn.protect.clerk.com`: 1; `img.clerk.com`: 1; `vercel.live`: 6. Header on 0 and cookie on 0 for all of them.
+  - Setup log: `secret sent to <preview host> only; 1 cookie(s) scoped to <preview host>`
+- Wrong dummy secret: setup fails with "answered 302 with 1 cookie(s)", with no secret printed
+- N6 on the preview (E2E_NAVIGATOR=1): 1 passed (38.7 s), cleanup OK
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+- Reviewer subagent (task text verbatim): 1 high (N6 context plumbing, fixed above); 1 medium (unprotected preview would fail setup, fixed with tests); 2 mediums logged below.
+
+**Verified (Lance):**
+
+**Known limitations:**
+- A protected preview on a custom (non-`vercel.app`) domain isn't covered.
+- The bypass cookie can appear in Playwright traces under git-ignored `test-results/`, as the old header did. Don't share those artifacts.
+- The "secret unset" branch of setup is untested (`dotenv` reloads it from `.env`, so it couldn't be unset in a test).
+- Setup relies on Vercel answering the bypass request with a 307 and Set-Cookie.
+- Not reproduced: the old behavior (header to Clerk hosts); that would deliberately send the secret to them.
+- Earlier failed N6 runs left three "E2E –" programs (Lance is retiring them by hand). The last run's cleanup was clean.
