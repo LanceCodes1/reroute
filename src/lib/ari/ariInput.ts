@@ -1,6 +1,9 @@
 import type { Comparison, ComparisonRow } from "@/lib/comparePrograms";
 import { formatPacificDate } from "@/lib/formatPacificDate";
 import type { OutcomeSummary, VerificationCounts } from "@/lib/programOutcomes";
+import type { PathBuilderData } from "@/lib/loadComparison";
+import { toLongView, type LongView } from "@/lib/ari/longViewInput";
+import { answerNumbers, answerPhrases, type TapAnswers } from "@/lib/ari/tapAnswers";
 
 export interface AriProgram {
   id: string;
@@ -16,6 +19,9 @@ export interface AriProgram {
 export interface AriInput {
   programCount: number;
   programs: AriProgram[];
+  longView: LongView | null; // null when the projection failed or doesn't match the comparison
+  answers: ReturnType<typeof answerPhrases> | null;
+  answerNumbers: number[]; // numbers in the picked answers (the hours range only)
 }
 
 // "Within 90 days" is the outcome definition, so 90 is always allowed.
@@ -37,14 +43,25 @@ function outcomeFor(o: OutcomeSummary): AriProgram["outcome"] {
 }
 
 // The only place Ari's input is built: computed facts only, hidden outcomes stay null.
-export function toAriInput(comparison: Comparison): AriInput {
+export function toAriInput(
+  comparison: Comparison,
+  projection: PathBuilderData | null = null,
+  answers: TapAnswers | null = null,
+): AriInput {
   const pay = cells(comparison, "pay");
   const outcome = cells(comparison, "outcome");
   const verification = cells(comparison, "verification");
   const duration = cells(comparison, "duration");
   const area = cells(comparison, "area");
 
+  // The long view must cover exactly the compared programs, in the same order; otherwise it's left out.
+  const ids = comparison.programs.map((p) => p.id);
+  const sameIds = projection !== null && projection.paths.map((p) => p.programId).join() === ids.join();
+
   return {
+    longView: sameIds ? toLongView(projection) : null,
+    answers: answers ? answerPhrases(answers) : null,
+    answerNumbers: answers ? answerNumbers(answers) : [],
     programCount: comparison.programs.length,
     programs: comparison.programs.map((p, i) => {
       const hidden = outcome[i].hidden;
@@ -84,5 +101,30 @@ export function allowedNumbers(input: AriInput): Set<number> {
     }
     for (const t of texts) numbersIn(t).forEach((n) => allowed.add(n));
   }
+  // Long view: amounts, stop counts, $0-month counts and effort. Month labels go to allowedMonths instead.
+  if (input.longView) {
+    allowed.add(12); // "12 months" is Year 1
+    for (const p of input.longView.paths) {
+      for (const t of [p.today, p.year1Total, p.year5, p.effort]) numbersIn(t ?? "").forEach((n) => allowed.add(n));
+      for (const s of p.stops) {
+        allowed.add(s.count);
+        allowed.add(s.outOf);
+      }
+      if (p.zeroPayMonths !== null) allowed.add(p.zeroPayMonths);
+    }
+    for (const line of input.longView.summary) numbersIn(line).forEach((n) => allowed.add(n));
+  }
+  input.answerNumbers.forEach((n) => allowed.add(n));
   return allowed;
+}
+
+// Months Ari may name as "Month N": stop months and first paid months from the long view.
+export function allowedMonths(input: AriInput): Set<number> {
+  const months = new Set<number>();
+  for (const p of input.longView?.paths ?? []) {
+    for (const s of p.stops) months.add(s.month);
+    const m = p.firstPaidMonth?.match(/^Month (\d+)$/);
+    if (m) months.add(Number(m[1]));
+  }
+  return months;
 }
