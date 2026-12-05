@@ -20,6 +20,9 @@ test("signed in → compare trio → Ask Ari gives Ari's take", async ({ page })
   await clerk.signIn({ page, emailAddress: email! });
   await page.reload();
 
+  // Answer the tap questions like a real visitor; the long view comes back with a trade-off line.
+  await page.getByRole("radio", { name: "Yes, this month" }).check({ force: true });
+  await page.getByRole("radio", { name: "About 20 to 30" }).check({ force: true });
   await page.getByRole("button", { name: "Ask Ari" }).click();
   const heading = page.getByRole("heading", { level: 3, name: new RegExp(`^(${ARI}|${escape(BACKUP)}|${QUICK})$`) });
   await expect(heading).toBeVisible({ timeout: 20_000 });
@@ -30,6 +33,7 @@ test("signed in → compare trio → Ask Ari gives Ari's take", async ({ page })
   await expect(heading, "signed in but got the quick summary (session not seen by the server)").not.toHaveText(QUICK);
   await expect(page.getByRole("link", { name: "Sign in for Ari's full take" })).toHaveCount(0);
   if (requireAri) await expect(heading, "SMOKE_REQUIRE_ARI=1 but the backup answer showed").toHaveText(ARI);
+  await expect(page.getByRole("heading", { name: "What fits your answers" })).toBeVisible();
 });
 
 function escape(s: string): string {

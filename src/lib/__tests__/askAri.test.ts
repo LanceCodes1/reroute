@@ -2,19 +2,24 @@ import { afterEach, describe, it, expect, vi } from "vitest";
 import { askAri, ARI_TIMEOUT_MS, type AriClient, type AriRequest } from "@/lib/ari/askAri";
 import { fallbackAnswer } from "@/lib/ari/fallbackAnswer";
 import type { AriAnswer } from "@/lib/ari/checkAriAnswer";
-import { TRIO_IDS, seedComparison } from "./ariFixtures";
+import { toAriInput } from "@/lib/ari/ariInput";
+import { DEMO_IDS, TRIO_IDS, seedComparison, seedProjection } from "./ariFixtures";
 
-const trio = seedComparison(TRIO_IDS);
+// Reshaped Dec 4, 2026 (Lance OK): askAri takes the server-built AriInput, and answers use the new shape
+// (old "takeaway" → "longView"). Tests 1–9 keep their cases and expected results.
+const trio = toAriInput(seedComparison(TRIO_IDS));
 const backup = fallbackAnswer(trio);
+const line = (id: string, longView: string) => ({ id, longView, stops: "See the chart.", effort: "Ask about hours." });
 
 function validAnswer(): AriAnswer {
   return {
     summary: "CashOut Crew pays the most per hour, and Big Rig Academy pays no cash. Gold Coast Solar Fellowship shows 8 of 10.",
-    programs: [
-      { id: "prog-cashout-crew", takeaway: "CashOut Crew pays $22–$28/hr, and 2 of 11 got a job." },
-      { id: "prog-gold-coast-solar", takeaway: "Gold Coast Solar Fellowship pays $25/hr, and 8 of 10 got a job." },
-      { id: "prog-big-rig-academy", takeaway: "Big Rig Academy pays no cash, and 6 of 7 got a job." },
+    paths: [
+      line("prog-cashout-crew", "CashOut Crew pays $22–$28/hr, and 2 of 11 got a job."),
+      line("prog-gold-coast-solar", "Gold Coast Solar Fellowship pays $25/hr, and 8 of 10 got a job."),
+      line("prog-big-rig-academy", "Big Rig Academy pays no cash, and 6 of 7 got a job."),
     ],
+    tradeoff: "Each one trades cash now against where it led.",
     questions: ["When does the first payment arrive?", "What job help comes after the program?"],
   };
 }
@@ -44,7 +49,7 @@ describe("askAri", () => {
 
   it("2. falls back when Ari invents a number", async () => {
     const a = validAnswer();
-    a.programs[1].takeaway = "Gold Coast Solar Fellowship shows 9 of 10.";
+    a.paths[1].longView = "Gold Coast Solar Fellowship shows 9 of 10.";
     const { client } = fakeClient(JSON.stringify(a));
     expect(await askAri(trio, "", client)).toEqual({ source: "backup", answer: backup });
   });
@@ -99,5 +104,32 @@ describe("askAri", () => {
     await askAri(trio, note, fakeClient("not json").client);
     const logged = spies.flatMap((s) => s.mock.calls.flat()).map((arg) => String(arg instanceof Error ? arg.message : arg));
     expect(logged.some((line) => line.includes("SECRET-NOTE"))).toBe(false);
+  });
+});
+
+describe("askAri: long view", () => {
+  it("10. sends the long view and the answers as phrases; raw values and answer numbers stay on the server", async () => {
+    const input = toAriInput(seedComparison(DEMO_IDS), seedProjection(DEMO_IDS), { money: "this_month", zeroPay: "no", hours: "20_30" });
+    const { client, calls } = fakeClient("not json");
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    await askAri(input, "", client);
+    const sent = JSON.parse(calls[0].user);
+    expect(Object.keys(sent).sort()).toEqual(["answers", "comparison", "longView", "situation"]);
+    expect(sent.longView.paths.map((p: { id: string }) => p.id)).toEqual(DEMO_IDS);
+    expect(sent.longView.summary[0]).toBe("Most today: CashOut Crew, $3,802/month");
+    expect(sent.answers).toEqual({
+      money: "needs money coming in this month",
+      zeroPay: "could not go months without pay",
+      hours: "can work about 20 to 30 hours a week",
+    });
+    expect(JSON.stringify(sent)).not.toMatch(/this_month|20_30|tapAnswers|answerNumbers/);
+  });
+
+  it("11. a failed long-view ask falls back to the long-view template for the same answers", async () => {
+    const input = toAriInput(seedComparison(DEMO_IDS), seedProjection(DEMO_IDS), { money: "this_month", zeroPay: "no", hours: "20_30" });
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const result = await askAri(input, "", fakeClient("not json").client);
+    expect(result).toEqual({ source: "backup", answer: fallbackAnswer(input) });
+    expect(result.answer.tradeoff).toContain("Most today: CashOut Crew, $3,802/month");
   });
 });
