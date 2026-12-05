@@ -422,6 +422,52 @@ export const PROJECTION_INPUTS: Record<string, Partial<SeedProgram>> = {
     whatYouDo: ["Set up lights and backdrops", "Load gear in and out", "Keep the stage clean between shoots"],
     rules: "Shifts are booked a week ahead; some are evenings.",
   },
+  "prog-aod-counselor": {
+    pathType: "PAID_PROGRAM", format: "HYBRID", durationDays: 182, hoursPerWeek: 24, firstPayAfterDays: 30,
+    wageAfterLowCents: 2300, wageAfterHighCents: 2700, hoursAfterPerWeek: 40, yearlyGrowthBps: 400,
+    requirementTags: ["GED", "BACKGROUND_CHECK", "TB_TEST"], credentialEarned: "Registered AOD counselor",
+    whatYouDo: ["Classes on addiction and recovery", "Supervised practicum hours", "Exam prep for registration"],
+    rules: "No more than two missed practicum days a month.",
+    verificationStatus: "VERIFIED", verifiedAt: VERIFIED_AT,
+  },
+  "prog-harm-reduction": {
+    pathType: "PAID_PROGRAM", format: "IN_PERSON", durationDays: 14, hoursPerWeek: 30, firstPayAfterDays: 14,
+    wageAfterLowCents: 2000, wageAfterHighCents: 2300, hoursAfterPerWeek: 32, yearlyGrowthBps: 250,
+    requirementTags: ["REFERRAL_REQUIRED", "TB_TEST"], credentialEarned: "Overdose response trainer certificate",
+    whatYouDo: ["Naloxone and overdose response training", "Street outreach shadowing"],
+    rules: "Paid in full at the end of week 2.",
+  },
+  "prog-case-management": {
+    pathType: "PAID_PROGRAM", format: "HYBRID", durationDays: 105, hoursPerWeek: 20, firstPayAfterDays: 14,
+    wageAfterLowCents: 2200, wageAfterHighCents: 2600, hoursAfterPerWeek: 40, yearlyGrowthBps: 300,
+    requirementTags: ["GED", "BACKGROUND_CHECK", "DRIVERS_LICENSE"],
+    whatYouDo: ["Intake calls and service referrals", "Shadow home visits", "Case notes basics"],
+    rules: "Some home visits need your own transportation.",
+  },
+  "prog-community-navigator": {
+    pathType: "PAID_PROGRAM", format: "IN_PERSON", durationDays: 365, hoursPerWeek: 32, firstPayAfterDays: 30,
+    wageAfterLowCents: 2400, wageAfterHighCents: 2800, hoursAfterPerWeek: 40, yearlyGrowthBps: 350,
+    requirementTags: ["REFERRAL_REQUIRED", "BACKGROUND_CHECK", "COUNTY_RESIDENT"],
+    credentialEarned: "Community navigator certificate",
+    whatYouDo: ["Walk neighbors through ID, benefits, and housing steps", "Weekly team training", "Build a neighborhood resource map"],
+    rules: "Year-long commitment with a monthly supervisor check-in.",
+    verificationStatus: "VERIFIED", verifiedAt: VERIFIED_AT,
+  },
+  "prog-credible-messenger": {
+    pathType: "PAID_PROGRAM", format: "IN_PERSON", durationDays: 84, hoursPerWeek: 12, firstPayAfterDays: 14,
+    wageAfterLowCents: 2000, wageAfterHighCents: 2400, hoursAfterPerWeek: 24, yearlyGrowthBps: 250,
+    requirementTags: ["BACKGROUND_CHECK", "REFERRAL_REQUIRED", "NIGHTS_WEEKENDS"], credentialEarned: "Youth mentor certificate",
+    whatYouDo: ["Mentor training two evenings a week", "Co-lead youth circles", "Safety and de-escalation basics"],
+    rules: "Sessions are evenings and some Saturdays.",
+  },
+  "prog-ev-charger": {
+    pathType: "PAID_PROGRAM", format: "IN_PERSON", durationDays: 126, hoursPerWeek: 40, firstPayAfterDays: 14,
+    wageAfterLowCents: 3400, wageAfterHighCents: 4000, hoursAfterPerWeek: 40, yearlyGrowthBps: 450,
+    requirementTags: ["DRIVERS_LICENSE", "GED", "LIFT_50"], credentialEarned: "EV charging station technician certificate",
+    whatYouDo: ["Install and test Level 2 chargers", "Electrical safety and code basics", "Ride-alongs with service techs"],
+    rules: "A basic math check in week 1.",
+    verificationStatus: "VERIFIED", verifiedAt: VERIFIED_AT,
+  },
   "prog-block-builders": {
     pathType: "PAID_PROGRAM", format: "IN_PERSON", durationDays: 56, hoursPerWeek: 25, firstPayAfterDays: 35,
     wageAfterLowCents: 1900, wageAfterHighCents: 2200, hoursAfterPerWeek: 32, yearlyGrowthBps: 250,
@@ -431,7 +477,79 @@ export const PROJECTION_INPUTS: Record<string, Partial<SeedProgram>> = {
   },
 };
 
-export const SEED_PROGRAMS: SeedProgram[] = [...BASE_PROGRAMS, ...P2_PROGRAMS, ...P3_PROGRAMS].map((p) => ({
+// P4 (Dec 4, 2026): 6 more fictional orgs with real job titles. Inserted with prisma/fill-projection.ts.
+export const P4_PROGRAMS: SeedProgram[] = [
+  program({
+    id: "prog-aod-counselor",
+    name: "AOD Counselor Training",
+    orgName: "Harborlight Wellness Academy",
+    area: "Gardena",
+    shortDescription: "Paid training to become a registered alcohol and drug counselor.",
+    duration: "6 months",
+    payType: "per_period",
+    payAmountCents: 150000,
+    payPeriod: "month",
+    lastConfirmedAt: P3_CONFIRMED,
+  }),
+  program({
+    id: "prog-harm-reduction",
+    name: "Harm Reduction Specialist Training",
+    orgName: "Open Door Outreach Collective",
+    area: "Westlake",
+    shortDescription: "Two-week paid training in overdose prevention and street outreach.",
+    duration: "2 weeks",
+    payType: "total",
+    payAmountCents: 80000,
+    lastConfirmedAt: P3_CONFIRMED,
+  }),
+  program({
+    id: "prog-case-management",
+    name: "Case Management Internship",
+    orgName: "Northgate Family Services",
+    area: "Pacoima",
+    shortDescription: "Paid internship helping a case manager connect families to services.",
+    duration: "15 weeks, part-time",
+    payType: "hourly",
+    payAmountCents: 1900,
+    lastConfirmedAt: P3_CONFIRMED,
+  }),
+  program({
+    id: "prog-community-navigator",
+    name: "Community Navigator Fellowship",
+    orgName: "Lantern Street Collaborative",
+    area: "San Pedro",
+    shortDescription: "Year-long paid fellowship guiding neighbors through reentry services.",
+    duration: "12 months",
+    payType: "per_period",
+    payAmountCents: 220000,
+    payPeriod: "month",
+    lastConfirmedAt: P3_CONFIRMED,
+  }),
+  program({
+    id: "prog-credible-messenger",
+    name: "Youth Mentor / Credible Messenger Training",
+    orgName: "Second Wind Mentoring Circle",
+    area: "South Gate",
+    shortDescription: "Part-time paid training to mentor young people as a credible messenger.",
+    duration: "12 weeks, evenings",
+    payType: "hourly",
+    payAmountCents: 2100,
+    lastConfirmedAt: P3_CONFIRMED,
+  }),
+  program({
+    id: "prog-ev-charger",
+    name: "EV Charger Technician Apprenticeship",
+    orgName: "Sunline Electric Training Center",
+    area: "Carson",
+    shortDescription: "Install and repair EV chargers. Paid apprenticeship with a strong wage after.",
+    duration: "18 weeks",
+    payType: "hourly",
+    payAmountCents: 2200,
+    lastConfirmedAt: P3_CONFIRMED,
+  }),
+];
+
+export const SEED_PROGRAMS: SeedProgram[] = [...BASE_PROGRAMS, ...P2_PROGRAMS, ...P3_PROGRAMS, ...P4_PROGRAMS].map((p) => ({
   ...p,
   ...PROJECTION_INPUTS[p.id],
 }));
@@ -631,4 +749,48 @@ export const P3_REPORTS: SeedReport[] = [
   ]),
 ];
 
-export const SEED_REPORTS: SeedReport[] = [...BASE_REPORTS, ...P2_REPORTS, ...P3_REPORTS];
+// P4 reports: every row points at a P4 program; each mixes hired, no job yet, and left early.
+export const P4_REPORTS: SeedReport[] = [
+  // 3 of 6; one left in month 3
+  ...reports("prog-aod-counselor", "aod", 20, [
+    { job: "yes", count: 2, verification: "navigator_verified" },
+    { job: "yes", count: 1 },
+    { job: "no", count: 2 },
+    { job: "no", count: 1, leftEarlyMonth: 3 },
+  ]),
+  // 2 of 5; one left in month 1
+  ...reports("prog-harm-reduction", "harmred", 21, [
+    { job: "yes", count: 2 },
+    { job: "no", count: 2 },
+    { job: "no", count: 1, leftEarlyMonth: 1 },
+  ]),
+  // 3 of 5; one lost the job 4 months after finishing; one left in month 2
+  ...reports("prog-case-management", "casemgmt", 22, [
+    { job: "yes", count: 2 },
+    { job: "yes", count: 1, jobEndedMonth: 4 },
+    { job: "no", count: 1 },
+    { job: "no", count: 1, leftEarlyMonth: 2 },
+  ]),
+  // 4 of 6; one left in month 5
+  ...reports("prog-community-navigator", "navigator", 23, [
+    { job: "yes", count: 3, verification: "org_confirmed" },
+    { job: "yes", count: 1 },
+    { job: "no", count: 1 },
+    { job: "no", count: 1, leftEarlyMonth: 5 },
+  ]),
+  // 3 of 5; one left in month 1
+  ...reports("prog-credible-messenger", "messenger", 24, [
+    { job: "yes", count: 3 },
+    { job: "no", count: 1 },
+    { job: "no", count: 1, leftEarlyMonth: 1 },
+  ]),
+  // 4 of 6; one left in month 2
+  ...reports("prog-ev-charger", "evcharger", 25, [
+    { job: "yes", count: 3, verification: "navigator_verified" },
+    { job: "yes", count: 1 },
+    { job: "no", count: 1 },
+    { job: "no", count: 1, leftEarlyMonth: 2 },
+  ]),
+];
+
+export const SEED_REPORTS: SeedReport[] = [...BASE_REPORTS, ...P2_REPORTS, ...P3_REPORTS, ...P4_REPORTS];

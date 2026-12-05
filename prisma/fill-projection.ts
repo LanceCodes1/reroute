@@ -1,12 +1,12 @@
 // Data fill: give every sample program its fictional Path Builder inputs. Production shares this database.
 // - Existing sample programs and reports: writes ONLY columns that are still empty (null or an empty list),
 //   decided by planFill. Never overwrites, never deletes.
-// - The 4 new programs and their reports: insert-if-missing by fixed id.
+// - New programs (data fill + P4) and their reports: insert-if-missing by fixed id.
 // Dry run by default (prints exactly what it would set, read-only). --apply writes it all in one transaction.
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient, type Prisma } from "../src/generated/prisma/client";
-import { P3_PROGRAMS, P3_REPORTS, PROJECTION_INPUTS, SEED_PROGRAMS, SEED_REPORTS } from "../src/data/seedData";
+import { P3_PROGRAMS, P3_REPORTS, P4_PROGRAMS, P4_REPORTS, PROJECTION_INPUTS, SEED_PROGRAMS, SEED_REPORTS } from "../src/data/seedData";
 import { planFill, type FillRow } from "../src/lib/fillPlan";
 
 const apply = process.argv.includes("--apply");
@@ -16,7 +16,10 @@ const prisma = new PrismaClient({ adapter: new PrismaPg(connectionString) });
 
 type Tx = Prisma.TransactionClient | PrismaClient;
 
-const newIds = new Set(P3_PROGRAMS.map((p) => p.id));
+// Programs added by a batch (data fill, P4) are inserted whole; everything else is filled column by column.
+const NEW_PROGRAMS = [...P3_PROGRAMS, ...P4_PROGRAMS];
+const NEW_REPORTS = [...P3_REPORTS, ...P4_REPORTS];
+const newIds = new Set(NEW_PROGRAMS.map((p) => p.id));
 const fillIds = Object.keys(PROJECTION_INPUTS).filter((id) => !newIds.has(id));
 const programFields = [...new Set(Object.values(PROJECTION_INPUTS).flatMap((inputs) => Object.keys(inputs)))];
 const stopReports = SEED_REPORTS.filter(
@@ -64,11 +67,11 @@ async function plan(db: Tx) {
   );
   const newPrograms = SEED_PROGRAMS.filter((p) => newIds.has(p.id) && !existingNew.has(p.id));
   const existingNewReports = new Set(
-    (await db.outcomeReport.findMany({ where: { id: { in: P3_REPORTS.map((r) => r.id) } }, select: { id: true } })).map(
+    (await db.outcomeReport.findMany({ where: { id: { in: NEW_REPORTS.map((r) => r.id) } }, select: { id: true } })).map(
       (r) => r.id,
     ),
   );
-  const newReports = P3_REPORTS.filter((r) => !existingNewReports.has(r.id));
+  const newReports = NEW_REPORTS.filter((r) => !existingNewReports.has(r.id));
 
   return { programUpdates, unchangedPrograms, missingPrograms, reportUpdates, newPrograms, newReports };
 }
