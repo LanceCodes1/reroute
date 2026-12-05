@@ -1,0 +1,125 @@
+import { describe, expect, it } from "vitest";
+import { DEMO_TRIO, SEED_PROGRAMS } from "@/data/seedData";
+import { EXAMPLE_COMPARE_HREF, ROUTES_HREF } from "@/lib/siteLinks";
+import {
+  SIDEBAR_STORAGE_KEY,
+  activeKey,
+  navItems,
+  readSidebarState,
+  showShell,
+  writeSidebarState,
+} from "@/lib/appShell";
+
+describe("showShell", () => {
+  it("hides the shell on the landing page only", () => {
+    expect(showShell("/")).toBe(false);
+    for (const p of ["/programs", "/programs/prog-x", "/compare", "/routes", "/navigator", "/navigator/programs/new", "/sign-in"]) {
+      expect(showShell(p), p).toBe(true);
+    }
+  });
+
+  it("treats a missing pathname as an app page", () => {
+    expect(showShell("")).toBe(true);
+  });
+});
+
+describe("navItems", () => {
+  const labels = (admin: boolean) => navItems(admin).map((i) => i.label);
+
+  it("lists Browse, Compare, Ask Ari, Sample routes for everyone", () => {
+    expect(labels(false)).toEqual(["Browse", "Compare", "Ask Ari", "Sample routes"]);
+  });
+
+  it("adds Admin last, only for admins", () => {
+    expect(labels(true)).toEqual(["Browse", "Compare", "Ask Ari", "Sample routes", "Admin"]);
+    expect(labels(false)).not.toContain("Admin");
+  });
+
+  it("points Compare and Ask Ari at the example comparison, Browse at /programs, Admin at /navigator", () => {
+    const by = Object.fromEntries(navItems(true).map((i) => [i.key, i.href]));
+    expect(by.browse).toBe("/programs");
+    expect(by.compare).toBe(EXAMPLE_COMPARE_HREF);
+    expect(by.ask).toBe(EXAMPLE_COMPARE_HREF);
+    expect(by.admin).toBe("/navigator");
+  });
+
+  it("points Sample routes at /routes, and every item is a live link", () => {
+    expect(navItems(false).find((i) => i.key === "routes")!.href).toBe(ROUTES_HREF);
+    expect(ROUTES_HREF).toBe("/routes");
+    for (const item of navItems(true)) expect(typeof item.href, item.label).toBe("string");
+  });
+});
+
+describe("activeKey", () => {
+  it("matches the section for a path and its children", () => {
+    expect(activeKey("/programs")).toBe("browse");
+    expect(activeKey("/programs/prog-cashout-crew")).toBe("browse");
+    expect(activeKey("/compare")).toBe("compare");
+    expect(activeKey("/routes")).toBe("routes");
+    expect(activeKey("/navigator")).toBe("admin");
+    expect(activeKey("/navigator/programs/new")).toBe("admin");
+  });
+
+  it("is null elsewhere and does not match on a shared prefix", () => {
+    expect(activeKey("/")).toBeNull();
+    expect(activeKey("/routesx")).toBeNull();
+    expect(activeKey("/programsx")).toBeNull();
+    expect(activeKey("/navigators")).toBeNull();
+  });
+});
+
+describe("sidebar state storage", () => {
+  const store = (initial: Record<string, string> = {}) => {
+    const data = { ...initial };
+    return { data, getItem: (k: string) => data[k] ?? null, setItem: (k: string, v: string) => void (data[k] = v) };
+  };
+  const throwing = {
+    getItem: () => {
+      throw new Error("blocked");
+    },
+    setItem: () => {
+      throw new Error("blocked");
+    },
+  };
+
+  it("defaults to open when nothing is stored", () => {
+    expect(readSidebarState(store())).toBe("open");
+  });
+
+  it("reads back closed and open", () => {
+    expect(readSidebarState(store({ [SIDEBAR_STORAGE_KEY]: "closed" }))).toBe("closed");
+    expect(readSidebarState(store({ [SIDEBAR_STORAGE_KEY]: "open" }))).toBe("open");
+  });
+
+  it("falls back to open for unknown stored values", () => {
+    for (const v of ["", "CLOSED", "collapsed", "1", "null"]) {
+      expect(readSidebarState(store({ [SIDEBAR_STORAGE_KEY]: v })), v).toBe("open");
+    }
+  });
+
+  it("falls back to open when storage is missing or throws", () => {
+    expect(readSidebarState(null)).toBe("open");
+    expect(readSidebarState(throwing)).toBe("open");
+  });
+
+  it("writes the state, and never throws when storage is missing or blocked", () => {
+    const s = store();
+    writeSidebarState(s, "closed");
+    expect(s.data[SIDEBAR_STORAGE_KEY]).toBe("closed");
+    expect(() => writeSidebarState(null, "closed")).not.toThrow();
+    expect(() => writeSidebarState(throwing, "closed")).not.toThrow();
+  });
+});
+
+describe("example comparison link", () => {
+  it("points at the demo trio, in order", () => {
+    const ids = new URL(EXAMPLE_COMPARE_HREF, "http://x").searchParams.get("ids")!.split(",");
+    expect(ids).toEqual(DEMO_TRIO);
+    expect(ids).toEqual(["prog-cashout-crew", "prog-night-aide", "prog-peer-support"]);
+  });
+
+  it("uses programs that exist and are active in the seed", () => {
+    const ids = new URL(EXAMPLE_COMPARE_HREF, "http://x").searchParams.get("ids")!.split(",");
+    for (const id of ids) expect(SEED_PROGRAMS.find((p) => p.id === id)?.status, id).toBe("active");
+  });
+});
