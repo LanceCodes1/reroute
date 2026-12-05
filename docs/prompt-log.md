@@ -121,6 +121,7 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
 - Local `/compare` with the filled sample data (CashOut, Gold Coast, Big Rig): renders with 6 stop markers and no console errors.
 - Local `/compare` with the demo trio (CashOut, Night Aide, Peer Support) after the polish: $6,000 axis, full names, "40 hrs/week · Ongoing · Heavy", "23 hrs/week · 26 weeks · Medium", no console errors.
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 8/8 including Ari's take (10.3 s), after the polish
+- Smoke on production (SMOKE_REQUIRE_ARI=1, https://reroutenav.com): 8/8 including Ari's take (10.9 s), merge 916513c.
 - Preview `/compare` with the demo trio: matches local, 0 console errors
 
 **Verified (Lance):**
@@ -221,3 +222,88 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
 **Known limitations:**
 - Not tried: a frontend-design skill (none installed) and Claude in Chrome (not available here); Lance checks the preview in Chrome.
 - Sample routes is reachable from the sidebar and the landing page and Compare links; the header's "Routes" link no longer exists on app pages.
+
+## B: Ari long view on /compare (Sat Dec 5, 2026, W12)
+
+**Prompt:** On /compare, Ari first asks 2–3 tap questions, then explains the Path Builder's long view in plain words tailored to the answers: pay today, over Year 1 and at Year 5, where people tended to stop, and the effort. Code owns the facts; Ari gets only server-computed numbers plus the tap answers. Extend the number guard. Never pick, rank or use percentages. Keep the fallback for failures, signed-out visitors and the daily limit. Don't touch projection, prisma or the chart files.
+
+**What was built:**
+- **Tap questions** (`lib/ari/tapAnswers`), as Lance approved:
+  - "Do you need money coming in this month?"
+  - "Could you go a few months earning $0 while you train?"
+  - "How many hours a week can you work?"
+  - The answers are fixed values, re-parsed on the server; anything else counts as "not sure". Ari gets plain phrases only.
+- **Long-view input** (`lib/ari/longViewInput`), built on the server from the projection:
+  - today, Year 1 total and Year 5, in whole dollars
+  - months at $0 in Year 1, and the first paid month
+  - stops as "X of Y …, Month N"
+  - effort, with "Ongoing" for JOB
+  - "if hired" on JOB paths
+  - summary-row lines ("Most today: CashOut Crew, $3,802/month")
+- **New answer shape:** `{summary, paths[{id, longView, stops, effort}], tradeoff, questions}`.
+  - The existing Ari tests (24 checker, 9 askAri, 6 fallback) were reshaped with identical cases and expected results, Lance OK. Reason: the answer shape changed, not the rules.
+  - Old test 16's one-sentence rule now applies to `stops`.
+- **Guard extended:**
+  - Long-view amounts, stop counts, effort numbers and the picked hours range are allowed.
+  - "Year 1/2/3/5" and "Month N" (data months only) are labels, not numbers.
+  - A number after "$" must be a real dollar amount from the input. This closed a hole where a verification count of 0 let "$0" through.
+  - Never-pick phrases are banned (better, worse, go with, I'd pick, the right one, you should go).
+  - Hidden-path X of Y is checked in `stops` and `tradeoff` too.
+- **Guard fixes after review 1 (Lance OK, tests first):**
+  - "X of Y" must be a real pair (a shown outcome or a stop).
+  - Each path's lines may use only that path's own dollar amounts. In the summary and trade-off, an amount must belong to a path named in the same sentence or be a summary-row amount.
+  - Number words, including those above twenty ("forty thousand"), go through the same check.
+  - The quick-cash prompt rule is back: if they need money soon, say which path pays soonest, as a fact, not a pick.
+  - Also banned: "clear winner", "on top", "I'd suggest".
+- **Guard change: "$0" (Lance OK, tests first).** "$0" counts for a named path only in "N months at $0" (N equals that path's months-at-$0 count) or "no $0 months" (only if that count is 0). "CashOut Crew pays $0 today" still fails. The prompt now says: for a path with 0 months at $0, say "pays from Month 1" and never write "$0" for it. **Reason:** live-ask round 2 had 2 of 6 fall back on true statements ("0 months at $0", "no $0 months" for paths that pay from Month 1).
+- **Last guard round, review 2 mediums M1–M3 (Lance OK, tests first, 25 red then green):**
+  - M1: "X out of Y", "X of the Y" and "X/Y" are pairs in both the real-pair check and the hidden-path check. Banned: "half", ratio wording ("1 in 3", "one in every three", "a third"), "you should take". Lance approved one exception, kept so old test 51 stays green: "X of the N paths/programs", where N is the number of paths compared, counts paths, not people.
+  - M2: "$0" and "pays from Month 1" phrases are checked against the path they describe: the paths named in the phrase's clause, else the nearest path named before it, else every path named. **Lance's correction:** "no $0 months" uses the same clause rule (not every path in the sentence), so "Peer Support has 6 months at $0, while CashOut Crew has no $0 months." passes.
+  - M3 (input fix): any unknown Year 1 month makes the months-at-$0 count and the first paid month null. Ari is sent "not enough info", and the guard rejects "no $0 months", "N months at $0" and "pays from Month 1" for that path. "Pays from Month 1" is also rejected for a path whose first paid month isn't Month 1.
+  - The hidden-name check also matches the short name (trailing Fellowship/Program/Training/Academy/Apprenticeship dropped): "Next Level Tech shows 8 of 10 got a job." is rejected.
+  - Prompt: never write "$0" when repeating their answers; any sentence that says "pays from Month 1" or "no $0 months" must name the paths it means.
+- **Fallback:** restates each path's long view, stops and effort.
+  - Answer-aware lines use the exact summary-row wording, e.g. "You said you need money coming in this month — Most today: CashOut Crew, $3,802/month."
+  - Tested to pass the guard for every seed pair × every answer combination × both kinds.
+- **Fixed during tests:** the first paid month no longer treats unknown months as unpaid.
+- **Lance's call:** Ari's own "pays the most today" wording is kept, since it states the summary-row fact.
+- **Merged origin/main** (C2 app shell, PR #25).
+
+**Live asks (6 each round, demo trio, same answer mixes, real model through `askAri` + guard, no limit rows written):**
+- Round 1 (before the review fixes): 6 of 6 passed, 4.9–6.9 s. Lance's side-by-side read found no wrong facts and no picks.
+- Round 2 (after the review fixes): 4 of 6 passed. Asks 3 and 6 fell back with `misplaced_amount` on true "$0" phrases. Stopped and asked; Lance chose the guard change above.
+- Round 3 (after the $0 change): 6 of 6 passed, 4.8–7.0 s. Paths with no unpaid months say "pays from Month 1"; Peer Support says "6 months at $0, first pays in Month 7".
+- Round 4 (after M1–M3): 4 of 6 passed. STOPPED. Ask 2: "…a few months at $0 is okay…" (repeating the answer, $0 tied to no path). Ask 6: "Paths that pay from Month 1 fit…" (no path named). Lance chose the two prompt lines plus the M2 correction.
+- Round 5 (final): 5 of 6 passed, 5.0–5.6 s. Ask 4 fell back with `too_many_sentences` (a 4-sentence trade-off), not a fact rule. Answers repeat back as "a few months without pay"; "pays from Month 1" sentences name CashOut Crew and Overnight Resident Aide.
+
+**Review notes:**
+- Review 1 (fresh reviewer, no high): mediums 1–4 fixed (above). Medium 5 ("$0" rejected for a path that pays in Month 1, then has $0 months: a needless fallback, not an unsafe pass) stays open.
+- Review 2 (fresh reviewer, no high): M1–M3 fixed (above). M4, logged only: months, hours and counts are allowed across paths ("CashOut Crew pays from Month 7" passed). Only dollars are tied to their path.
+- Targeted bypass check after M1–M3 (fresh subagent, about 120 sentences). The short hidden name and the "no $0 months" contrast were fixed (above). Logged as known limitations (Lance: no more bypass hunts on this PR):
+  - Another path named first in the clause gets checked instead: "Peer Support, like CashOut Crew, pays from Month 1."; "CashOut Crew pays from Month 1, and so does Peer Support."
+  - Rewordings outside the exact phrases: "pays from the first month", "earns from Month 1", "income starts in Month 1", "pays right away", "no months at $0", "zero $0 months", "pays $0 for the first 2 months" (wrong count), "no months without pay".
+  - A hidden pair in the sentence after the name, or in a question.
+  - Pair forms not read as pairs: "X out of the Y", "X of those/its Y", "Of the 9 people, 2…", "2 people out of 9", "8-of-10", unicode slashes.
+  - Ratio and pick wording: "1 out of every 3", "one-third", "every third person", "you should probably take", "you'd want to take".
+  - Vague references to the other path: "both paths", "the other fellowship".
+  - True sentences still rejected (needless fallback): "and" doesn't split clauses ("CashOut Crew pays from Month 1 and Peer Support pays from Month 7."); a pronoun in a second shared sentence with no path named ("…today. It has no $0 months.").
+- Lows, open (both reviews):
+  - A summary-row amount can be pinned on the wrong path in the summary or trade-off.
+  - More pick phrasings pass ("go for").
+  - "Twice", "a dozen" skip the number check.
+  - The prompt says "not enough reports yet" for paths that simply have no stops.
+  - `12` is allowed everywhere.
+  - In the fallback, "(if hired)" sits only after the Year 5 amount.
+  - The fallback ignores the hours answer.
+  - "What fits your answers" shows even with no taps.
+  - The summary wording is duplicated from `summaryText.ts`.
+
+**Verified (automated):**
+- vitest: 761 tests across 46 files, all pass
+- `npx tsc --noEmit`: clean
+- `npm run lint`: clean
+- `npm run build`: passes, `/compare` partially prerendered (◐)
+- Smoke local (`npm start`, localhost:3000): 8 passed, 1 skipped, including signed-in Ari's take with the tap questions
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 8/8 including Ari's take (12.7 s), before the last guard round; rerun after it: passed, 8/8 including Ari's take (11.2 s)
+
+**Verified (Lance):**
