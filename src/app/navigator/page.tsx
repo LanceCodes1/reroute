@@ -14,6 +14,7 @@ import { ConfirmButton, LifecycleButton } from "@/components/LifecycleButtons";
 import { splitByStatus } from "@/lib/lifecycleConfirm";
 import { JOB_ANSWER_LABEL } from "@/lib/reports/reportLabels";
 import { PendingReportRow } from "@/components/PendingReportRow";
+import { PageShell } from "@/components/PageShell";
 
 export const metadata: Metadata = { title: "Admin · Navigator | Reroute" };
 
@@ -46,7 +47,7 @@ function ProgramSummary({ program: p }: { program: ProgramRow }) {
 
 function EditLink({ id, name }: { id: string; name: string }) {
   return (
-    <Link href={`/navigator/programs/${id}/edit`} className={buttonVariants({ variant: "outline" })}>
+    <Link href={`/navigator/programs/${id}/edit`} className={buttonVariants({ variant: "outline" }) + " h-10"}>
       Edit<span className="sr-only"> {name}</span>
     </Link>
   );
@@ -140,7 +141,7 @@ async function NavigatorGate({ searchParams }: { searchParams: Promise<{ saved?:
       )}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="mt-4 font-heading text-xl font-semibold">Programs</h2>
-        <Link href="/navigator/programs/new" className={buttonVariants({ size: "lg" })}>
+        <Link href="/navigator/programs/new" className={buttonVariants({ size: "lg" }) + " h-10"}>
           Add program
         </Link>
       </div>
@@ -195,7 +196,7 @@ async function NavigatorGate({ searchParams }: { searchParams: Promise<{ saved?:
 
 export default function NavigatorPage({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 bg-background px-4 py-8">
+    <PageShell width="reading">
       <p className="rounded-lg border bg-card px-4 py-2 text-sm text-muted-foreground">
         Sample data, not real opportunities.
       </p>
@@ -207,6 +208,6 @@ export default function NavigatorPage({ searchParams }: { searchParams: Promise<
       <Suspense fallback={<p className="text-muted-foreground">Checking sign-in…</p>}>
         <NavigatorGate searchParams={searchParams} />
       </Suspense>
-    </main>
+    </PageShell>
   );
 }

@@ -7,7 +7,7 @@ import { CONFIRM_DELAY_MS, confirmReady } from "@/lib/lifecycleConfirm";
 
 type FormAction = (formData: FormData) => void | Promise<void>;
 
-const outline = buttonVariants({ variant: "outline" }) + " cursor-pointer disabled:cursor-not-allowed";
+const outline = buttonVariants({ variant: "outline" }) + " h-10 cursor-pointer disabled:cursor-not-allowed";
 
 const TEXT = {
   retire: { start: "Retire", yes: "Yes, retire", pending: "Retiring…" },
@@ -39,7 +39,7 @@ function ConfirmStep({
       <input type="hidden" name="confirm" value="yes" />
       <button
         type="submit"
-        className={buttonVariants() + " cursor-pointer disabled:cursor-not-allowed"}
+        className={buttonVariants() + " h-10 cursor-pointer disabled:cursor-not-allowed"}
         disabled={!ready || pending}
         onClick={(e) => {
           // Belt and braces: a click inside the delay never submits, even if the button rendered enabled.
