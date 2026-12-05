@@ -202,6 +202,12 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
   - The quick-cash prompt rule is back: if they need money soon, say which path pays soonest, as a fact, not a pick.
   - Also banned: "clear winner", "on top", "I'd suggest".
 - **Guard change: "$0" (Lance OK, tests first).** "$0" counts for a named path only in "N months at $0" (N equals that path's months-at-$0 count) or "no $0 months" (only if that count is 0). "CashOut Crew pays $0 today" still fails. The prompt now says: for a path with 0 months at $0, say "pays from Month 1" and never write "$0" for it. **Reason:** live-ask round 2 had 2 of 6 fall back on true statements ("0 months at $0", "no $0 months" for paths that pay from Month 1).
+- **Last guard round, review 2 mediums M1–M3 (Lance OK, tests first, 25 red then green):**
+  - M1: "X out of Y", "X of the Y" and "X/Y" are pairs in both the real-pair check and the hidden-path check. Banned: "half", ratio wording ("1 in 3", "one in every three", "a third"), "you should take". Lance approved one exception, kept so old test 51 stays green: "X of the N paths/programs", where N is the number of paths compared, counts paths, not people.
+  - M2: "$0" and "pays from Month 1" phrases are checked against the path they describe: the paths named in the phrase's clause, else the nearest path named before it, else every path named. **Lance's correction:** "no $0 months" uses the same clause rule (not every path in the sentence), so "Peer Support has 6 months at $0, while CashOut Crew has no $0 months." passes.
+  - M3 (input fix): any unknown Year 1 month makes the months-at-$0 count and the first paid month null. Ari is sent "not enough info", and the guard rejects "no $0 months", "N months at $0" and "pays from Month 1" for that path. "Pays from Month 1" is also rejected for a path whose first paid month isn't Month 1.
+  - The hidden-name check also matches the short name (trailing Fellowship/Program/Training/Academy/Apprenticeship dropped): "Next Level Tech shows 8 of 10 got a job." is rejected.
+  - Prompt: never write "$0" when repeating their answers; any sentence that says "pays from Month 1" or "no $0 months" must name the paths it means.
 - **Fallback:** restates each path's long view, stops and effort.
   - Answer-aware lines use the exact summary-row wording, e.g. "You said you need money coming in this month — Most today: CashOut Crew, $3,802/month."
   - Tested to pass the guard for every seed pair × every answer combination × both kinds.
@@ -213,19 +219,24 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
 - Round 1 (before the review fixes): 6 of 6 passed, 4.9–6.9 s. Lance's side-by-side read found no wrong facts and no picks.
 - Round 2 (after the review fixes): 4 of 6 passed. Asks 3 and 6 fell back with `misplaced_amount` on true "$0" phrases. Stopped and asked; Lance chose the guard change above.
 - Round 3 (after the $0 change): 6 of 6 passed, 4.8–7.0 s. Paths with no unpaid months say "pays from Month 1"; Peer Support says "6 months at $0, first pays in Month 7".
+- Round 4 (after M1–M3): 4 of 6 passed. STOPPED. Ask 2: "…a few months at $0 is okay…" (repeating the answer, $0 tied to no path). Ask 6: "Paths that pay from Month 1 fit…" (no path named). Lance chose the two prompt lines plus the M2 correction.
+- Round 5 (final): 5 of 6 passed, 5.0–5.6 s. Ask 4 fell back with `too_many_sentences` (a 4-sentence trade-off), not a fact rule. Answers repeat back as "a few months without pay"; "pays from Month 1" sentences name CashOut Crew and Overnight Resident Aide.
 
 **Review notes:**
 - Review 1 (fresh reviewer, no high): mediums 1–4 fixed (above). Medium 5 ("$0" rejected for a path that pays in Month 1, then has $0 months: a needless fallback, not an unsafe pass) stays open.
-- Review 2 (fresh reviewer, no high). Mediums, open for Lance:
-  - M1: "X out of Y", "X of the Y" and "X/Y" skip the pair check and the hidden-path check ("Next Level Tech Fellowship: 8 out of 10 got a job" passed). "About half" also passes.
-  - M2: a "$0" phrase in a shared sentence is checked against any path named there, not the one it describes ("CashOut Crew and Peer Support … have no $0 months" passed).
-  - M3: the months-at-$0 count uses known months only, so "no $0 months" / "pays from Month 1" can pass when some Year 1 months are unknown (Next Level Tech: Months 7–12 unknown, count 0).
-  - M4: months, hours and counts are allowed across paths ("CashOut Crew pays from Month 7" passed). Only dollars are tied to their path.
+- Review 2 (fresh reviewer, no high): M1–M3 fixed (above). M4, logged only: months, hours and counts are allowed across paths ("CashOut Crew pays from Month 7" passed). Only dollars are tied to their path.
+- Targeted bypass check after M1–M3 (fresh subagent, about 120 sentences). The short hidden name and the "no $0 months" contrast were fixed (above). Logged as known limitations (Lance: no more bypass hunts on this PR):
+  - Another path named first in the clause gets checked instead: "Peer Support, like CashOut Crew, pays from Month 1."; "CashOut Crew pays from Month 1, and so does Peer Support."
+  - Rewordings outside the exact phrases: "pays from the first month", "earns from Month 1", "income starts in Month 1", "pays right away", "no months at $0", "zero $0 months", "pays $0 for the first 2 months" (wrong count), "no months without pay".
+  - A hidden pair in the sentence after the name, or in a question.
+  - Pair forms not read as pairs: "X out of the Y", "X of those/its Y", "Of the 9 people, 2…", "2 people out of 9", "8-of-10", unicode slashes.
+  - Ratio and pick wording: "1 out of every 3", "one-third", "every third person", "you should probably take", "you'd want to take".
+  - Vague references to the other path: "both paths", "the other fellowship".
+  - True sentences still rejected (needless fallback): "and" doesn't split clauses ("CashOut Crew pays from Month 1 and Peer Support pays from Month 7."); a pronoun in a second shared sentence with no path named ("…today. It has no $0 months.").
 - Lows, open (both reviews):
   - A summary-row amount can be pinned on the wrong path in the summary or trade-off.
-  - More pick phrasings pass ("you should take", "go for").
-  - Short names of hidden paths aren't checked in shared sentences.
-  - "Half", "twice", "a dozen", "one in three" skip the number check.
+  - More pick phrasings pass ("go for").
+  - "Twice", "a dozen" skip the number check.
   - The prompt says "not enough reports yet" for paths that simply have no stops.
   - `12` is allowed everywhere.
   - In the fallback, "(if hired)" sits only after the Year 5 amount.
@@ -234,11 +245,11 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
   - The summary wording is duplicated from `summaryText.ts`.
 
 **Verified (automated):**
-- vitest: 724 tests across 46 files, all pass
+- vitest: 761 tests across 46 files, all pass
 - `npx tsc --noEmit`: clean
 - `npm run lint`: clean
 - `npm run build`: passes, `/compare` partially prerendered (◐)
 - Smoke local (`npm start`, localhost:3000): 8 passed, 1 skipped, including signed-in Ari's take with the tap questions
-- Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 8/8 including Ari's take (12.7 s)
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 8/8 including Ari's take (12.7 s), before the last guard round; rerun: pending
 
 **Verified (Lance):**
