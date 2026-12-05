@@ -1,8 +1,8 @@
 import "dotenv/config";
 import { defineConfig, devices } from "@playwright/test";
+import { PREVIEW_STATE_FILE, needsBypass } from "./src/lib/previewBypass";
 
-// Protected Vercel previews need the automation bypass header; only sent when the secret is set.
-const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+const smokeUrl = process.env.SMOKE_URL ?? "http://localhost:3000";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -11,8 +11,9 @@ export default defineConfig({
   retries: 0,
   reporter: "list",
   use: {
-    baseURL: process.env.SMOKE_URL ?? "http://localhost:3000",
-    extraHTTPHeaders: bypass ? { "x-vercel-protection-bypass": bypass } : undefined,
+    baseURL: smokeUrl,
+    // Protected previews only: the bypass cookie written by global.setup.ts. No header goes to any host.
+    storageState: needsBypass(smokeUrl) ? PREVIEW_STATE_FILE : undefined,
     trace: "retain-on-failure",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
