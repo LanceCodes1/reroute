@@ -231,7 +231,213 @@ export const P2_PROGRAMS: SeedProgram[] = [
   }),
 ];
 
-export const SEED_PROGRAMS: SeedProgram[] = [...BASE_PROGRAMS, ...P2_PROGRAMS];
+// Data fill (Dec 4, 2026): 4 new programs, inserted with prisma/fill-projection.ts (insert-if-missing).
+// Noon Pacific on Dec 4 (20:00 UTC): the day these were added and the projection inputs were checked.
+const P3_CONFIRMED = new Date("2026-12-04T20:00:00Z");
+const VERIFIED_AT = new Date("2026-12-04T20:00:00Z");
+
+export const P3_PROGRAMS: SeedProgram[] = [
+  program({
+    id: "prog-peer-support",
+    name: "Peer Support Specialist Scholarship",
+    orgName: "Riverbend Recovery Institute",
+    area: "Lynwood",
+    shortDescription: "Get certified to counsel people in recovery. Tuition covered.",
+    duration: "6 months, including 240 intern hours",
+    payType: "non_cash",
+    payItems: ["Tuition covered"],
+    lastConfirmedAt: P3_CONFIRMED,
+  }),
+  program({
+    id: "prog-night-aide",
+    name: "Overnight Resident Aide",
+    orgName: "Hollow Oak Supportive Housing",
+    area: "North Hollywood",
+    shortDescription: "Overnight shifts at a sober-living residence. Start in two weeks.",
+    duration: "Ongoing job",
+    payType: "hourly",
+    payAmountCents: 2000,
+    lastConfirmedAt: P3_CONFIRMED,
+  }),
+  program({
+    id: "prog-studio-assistant",
+    name: "Studio Assistant (Part-Time)",
+    orgName: "Brightline Stage Co-op",
+    area: "Glendale",
+    shortDescription: "Part-time help on a working photo and video stage.",
+    duration: "Ongoing, part-time",
+    payType: "hourly",
+    payAmountCents: 1800,
+    lastConfirmedAt: P3_CONFIRMED,
+  }),
+  program({
+    id: "prog-block-builders",
+    name: "Block Builders Stipend",
+    orgName: "Eastgate Neighborhood Works",
+    area: "Watts",
+    shortDescription: "Paid neighborhood repair crew. First check comes after week 5.",
+    duration: "8 weeks",
+    payType: "total",
+    payAmountCents: 240000,
+    conditionsStatus: "confirmed",
+    conditionsNote: "First payment arrives after week 5; it covers every week worked",
+    lastConfirmedAt: P3_CONFIRMED,
+  }),
+];
+
+// Path Builder inputs for every sample program, by id. prisma/fill-projection.ts writes these only into
+// columns that are still empty in the database; it never overwrites a value.
+export const PROJECTION_INPUTS: Record<string, Partial<SeedProgram>> = {
+  "prog-cashout-crew": {
+    pathType: "PAID_PROGRAM", format: "IN_PERSON", durationDays: 56, hoursPerWeek: 35, firstPayAfterDays: 7,
+    wageAfterLowCents: 1800, wageAfterHighCents: 2100, hoursAfterPerWeek: 32, yearlyGrowthBps: 150,
+    requirementTags: ["ID_DOCUMENTS"],
+    whatYouDo: ["Street and lot cleanup crews", "Paid every Friday from week one"],
+    rules: "Two missed shifts in a week ends the placement.",
+    verificationStatus: "VERIFIED", verifiedAt: VERIFIED_AT,
+  },
+  "prog-gold-coast-solar": {
+    pathType: "PAID_PROGRAM", format: "IN_PERSON", durationDays: 84, hoursPerWeek: 40, firstPayAfterDays: 14,
+    wageAfterLowCents: 2800, wageAfterHighCents: 3400, hoursAfterPerWeek: 40, yearlyGrowthBps: 400,
+    requirementTags: ["DRIVERS_LICENSE", "LIFT_50", "GED"], credentialEarned: "Solar installer certificate",
+    whatYouDo: ["Roof and ground-mount panel installs", "Safety and wiring basics", "Apprenticeship application help"],
+    rules: "Steel-toe boots required on site from day one.",
+    verificationStatus: "VERIFIED", verifiedAt: VERIFIED_AT,
+  },
+  "prog-big-rig-academy": {
+    pathType: "TRAINING", format: "IN_PERSON", durationDays: 42, hoursPerWeek: 40,
+    wageAfterLowCents: 3000, wageAfterHighCents: 3600, hoursAfterPerWeek: 45, yearlyGrowthBps: 300,
+    requirementTags: ["DRIVERS_LICENSE", "BACKGROUND_CHECK", "ID_DOCUMENTS"], credentialEarned: "Class A CDL",
+    whatYouDo: ["Classroom permit prep", "Behind-the-wheel yard and road practice", "Road test and job placement"],
+    rules: "Must pass the DOT physical before road training starts.",
+    verificationStatus: "VERIFIED", verifiedAt: VERIFIED_AT,
+  },
+  "prog-next-level-tech": {
+    pathType: "PAID_PROGRAM", format: "HYBRID", durationDays: 182, hoursPerWeek: 30, firstPayAfterDays: 30,
+    wageAfterLowCents: 2200, wageAfterHighCents: 2700, hoursAfterPerWeek: 40, yearlyGrowthBps: 500,
+    requirementTags: ["GED"], credentialEarned: "IT support certificate",
+    whatYouDo: ["Help-desk and device setup labs", "AI tools for everyday support work", "Mock interviews"],
+    rules: "Keep the loaner laptop in working order; it's yours after month 6.",
+  },
+  "prog-harbor-logistics": {
+    pathType: "PAID_PROGRAM", format: "IN_PERSON", durationDays: 70, hoursPerWeek: 30, firstPayAfterDays: 28,
+    wageAfterLowCents: 2100, wageAfterHighCents: 2500, hoursAfterPerWeek: 40, yearlyGrowthBps: 250,
+    requirementTags: ["LIFT_50", "BACKGROUND_CHECK", "ID_DOCUMENTS"], credentialEarned: "Forklift and OSHA 10 cards",
+    whatYouDo: ["Forklift practice in a working yard", "Warehouse safety", "Port employer job fair"],
+    rules: "Each $1,000 milestone needs a passed skills check.",
+    verificationStatus: "VERIFIED", verifiedAt: VERIFIED_AT,
+  },
+  "prog-studio-crew": {
+    pathType: "PAID_PROGRAM", format: "IN_PERSON", durationDays: 112, hoursPerWeek: 40, firstPayAfterDays: 14,
+    wageAfterLowCents: 2000, wageAfterHighCents: 3000, hoursAfterPerWeek: 30, yearlyGrowthBps: 300,
+    requirementTags: ["NIGHTS_WEEKENDS", "OWN_CAR"],
+    whatYouDo: ["Set building and lighting crews", "Shadow a working production", "Union card guidance"],
+    rules: "Call times can start before 6 a.m.",
+  },
+  "prog-ridgeline-fire": {
+    pathType: "PAID_PROGRAM", format: "IN_PERSON", durationDays: 182, hoursPerWeek: 40, firstPayAfterDays: 14,
+    wageAfterLowCents: 2400, wageAfterHighCents: 3000, hoursAfterPerWeek: 40, yearlyGrowthBps: 350,
+    requirementTags: ["LIFT_50", "DRIVERS_LICENSE", "BACKGROUND_CHECK"], credentialEarned: "Wildland firefighter card",
+    whatYouDo: ["Trail and fuel-break crews", "Fire line training", "Pack test practice"],
+    rules: "Must pass the pack test by week 4.",
+    verificationStatus: "VERIFIED", verifiedAt: VERIFIED_AT,
+  },
+  "prog-eastside-culinary": {
+    pathType: "PAID_PROGRAM", format: "IN_PERSON", durationDays: 84, hoursPerWeek: 30, firstPayAfterDays: 28,
+    wageAfterLowCents: 1700, wageAfterHighCents: 1900, hoursAfterPerWeek: 32, yearlyGrowthBps: 150,
+    requirementTags: ["TB_TEST", "NIGHTS_WEEKENDS"], credentialEarned: "Food handler card",
+    whatYouDo: ["Line cook stations in a real kitchen", "Knife skills and food safety"],
+    rules: "Stipend paid in two parts: at week 4 and at graduation.",
+  },
+  "prog-chair-ready": {
+    pathType: "PAID_PROGRAM", format: "IN_PERSON", durationDays: 273, totalHours: 1000,
+    wageAfterLowCents: 1800, wageAfterHighCents: 2600, hoursAfterPerWeek: 35, yearlyGrowthBps: 400,
+    requirementTags: ["GED", "ID_DOCUMENTS"], credentialEarned: "Barber license",
+    whatYouDo: ["Cut under a licensed barber", "Log apprentice hours for the state exam", "Build a client book"],
+    rules: "Log every apprentice hour; the license exam needs all 1,000.",
+  },
+  "prog-chw-fellowship": {
+    pathType: "PAID_PROGRAM", format: "HYBRID", durationDays: 122, hoursPerWeek: 32, firstPayAfterDays: 14,
+    wageAfterLowCents: 2200, wageAfterHighCents: 2600, hoursAfterPerWeek: 40, yearlyGrowthBps: 300,
+    requirementTags: ["BACKGROUND_CHECK", "TB_TEST", "REFERRAL_REQUIRED"], credentialEarned: "Community health worker certificate",
+    whatYouDo: ["Outreach with people coming home", "Connect people to health and housing services", "Case notes and privacy basics"],
+    rules: "Needs a referral from a reentry navigator or case manager.",
+    verificationStatus: "VERIFIED", verifiedAt: VERIFIED_AT,
+  },
+  "prog-greenway-landscape": {
+    pathType: "PAID_PROGRAM", format: "IN_PERSON", durationDays: 70, hoursPerWeek: 30, firstPayAfterDays: 7,
+    wageAfterLowCents: 1800, wageAfterHighCents: 2000, hoursAfterPerWeek: 32, yearlyGrowthBps: 150,
+    requirementTags: ["BACKGROUND_CHECK", "LIFT_50"],
+    whatYouDo: ["Park and trail landscaping", "Irrigation and tool basics"],
+    rules: "Crews work outdoors in all weather.",
+  },
+  "prog-transit-ready": {
+    pathType: "PAID_PROGRAM", format: "IN_PERSON", durationDays: 98, hoursPerWeek: 35, firstPayAfterDays: 14,
+    wageAfterLowCents: 2400, wageAfterHighCents: 2900, hoursAfterPerWeek: 40, yearlyGrowthBps: 300,
+    requirementTags: ["DRIVERS_LICENSE", "BACKGROUND_CHECK", "GED"], credentialEarned: "Class B learner's permit",
+    whatYouDo: ["Bus operator training", "Maintenance yard rotations", "Customer service practice"],
+    rules: "A clean driving record for the last 3 years is required.",
+    verificationStatus: "VERIFIED", verifiedAt: VERIFIED_AT,
+  },
+  "prog-sparks-electrical": {
+    pathType: "PAID_PROGRAM", format: "IN_PERSON", durationDays: 112, hoursPerWeek: 25, firstPayAfterDays: 28,
+    wageAfterLowCents: 2200, wageAfterHighCents: 2600, hoursAfterPerWeek: 40, yearlyGrowthBps: 400,
+    requirementTags: ["GED", "OWN_CAR"], credentialEarned: "Electrical trainee card",
+    whatYouDo: ["Wiring basics in a training lab", "Job-site safety certs"],
+    rules: "Milestone pay needs each module passed.",
+  },
+  "prog-print-shop": {
+    pathType: "TRAINING", format: "IN_PERSON", durationDays: 56, hoursPerWeek: 20,
+    wageAfterLowCents: 1700, wageAfterHighCents: 2000, hoursAfterPerWeek: 32, yearlyGrowthBps: 200,
+    requirementTags: ["LIFT_50"], credentialEarned: "Forklift certification",
+    whatYouDo: ["Run presses and vinyl cutters", "Install signs with a crew"],
+    rules: "Closed-toe shoes and a monthly bus pass check-in.",
+  },
+  "prog-coastline-hospitality": {
+    pathType: "PAID_PROGRAM", format: "IN_PERSON", durationDays: 84, hoursPerWeek: 32, firstPayAfterDays: 30,
+    wageAfterLowCents: 1800, wageAfterHighCents: 2200, hoursAfterPerWeek: 36, yearlyGrowthBps: 200,
+    requirementTags: ["BACKGROUND_CHECK", "NIGHTS_WEEKENDS", "TB_TEST"],
+    whatYouDo: ["Front desk, kitchen, and housekeeping rotations", "Guest service practice"],
+    rules: "Rotations include some weekend shifts.",
+  },
+  "prog-peer-support": {
+    pathType: "TRAINING", format: "HYBRID", durationDays: 182, totalHours: 600,
+    wageAfterLowCents: 2400, wageAfterHighCents: 2800, hoursAfterPerWeek: 40, yearlyGrowthBps: 500,
+    requirementTags: ["GED", "BACKGROUND_CHECK", "TB_TEST", "REFERRAL_REQUIRED"],
+    credentialEarned: "Peer Support Specialist certification",
+    whatYouDo: ["Counseling classes two evenings a week", "240 unpaid intern hours at a recovery center", "Certification exam prep"],
+    rules: "Intern hours must be finished before the exam.",
+    verificationStatus: "VERIFIED", verifiedAt: VERIFIED_AT,
+  },
+  "prog-night-aide": {
+    pathType: "JOB", format: "IN_PERSON", hoursPerWeek: 40, firstPayAfterDays: 14, yearlyGrowthBps: 200,
+    requirementTags: ["NIGHTS_WEEKENDS", "BACKGROUND_CHECK", "TB_TEST"],
+    whatYouDo: ["Overnight check-ins with residents", "Keep the house calm and safe", "Shift notes for the day staff"],
+    rules: "5 overnight shifts a week, 10 p.m. to 6 a.m.",
+    verificationStatus: "VERIFIED", verifiedAt: VERIFIED_AT,
+  },
+  "prog-studio-assistant": {
+    pathType: "JOB", format: "IN_PERSON", hoursPerWeek: 16, firstPayAfterDays: 14, yearlyGrowthBps: 300,
+    requirementTags: ["OWN_CAR", "NIGHTS_WEEKENDS"],
+    whatYouDo: ["Set up lights and backdrops", "Load gear in and out", "Keep the stage clean between shoots"],
+    rules: "Shifts are booked a week ahead; some are evenings.",
+  },
+  "prog-block-builders": {
+    pathType: "PAID_PROGRAM", format: "IN_PERSON", durationDays: 56, hoursPerWeek: 25, firstPayAfterDays: 35,
+    wageAfterLowCents: 1900, wageAfterHighCents: 2200, hoursAfterPerWeek: 32, yearlyGrowthBps: 250,
+    requirementTags: ["ID_DOCUMENTS", "COUNTY_RESIDENT", "LIFT_50"],
+    whatYouDo: ["Fix porches, fences, and sidewalks", "Basic carpentry and tool safety"],
+    rules: "Bring an ID and proof of address to the first day.",
+  },
+};
+
+export const SEED_PROGRAMS: SeedProgram[] = [...BASE_PROGRAMS, ...P2_PROGRAMS, ...P3_PROGRAMS].map((p) => ({
+  ...p,
+  ...PROJECTION_INPUTS[p.id],
+}));
+
+// Lance's demo story: quick cash that fades, training that climbs, and a steady job.
+export const DEMO_TRIO: string[] = ["prog-cashout-crew", "prog-night-aide", "prog-peer-support"];
 
 type Job = SeedReport["jobWithin90Days"];
 type Status = SeedReport["status"];
@@ -243,6 +449,8 @@ interface ReportGroup {
   status?: Status; // defaults to approved
   verification?: Verif; // defaults to self_reported
   tooEarly?: boolean; // exit in the last 90-day window instead of matured
+  leftEarlyMonth?: number; // only on reports without a job (one report, one stop)
+  jobEndedMonth?: number; // only on reports with a job
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -275,8 +483,8 @@ function reports(programId: string, slug: string, programIndex: number, groups: 
         reviewedAt: status === "pending" ? null : REVIEWED_AT,
         reviewedBy: null,
         rejectionReason: null,
-        leftEarlyMonth: null,
-        jobEndedMonth: null,
+        leftEarlyMonth: g.leftEarlyMonth ?? null,
+        jobEndedMonth: g.jobEndedMonth ?? null,
         isSample: true,
       });
     }
@@ -287,12 +495,16 @@ function reports(programId: string, slug: string, programIndex: number, groups: 
 const BASE_REPORTS: SeedReport[] = [
   // 2 of 11
   ...reports("prog-cashout-crew", "cashout", 1, [
-    { job: "yes", count: 2 },
-    { job: "no", count: 9 },
+    { job: "yes", count: 1, jobEndedMonth: 3 },
+    { job: "yes", count: 1 },
+    { job: "no", count: 3, leftEarlyMonth: 1 },
+    { job: "no", count: 1, leftEarlyMonth: 2 },
+    { job: "no", count: 5 },
   ]),
   // 8 of 10
   ...reports("prog-gold-coast-solar", "solar", 2, [
-    { job: "yes", count: 5 },
+    { job: "yes", count: 1, jobEndedMonth: 8 },
+    { job: "yes", count: 4 },
     { job: "yes", count: 3, verification: "navigator_verified" },
     { job: "no", count: 1 },
     { job: "no", count: 1, verification: "navigator_verified" },
@@ -311,13 +523,17 @@ const BASE_REPORTS: SeedReport[] = [
   ]),
   // 5 of 9
   ...reports("prog-harbor-logistics", "harbor", 5, [
-    { job: "yes", count: 5 },
-    { job: "no", count: 4 },
+    { job: "yes", count: 1, jobEndedMonth: 6 },
+    { job: "yes", count: 4 },
+    { job: "no", count: 1, leftEarlyMonth: 1 },
+    { job: "no", count: 3 },
   ]),
   // 3 of 8 (plus 1 unknown)
   ...reports("prog-studio-crew", "studio", 6, [
-    { job: "yes", count: 3 },
-    { job: "no", count: 5 },
+    { job: "yes", count: 1, jobEndedMonth: 4 },
+    { job: "yes", count: 2 },
+    { job: "no", count: 2, leftEarlyMonth: 2 },
+    { job: "no", count: 3 },
     { job: "unknown", count: 1 },
   ]),
   // 6 of 8
@@ -326,7 +542,10 @@ const BASE_REPORTS: SeedReport[] = [
     { job: "no", count: 2, verification: "org_confirmed" },
   ]),
   // 0 of 5
-  ...reports("prog-eastside-culinary", "culinary", 8, [{ job: "no", count: 5 }]),
+  ...reports("prog-eastside-culinary", "culinary", 8, [
+    { job: "no", count: 2, leftEarlyMonth: 2 },
+    { job: "no", count: 3 },
+  ]),
   // 4 of 6; pending and rejected reports must not count
   ...reports("prog-chair-ready", "chair", 9, [
     { job: "yes", count: 4 },
@@ -347,7 +566,9 @@ export const P2_REPORTS: SeedReport[] = [
   // 2 of 9 (weak)
   ...reports("prog-greenway-landscape", "greenway", 11, [
     { job: "yes", count: 2 },
-    { job: "no", count: 7 },
+    { job: "no", count: 2, leftEarlyMonth: 1 },
+    { job: "no", count: 1, leftEarlyMonth: 2 },
+    { job: "no", count: 4 },
   ]),
   // 7 of 8 (strong, plus 1 unknown)
   ...reports("prog-transit-ready", "transit", 12, [
@@ -372,10 +593,42 @@ export const P2_REPORTS: SeedReport[] = [
   ...reports("prog-coastline-hospitality", "coastline", 15, [
     { job: "yes", count: 2, verification: "navigator_verified" },
     { job: "yes", count: 2 },
-    { job: "no", count: 3 },
+    { job: "no", count: 1, leftEarlyMonth: 2 },
+    { job: "no", count: 2 },
     { job: "yes", count: 2, tooEarly: true },
     { job: "yes", count: 1, status: "pending" },
   ]),
 ];
 
-export const SEED_REPORTS: SeedReport[] = [...BASE_REPORTS, ...P2_REPORTS];
+// P3 reports: every row points at a new P3 program.
+export const P3_REPORTS: SeedReport[] = [
+  // 7 of 8 (+1 unknown); one left in month 2, one lost the job 9 months after finishing
+  ...reports("prog-peer-support", "counselor", 16, [
+    { job: "yes", count: 3, verification: "navigator_verified" },
+    { job: "yes", count: 3 },
+    { job: "yes", count: 1, jobEndedMonth: 9 },
+    { job: "no", count: 1, leftEarlyMonth: 2 },
+    { job: "unknown", count: 1 },
+  ]),
+  // job path: 6 of 7 kept it 90 days; one left at month 5
+  ...reports("prog-night-aide", "nightaide", 17, [
+    { job: "yes", count: 5, verification: "org_confirmed" },
+    { job: "yes", count: 1, jobEndedMonth: 5 },
+    { job: "no", count: 1 },
+  ]),
+  // job path: 3 of 4 (+1 unknown)
+  ...reports("prog-studio-assistant", "studioasst", 18, [
+    { job: "yes", count: 3 },
+    { job: "no", count: 1 },
+    { job: "unknown", count: 1 },
+  ]),
+  // 3 of 5 (+1 unknown); one left in month 1, before the late first check
+  ...reports("prog-block-builders", "blockbuilders", 19, [
+    { job: "yes", count: 3 },
+    { job: "no", count: 1, leftEarlyMonth: 1 },
+    { job: "no", count: 1 },
+    { job: "unknown", count: 1 },
+  ]),
+];
+
+export const SEED_REPORTS: SeedReport[] = [...BASE_REPORTS, ...P2_REPORTS, ...P3_REPORTS];
