@@ -249,7 +249,7 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
   - Setup log: `secret sent to <preview host> only; 1 cookie(s) scoped to <preview host>`
 - Wrong dummy secret: setup fails with "answered 302 with 1 cookie(s)", with no secret printed
 - N6 on the preview (E2E_NAVIGATOR=1): 1 passed (38.7 s), cleanup OK
-- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): 8 passed, 1 skipped (N6); signed-in Ari's take (9.8 s)
 - Reviewer subagent (task text verbatim): 1 high (N6 context plumbing, fixed above); 1 medium (unprotected preview would fail setup, fixed with tests); 2 mediums logged below.
 
 **Verified (Lance):**
