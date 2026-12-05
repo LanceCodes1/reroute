@@ -21,6 +21,7 @@ export interface AriInput {
   programs: AriProgram[];
   longView: LongView | null; // null when the projection failed or doesn't match the comparison
   answers: ReturnType<typeof answerPhrases> | null;
+  tapAnswers: TapAnswers | null; // raw values, for the template fallback only (never sent to Ari)
   answerNumbers: number[]; // numbers in the picked answers (the hours range only)
 }
 
@@ -61,6 +62,7 @@ export function toAriInput(
   return {
     longView: sameIds ? toLongView(projection) : null,
     answers: answers ? answerPhrases(answers) : null,
+    tapAnswers: answers,
     answerNumbers: answers ? answerNumbers(answers) : [],
     programCount: comparison.programs.length,
     programs: comparison.programs.map((p, i) => {
@@ -110,12 +112,30 @@ export function allowedNumbers(input: AriInput): Set<number> {
         allowed.add(s.count);
         allowed.add(s.outOf);
       }
-      if (p.zeroPayMonths !== null) allowed.add(p.zeroPayMonths);
+      // A count of 0 adds nothing: otherwise "$0" would pass for paths that never pay $0.
+      if (p.zeroPayMonths !== null && p.zeroPayMonths > 0) allowed.add(p.zeroPayMonths);
     }
     for (const line of input.longView.summary) numbersIn(line).forEach((n) => allowed.add(n));
   }
   input.answerNumbers.forEach((n) => allowed.add(n));
   return allowed;
+}
+
+// Numbers written right after a dollar sign: "$3,802/month" → 3802, "$22–$28" → 22, 28.
+export function dollarsIn(text: string): number[] {
+  return [...text.matchAll(/\$\s?(\d[\d,]*(?:\.\d+)?)/g)].map((m) => Number(m[1].replace(/,/g, "")));
+}
+
+// Dollar amounts Ari may write: every number in a pay line, and the long view's amounts. Counts never qualify,
+// so "$0" passes only when a path really has a $0 month.
+export function allowedDollars(input: AriInput): Set<number> {
+  const dollars = new Set<number>();
+  for (const p of input.programs) numbersIn(p.pay).forEach((n) => dollars.add(n));
+  for (const p of input.longView?.paths ?? []) {
+    for (const t of [p.today, p.year1Total, p.year5]) dollarsIn(t ?? "").forEach((n) => dollars.add(n));
+  }
+  for (const line of input.longView?.summary ?? []) dollarsIn(line).forEach((n) => dollars.add(n));
+  return dollars;
 }
 
 // Months Ari may name as "Month N": stop months and first paid months from the long view.

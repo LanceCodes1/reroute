@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { allowedMonths, allowedNumbers, numbersIn, toAriInput } from "@/lib/ari/ariInput";
+import { allowedDollars, allowedMonths, allowedNumbers, dollarsIn, numbersIn, toAriInput } from "@/lib/ari/ariInput";
 import { DEMO_IDS, HIDDEN_PAIR_IDS, TRIO_IDS, seedComparison, seedProjection } from "./ariFixtures";
 
 describe("toAriInput", () => {
@@ -118,5 +118,27 @@ describe("allowedNumbers and allowedMonths: long view", () => {
   it("13. no long view: no allowed months", () => {
     const plain = toAriInput(seedComparison(TRIO_IDS));
     expect(allowedMonths(plain).size).toBe(0);
+  });
+});
+
+describe("allowedDollars: a number after $ must be a dollar amount in the input", () => {
+  it("14. pay strings count; counts like a verification 0 or an outcome 11 do not", () => {
+    const d = allowedDollars(toAriInput(seedComparison(TRIO_IDS)));
+    for (const n of [22, 28, 25, 6000]) expect(d.has(n), `expected dollar ${n}`).toBe(true);
+    expect(d.has(0)).toBe(false);
+    expect(d.has(11)).toBe(false);
+  });
+
+  it("15. $0 only when a path really has a $0 month (Peer Support does; CashOut and Night Aide don't)", () => {
+    expect(allowedDollars(toAriInput(seedComparison(DEMO_IDS), seedProjection(DEMO_IDS))).has(0)).toBe(true);
+    const pair = ["prog-cashout-crew", "prog-night-aide"];
+    expect(allowedDollars(toAriInput(seedComparison(pair), seedProjection(pair))).has(0)).toBe(false);
+  });
+
+  it("16. long-view and summary-row amounts are dollar amounts", () => {
+    const input = toAriInput(seedComparison(DEMO_IDS), seedProjection(DEMO_IDS));
+    const d = allowedDollars(input);
+    const texts = [...input.longView!.paths.flatMap((p) => [p.today, p.year1Total, p.year5]), ...input.longView!.summary];
+    for (const t of texts) for (const n of dollarsIn(t ?? "")) expect(d.has(n), String(t)).toBe(true);
   });
 });

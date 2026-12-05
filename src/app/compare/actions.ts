@@ -3,7 +3,9 @@
 import { auth } from "@clerk/nextjs/server";
 import { askAri, backup, quickAnswer, type AriResult } from "@/lib/ari/askAri";
 import { createAriClient } from "@/lib/ari/anthropicClient";
+import { toAriInput, type AriInput } from "@/lib/ari/ariInput";
 import { canAskAri, type AriAccess } from "@/lib/ari/canAskAri";
+import { parseTapAnswers } from "@/lib/ari/tapAnswers";
 import { loadComparison } from "@/lib/loadComparison";
 import { prisma } from "@/lib/prisma";
 import { startOfPacificDay } from "@/lib/startOfPacificDay";
@@ -30,7 +32,14 @@ export async function askAriAction(_prev: AskAriState, formData: FormData): Prom
     return { ok: false, message: LOAD_FAILED };
   }
   if (loaded.kind !== "ok") return { ok: false, message: LOAD_FAILED };
-  const comparison = loaded.comparison;
+
+  // One input for Ari, the guard and the fallback: server-computed facts plus the tap answers (fixed values only).
+  let input: AriInput;
+  try {
+    input = toAriInput(loaded.comparison, loaded.projection, parseTapAnswers(formData));
+  } catch {
+    return { ok: false, message: LOAD_FAILED };
+  }
   const reply = (result: AriResult, access: AriAccess): AskAriState => ({
     ok: true,
     result,
@@ -46,7 +55,7 @@ export async function askAriAction(_prev: AskAriState, formData: FormData): Prom
     console.warn("[ari] auth_failed"); // Clerk unreachable: treat as signed out (quick summary, no model call)
     userId = null;
   }
-  if (!userId) return reply(quickAnswer(comparison), canAskAri({ signedIn: false, asksToday: 0, limit: ARI_DAILY_LIMIT }));
+  if (!userId) return reply(quickAnswer(input), canAskAri({ signedIn: false, asksToday: 0, limit: ARI_DAILY_LIMIT }));
 
   // Reserve a row first, then count the others, so simultaneous asks can't both slip under the limit.
   let askId: string | undefined;
@@ -66,15 +75,15 @@ export async function askAriAction(_prev: AskAriState, formData: FormData): Prom
   } catch {
     // Fail closed: if the limit can't be checked, no model call; un-charge the reserved row if there is one.
     if (askId) await prisma.ariAsk.update({ where: { id: askId }, data: { source: "quick" } }).catch(() => {});
-    return reply(backup(comparison, "limit_check_failed"), "live");
+    return reply(backup(input, "limit_check_failed"), "live");
   }
 
   if (access !== "live") {
     await prisma.ariAsk.update({ where: { id: askId }, data: { source: "quick" } }).catch(() => {});
-    return reply(quickAnswer(comparison), access);
+    return reply(quickAnswer(input), access);
   }
 
-  const result = await askAri(comparison, note, createAriClient());
+  const result = await askAri(input, note, createAriClient());
   // The reserved row already counts; only its label changes, so a failed update is harmless.
   await prisma.ariAsk.update({ where: { id: askId }, data: { source: result.source } }).catch(() => {});
   return reply(result, "live");
