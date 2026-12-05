@@ -109,6 +109,12 @@ describe("summaryItems", () => {
     expect(items[0].value).toBe("Path a and Path b");
     expect(items[1].value).toBe("Path a, Path b and Path c");
   });
+  it("JOB paths say 'if hired' next to their name (they skip the hire rate)", () => {
+    const items = summaryItems({ mostToday: ["a"], mostAtYear1: ["a", "b"], mostAtYear5: ["b"] }, paths, { a: "JOB", b: "PAID_PROGRAM" });
+    expect(items[0].value).toBe("Path a (if hired)");
+    expect(items[1].value).toBe("Path a (if hired) and Path b");
+    expect(items[2].value).toBe("Path b");
+  });
   it("empty means not enough info", () => {
     expect(summaryItems({ mostToday: [], mostAtYear1: [], mostAtYear5: [] }, paths)[2].value).toBe("Not enough info");
   });

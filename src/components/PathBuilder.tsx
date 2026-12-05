@@ -106,7 +106,7 @@ export function PathBuilder({ data }: { data: PathBuilderData | null }) {
       </div>
 
       <dl className="grid gap-3 sm:grid-cols-3">
-        {summaryItems(data.summary, data.paths).map((item) => (
+        {summaryItems(data.summary, data.paths, data.pathTypes).map((item) => (
           <div key={item.label} className="rounded-lg border bg-card px-4 py-3 text-card-foreground">
             <dt className="text-sm text-muted-foreground">{item.label}</dt>
             <dd className="font-medium text-foreground">{item.value}</dd>
