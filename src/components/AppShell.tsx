@@ -50,17 +50,6 @@ function NavList({
             <span className={collapsed ? "sr-only" : undefined}>{item.label}</span>
           </>
         );
-        if (item.href === null) {
-          // Placeholder: not a link, so it can't be tabbed to or clicked.
-          return (
-            <li key={item.key}>
-              <span aria-disabled="true" title={collapsed ? `${item.label} (coming soon)` : undefined} className={`${ROW} cursor-not-allowed text-muted-foreground`}>
-                {label}
-                {!collapsed && <span className="ml-auto text-xs">coming soon</span>}
-              </span>
-            </li>
-          );
-        }
         const isActive = active === item.key;
         return (
           <li key={item.key}>
