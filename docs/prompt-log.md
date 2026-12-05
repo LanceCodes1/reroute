@@ -65,3 +65,53 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
 - Report ids for the renamed program keep `rep-counselor-NN`.
 
 **Commits:** see `git log main..data-fill`.
+
+## B: Path Builder chart on /compare (Fri Dec 4, 2026, W12)
+
+**Prompt:** Show the picked 2–3 paths on `/compare` as a Path Builder chart: Year 1 month by month (~60% of the width), then Years 2, 3, 5; mid line plus low–high band per path, drawn left to right with Motion (respecting reduced motion); hollow-circle stop markers with count-only tooltips; unknown months as gaps (never $0); effort row plus end badge; "Most today / Most over Year 1 / Most at Year 5" summary with ties, no "best"; neutral colors; "Projection from sample data — not a promise"; sideways scroll on phones; visually hidden table. UI only: numbers stay in `lib/projection` (not touched). No changes to prisma, navigator files or the landing page.
+
+**What was built:**
+- Pure helpers, tests first (64 tests in `lib/pathChart/*`): month→x scale, axis max, runs and gaps, stop and effort and summary text, money format, label layout, tooltip state and placement, motion mode, "if hired" note.
+- Hand-built SVG + Motion (no chart library): `PathChart` (client), `PathBuilder` (server), `PathSwatch` (color + shape), plus the hidden table.
+- `loadComparison` runs `projectPath` / `summarizePaths` in its own `try` and passes each program's `pathType`. A projection failure shows a short note; the compare table and Ask Ari still work.
+- Lance's decisions:
+  - Unknown months are a hatched "Not enough info" column, never a line at $0.
+  - Stops with unknown pay sit in a lane just below the $0 line.
+  - Okabe-Ito colors, with darker orange and purple on light surfaces (stock orange was 2.25:1 on cards).
+  - JOB paths say "if hired" in the chart labels, tooltip, effort row, summary row and hidden table.
+- Review round 1 fixes:
+  - A tap opens the tooltip (click sets, never toggles); a tap outside or Esc closes it.
+  - The hidden table lists stop counts and the hidden reason.
+- Review round 2 fixes:
+  - The tooltip flips and clamps so it never clips.
+  - Motion is gated on mount: reduced motion applies from first paint, with no hydration mismatch.
+- Retired paths can't reach `/compare`. `PUBLIC_PROGRAM_WHERE` is `{ status: "active" }`, covered by the existing "a retired id never reaches the comparison" test. The hidden-path note text was left as is.
+- Smoke checks the Path Builder heading, the projection label and the three per-path table sections on `/compare`.
+- Merged origin/main after PR #21 (projection core) and PR #23 (data fill).
+
+**Review notes (two fresh reviewers, no high flags; all mediums fixed):**
+- Low, open: the axis dollar labels are scale ticks derived in the UI, not data. Whole-dollar rounding may differ from `formatPay`.
+- Low, open: without JavaScript, devices that allow motion see a blank chart (reduced-motion devices see it).
+- Low, open:
+  - A sideways swipe that starts outside a marker closes the tooltip.
+  - Moving focus between markers flashes the tooltip.
+  - Separate known runs draw at the same time.
+  - The line has no non-color cue apart from the end-label shape.
+
+**Verified (automated):**
+- vitest: 622 tests across 42 files, all pass
+- `npx tsc --noEmit`: clean
+- `npm run lint`: clean
+- `npm run build`: passes, `/compare` is partially prerendered (◐), `/` still static
+- Smoke local (`npm start`, localhost:3000): 8 passed
+- Playwright on temporary fixture pages (deleted, not committed):
+  - Desktop, phone and dark.
+  - Keyboard focus opens the tooltip; Esc closes it.
+  - Real touch: a tap opens it, a tap outside closes it.
+  - Tooltips at Month 1, Month 6 and Year 5 near the top stay inside the chart.
+  - `emulateMedia({ reducedMotion: "reduce" })`: the chart shows before hydration, with no animation and no hydration warnings.
+  - No preference: the chart is hidden until mount, then animates, with no hydration warnings.
+- Local `/compare` with the filled sample data (CashOut, Gold Coast, Big Rig): renders with 6 stop markers and no console errors.
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+
+**Verified (Lance):**
