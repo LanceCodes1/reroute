@@ -67,8 +67,8 @@ test("navigator CRUD end to end: create → edit → confirm → report → reje
   expect(navigatorEmail, "E2E_CLERK_NAVIGATOR_EMAIL is not set").toBeTruthy();
   test.setTimeout(300_000);
 
-  const { baseURL, extraHTTPHeaders } = test.info().project.use;
-  const newContext = () => browser.newContext({ baseURL, extraHTTPHeaders });
+  const { baseURL, storageState } = test.info().project.use;
+  const newContext = () => browser.newContext({ baseURL, storageState });
 
   const stamp = new Date().toISOString().replace(/\.\d+Z$/, "Z");
   const name = `E2E – ${stamp}`;
