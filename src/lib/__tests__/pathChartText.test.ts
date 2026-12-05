@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { formatMonthLabel, groupStops, stopLine } from "@/lib/pathChart/stopLabels";
+import { formatMonthLabel, groupStops, stopLine, stopTableLine } from "@/lib/pathChart/stopLabels";
 import { effortBadge, formatEffort } from "@/lib/pathChart/effortText";
 import { summaryItems } from "@/lib/pathChart/summaryText";
 import { formatMoneyCents } from "@/lib/pathChart/formatMoney";
@@ -19,6 +19,17 @@ describe("stopLine", () => {
     expect(stopLine(stop("NO_JOB_YET", 12, 1, 8))).toBe("1 of 8 had no job yet here");
     expect(stopLine(stop("JOB_ENDED", 24, 3, 8))).toBe("3 of 8 had a job end here");
     for (const t of ["LEFT_EARLY", "NO_JOB_YET", "JOB_ENDED"] as const) expect(stopLine(stop(t, 1, 1, 5))).not.toMatch(/%|percent/i);
+  });
+});
+
+describe("stopTableLine", () => {
+  it("counts first, then the month, for the screen-reader table", () => {
+    expect(stopTableLine(stop("LEFT_EARLY", 2, 2, 8))).toBe("2 of 8 left early, Month 2");
+    expect(stopTableLine(stop("NO_JOB_YET", 12, 1, 8))).toBe("1 of 8 had no job yet, Month 12");
+    expect(stopTableLine(stop("JOB_ENDED", 24, 3, 8))).toBe("3 of 8 had a job end, Year 2");
+  });
+  it("never shows a percent", () => {
+    expect(stopTableLine(stop("LEFT_EARLY", 2, 2, 8))).not.toMatch(/%|percent/i);
   });
 });
 

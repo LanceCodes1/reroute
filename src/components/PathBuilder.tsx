@@ -3,7 +3,7 @@ import { PathSwatch } from "@/components/PathSwatch";
 import { formatEffort } from "@/lib/pathChart/effortText";
 import { formatMoneyCents } from "@/lib/pathChart/formatMoney";
 import { summaryItems } from "@/lib/pathChart/summaryText";
-import { formatMonthLabel } from "@/lib/pathChart/stopLabels";
+import { formatMonthLabel, stopTableLine } from "@/lib/pathChart/stopLabels";
 import type { PathBuilderData } from "@/lib/loadComparison";
 import { PROJECTION_LABEL } from "@/lib/projection/types";
 
@@ -48,7 +48,7 @@ function ChartTable({ data }: { data: PathBuilderData }) {
               const m = p.months.find((x) => x.month === month);
               return (
                 <td key={p.programId}>
-                  {m && m.mid !== null
+                  {m && m.low !== null && m.mid !== null && m.high !== null
                     ? `${formatMoneyCents(m.low)} to ${formatMoneyCents(m.high)}, middle ${formatMoneyCents(m.mid)}`
                     : "Not enough info"}
                 </td>
@@ -58,6 +58,21 @@ function ChartTable({ data }: { data: PathBuilderData }) {
         ))}
       </tbody>
     </table>
+    {data.paths.map((p) => (
+      <section key={p.programId}>
+        <h3>{`${p.name}: where people stopped`}</h3>
+        <p>{p.hidden ? `Outcomes not shown: ${p.hiddenReason ?? "Not enough reports yet"}` : "Outcomes shown"}</p>
+        {p.stops.length > 0 ? (
+          <ul>
+            {p.stops.map((s) => (
+              <li key={`${s.type}-${s.month}`}>{stopTableLine(s)}</li>
+            ))}
+          </ul>
+        ) : (
+          <p>No stops to show.</p>
+        )}
+      </section>
+    ))}
     </div>
   );
 }

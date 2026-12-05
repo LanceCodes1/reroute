@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useReducer } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { ShapeMark, pathColor, pathShape } from "@/components/PathSwatch";
 import { formatMoneyCents } from "@/lib/pathChart/formatMoney";
@@ -8,6 +8,7 @@ import { effortBadge } from "@/lib/pathChart/effortText";
 import { spreadLabels, wrapLabel } from "@/lib/pathChart/layout";
 import { buildRuns, gapExtent, interpolateMid, monthToX, niceMax, valueToY } from "@/lib/pathChart/scale";
 import { groupStops } from "@/lib/pathChart/stopLabels";
+import { tooltipReducer } from "@/lib/pathChart/tooltipState";
 import type { PathProjection } from "@/lib/projection/types";
 
 // All drawing numbers come from the pure helpers in lib/pathChart; the server computed every dollar.
@@ -22,15 +23,27 @@ const AXIS_LABEL_Y = LANE_Y + LANE_H + 18;
 const TICKS = [0, 0.25, 0.5, 0.75, 1];
 const MONTH_TICKS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 24, 36, 60];
 
-interface ActiveStop {
-  pathIndex: number;
-  month: number;
-}
-
 export function PathChart({ paths }: { paths: PathProjection[] }) {
   const uid = useId().replace(/:/g, "");
   const reduce = useReducedMotion();
-  const [active, setActive] = useState<ActiveStop | null>(null);
+  const [active, dispatch] = useReducer(tooltipReducer, null);
+  const open = (pathIndex: number, month: number) => dispatch({ type: "open", target: { pathIndex, month } });
+  const close = () => dispatch({ type: "close" });
+
+  // While a tooltip is open: Esc, or a tap/click anywhere outside a stop marker, closes it.
+  useEffect(() => {
+    if (!active) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && dispatch({ type: "close" });
+    const onPointer = (e: PointerEvent) => {
+      if (!(e.target as Element | null)?.closest?.("[data-stop-marker]")) dispatch({ type: "close" });
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+    };
+  }, [active]);
 
   const knownHighs = paths.flatMap((p) => p.months.map((m) => m.high)).filter((v): v is number => v !== null);
   const max = niceMax(knownHighs.length ? Math.max(...knownHighs) : null);
@@ -226,12 +239,12 @@ export function PathChart({ paths }: { paths: PathProjection[] }) {
                       aria-label={label}
                       aria-describedby={isActive ? `${uid}-tip` : undefined}
                       className="cursor-pointer outline-none"
-                      onMouseEnter={() => setActive({ pathIndex: i, month: g.month })}
-                      onMouseLeave={() => setActive(null)}
-                      onFocus={() => setActive({ pathIndex: i, month: g.month })}
-                      onBlur={() => setActive(null)}
-                      onClick={() => setActive(isActive ? null : { pathIndex: i, month: g.month })}
-                      onKeyDown={(e) => e.key === "Escape" && setActive(null)}
+                      data-stop-marker
+                      onMouseEnter={() => open(i, g.month)}
+                      onMouseLeave={close}
+                      onFocus={() => open(i, g.month)}
+                      onBlur={close}
+                      onClick={() => open(i, g.month)} // sets, never toggles: a tap fires hover, focus, then click
                     >
                       <circle cx={pos.x} cy={pos.y} r={15} fill="transparent" />
                       {isActive && <circle cx={pos.x} cy={pos.y} r={11} fill="none" stroke="var(--foreground)" strokeWidth={2} />}

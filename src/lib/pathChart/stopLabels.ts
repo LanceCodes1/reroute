@@ -11,6 +11,17 @@ export function stopLine(stop: PathStop): string {
   return `${stop.count} of ${stop.outOf} ${STOP_TEXT[stop.type]}`;
 }
 
+const TABLE_TEXT: Record<PathStop["type"], string> = {
+  LEFT_EARLY: "left early",
+  NO_JOB_YET: "had no job yet",
+  JOB_ENDED: "had a job end",
+};
+
+// Same counts for the screen-reader table: "2 of 8 left early, Month 2".
+export function stopTableLine(stop: PathStop): string {
+  return `${stop.count} of ${stop.outOf} ${TABLE_TEXT[stop.type]}, ${formatMonthLabel(stop.month)}`;
+}
+
 export function formatMonthLabel(month: number): string {
   if (month === 24) return "Year 2";
   if (month === 36) return "Year 3";
