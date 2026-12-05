@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cookiesFromSetCookie, needsBypass } from "@/lib/previewBypass";
+import { bypassOutcome, cookiesFromSetCookie, needsBypass } from "@/lib/previewBypass";
 
 describe("needsBypass", () => {
   it("is true only for https preview hosts under .vercel.app", () => {
@@ -91,5 +91,35 @@ describe("cookiesFromSetCookie", () => {
 
   it("handles several cookies in order", () => {
     expect(cookiesFromSetCookie(["a=1", "b=2"], HOST, NOW).map((c) => [c.name, c.value])).toEqual([["a", "1"], ["b", "2"]]);
+  });
+});
+
+describe("bypassOutcome", () => {
+  it("is cookie when Vercel redirects with a cookie", () => {
+    expect(bypassOutcome(307, 1)).toBe("cookie");
+    expect(bypassOutcome(308, 2)).toBe("cookie");
+    expect(bypassOutcome(200, 1)).toBe("cookie");
+  });
+
+  it("is unprotected for a 2xx with no cookie (protection is off)", () => {
+    expect(bypassOutcome(200, 0)).toBe("unprotected");
+    expect(bypassOutcome(204, 0)).toBe("unprotected");
+  });
+
+  it("fails on a redirect with no cookie", () => {
+    expect(bypassOutcome(307, 0)).toBe("failed");
+    expect(bypassOutcome(308, 0)).toBe("failed");
+  });
+
+  it("fails on the login redirect, auth errors and server errors, even when a cookie came back", () => {
+    for (const status of [301, 302, 303, 401, 403, 404, 500, 502, 503]) {
+      expect(bypassOutcome(status, 0), `${status} no cookie`).toBe("failed");
+      expect(bypassOutcome(status, 1), `${status} with cookie`).toBe("failed");
+    }
+  });
+
+  it("fails on a status that is not a real HTTP status", () => {
+    expect(bypassOutcome(0, 1)).toBe("failed");
+    expect(bypassOutcome(Number.NaN, 1)).toBe("failed");
   });
 });

@@ -12,7 +12,8 @@ export type StorageCookie = {
 // Where the global setup stores the preview's bypass cookie (Playwright storageState). node_modules is git-ignored.
 export const PREVIEW_STATE_FILE = "node_modules/.cache/reroute-e2e/preview-state.json";
 
-// Only https Vercel preview hosts sit behind Vercel Authentication. Local, production and any lookalike host
+// Only https Vercel preview hosts sit behind Vercel Authentication. (A protected preview on a custom domain isn't
+// covered: it needs its own check here.) Local, production and any lookalike host
 // never get the bypass, so the secret is never sent anywhere else.
 export function needsBypass(smokeUrl: string | undefined): boolean {
   if (!smokeUrl) return false;
@@ -65,4 +66,16 @@ export function cookiesFromSetCookie(setCookie: string[], host: string, nowMs: n
     cookies.push({ name: pair.slice(0, eq), value: pair.slice(eq + 1), domain: host, path, expires, httpOnly, secure, sameSite });
   }
   return cookies;
+}
+
+export type BypassOutcome = "cookie" | "unprotected" | "failed";
+
+// What the bypass request means. Vercel answers a good secret with a 307 and a cookie; a preview with protection
+// off answers 200 with no cookie; anything else (login redirect, 401, 403, 5xx) is a bad secret or a broken preview.
+export function bypassOutcome(status: number, cookieCount: number): BypassOutcome {
+  const ok = status >= 200 && status < 300;
+  const sameUrlRedirect = status === 307 || status === 308;
+  if (cookieCount > 0 && (ok || sameUrlRedirect)) return "cookie";
+  if (cookieCount === 0 && ok) return "unprotected";
+  return "failed";
 }

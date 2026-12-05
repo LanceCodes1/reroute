@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { clerkSetup } from "@clerk/testing/playwright";
-import { PREVIEW_STATE_FILE, cookiesFromSetCookie, needsBypass } from "../src/lib/previewBypass";
+import { PREVIEW_STATE_FILE, bypassOutcome, cookiesFromSetCookie, needsBypass } from "../src/lib/previewBypass";
 
 // Protected Vercel previews: send the automation secret once, from Node, to the preview host only. Vercel answers
 // with a bypass cookie for that host, which Playwright then reuses (storageState). The secret is never in a browser
@@ -19,14 +19,20 @@ async function previewBypassCookie() {
     headers: { "x-vercel-protection-bypass": secret, "x-vercel-set-bypass-cookie": "true" },
   });
   const cookies = cookiesFromSetCookie(res.headers.getSetCookie(), host, Date.now());
-  if (res.status >= 400 || cookies.length === 0) {
+  const outcome = bypassOutcome(res.status, cookies.length);
+  if (outcome === "failed") {
     throw new Error(`Preview bypass failed: ${host} answered ${res.status} with ${cookies.length} cookie(s). Check VERCEL_AUTOMATION_BYPASS_SECRET.`);
   }
 
   mkdirSync(dirname(PREVIEW_STATE_FILE), { recursive: true });
-  writeFileSync(PREVIEW_STATE_FILE, JSON.stringify({ cookies, origins: [] }));
+  // "unprotected" (protection off) writes an empty state, so the config's storageState file still exists.
+  writeFileSync(PREVIEW_STATE_FILE, JSON.stringify({ cookies: outcome === "cookie" ? cookies : [], origins: [] }));
   // Host name only, so a run log shows where the secret went (one request, to this host).
-  console.log(`[e2e] preview bypass: secret sent to ${host} only; ${cookies.length} cookie(s) scoped to ${host}`);
+  console.log(
+    outcome === "cookie"
+      ? `[e2e] preview bypass: secret sent to ${host} only; ${cookies.length} cookie(s) scoped to ${host}`
+      : `[e2e] preview bypass: ${host} is not protected; nothing to bypass`,
+  );
 }
 
 // Runs once in the main process before workers start, so CLERK_FAPI / CLERK_TESTING_TOKEN reach every test.
