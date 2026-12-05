@@ -247,6 +247,7 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
 - Reviewer subagent: 0 high, 0 medium, 4 low.
   - Fixed: the comment in `seed.ts` said "nothing can slip in between the check and the writes"; it now says what the transaction does and doesn't guarantee.
   - Logged: see Known limitations, plus this entry (the missing log entry).
+- Merged origin/main (#27, B Ari long view); prompt-log conflict resolved by keeping all entries. Rerun: vitest 796 passing (47 files) · tsc · lint · build OK · local smoke 8 passed, 1 skipped (N6)
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
 
 **Verified (Lance):**
