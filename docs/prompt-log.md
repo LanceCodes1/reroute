@@ -320,15 +320,23 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
 - `src/lib/ari/ariDailyLimit.ts`: `ariDailyLimit({ userId, raisedIds })`. It returns 50 when the user id exactly matches an entry in the comma-separated list, otherwise 10. Entries are trimmed and empty ones skipped; missing or garbled config raises nobody. Both limits are constants in code.
 - `askAriAction` passes the Clerk `auth()` user id and the env value to it. That limit goes to `canAskAri` and into the "used today's N answers" message. Signed-out visitors, counting, fail-closed and the quick summary are unchanged.
 
-**Tests:** `ariDailyLimit.test.ts` (8), red against a stub first, then green. No existing test changed.
+**Tests:**
+- `ariDailyLimit.test.ts` (8), red against a stub first, then green. No existing test changed.
+- Hand check, kept as a real test (Lance chose Option 1): `src/app/compare/__tests__/askAriLimit.test.ts` (8). It runs `askAriAction` with sign-in, the database and the model call all mocked (no rows, no Clerk, no model calls).
+  - A listed user is live at 10 and 49 asks today and over the limit at 50, with the message showing 50.
+  - A user who isn't listed is over the limit at 10.
+  - With no allowlist set, nobody is raised.
+  - Signed out stays quick, and a failed count still fails closed.
+  - Checked it bites: with the old fixed limit put back in the action, tests 1 and 2 failed.
 
 **Verified (automated):**
-- vitest: 792 tests across 47 files, all pass
+- vitest: 800 tests across 48 files, all pass
 - `npx tsc --noEmit`: clean
 - `npm run lint`: clean
 - `npm run build`: passes
-- Smoke local: 7 passed, 1 failed: "smoke user over today's limit" (about 10 smoke runs today on the long-view PR; the smoke user isn't on the allowlist, so its limit is still 10). Rerun after the Pacific midnight reset: pending.
-- Hand check (raised limit end to end): pending Lance's OK
+- Smoke local: 7 passed, 1 failed: "smoke user over today's limit" (about 10 smoke runs today on the long-view PR; the smoke user isn't on the allowlist, so its limit is still 10).
+- **Smoke is waiting on the Pacific midnight reset:** local and preview smoke (SMOKE_REQUIRE_ARI=1) rerun tomorrow, Sun Dec 6; push and PR only after that.
+- Hand check (mocked `askAriAction`): passed, see Tests.
 
 **Verified (Lance):**
 
