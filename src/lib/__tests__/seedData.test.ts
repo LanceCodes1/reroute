@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { P2_PROGRAMS, P2_REPORTS, P3_PROGRAMS, SEED_PROGRAMS, SEED_REPORTS, type SeedProgram } from "@/data/seedData";
+import { P2_PROGRAMS, P2_REPORTS, P3_PROGRAMS, P4_PROGRAMS, SEED_PROGRAMS, SEED_REPORTS, type SeedProgram } from "@/data/seedData";
 import { formatPay, type PayInfo } from "@/lib/formatPay";
 import { programOutcomes } from "@/lib/programOutcomes";
 
@@ -43,6 +43,13 @@ const EXPECTED: { id: string; name: string; result: { job: number; known: number
   { id: "prog-night-aide", name: "Overnight Resident Aide", result: { job: 6, known: 7 } },
   { id: "prog-studio-assistant", name: "Studio Assistant (Part-Time)", result: { job: 3, known: 4 } },
   { id: "prog-block-builders", name: "Block Builders Stipend", result: { job: 3, known: 5 } },
+  // P4 (Dec 4, 2026): 6 more programs. Spec change approved by Lance.
+  { id: "prog-aod-counselor", name: "AOD Counselor Training", result: { job: 3, known: 6 } },
+  { id: "prog-harm-reduction", name: "Harm Reduction Specialist Training", result: { job: 2, known: 5 } },
+  { id: "prog-case-management", name: "Case Management Internship", result: { job: 3, known: 5 } },
+  { id: "prog-community-navigator", name: "Community Navigator Fellowship", result: { job: 4, known: 6 } },
+  { id: "prog-credible-messenger", name: "Youth Mentor / Credible Messenger Training", result: { job: 3, known: 5 } },
+  { id: "prog-ev-charger", name: "EV Charger Technician Apprenticeship", result: { job: 4, known: 6 } },
 ];
 
 const P2_IDS = [
@@ -54,11 +61,11 @@ const P2_IDS = [
 ];
 
 describe("seed data: programs", () => {
-  // Count updated in the data fill (Dec 4, 2026) with Lance's OK: 4 new programs.
-  it("1. has exactly 19 unique, active sample programs (10 original + 5 from P2 + 4 from the data fill)", () => {
-    expect(SEED_PROGRAMS).toHaveLength(19);
-    expect(new Set(SEED_PROGRAMS.map((p) => p.id)).size).toBe(19);
-    expect(new Set(SEED_PROGRAMS.map((p) => p.name)).size).toBe(19);
+  // Count updated in the data fill (4 new) and in P4 (6 new), each with Lance's OK.
+  it("1. has exactly 25 unique, active sample programs (10 original + 5 P2 + 4 data fill + 6 P4)", () => {
+    expect(SEED_PROGRAMS).toHaveLength(25);
+    expect(new Set(SEED_PROGRAMS.map((p) => p.id)).size).toBe(25);
+    expect(new Set(SEED_PROGRAMS.map((p) => p.name)).size).toBe(25);
     expect(SEED_PROGRAMS.every((p) => p.isSample === true)).toBe(true);
     expect(SEED_PROGRAMS.every((p) => p.status === "active")).toBe(true);
   });
@@ -84,7 +91,7 @@ describe("seed data: reports", () => {
 describe("seed data: pay", () => {
   it("3. runs every program through formatPay; only Chair Ready Barber is Not specified", () => {
     const results = SEED_PROGRAMS.map((p) => ({ id: p.id, text: formatPay(toPayInfo(p)) }));
-    expect(results).toHaveLength(19); // 19 since the data fill (Lance's OK)
+    expect(results).toHaveLength(25); // 25 since P4 (Lance's OK)
     expect(results.filter((r) => r.text === "Not specified").map((r) => r.id)).toEqual(["prog-chair-ready"]);
   });
 
@@ -129,9 +136,9 @@ describe("seed data: P2 additions", () => {
 
   it("6. adds exactly the 5 agreed programs, with ids and names that don't collide with the original 10", () => {
     expect(P2_PROGRAMS.map((p) => p.id).sort()).toEqual([...P2_IDS].sort());
-    // "Original 10" = all seed programs minus P2 and the data-fill programs (definition updated with Lance's OK).
-    const p3Ids = new Set(P3_PROGRAMS.map((p) => p.id));
-    const base = SEED_PROGRAMS.filter((p) => !p2Ids.has(p.id) && !p3Ids.has(p.id));
+    // "Original 10" = all seed programs minus P2, the data-fill programs and P4 (definition updated with Lance's OK).
+    const laterIds = new Set([...P3_PROGRAMS, ...P4_PROGRAMS].map((p) => p.id));
+    const base = SEED_PROGRAMS.filter((p) => !p2Ids.has(p.id) && !laterIds.has(p.id));
     expect(base).toHaveLength(10);
     const baseNames = new Set(base.map((p) => p.name));
     expect(P2_PROGRAMS.some((p) => baseNames.has(p.name))).toBe(false);
