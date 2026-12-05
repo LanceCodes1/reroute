@@ -124,3 +124,55 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
 - Preview `/compare` with the demo trio: matches local, 0 console errors
 
 **Verified (Lance):**
+
+## P4: 6 more programs with real job titles (Fri Dec 4, 2026, W12)
+
+**Goal:** Add 6 fictional-org programs with real job titles, each with projection inputs and enough approved reports to show on the Path Builder chart, without changing the demo trio.
+
+**Decisions:**
+- **6 PAID_PROGRAM programs** (fictional orgs), each a different shape:
+  - AOD Counselor Training: 182 days, $1,500/month, 3 of 6.
+  - Harm Reduction Specialist Training: 14 days, $800 total, 2 of 5.
+  - Case Management Internship: 105 days, $19/hr, 20 hrs/wk, 3 of 5.
+  - Community Navigator Fellowship: 365 days, $2,200/month, 4 of 6.
+  - Youth Mentor / Credible Messenger Training: 84 days, $21/hr, 12 hrs/wk (part-time), 3 of 5.
+  - EV Charger Technician Apprenticeship: 126 days, $22/hr, then $34–$40/hr (the highest after-wage of all 25 programs), 4 of 6.
+  - 3 of 6 are VERIFIED (12 of 25 overall). Confirmed Dec 4.
+- **33 reports**, all approved and matured. Each program mixes hired, no job yet, and left early; Case Management also has one "job ended". One report, one stop.
+- **Demo trio pinned:** a new test pins every month's low, mid and high for CashOut, the aide and Peer Support at the demo date. Unchanged.
+- **Denylist:** added Loyola, ACE Alliance, East LA College / East Los Angeles College, LA City College / Los Angeles City College, Anti-Recidivism Coalition, and Harbor Light / Harborlight.
+- **Org rename (Lance's OK, Dec 5):** "Harborlight Wellness Academy" (AOD Counselor Training) → "Crescent Valley Counseling Institute", because it was too close to the Salvation Army's "Harbor Light" recovery centers. Test first: with "harborlight" in the denylist, the name check failed on `prog-aod-counselor`, then passed after the rename. Live row updated with one statement Lance approved: `UPDATE "Program" SET "orgName" = 'Crescent Valley Counseling Institute' WHERE "id" = 'prog-aod-counselor' AND "orgName" = 'Harborlight Wellness Academy' AND "isSample" = true` → 1 row.
+- **`fill-projection.ts`:** P4 is added to the insert-if-missing list; the fill rules are unchanged.
+- **Count-test changes (Lance approved each as a spec change):**
+  1. projectionSeed test 1: 19 → 25 programs. Reason: 6 P4 programs.
+  2. seedData test 1: 19 → 25 unique, active programs. Reason: same.
+  3. seedData test 1b: added the 6 P4 outcomes (3 of 6, 2 of 5, 3 of 5, 4 of 6, 3 of 5, 4 of 6). Reason: same.
+  4. seedData test 3: formatPay count 19 → 25. Reason: same; Chair Ready is still the only "Not specified".
+  5. P2 test 6: "original 10" now also excludes P4. Reason: otherwise the P4 programs would count as original.
+  6. toProgramDetail test 12: P4 programs show "Dec 4, 2026". Reason: they were added and confirmed Dec 4.
+
+**Verified (automated):**
+- Tests first: 8 new P4 test cases red → green; the pinned-trio (3) and denylist tests passed before and after.
+- Dry run (Lance reviewed): 0 to fill; 6 programs and 33 reports to insert.
+- `--apply`: "Applied: 0 programs filled, 0 reports given a stop, 6 programs and 33 reports inserted."
+- Second dry run: 0/0.
+- Read-only checks:
+  - All 25 programs' projection columns and all 28 stop reports match the seed.
+  - The 6 P4 programs and 33 reports are live, with no field differences.
+  - The demo trio projected from live rows equals the pinned numbers.
+  - 25 active sample programs. Live /programs shows all 6 new programs.
+- Org rename, read-only check: the row shows the new org name with `name`, `isSample` and `updatedAt` unchanged; 0 rows contain Harborlight / Harbor Light; live /programs shows "Crescent Valley Counseling Institute" and no "Harborlight".
+- Merged origin/main (#24, Path Builder chart). Then: vitest 650 passing (42 files) · tsc · lint · build OK · local smoke 8 passed, 1 skipped (N6).
+- Reviewer subagent: 0 high, 1 medium (this entry), 3 low (below). It also confirmed the chart helpers handle the new shapes (a month-15 stop, a 365-day and a 14-day program).
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+
+**Verified (Lance):**
+
+**Known limitations:**
+- `npx prisma db seed` now upserts all 25 programs, including the 6 live P4 rows. The guard is the planned small follow-up.
+- Community Navigator's "no job yet" stop lands at month 15, between chart points 12 and 24. The chart places it on the 12→24 line, as it already does for the demo trio.
+- EV Charger out-earns the aide over Year 1 if both are compared. The demo trio's winners are unaffected (pinned).
+- Some fictional org names are common or close to real ones ("Sunline", "Open Door", "Second Wind"). The denylist can't catch near-matches; a quick manual look is worth it.
+- If a non-sample program ever had a P4 id, the fill script would skip the program but could still insert P4 reports for it. Very unlikely, since program ids are random cuids, and the dry run showed all 6 as new.
+
+**Commits:** see `git log main..p4-data-batch`.
