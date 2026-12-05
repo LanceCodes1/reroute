@@ -53,7 +53,7 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
     - Transaction timeout.
   - Open: see Known limitations.
 - After merging main: vitest 558 passing (37 files) · tsc · lint · build OK · local smoke 8 passed, 1 skipped (N6)
-- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 8 passed, 1 skipped (N6). Navigator prompt (2.1 s); program-card (4.2 / 0.7 / 1.7 s); demo path (5.6 s); Share (0.9 s); answers kept (2.1 s); signed-in Ari's take (11.5 s)
 
 **Verified (Lance):**
 
