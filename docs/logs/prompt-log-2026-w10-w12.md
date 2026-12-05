@@ -876,8 +876,10 @@ Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /rout
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): passed 3/3; signed-in Ari's take (12.0 s)
 - After merging P1 + P2: vitest 443 passing (32 files) · tsc · lint · build OK · local smoke (3002) 8/8
 - Smoke on preview after merge (SMOKE_REQUIRE_ARI=1): passed 8/8; signed-in Ari's take (11.1 s)
+- Smoke on production (SMOKE_REQUIRE_ARI=1): passed 8/8, merge d655017.
 
 **Verified (Lance):**
+- Dec 3, Lance watched live: Reroute MCP connected in Claude Desktop (local stdio); list_programs, get_program and compare_programs returned live data matching the site.
 
 **Review flags (open, low):**
 - The Prisma queries in `mcp/data.ts` have no automated test (covered by the manual live check and the `isPublic` second filter).
@@ -989,3 +991,47 @@ Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /rout
 - No UI yet (Lane B builds against the contract). Ari doesn't read projections yet.
 
 **Commits:** see `git log main..feat/projection-core`.
+
+## C1: Admin fixes, rename + safe Retire / Un-retire (Fri Dec 4, 2026, W12)
+
+**Goal:** Fix the Dec 4 incident (a double-click undid a retire) and rename what users see from "Navigator" to "Admin · Navigator".
+
+**Built:**
+- Rename (visible text only): page title "Admin · Navigator | Reroute", h1 "Admin · Navigator", add/edit page titles, landing footer link "Admin · Navigator sign-in", sign-in and no-access prompts, action messages. The `/navigator` URL, role names and `isNavigator` are unchanged.
+- "Role-based access" note under the h1: only admins can add, edit, confirm, retire, and approve reports.
+- Retired programs move to a separate "Retired programs (n)" section, a native `<details>` collapsed by default, below the active list. Un-retire exists only there. Rows keep "(retired)".
+- `LifecycleButton`: inline two-step confirm, no browser dialogs. Retire → "Yes, retire" / "Cancel"; Un-retire → "Yes, make it public again" / "Cancel". "Yes" stays disabled for 400 ms (`CONFIRM_DELAY_MS`), so a double-click on the first button can never confirm.
+- Confirm stays one click. Every lifecycle button is disabled while its action is pending (`useFormStatus`).
+- Server guard (Lance approved): `retireProgramAction` / `unretireProgramAction` act only when the form sends exactly one `confirm=yes`. Otherwise they redirect to "Nothing changed" (`?saved=unconfirmed`). The role is still re-checked inside `programLifecycle`.
+- New pure logic in `src/lib/lifecycleConfirm.ts`: `confirmReady`, `isConfirmed`, `splitByStatus` (unknown statuses fall into the retired list, never the active one).
+
+**Test changes (all approved by Lance before editing):**
+- `navigator.spec.ts:9`: "Sign in to use navigator tools." → "Sign in to use Admin · Navigator tools." Reason: label renamed.
+- `navigator.spec.ts:13`: "You don't have navigator access." → "You don't have Admin · Navigator access." (count 0). Reason: label renamed. Updated so the negative check stays meaningful.
+- `navigator-crud.spec.ts` step 8: Retire is two steps, now with a double-click check. Reason: two-step retire.
+- `navigator-crud.spec.ts` cleanup: click `/^Retire /`, then `/^Yes, retire /`. Reason: two-step retire.
+- `navigator-crud.spec.ts` new `openRetired` helper, called before checking retired rows in step 8. Reason: retired rows live in the collapsed "Retired programs" section, so the spec opens it first. No assertion removed.
+- `navigator-crud.spec.ts` step 8: after a double-click on Retire, expect the "Yes, retire" step (not the Retire button) and no "(retired)". Reason: both clicks land on Retire before the re-render. The protected behavior (a double-click saves nothing) is unchanged, and the "(retired)" check makes it stricter.
+
+**Verified (automated):**
+- New unit tests: 11 (`confirmReady`, `isConfirmed`, `splitByStatus`), red against stubs, then green
+- vitest: 454 passing (33 files) · tsc: clean · lint: clean · build: OK, `/` static
+- Local smoke (3002): 8 passed, 1 skipped (N6)
+- N6 locally (3002), run 1: failed at step 8 on the old double-click assertion. The page showed the confirm step and nothing was saved. Cleanup retired `cmx9mmder0000m89k5khh96lq` with no CLEANUP FAILED.
+- N6 locally (3002), run 2: passed (25.8 s), including double-click Retire → nothing saved, double-click "Yes, retire" → retired, still retired after reload, Un-retire only in the Retired section
+- N6 on preview: passed (41.1 s)
+- Retired E2E programs: 3 more from these runs, 7 in total
+- Reviewer subagent (task text verbatim): 1 high (N6 couldn't see rows inside the collapsed section), fixed with the approved `openRetired` change. 1 medium (cleanup and hidden retired rows): safe as written, no change. 3 low, below.
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): 8 passed, 1 skipped (N6); signed-in Ari's take (16.9 s)
+- After merging PR #21 (projection core): vitest 524 passing (35 files) · tsc · lint · build OK · local smoke (3002) 8 passed, 1 skipped
+- Smoke on preview after merge (SMOKE_REQUIRE_ARI=1): 8 passed, 1 skipped (N6); signed-in Ari's take (12.0 s)
+
+**Verified (Lance):**
+
+**Review flags (open, low):**
+- The double-click protection depends on the 400 ms disabled "Yes", not on layout. After a retire, the next row moves up, and a late click there only opens that row's confirm step.
+- Approve already disables while busy; no e2e covers its double-click.
+
+**Known limitations:**
+- Public copy ("A navigator reviews every report", "navigator-approved reports") still says navigator. It describes the reviewers, and the /compare body is off-limits.
+- Each N6 run still makes its test program public for about 30–60 s, and leaves one retired E2E program.
