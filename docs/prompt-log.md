@@ -222,3 +222,38 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
 **Known limitations:**
 - Not tried: a frontend-design skill (none installed) and Claude in Chrome (not available here); Lance checks the preview in Chrome.
 - Sample routes is reachable from the sidebar and the landing page and Compare links; the header's "Routes" link no longer exists on app pages.
+
+## Seed guard: `prisma db seed` refuses a non-empty database (Sat Dec 5, 2026, W12)
+
+**Goal:** Stop `npx prisma db seed` from ever overwriting the shared production database. It used to upsert every sample program and report, which would overwrite navigator edits, projection data and verification, and un-retire retired programs.
+
+**Decisions (Lance: defaults OK):**
+- **Any Program row counts** (sample or not, active or retired). If the count is 1 or more, seeding refuses and writes nothing.
+- **No override flag.** Every environment shares one database, so there's no legitimate non-empty case.
+- **Insert-only:** `createMany({ skipDuplicates: true })` (INSERT … ON CONFLICT DO NOTHING) replaces `upsert`. Even if the guard were bypassed, seeding could never overwrite or delete a row.
+- **`runSeed(deps, programs, reports)`** in `src/lib/seedGuard.ts` (database access injected, so it's testable):
+  - Count first. 1 or more → refuse with a message naming the count and pointing to `prisma/fill-projection.ts`.
+  - A count that errors, or isn't a whole number of 0 or more → refuse ("couldn't check").
+  - 0 → insert programs, then reports. A failed program insert stops before any report.
+- **`prisma/seed.ts`** is a thin wrapper: the count and inserts run in one transaction (30 s timeout), and a refusal prints the message and exits with code 1.
+- This replaces the older warnings ("never run `prisma db seed` against production") in the Data fill and P4 entries: the script itself now refuses.
+
+**Verified (automated):**
+- Tests first: 12 red (stub) → green.
+- vitest: 677 passing (44 files) · tsc: clean · lint: clean · build: OK · local smoke: 8 passed, 1 skipped (N6)
+- **Real run against the shared database (Lance OK'd it, once):** `npx prisma db seed --config prisma7.config.ts` → "Refusing to seed: the database already has 38 programs. …", exit code 1.
+  - Read-only before and after: programs 38, reports 191, latest program `updatedAt` 2026-12-05T21:54:29.873Z, latest report `createdAt` 21:54:16.492Z and `reviewedAt` 21:54:18.957Z, all identical. Nothing was written.
+- Reviewer subagent: 0 high, 0 medium, 4 low.
+  - Fixed: the comment in `seed.ts` said "nothing can slip in between the check and the writes"; it now says what the transaction does and doesn't guarantee.
+  - Logged: see Known limitations, plus this entry (the missing log entry).
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+
+**Verified (Lance):**
+
+**Known limitations:**
+- **The count doesn't lock the table.** On an empty database, a program created mid-seed would end up next to the sample rows; nothing is ever overwritten. This can't happen on the shared database, which isn't empty and never hard-deletes. A table lock or serializable isolation would make it airtight.
+- **The `seed.ts` wiring has no automated test** (one transaction, `skipDuplicates`, exit code). The refusal path was exercised for real; the empty-database path has only been type-checked.
+- **`skipDuplicates` also skips other unique conflicts** (e.g. two seed reports with the same program and reporter). On an empty database such a row would be dropped silently. The seed data has none today.
+- **The shared database holds 38 programs**: 25 active sample programs, 12 retired E2E programs and 1 retired TEST program (read-only grouped count, Dec 5). The 21:54 UTC writes match Lane C's N6 run on the C3 preview (E2E program created 21:54:00Z, report rejected 21:54:18Z), not this branch.
+
+**Commits:** d29270c (runSeed + 12 tests), a36823c (seed.ts rewired), c6d9d42 (comment fix), plus this log commit ("Log seed guard").
