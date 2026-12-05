@@ -154,7 +154,8 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
   - "Sign in" shows in the top bar at 390 and 1200 px
 - Before/after screenshots at 390 and 1200 px (landing, browse, detail, compare, routes, admin): /tmp/c2-shots/before and /after, plus chart-390-viewport.png
 - Reviewer subagent (task text verbatim): no high. 2 mediums fixed (Tab not trapped in the phone menu; toggle far below the fold on long pages). 1 medium (chart scroll unverified) verified above. 1 medium (this log entry) is this entry. Lows below.
-- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): 8 passed, 1 skipped (N6); signed-in Ari's take (10.6 s)
+- Smoke on production (SMOKE_REQUIRE_ARI=1, https://reroutenav.com): 8 passed, 1 skipped (N6); signed-in Ari's take (11.1 s), merge 729ba76.
 
 **Verified (Lance):**
 
