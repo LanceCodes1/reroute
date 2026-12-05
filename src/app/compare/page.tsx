@@ -23,6 +23,7 @@ async function CompareLoader({ searchParams }: Pick<PageProps<"/compare">, "sear
   return (
     <CompareView
       comparison={loaded.comparison}
+      projection={loaded.projection}
       missingCount={loaded.missingCount}
       extraCount={loaded.extraCount}
       returnTo={returnTo}
