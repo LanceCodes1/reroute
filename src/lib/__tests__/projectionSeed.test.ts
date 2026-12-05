@@ -69,6 +69,8 @@ describe("data fill: programs", () => {
       // P4 (Lance): local colleges and programs the new job titles are modeled on.
       "loyola", "ace alliance", "east la college", "east los angeles college", "la city college",
       "los angeles city college", "anti-recidivism coalition",
+      // Salvation Army "Harbor Light" recovery centers (Lance, P4); both spellings.
+      "harbor light", "harborlight",
     ];
     for (const p of SEED_PROGRAMS) {
       const text = [p.name, p.orgName, p.shortDescription, p.rules, ...p.whatYouDo, p.credentialEarned]

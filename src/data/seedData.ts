@@ -482,7 +482,7 @@ export const P4_PROGRAMS: SeedProgram[] = [
   program({
     id: "prog-aod-counselor",
     name: "AOD Counselor Training",
-    orgName: "Harborlight Wellness Academy",
+    orgName: "Crescent Valley Counseling Institute",
     area: "Gardena",
     shortDescription: "Paid training to become a registered alcohol and drug counselor.",
     duration: "6 months",
