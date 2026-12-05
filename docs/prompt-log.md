@@ -1022,6 +1022,8 @@ Smoke on production (SMOKE_REQUIRE_ARI=1): passed 2/2, Ari's take (9.2 s); /rout
 - Retired E2E programs: 3 more from these runs, 7 in total
 - Reviewer subagent (task text verbatim): 1 high (N6 couldn't see rows inside the collapsed section), fixed with the approved `openRetired` change. 1 medium (cleanup and hidden retired rows): safe as written, no change. 3 low, below.
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): 8 passed, 1 skipped (N6); signed-in Ari's take (16.9 s)
+- After merging PR #21 (projection core): vitest 524 passing (35 files) · tsc · lint · build OK · local smoke (3002) 8 passed, 1 skipped
+- Smoke on preview after merge (SMOKE_REQUIRE_ARI=1): pending
 
 **Verified (Lance):**
 
