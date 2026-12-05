@@ -1,7 +1,6 @@
-import type { Comparison } from "@/lib/comparePrograms";
 import { checkAriAnswer, type AriAnswer } from "@/lib/ari/checkAriAnswer";
 import { fallbackAnswer } from "@/lib/ari/fallbackAnswer";
-import { toAriInput } from "@/lib/ari/ariInput";
+import type { AriInput } from "@/lib/ari/ariInput";
 import { ARI_SYSTEM_PROMPT, buildUserMessage, cleanNote } from "@/lib/ari/prompt";
 
 export const ARI_TIMEOUT_MS = 10_000;
@@ -27,19 +26,19 @@ class AriTimeout extends Error {
 }
 
 // Logs only a reason code, never the note or an error message (which could echo it).
-export function backup(comparison: Comparison, reason: string): AriResult {
+export function backup(input: AriInput, reason: string): AriResult {
   console.warn(`[ari] backup answer: ${reason}`);
-  return { source: "backup", answer: fallbackAnswer(comparison) };
+  return { source: "backup", answer: fallbackAnswer(input) };
 }
 
 // Template answer for signed-out or over-limit asks; Ari is never called.
-export function quickAnswer(comparison: Comparison): AriResult {
-  return { source: "quick", answer: fallbackAnswer(comparison, "quick") };
+export function quickAnswer(input: AriInput): AriResult {
+  return { source: "quick", answer: fallbackAnswer(input, "quick") };
 }
 
 // Ari's words, the server's facts: any failure or unchecked answer becomes the template backup.
-export async function askAri(comparison: Comparison, note: string, client: AriClient | null): Promise<AriResult> {
-  if (!client) return backup(comparison, "no_client");
+export async function askAri(input: AriInput, note: string, client: AriClient | null): Promise<AriResult> {
+  if (!client) return backup(input, "no_client");
 
   const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -54,16 +53,16 @@ export async function askAri(comparison: Comparison, note: string, client: AriCl
   try {
     const request = client.complete({
       system: ARI_SYSTEM_PROMPT,
-      user: buildUserMessage(toAriInput(comparison), cleanNote(note)),
+      user: buildUserMessage(input, cleanNote(note)),
       signal: controller.signal,
     });
     raw = await Promise.race([request, timeout]);
   } catch (error) {
-    return backup(comparison, error instanceof AriTimeout ? "timeout" : `error:${(error as Error)?.name ?? "unknown"}`);
+    return backup(input, error instanceof AriTimeout ? "timeout" : `error:${(error as Error)?.name ?? "unknown"}`);
   } finally {
     clearTimeout(timer);
   }
 
-  const check = checkAriAnswer(raw, comparison);
-  return check.ok ? { source: "ari", answer: check.answer } : backup(comparison, check.reason);
+  const check = checkAriAnswer(raw, input);
+  return check.ok ? { source: "ari", answer: check.answer } : backup(input, check.reason);
 }
