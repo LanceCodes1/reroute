@@ -117,6 +117,21 @@ export function ShellFrame({ pathname, children }: { pathname: string | null; ch
       if (e.key === "Escape") {
         setOpenAt(null);
         menuButton.current?.focus();
+        return;
+      }
+      if (e.key !== "Tab") return;
+      // Keep Tab inside the open menu (it is aria-modal): wrap from last to first and back.
+      const focusable = document.querySelectorAll<HTMLElement>("#mobile-menu a[href], #mobile-menu button");
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const inside = document.getElementById("mobile-menu")?.contains(document.activeElement);
+      if (!inside || (e.shiftKey && document.activeElement === first)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
       }
     };
     document.addEventListener("keydown", onKey);
@@ -141,7 +156,6 @@ export function ShellFrame({ pathname, children }: { pathname: string | null; ch
           type="button"
           onClick={() => setOpenAt(pathname ?? "")}
           aria-expanded={menuOpen}
-          aria-controls="mobile-menu"
           className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring md:hidden"
         >
           <Menu aria-hidden className="size-5" />
@@ -156,7 +170,7 @@ export function ShellFrame({ pathname, children }: { pathname: string | null; ch
       <div className="flex min-h-0 flex-1">
         <aside
           aria-label="Sidebar"
-          className={`hidden shrink-0 flex-col gap-3 border-r bg-background p-2 md:flex ${collapsed ? "w-16" : "w-56"}`}
+          className={`hidden shrink-0 flex-col gap-3 overflow-y-auto border-r bg-background p-2 md:sticky md:top-0 md:flex md:h-[calc(100dvh-3.5rem)] md:self-start ${collapsed ? "w-16" : "w-56"}`}
         >
           <nav aria-label="Main">
             <NavList items={items} active={active} collapsed={collapsed} />
