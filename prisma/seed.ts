@@ -17,7 +17,9 @@ if (!connectionString) {
 const prisma = new PrismaClient({ adapter: new PrismaPg(connectionString) });
 
 async function main() {
-  // The count and the inserts share one transaction, so nothing can slip in between the check and the writes.
+  // The count and the inserts share one transaction, so a failed insert leaves nothing behind. The count doesn't
+  // lock the table: on an EMPTY database, a program created mid-seed would end up next to the sample rows
+  // (never overwritten, since inserts skip duplicates).
   const result = await prisma.$transaction(
     (tx) =>
       runSeed(
