@@ -1,13 +1,16 @@
 "use client";
 
-import { useEffect, useId, useReducer } from "react";
+import { useEffect, useId, useLayoutEffect, useReducer, useRef, useSyncExternalStore } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { ShapeMark, pathColor, pathShape } from "@/components/PathSwatch";
 import { formatMoneyCents } from "@/lib/pathChart/formatMoney";
 import { effortBadge } from "@/lib/pathChart/effortText";
 import { spreadLabels, wrapLabel } from "@/lib/pathChart/layout";
 import { buildRuns, gapExtent, interpolateMid, monthToX, niceMax, valueToY } from "@/lib/pathChart/scale";
+import { motionMode } from "@/lib/pathChart/motionMode";
+import { ifHiredNote } from "@/lib/pathChart/pathTypeNote";
 import { groupStops } from "@/lib/pathChart/stopLabels";
+import { placeTooltip } from "@/lib/pathChart/tooltipPlacement";
 import { tooltipReducer } from "@/lib/pathChart/tooltipState";
 import type { PathProjection } from "@/lib/projection/types";
 
@@ -23,9 +26,18 @@ const AXIS_LABEL_Y = LANE_Y + LANE_H + 18;
 const TICKS = [0, 0.25, 0.5, 0.75, 1];
 const MONTH_TICKS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 24, 36, 60];
 
-export function PathChart({ paths }: { paths: PathProjection[] }) {
+// false on the server and during hydration, true after; lets server and first client render match exactly.
+const noopSubscribe = () => () => {};
+const useMounted = () => useSyncExternalStore(noopSubscribe, () => true, () => false);
+
+export function PathChart({ paths, pathTypes }: { paths: PathProjection[]; pathTypes: Record<string, string | null> }) {
   const uid = useId().replace(/:/g, "");
   const reduce = useReducedMotion();
+  const mode = motionMode(useMounted(), reduce);
+  const animating = mode === "animate";
+  const motionKey = animating ? "a" : "s"; // remount marks when animation starts so `initial` applies
+  const boxRef = useRef<HTMLDivElement>(null);
+  const tipRef = useRef<HTMLDivElement>(null);
   const [active, dispatch] = useReducer(tooltipReducer, null);
   const open = (pathIndex: number, month: number) => dispatch({ type: "open", target: { pathIndex, month } });
   const close = () => dispatch({ type: "close" });
@@ -57,15 +69,17 @@ export function PathChart({ paths }: { paths: PathProjection[] }) {
     const last = runs.at(-1)?.points.at(-1);
     return last ? { x: x(last.month), y: y(last.mid!) } : null;
   });
+  const notes = paths.map((p) => ifHiredNote(pathTypes[p.programId]));
+  const anyNote = notes.some(Boolean);
   const labelTops = spreadLabels(
     anchors.map((a) => (a ? a.y - 20 : VALUES_H / 2)),
-    64,
+    anyNote ? 76 : 64,
     0,
-    VALUES_H - 52,
+    VALUES_H - (anyNote ? 64 : 52),
   );
 
-  const delay = (i: number) => (reduce ? 0 : i * 0.3);
-  const drawTime = reduce ? 0 : 1.6;
+  const delay = (i: number) => (animating ? i * 0.3 : 0);
+  const drawTime = animating ? 1.6 : 0;
   const tooltipPath = active ? paths[active.pathIndex] : null;
   const tooltipGroup = tooltipPath ? groupStops(tooltipPath.stops).find((g) => g.month === active!.month) : null;
 
@@ -76,9 +90,28 @@ export function PathChart({ paths }: { paths: PathProjection[] }) {
     return { x: x(month) + (pathIndex - (count - 1) / 2) * 11, y: LANE_Y + LANE_H / 2 - 2, inLane: true };
   }
 
+  // Measure before paint and keep the tooltip fully inside the chart box (it clips on every side).
+  useLayoutEffect(() => {
+    const box = boxRef.current;
+    const tip = tipRef.current;
+    if (!active || !box || !tip) return;
+    const scale = box.clientWidth / VBW;
+    const pos = markerPos(active.pathIndex, active.month, paths.length);
+    const placed = placeTooltip(
+      { x: (M.l + pos.x) * scale, y: (M.t + pos.y) * scale },
+      { width: box.clientWidth, height: box.clientHeight },
+      { width: tip.offsetWidth, height: tip.offsetHeight },
+      12 + 6 * scale,
+    );
+    tip.style.left = `${placed.left}px`;
+    tip.style.top = `${placed.top}px`;
+    tip.dataset.side = placed.side;
+    tip.style.visibility = "visible";
+  });
+
   return (
     <div className="overflow-x-auto" role="region" aria-label="Earnings projection chart. Scrolls sideways on small screens." tabIndex={0}>
-      <div className="relative min-w-[780px]">
+      <div ref={boxRef} className="relative min-w-[780px]">
         <svg viewBox={`0 0 ${VBW} ${VBH}`} className="block h-auto w-full" role="group" aria-label="Projected earnings per month for each path. The table after the chart has the same numbers.">
           <defs>
             {paths.map((_, i) => (
@@ -146,6 +179,8 @@ export function PathChart({ paths }: { paths: PathProjection[] }) {
               }),
             )}
 
+            {/* Animated marks. Pending (before mount) is hidden by CSS only when motion is allowed. */}
+            <g className={mode === "pending" ? "pb-pending" : undefined}>
             {/* Bands and lines, drawn left to right like a route being driven */}
             {drawn.map(({ path, runs }, i) => (
               <g key={path.programId} aria-hidden="true">
@@ -166,20 +201,22 @@ export function PathChart({ paths }: { paths: PathProjection[] }) {
                   return (
                     <g key={r}>
                       <motion.path
+                        key={`band-${motionKey}`}
                         d={`M${top.join(" L")} L${bottom.join(" L")} Z`}
                         fill={pathColor(i)}
-                        initial={{ opacity: reduce ? 0.16 : 0 }}
+                        initial={animating ? { opacity: 0 } : false}
                         animate={{ opacity: 0.16 }}
-                        transition={{ duration: reduce ? 0 : 0.8, delay: delay(i) + drawTime * 0.6 }}
+                        transition={{ duration: animating ? 0.8 : 0, delay: delay(i) + drawTime * 0.6 }}
                       />
                       <motion.path
+                        key={`line-${motionKey}`}
                         d={line}
                         fill="none"
                         stroke={pathColor(i)}
                         strokeWidth={3}
                         strokeLinejoin="round"
                         strokeLinecap="round"
-                        initial={{ pathLength: reduce ? 1 : 0 }}
+                        initial={animating ? { pathLength: 0 } : false}
                         animate={{ pathLength: 1 }}
                         transition={{ duration: drawTime, delay: delay(i), ease: "easeInOut" }}
                       />
@@ -194,14 +231,15 @@ export function PathChart({ paths }: { paths: PathProjection[] }) {
               const top = labelTops[i];
               const anchor = anchors[i];
               const lines = wrapLabel(path.name, 19, 2);
+              const note = notes[i];
               const badge = effortBadge(path.effort);
-              const badgeY = top + 8 + lines.length * 15;
+              const badgeY = top + 8 + (lines.length + (note ? 1 : 0)) * 15;
               return (
                 <motion.g
-                  key={path.programId}
-                  initial={{ opacity: reduce ? 1 : 0 }}
+                  key={`${path.programId}-${motionKey}`}
+                  initial={animating ? { opacity: 0 } : false}
                   animate={{ opacity: 1 }}
-                  transition={{ duration: reduce ? 0 : 0.5, delay: delay(i) + drawTime }}
+                  transition={{ duration: animating ? 0.5 : 0, delay: delay(i) + drawTime }}
                 >
                   {anchor && (
                     <line x1={anchor.x + 6} y1={anchor.y} x2={PLOT_W + 8} y2={top + 14} stroke={pathColor(i)} strokeDasharray="2 3" aria-hidden="true" />
@@ -212,9 +250,14 @@ export function PathChart({ paths }: { paths: PathProjection[] }) {
                       <tspan key={k} x={PLOT_W + 30} y={top + 14 + k * 15}>{line}</tspan>
                     ))}
                   </text>
+                  {note && (
+                    <text x={PLOT_W + 30} y={top + 14 + lines.length * 15} fontSize="11" fontStyle="italic" fill="var(--muted-foreground)">
+                      {note}
+                    </text>
+                  )}
                   <rect x={PLOT_W + 30} y={badgeY} width={badge.length * 6.4 + 16} height={18} rx={9} fill="var(--card)" stroke={pathColor(i)} strokeWidth={1.5} />
                   <text x={PLOT_W + 38} y={badgeY + 13} fontSize="11" fill="var(--foreground)">{badge}</text>
-                  <title>{`${path.name}: effort ${badge}`}</title>
+                  <title>{`${path.name}${note ? ` (${note})` : ""}: effort ${badge}`}</title>
                 </motion.g>
               );
             })}
@@ -228,10 +271,10 @@ export function PathChart({ paths }: { paths: PathProjection[] }) {
                 const label = `${path.name}, ${g.heading}: ${g.lines.join("; ")}`;
                 return (
                   <motion.g
-                    key={`${path.programId}-${g.month}`}
-                    initial={{ opacity: reduce ? 1 : 0 }}
+                    key={`${path.programId}-${g.month}-${motionKey}`}
+                    initial={animating ? { opacity: 0 } : false}
                     animate={{ opacity: 1 }}
-                    transition={{ duration: reduce ? 0 : 0.4, delay: delay(i) + drawTime }}
+                    transition={{ duration: animating ? 0.4 : 0, delay: delay(i) + drawTime }}
                   >
                     <g
                       tabIndex={0}
@@ -254,21 +297,23 @@ export function PathChart({ paths }: { paths: PathProjection[] }) {
                 );
               });
             })}
+            </g>
           </g>
         </svg>
 
         {/* Tooltip: plain HTML so text wraps and stays readable; positioned from the same coordinates. */}
         {tooltipPath && tooltipGroup && active && (
           <div
+            ref={tipRef}
             id={`${uid}-tip`}
             role="tooltip"
-            className="pointer-events-none absolute z-10 w-56 -translate-x-1/2 -translate-y-full rounded-lg border bg-popover px-3 py-2 text-sm text-popover-foreground shadow-md"
-            style={{
-              left: `${Math.min(Math.max(((M.l + markerPos(active.pathIndex, active.month, paths.length).x) / VBW) * 100, 14), 86)}%`,
-              top: `${((M.t + markerPos(active.pathIndex, active.month, paths.length).y - 14) / VBH) * 100}%`,
-            }}
+            className="pointer-events-none absolute top-0 left-0 z-10 w-56 rounded-lg border bg-popover px-3 py-2 text-sm text-popover-foreground shadow-md"
+            style={{ visibility: "hidden" }} // shown once measured and placed (before paint)
           >
-            <p className="font-medium">{tooltipPath.name}</p>
+            <p className="font-medium">
+              {tooltipPath.name}
+              {notes[active.pathIndex] && <span className="font-normal text-muted-foreground"> ({notes[active.pathIndex]})</span>}
+            </p>
             <p className="text-xs text-muted-foreground">{tooltipGroup.heading}</p>
             {tooltipGroup.lines.map((line) => (
               <p key={line}>{line}</p>

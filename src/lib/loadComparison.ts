@@ -8,7 +8,8 @@ import { summarizePaths } from "@/lib/projection/summarizePaths";
 import type { PathProjection, PathSummary } from "@/lib/projection/types";
 
 // Path Builder numbers, computed on the server. null means the projection failed; the comparison still works.
-export type PathBuilderData = { paths: PathProjection[]; summary: PathSummary };
+// pathTypes comes from the program rows (not the projection) so the UI can say "if hired" for JOB paths.
+export type PathBuilderData = { paths: PathProjection[]; summary: PathSummary; pathTypes: Record<string, string | null> };
 
 export type LoadedComparison =
   | { kind: "ok"; comparison: Comparison; projection: PathBuilderData | null; missingCount: number; extraCount: number }
@@ -41,7 +42,8 @@ export async function loadComparison(raw: string | string[] | undefined): Promis
   let projection: PathBuilderData | null = null;
   try {
     const paths = ordered.map((row) => projectPath(row, row.reports, now));
-    projection = { paths, summary: summarizePaths(paths) };
+    const pathTypes = Object.fromEntries(ordered.map((row) => [row.id, row.pathType ?? null]));
+    projection = { paths, summary: summarizePaths(paths), pathTypes };
   } catch {
     projection = null;
   }

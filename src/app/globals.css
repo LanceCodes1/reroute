@@ -257,3 +257,10 @@
   --path-2: #e69f00;
   --path-3: #cc79a7;
 }
+
+/* Path Builder: until hydration, hide the marks that will animate. Reduced-motion users see the final chart from first paint. */
+@media (prefers-reduced-motion: no-preference) {
+  .pb-pending {
+    opacity: 0;
+  }
+}

@@ -4,6 +4,7 @@ import { formatEffort } from "@/lib/pathChart/effortText";
 import { formatMoneyCents } from "@/lib/pathChart/formatMoney";
 import { summaryItems } from "@/lib/pathChart/summaryText";
 import { formatMonthLabel, stopTableLine } from "@/lib/pathChart/stopLabels";
+import { ifHiredNote } from "@/lib/pathChart/pathTypeNote";
 import type { PathBuilderData } from "@/lib/loadComparison";
 import { PROJECTION_LABEL } from "@/lib/projection/types";
 
@@ -16,6 +17,9 @@ function EffortRows({ data }: { data: PathBuilderData }) {
           <p className="flex items-center gap-2 font-medium">
             <PathSwatch index={i} />
             {p.name}
+            {ifHiredNote(data.pathTypes[p.programId]) && (
+              <span className="text-sm font-normal italic text-muted-foreground">{ifHiredNote(data.pathTypes[p.programId])}</span>
+            )}
           </p>
           <p className="text-sm text-muted-foreground">Effort</p>
           <p className="text-sm text-foreground">{formatEffort(p.effort)}</p>
@@ -24,6 +28,11 @@ function EffortRows({ data }: { data: PathBuilderData }) {
     </ul>
   );
 }
+
+const tableName = (name: string, pathType: string | null | undefined) => {
+  const note = ifHiredNote(pathType);
+  return note ? `${name} (${note})` : name;
+};
 
 // The same numbers as the chart, for screen readers. Unknown is a word, never $0.
 function ChartTable({ data }: { data: PathBuilderData }) {
@@ -36,7 +45,7 @@ function ChartTable({ data }: { data: PathBuilderData }) {
         <tr>
           <th scope="col">When</th>
           {data.paths.map((p) => (
-            <th key={p.programId} scope="col">{`${p.name}: low, middle, high`}</th>
+            <th key={p.programId} scope="col">{`${tableName(p.name, data.pathTypes[p.programId])}: low, middle, high`}</th>
           ))}
         </tr>
       </thead>
@@ -60,7 +69,7 @@ function ChartTable({ data }: { data: PathBuilderData }) {
     </table>
     {data.paths.map((p) => (
       <section key={p.programId}>
-        <h3>{`${p.name}: where people stopped`}</h3>
+        <h3>{`${tableName(p.name, data.pathTypes[p.programId])}: where people stopped`}</h3>
         <p>{p.hidden ? `Outcomes not shown: ${p.hiddenReason ?? "Not enough reports yet"}` : "Outcomes shown"}</p>
         {p.stops.length > 0 ? (
           <ul>
@@ -107,7 +116,7 @@ export function PathBuilder({ data }: { data: PathBuilderData | null }) {
 
       <div className="flex flex-col gap-3 rounded-xl border bg-card p-4 text-card-foreground">
         <p className="w-fit rounded-full border px-3 py-1 text-xs text-foreground">{PROJECTION_LABEL}</p>
-        <PathChart paths={data.paths} />
+        <PathChart paths={data.paths} pathTypes={data.pathTypes} />
         {hidden.map((p) => (
           <p key={p.programId} className="text-sm text-muted-foreground">
             {p.name}: Not enough reports yet.{" "}
