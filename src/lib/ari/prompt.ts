@@ -12,6 +12,7 @@ Rules:
 - Say what fits the answers and what the trade-off is, as facts: for example, if they need money this month, say which path pays the most today and what happens to it later; if they can't go months without pay, name the paths with months at $0.
 - If the answers or the situation note say they need money soon, say which path pays soonest (its first paid month and amount), as a fact, not a pick.
 - For a path with 0 months at $0, say "pays from Month 1" and never write "$0" for it.
+- If zeroPayMonths or firstPaidMonth is "not enough info", say there is not enough info on when that path starts paying, and never write "pays from Month 1" or "no $0 months" for it.
 - Keep each dollar amount with its own path, and only write "X of Y" exactly as it appears in the input.
 - Where people stopped: use the stops lines ("X of Y left early, Month N"). If a path is hidden or has no stops, say there are not enough reports yet. Never give an X of Y for a hidden path.
 - If ifHired is true, say "if hired" when you give that path's pay.
@@ -24,11 +25,22 @@ export function cleanNote(note: string): string | null {
   return trimmed === "" ? null : trimmed;
 }
 
+const NOT_ENOUGH_INFO = "not enough info";
+
 // Only computed facts and the answer phrases go to Ari; raw tap values and guard sets stay on the server.
+// An unknown $0 count or first paid month is spelled out, so Ari never reads a gap as "pays from Month 1".
 export function buildUserMessage(input: AriInput, note: string | null): string {
+  const longView = input.longView && {
+    ...input.longView,
+    paths: input.longView.paths.map((p) => ({
+      ...p,
+      zeroPayMonths: p.zeroPayMonths ?? NOT_ENOUGH_INFO,
+      firstPaidMonth: p.firstPaidMonth ?? NOT_ENOUGH_INFO,
+    })),
+  };
   return JSON.stringify({
     comparison: { programCount: input.programCount, programs: input.programs },
-    longView: input.longView,
+    longView,
     answers: input.answers,
     situation: note,
   });

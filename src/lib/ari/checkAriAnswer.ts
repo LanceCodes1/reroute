@@ -56,14 +56,22 @@ const WORD = `(?:${[...Object.keys(NUMBER_WORDS), ...Object.keys(SCALE_WORDS)].j
 // A run of number words: "forty thousand", "twenty-three", "three thousand eight hundred and two".
 const NUMBER_RUN_RE = new RegExp(`\\b${WORD}(?:(?:\\s+and\\s+|[\\s-]+)${WORD})*\\b`, "gi");
 const NUMBER_TOKEN = `(?:\\d[\\d,]*|${WORD}(?:-${WORD})?)`;
-// "8 of 10" or "eight of ten": an outcome-style count.
-const X_OF_Y_RE = new RegExp(`\\b${NUMBER_TOKEN}\\s+of\\s+${NUMBER_TOKEN}\\b`, "i");
-const X_OF_Y_ALL_RE = new RegExp(`\\b(${NUMBER_TOKEN})\\s+of\\s+(${NUMBER_TOKEN})\\b`, "gi");
+// An outcome-style count: "8 of 10", "eight of ten", "8 out of 10", "8 of the 10", "8/10".
+const PAIR_RE = new RegExp(
+  `\\b(${NUMBER_TOKEN})(?:\\s+out\\s+of\\s+|\\s+of\\s+(?:the\\s+)?|\\s*\\/\\s*)(${NUMBER_TOKEN})\\b(\\s+(?:paths|programs)\\b)?`,
+  "gi",
+);
+// Ratio wording works like a percentage: "1 in 3", "one in every three".
+const RATIO_RE = new RegExp(`\\b${NUMBER_TOKEN}\\s+in\\s+(?:every\\s+)?${NUMBER_TOKEN}\\b`, "i");
 
 // "$0" for a path that never pays $0 (guard change, Lance OK Dec 5): only "N months at $0" with N equal to a named
 // path's months-at-$0 count, or "no $0 months" when that count is 0.
 const ZERO_MONTHS_RE = new RegExp(`\\b(${NUMBER_TOKEN})\\s+months?\\s+at\\s+\\$0\\b`, "gi");
 const NO_ZERO_MONTHS_RE = /\bno\s+\$0\s+months?\b/gi;
+// "pays from Month 1" (and "pays $X/month, from Month 1", "first pay in Month 1"): only for a path whose first paid month is Month 1.
+const PAYS_FROM_MONTH_ONE_RE = /\b(?:pays?|paying|paid|paycheck)\b[^.;]*?\b(?:from|in|at|starting)\s+Month\s+1\b/gi;
+// A sentence splits into clauses here, to find which path a phrase describes.
+const CLAUSE_BREAK_RE = /[,;]|\b(?:while|but|whereas|unlike)\b/gi;
 
 // Value of a run of number words ("forty thousand" → 40000); digits are read as digits.
 function wordsValue(run: string): number {
@@ -100,6 +108,10 @@ const BANNED: RegExp[] = [
   /\bclear\s+winner\b/i,
   /\bon\s+top\b/i,
   /\bi(?:'d|\s+would)\s+suggest\b/i,
+  /\byou\s+should\s+take\b/i,
+  /\bhalf\b/i,
+  /\b(?:a|one|two)\s+(?:thirds?|quarters?)\b/i,
+  RATIO_RE,
 ];
 
 function isPlainObject(v: unknown): v is Record<string, unknown> {
@@ -166,21 +178,71 @@ function hasUnknownNumber(
   return false;
 }
 
-// Removes the two allowed "$0" phrases when a named path's count matches; null when a phrase's count matches none.
-function settleZeroPhrases(text: string, counts: number[]): string | null {
-  let mismatch = false;
-  const settled = text
-    .replace(ZERO_MONTHS_RE, (whole, n: string) => (counts.includes(wordsValue(n)) ? " " : ((mismatch = true), whole)))
-    .replace(NO_ZERO_MONTHS_RE, (whole) => (counts.includes(0) ? " " : ((mismatch = true), whole)));
-  return mismatch ? null : settled;
+// Outcome-style pairs in a text. "one of the three paths" counts paths, not people, so it is skipped.
+function pairsIn(text: string, programCount: number): [number, number][] {
+  const out: [number, number][] = [];
+  for (const m of text.matchAll(PAIR_RE)) {
+    const x = wordsValue(m[1]);
+    const y = wordsValue(m[2]);
+    if (m[3] && y === programCount) continue;
+    out.push([x, y]);
+  }
+  return out;
 }
 
-// Every "X of Y" must be a real pair from the input, not two allowed numbers put together.
-function hasUnknownPair(text: string, pairs: Set<string>): boolean {
-  for (const m of text.matchAll(X_OF_Y_ALL_RE)) {
-    if (!pairs.has(`${wordsValue(m[1])}/${wordsValue(m[2])}`)) return true;
+// Every pair must be a real one from the input, not two allowed numbers put together.
+function hasUnknownPair(text: string, pairs: Set<string>, programCount: number): boolean {
+  return pairsIn(text, programCount).some(([x, y]) => !pairs.has(`${x}/${y}`));
+}
+
+type PathFacts = { zero: Map<string, number | null>; firstPaid: Map<string, string | null> };
+// Which paths a phrase is about: a path's own line → that path; in a shared sentence → see describedIn.
+type Resolver = (at: number, kind: "described" | "all") => string[];
+
+// Checks the "$0" and "pays from Month 1" phrases against the path they describe. Returns the text with the
+// allowed "$0" phrases removed (so the number checks skip them), or null if a phrase doesn't fit its path.
+function settlePathPhrases(text: string, resolve: Resolver, facts: PathFacts): string | null {
+  const fits = (ids: string[], ok: (id: string) => boolean) => ids.length > 0 && ids.every(ok);
+  for (const m of text.matchAll(ZERO_MONTHS_RE)) {
+    const n = wordsValue(m[1]);
+    if (!fits(resolve(m.index!, "described"), (id) => facts.zero.get(id) === n)) return null;
   }
-  return false;
+  for (const m of text.matchAll(NO_ZERO_MONTHS_RE)) {
+    if (!fits(resolve(m.index!, "all"), (id) => facts.zero.get(id) === 0)) return null;
+  }
+  for (const m of text.matchAll(PAYS_FROM_MONTH_ONE_RE)) {
+    if (!fits(resolve(m.index! + m[0].length - 1, "described"), (id) => facts.firstPaid.get(id) === "Month 1")) return null;
+  }
+  return text.replace(ZERO_MONTHS_RE, " ").replace(NO_ZERO_MONTHS_RE, " ");
+}
+
+// In a shared sentence: the paths named in the phrase's clause; else the nearest path named before it ("it");
+// else every path named. "all" (for "no $0 months") is every path named in the sentence.
+function describedIn(sentence: string, names: Map<string, string[]>): Resolver {
+  const lower = sentence.toLowerCase();
+  const mentions: { at: number; id: string }[] = [];
+  for (const [id, aliases] of names) {
+    for (const a of aliases) for (let i = lower.indexOf(a); i !== -1; i = lower.indexOf(a, i + 1)) mentions.push({ at: i, id });
+  }
+  mentions.sort((x, y) => x.at - y.at);
+  const unique = (ids: string[]) => [...new Set(ids)];
+  return (at, kind) => {
+    if (kind === "all") return unique(mentions.map((m) => m.id));
+    let start = 0;
+    let end = sentence.length;
+    for (const b of sentence.matchAll(CLAUSE_BREAK_RE)) {
+      if (b.index! < at) start = b.index! + b[0].length;
+      else {
+        end = b.index!;
+        break;
+      }
+    }
+    const inClause = unique(mentions.filter((m) => m.at >= start && m.at < end).map((m) => m.id));
+    if (inClause.length > 0) return inClause;
+    const before = mentions.filter((m) => m.at < at);
+    if (before.length > 0) return [before[before.length - 1].id];
+    return unique(mentions.map((m) => m.id));
+  };
 }
 
 // Names a sentence can use for a path: the full name, or its first two words when the name is longer and
@@ -248,33 +310,33 @@ export function checkAriAnswer(raw: string, input: AriInput): AriCheck {
     return { ok: false, reason: "too_many_sentences" };
   }
 
-  // Settle the "$0" phrases against each named path's months-at-$0 count before any number check.
+  // Settle the "$0" and "pays from Month 1" phrases against the path each describes, before any number check.
   const names = pathNames(input);
-  const zeroCount = new Map((input.longView?.paths ?? []).map((p) => [p.id, p.zeroPayMonths]));
-  const countsFor = (ids: string[]) => ids.map((id) => zeroCount.get(id)).filter((n): n is number => typeof n === "number");
-  const namedIn = (sentence: string) => {
-    const lower = sentence.toLowerCase();
-    return [...names].filter(([, aliases]) => aliases.some((a) => lower.includes(a))).map(([id]) => id);
+  const lvPaths = input.longView?.paths ?? [];
+  const facts: PathFacts = {
+    zero: new Map(lvPaths.map((p) => [p.id, p.zeroPayMonths])),
+    firstPaid: new Map(lvPaths.map((p) => [p.id, p.firstPaidMonth])),
   };
-  let zeroMismatch = false;
-  const settle = (text: string, counts: number[]) => {
-    const out = settleZeroPhrases(text, counts);
-    if (out === null) zeroMismatch = true;
+  let phraseMismatch = false;
+  const settle = (text: string, resolve: Resolver) => {
+    const out = settlePathPhrases(text, resolve, facts);
+    if (out === null) phraseMismatch = true;
     return out ?? text;
   };
-  const settleShared = (text: string) => sentences(text).map((sn) => settle(sn, countsFor(namedIn(sn)))).join(" ");
+  const settleShared = (text: string) => sentences(text).map((sn) => settle(sn, describedIn(sn, names))).join(" ");
   const cleaned: AriAnswer = {
     summary: settleShared(answer.summary),
-    paths: answer.paths.map((p) => ({
-      id: p.id,
-      longView: settle(p.longView, countsFor([p.id])),
-      stops: settle(p.stops, countsFor([p.id])),
-      effort: settle(p.effort, countsFor([p.id])),
-    })),
+    paths: answer.paths.map((p) => {
+      const own: Resolver = () => [p.id];
+      return { id: p.id, longView: settle(p.longView, own), stops: settle(p.stops, own), effort: settle(p.effort, own) };
+    }),
     tradeoff: settleShared(answer.tradeoff),
     questions: answer.questions,
   };
   const cleanTexts = [cleaned.summary, ...cleaned.paths.flatMap((p) => [p.longView, p.stops, p.effort]), cleaned.tradeoff, ...cleaned.questions];
+
+  // A "$0" or "pays from Month 1" phrase that doesn't fit the path it describes.
+  if (phraseMismatch) return { ok: false, reason: "misplaced_amount" };
 
   const allowed = allowedNumbers(input);
   const months = allowedMonths(input);
@@ -284,20 +346,21 @@ export function checkAriAnswer(raw: string, input: AriInput): AriCheck {
   }
 
   const pairs = allowedPairs(input);
-  if (cleanTexts.some((t) => hasUnknownPair(t, pairs))) return { ok: false, reason: "unknown_pair" };
+  if (cleanTexts.some((t) => hasUnknownPair(t, pairs, input.programCount))) return { ok: false, reason: "unknown_pair" };
 
-  if (zeroMismatch || hasMisplacedAmount(cleaned, input)) return { ok: false, reason: "misplaced_amount" };
+  if (hasMisplacedAmount(cleaned, input)) return { ok: false, reason: "misplaced_amount" };
 
   if (texts.some((t) => BANNED.some((re) => re.test(t)))) return { ok: false, reason: "banned_word" };
 
-  // Hidden evidence stays hidden: no "N of M" tied to a hidden program, even with borrowed numbers.
+  // Hidden evidence stays hidden: no pair ("N of M", "N out of M", "N/M") tied to a hidden program, even with borrowed numbers.
+  const hasPair = (t: string) => pairsIn(t, input.programCount).length > 0;
   const hidden = input.programs.filter((p) => p.hidden);
   const shared = [...sentences(answer.summary), ...sentences(answer.tradeoff)];
   for (const p of hidden) {
     const own = answer.paths[expectedIds.indexOf(p.id)];
     const name = p.name.toLowerCase();
-    const leaksInShared = shared.some((s) => s.toLowerCase().includes(name) && X_OF_Y_RE.test(s));
-    if ([own.longView, own.stops, own.effort].some((t) => X_OF_Y_RE.test(t)) || leaksInShared) {
+    const leaksInShared = shared.some((s) => s.toLowerCase().includes(name) && hasPair(s));
+    if ([own.longView, own.stops, own.effort].some(hasPair) || leaksInShared) {
       return { ok: false, reason: "hidden_outcome" };
     }
   }

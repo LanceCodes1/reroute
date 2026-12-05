@@ -21,8 +21,8 @@ export interface LongViewPath {
   today: string | null; // "$3,800/month" (Month 1)
   year1Total: string | null; // "$45,600" (Months 1–12; null if any month is unknown)
   year5: string | null; // "$4,500/month"
-  zeroPayMonths: number | null; // Year 1 months at $0; null when no Year 1 month is known
-  firstPaidMonth: string | null; // "Month 3"
+  zeroPayMonths: number | null; // Year 1 months at $0; null if any Year 1 month is unknown
+  firstPaidMonth: string | null; // "Month 3"; null if any Year 1 month is unknown
   stops: LongViewStop[];
   effort: string;
 }
@@ -57,6 +57,8 @@ export function toLongView(data: PathBuilderData): LongView {
 
   const paths = data.paths.map((p): LongViewPath => {
     const known = YEAR_ONE.map((m) => midAt(p, m)).filter((v): v is number => v !== null);
+    // Any unknown Year 1 month: the $0 count and first paid month are unknown too (never "pays from Month 1" by guess).
+    const yearOneKnown = known.length === YEAR_ONE.length;
     // First paid month counts only if every month before it is known: unknown is never "unpaid".
     const firstUnsettled = p.months.find((m) => m.mid === null || m.mid > 0);
     const firstPaid = firstUnsettled && firstUnsettled.mid !== null ? firstUnsettled : undefined;
@@ -72,8 +74,8 @@ export function toLongView(data: PathBuilderData): LongView {
         return t === null ? null : formatMoneyCents(t);
       })(),
       year5: perMonth(midAt(p, 60)),
-      zeroPayMonths: known.length === 0 ? null : known.filter((v) => v === 0).length,
-      firstPaidMonth: firstPaid ? formatMonthLabel(firstPaid.month) : null,
+      zeroPayMonths: yearOneKnown ? known.filter((v) => v === 0).length : null,
+      firstPaidMonth: yearOneKnown && firstPaid ? formatMonthLabel(firstPaid.month) : null,
       stops: p.hidden ? [] : p.stops.map((s) => ({ text: stopTableLine(s), count: s.count, outOf: s.outOf, month: s.month })),
       effort: formatEffort(p.effort, data.pathTypes[p.programId]),
     };

@@ -487,3 +487,102 @@ describe("checkAriAnswer: narrow $0 rule", () => {
     expect(checkAriAnswer(raw(answer("Both have no $0 months.")), input).ok).toBe(false); // no path named
   });
 });
+
+// ── Last guard round (Lance OK, Dec 5, 2026): review 2 mediums M1–M3 ─────────────────────────────────
+describe("checkAriAnswer: M1, other pair forms are pairs too", () => {
+  const hiddenLv = toAriInput(seedComparison(HIDDEN_PAIR_IDS), seedProjection(HIDDEN_PAIR_IDS));
+  const hiddenBase = (): AriAnswer => ({
+    summary: "Here is the long view.",
+    paths: [
+      { id: "prog-next-level-tech", longView: "Next Level Tech Fellowship pays $2,500/month today.", stops: "Not enough reports yet.", effort: "Ask about hours." },
+      { id: "prog-gold-coast-solar", longView: "Gold Coast Solar Fellowship pays $25/hr.", stops: "See the chart.", effort: "Ask about hours." },
+    ],
+    tradeoff: "Gold Coast Solar Fellowship shows 8 of 10 got a job.",
+    questions: ["How many have finished?", "What is a typical week?"],
+  });
+
+  it.each(["2 out of 9 left early.", "3 of the 9 left early.", "3/9 left early."])("61. rejects a made-up pair: %s", (stops) => {
+    expect(checkAriAnswer(demoWith((a) => (a.paths[2].stops = stops)), demo)).toEqual({ ok: false, reason: "unknown_pair" });
+  });
+  it("62. accepts real pairs in those forms", () => {
+    const answer = demoWith((a) => {
+      a.paths[0].stops = "3 out of 11 left early, Month 1.";
+      a.paths[1].stops = "6/7 got a job within 90 days of leaving.";
+      a.paths[2].stops = "1 of the 9 had a job end, Month 15.";
+    });
+    expect(checkAriAnswer(answer, demo).ok).toBe(true);
+  });
+  it.each(["Next Level Tech Fellowship: 8 out of 10 got a job.", "Next Level Tech Fellowship shows 8 of the 10.", "Next Level Tech Fellowship shows 8/10."])(
+    "63. rejects a hidden path's borrowed pair in a shared sentence: %s",
+    (summary) => {
+      const a = hiddenBase();
+      a.summary = summary;
+      expect(checkAriAnswer(raw(a), hiddenLv)).toEqual({ ok: false, reason: "hidden_outcome" });
+    },
+  );
+  it.each(["8 out of 10 left early.", "8/10 left early."])("64. rejects a pair in a hidden path's own line: %s", (stops) => {
+    const a = hiddenBase();
+    a.paths[0].stops = stops;
+    expect(checkAriAnswer(raw(a), hiddenLv)).toEqual({ ok: false, reason: "hidden_outcome" });
+  });
+  it.each([
+    ["half", "About half of people left early."],
+    ["one in three", "One in three left early."],
+    ["1 in 3", "About 1 in 3 left early."],
+    ["you should take", "You should take CashOut Crew."],
+  ])("65. rejects %s", (_w, tradeoff) => {
+    expect(checkAriAnswer(demoWith((a) => (a.tradeoff = tradeoff)), demo)).toEqual({ ok: false, reason: "banned_word" });
+  });
+});
+
+describe("checkAriAnswer: M2, a $0 phrase must match the path it describes", () => {
+  it("66. rejects another path's count ('Unlike Peer Support…, CashOut Crew has 6 months at $0')", () => {
+    const tradeoff = "Unlike Peer Support Specialist Scholarship, CashOut Crew has 6 months at $0.";
+    expect(checkAriAnswer(demoWith((a) => (a.tradeoff = tradeoff)), demo)).toEqual({ ok: false, reason: "misplaced_amount" });
+  });
+  it("67. 'no $0 months' with two paths named needs both counts at 0", () => {
+    const tradeoff = "CashOut Crew and Peer Support Specialist Scholarship have no $0 months.";
+    expect(checkAriAnswer(demoWith((a) => (a.tradeoff = tradeoff)), demo)).toEqual({ ok: false, reason: "misplaced_amount" });
+  });
+  it.each([
+    "CashOut Crew drops to $523/month at Year 5 while Peer Support Specialist Scholarship reaches $4,806/month after 6 months at $0.",
+    "CashOut Crew and Overnight Resident Aide pay from Month 1, and Peer Support Specialist Scholarship has 6 months at $0.",
+    "Peer Support fits your hours, but it has 6 months at $0.",
+  ])("68. accepts true sentences that name several paths (live-ask wording): %s", (tradeoff) => {
+    expect(checkAriAnswer(demoWith((a) => (a.tradeoff = tradeoff)), demo).ok).toBe(true);
+  });
+});
+
+describe("checkAriAnswer: M3, 'pays from Month 1' and 'no $0 months' need a known Year 1", () => {
+  const hiddenLv = toAriInput(seedComparison(HIDDEN_PAIR_IDS), seedProjection(HIDDEN_PAIR_IDS));
+  const base = (): AriAnswer => ({
+    summary: "Here is the long view.",
+    paths: [
+      { id: "prog-next-level-tech", longView: "Next Level Tech Fellowship pays $2,500/month today.", stops: "Not enough reports yet.", effort: "Ask about hours." },
+      { id: "prog-gold-coast-solar", longView: "Gold Coast Solar Fellowship pays $4,345/month today.", stops: "See the chart.", effort: "Ask about hours." },
+    ],
+    tradeoff: "Gold Coast Solar Fellowship pays from Month 1.",
+    questions: ["How many have finished?", "What is a typical week?"],
+  });
+
+  it("69. a path with a fully known Year 1 can still say it (Gold Coast)", () => {
+    const a = base();
+    a.paths[1].longView = "Gold Coast Solar Fellowship pays $4,345/month today and pays from Month 1, with no $0 months.";
+    expect(checkAriAnswer(raw(a), hiddenLv).ok).toBe(true);
+  });
+  it.each([
+    ["own line", (a: AriAnswer) => (a.paths[0].longView = "Next Level Tech Fellowship pays from Month 1.")],
+    ["own line, no $0 months", (a: AriAnswer) => (a.paths[0].longView = "It has no $0 months.")],
+    ["own line, 0 months at $0", (a: AriAnswer) => (a.paths[0].longView = "It has 0 months at $0.")],
+    ["trade-off", (a: AriAnswer) => (a.tradeoff = "Next Level Tech Fellowship pays from Month 1.")],
+    ["trade-off, both named", (a: AriAnswer) => (a.tradeoff = "Next Level Tech Fellowship and Gold Coast Solar Fellowship have no $0 months.")],
+  ])("70. rejects it for Next Level Tech (Months 7–12 unknown): %s", (_w, edit) => {
+    const a = base();
+    edit(a);
+    expect(checkAriAnswer(raw(a), hiddenLv)).toEqual({ ok: false, reason: "misplaced_amount" });
+  });
+  it("71. rejects 'pays from Month 1' for a path that first pays in Month 7 (Peer Support)", () => {
+    expect(checkAriAnswer(demoWith((a) => (a.tradeoff = "Peer Support pays from Month 1.")), demo)).toEqual({ ok: false, reason: "misplaced_amount" });
+    expect(checkAriAnswer(demoWith((a) => (a.paths[2].longView = "It pays from Month 1.")), demo)).toEqual({ ok: false, reason: "misplaced_amount" });
+  });
+});

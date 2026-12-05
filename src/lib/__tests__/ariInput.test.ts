@@ -142,3 +142,11 @@ describe("allowedDollars: a number after $ must be a dollar amount in the input"
     for (const t of texts) for (const n of dollarsIn(t ?? "")) expect(d.has(n), String(t)).toBe(true);
   });
 });
+
+describe("toAriInput: M3, a partly unknown Year 1", () => {
+  it("17. Next Level Tech (Months 7–12 unknown) has no $0 count or first paid month, so no 'Month 1' or $0 from it", () => {
+    const input = toAriInput(seedComparison(HIDDEN_PAIR_IDS), seedProjection(HIDDEN_PAIR_IDS));
+    expect(input.longView!.paths[0]).toMatchObject({ id: "prog-next-level-tech", zeroPayMonths: null, firstPaidMonth: null });
+    expect(input.longView!.paths[1]).toMatchObject({ zeroPayMonths: 0, firstPaidMonth: "Month 1" });
+  });
+});

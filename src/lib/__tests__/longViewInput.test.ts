@@ -62,6 +62,15 @@ describe("toLongView: unknowns are null, never guessed", () => {
     const p = mk("c", (m) => (m <= 12 ? null : 100000));
     expect(toLongView(data([p, A], {})).paths[0]).toMatchObject({ zeroPayMonths: null, firstPaidMonth: null });
   });
+  // M3 (Lance OK, Dec 5, 2026): any unknown Year 1 month means neither is known; Ari is told "not enough info".
+  it("7a. some Year 1 months unknown (7–12): no $0 count and no first paid month", () => {
+    const p = mk("c", (m) => (m >= 7 && m <= 12 ? null : 100000));
+    expect(toLongView(data([p, A], {})).paths[0]).toMatchObject({ zeroPayMonths: null, firstPaidMonth: null });
+  });
+  it("7b. Month 1 unknown, every other month paid: no $0 count and no first paid month", () => {
+    const p = mk("c", (m) => (m === 1 ? null : 100000));
+    expect(toLongView(data([p, A], {})).paths[0]).toMatchObject({ zeroPayMonths: null, firstPaidMonth: null });
+  });
   it("8. a hidden path keeps its pay but no stops, with the reason", () => {
     const p = mk("c", () => 100000, { hidden: true, hiddenReason: "Fewer than 3 known outcomes", stops: [] });
     expect(toLongView(data([p, A], {})).paths[0]).toMatchObject({
