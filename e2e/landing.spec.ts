@@ -1,0 +1,41 @@
+import { expect, test } from "@playwright/test";
+
+// Landing facelift (U23 part 1). No Ari, no database.
+test.describe("phone (390 px)", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("the top bar stays on one line, there is no sideways scroll, and the two actions show", async ({ page }) => {
+    await page.goto("/");
+    const bar = page.locator("header").first();
+    await expect(bar.getByRole("link", { name: "Programs", exact: true })).toBeVisible();
+    await expect(bar.getByRole("link", { name: "Routes", exact: true })).toBeVisible(); // the landing page has no phone nav, so Routes stays reachable here
+    await expect(bar.getByRole("link", { name: "Sign in" })).toBeVisible();
+    expect((await bar.boundingBox())!.height).toBeLessThan(64); // one line (two lines were about 88 px)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await expect(page.getByRole("link", { name: "Explore programs" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "See an example comparison" })).toBeVisible();
+    for (const name of ["Explore programs", "See an example comparison"]) {
+      expect((await page.getByRole("link", { name }).boundingBox())!.height).toBeGreaterThanOrEqual(52);
+    }
+  });
+});
+
+test("three steps and the line under them, with is/isn't folded away until opened", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  await expect(page.locator("details")).toHaveCount(1); // the shell briefly renders the page twice while it hydrates
+  for (const step of ["Know what it pays.", "See where it leads.", "Make your own choice."]) {
+    await expect(page.getByText(step, { exact: true })).toBeVisible();
+  }
+  await expect(page.getByText("No rankings. No pressure. You decide.", { exact: true })).toBeVisible();
+  const isnt = page.getByText("Not a job board. You can't apply here.");
+  await expect(isnt).toBeHidden();
+  await page.getByText("What Reroute is, and isn't").click();
+  await expect(isnt).toBeVisible();
+});
+
+test("Explore programs opens the programs list", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Explore programs" }).click();
+  await expect(page).toHaveURL(/\/programs$/);
+});
