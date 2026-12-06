@@ -775,6 +775,7 @@ Display names Short-term income / Steady training / Combined pathway (ids unchan
 - Screenshots of `/programs` and one program page at 390 and 1280 px, plus the selected card and the card focus ring: `docs/design/references/u25/`. No sideways scroll at either width.
 - Reviewer subagent (task text verbatim): no high. 1 medium, fixed (the card lost its whole-card focus ring; now restored with a test). Lows below.
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): 23 passed, 1 skipped (N6); signed-in Ari's take (10.5 s), including the new programs-layout specs and the unchanged program-card specs on the preview
+- Post-merge (origin/main with U21 #38 merged in; prompt-log conflict kept all entries): vitest 1083 passing (66 files), tsc clean, lint clean, build OK. Local smoke (3002, no SMOKE_REQUIRE_ARI): 26 passed, 1 skipped (N6), 1 failed: the signed-in Ari check hit the daily limit locally (the local .env doesn't have the raised limit). Preview smoke (SMOKE_REQUIRE_ARI=1) on the merged head: 27 passed, 1 skipped (N6); signed-in Ari's take (10.6 s).
 
 **Verified (Lance):**
 
