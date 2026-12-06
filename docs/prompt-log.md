@@ -920,7 +920,8 @@ No change to any number, the projection, chart math, Ari logic or prisma.
 - e2e (all, local): 56 passed, 1 skipped (N6), 1 failed: the signed-in Ari check hit the daily limit locally (the local `.env` doesn't have the raised limit). Stable over 3 full runs.
 - Screenshots of every state at 390 px, no sideways scroll in any: `docs/design/references/l3/` (01 404 · 02 program not found · 03 compare with no programs · 04 compare with bad ids · 05 compare with one program · 06 stack with nothing picked · 07 programs failed to load · 08 program failed to load · 09 compare failed to load · 10 stack failed to load · 11 programs empty · 12 projection unavailable · 13 Ari over the limit · 14 Ari backup answer · 15 Ari signed out, the real Quick summary). 07 to 10 come from a local server started with a deliberately wrong database address; 11 to 14 come from a throwaway page rendering the real components (never committed), because those states can't be reached without breaking the data.
 - Reviewer subagent (task text verbatim): no high. 3 mediums: (1) Try again used `reset` → fixed, `retry`; (2) no e2e for the error screens → see limitations; (3) `role="alert"` on server-rendered cards → left, see limitations. Lows below.
-- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+- Merged origin/main (#41 Ari privacy line) before the preview smoke; prompt-log conflict kept both entries; vitest 1138, tsc, lint, build clean; local e2e 56 passed, 1 failed (signed-in Ari over the local daily limit).
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): 57 passed, 1 skipped (N6); signed-in Ari's take (12.2 s), including the new states and keyboard/Reduce Motion specs. First preview run: the keyboard spec failed on every page because Vercel's preview-only feedback toolbar (`vercel-live-feedback`) is a Tab stop with no focus ring; the spec now ignores it (it isn't our page and isn't on production).
 
 **Verified (Lance):**
 
@@ -930,5 +931,6 @@ No change to any number, the projection, chart math, Ari logic or prisma.
 - The Ari server action's own failure message ("Ari couldn't load this comparison. Refresh the page and try again.") is unchanged because `compare/actions.ts` is off limits.
 - Loading messages ("Loading programs…" etc.) are unchanged. Sign-in's own errors are Clerk's.
 - The keyboard spec uses a fixed 600 ms wait before tabbing and stops at 150 Tab presses per page; the Reduce Motion spec checks animations, not hover transitions (those only run on interaction, and the lift is switched off with `motion-reduce`).
+- The keyboard spec ignores Vercel's preview toolbar, so it can't check that element.
 - A page can briefly show the shell's own header while it hydrates (the Suspense fallback); the landing spec now allows for it.
 - The 404 page and the program-not-found page differ in status (404 versus 200 for the program page, because its response has already started streaming).
