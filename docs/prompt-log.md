@@ -473,21 +473,31 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
   - The second program starting first shows the error.
   - The error check first matched Next.js's route-announcer alert too, so it now matches our alert by its text.
 
+**Review (fresh reviewer, task text verbatim, Dec 6):** no high flags.
+- The four focus questions came back clean: lines are never added together, unknown months are never shown as a number or $0, only ids and start months reach localStorage, and the saved stack causes no hydration mismatch.
+- Medium M1, **fixed** (Lance OK, tests first, 2 red then green): when every Year 1 month was a known $0, "First paid month" said "Not enough info", contradicting "Over Year 1: $0 · Months at $0: 12" beside it (seed: Big Rig Academy from Month 11, then Print Shop from Month 12). `combineStack` now returns `"none"` for that case, and `firstPaidLabel` shows "None in Year 1". Unknown months still show "Not enough info".
+- Lows L1–L4: logged under Known limitations, not fixed (Lance).
+
 **Verified (automated):**
-- vitest: 868 tests across 53 files, all pass
+- vitest: 868 tests across 53 files, all pass (before the M1 fix)
 - `npx tsc --noEmit`: clean
 - `npm run lint`: clean
 - `npm run build`: passes, `/stack` partially prerendered (◐)
 - Smoke local (`next start -p 3001`, SMOKE_REQUIRE_ARI=1, +smoke-b):
   - First run: the stack error check failed (the selector issue above), and Ari showed the backup answer (`too_many_sentences`, the known sentence-limit fallback; Ari is untouched here).
   - Rerun: passed, 10/10 including both stack specs and Ari's take (7.7 s).
-- Smoke on preview (SMOKE_REQUIRE_ARI=1, +smoke-b, PR #33): passed, 10/10 including both stack specs and Ari's take (10.3 s)
+- Smoke on preview (SMOKE_REQUIRE_ARI=1, +smoke-b, PR #33): passed, 10/10 including both stack specs and Ari's take (10.3 s) (before the M1 fix)
+- After the M1 fix: vitest 870 tests across 53 files; tsc, lint and build clean. Smoke local (port 3001, SMOKE_REQUIRE_ARI=1, +smoke-b): passed, 10/10 including Ari's take (8.7 s)
+- Smoke on preview after the M1 fix (SMOKE_REQUIRE_ARI=1, +smoke-b): pending
 
 **Verified (Lance):**
 
 **Known limitations:**
 - Year 1 only: no Years 2, 3 or 5 for a stack (that would need `projectPath` to compute any month; post–Demo Day).
-- Hand-off drops any stipend from the first program still due after the second takes over (late pay caught up in a later month), so the line can be lower than real life.
+- Hand-off drops any stipend from the first program still due after the second takes over (late pay caught up in a later month), so the line can be lower than real life. Review L1 example: Block Builders (first pay after 35 days) from Month 1, then CashOut Crew from Month 2: about $2,400 of Block Builders' first payout never shows.
 - A stack whose taking-over program has no outcome numbers shows unknown months after its program ends (correct, but may surprise).
 - Saved on this device only: on a shared computer the next person sees the stack until someone presses Clear.
 - The month bars aren't keyboard-focusable; the "See it month by month" table has the same numbers.
+- Review L2: after the first edit or Clear, the page reads only this tab's edits, so a Clear in another tab doesn't show here, and this tab's next edit saves the old stack again.
+- Review L3: only a valid stack is saved, so after an invalid pick (same program, or the second starting first), a reload brings back the last valid stack instead of the page as you left it.
+- Review L4: the "not enough info" bar is a hatched block at half height, which can look like a value; the Path Builder chart fills the whole column instead. The table is correct.
