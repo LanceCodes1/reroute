@@ -64,6 +64,14 @@ describe("buttonVariants", () => {
     expect(outline).not.toContain("border-border");
   });
 
+  it("only the outline button has a visible border: no other variant, and not the base, may force a transparent border onto it", () => {
+    // The base used to say border-transparent, which beat border-edge in the stylesheet: outline buttons had no border.
+    expect(buttonVariants({ variant: "outline" })).not.toContain("border-transparent");
+    for (const variant of ["default", "secondary", "ghost", "destructive", "link"] as const) {
+      expect(buttonVariants({ variant }), variant).toContain("border-transparent");
+    }
+  });
+
   it("the old press nudge is not applied to the primary button (it has its own press)", () => {
     expect(primary).not.toContain("translate-y-px");
   });
