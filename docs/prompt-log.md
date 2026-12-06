@@ -398,3 +398,32 @@ What I changed (and why): moved Lane C to a new smoke user, because the Ari limi
 Verified: prod smoke after each merge; seed refusal on the real DB (38 programs, nothing written); the Ari limit with 16 tests, including a check that the old limit makes them fail.
 Open: Ari fallbacks are too_many_sentences (2 today); Clerk Production switch timing vs. the allowlist.
 Next: B smoke + PR after the midnight reset; A plans the fallback fix; C plans the About page.
+
+## U15: Fewer Ari too_many_sentences fallbacks (Sat Dec 5, 2026, W12)
+
+**Goal:** Cut Ari's `too_many_sentences` fallbacks (Vercel logs 2:51 PM Dec 5; also 1 of 6 in B's round 5) without loosening any fact check. Lance chose Step 0 + Option A from the plan (no retry, no trimming).
+
+**Decisions:**
+- **Step 0: field-level reason in the log.** `askAri` now logs `[ari] backup answer: too_many_sentences (paths[1].effort: 2 > 1)`: the field name and counts, never the text. It comes from a new `sentenceOverrun(raw)`. `checkAriAnswer`'s result is unchanged (`{ ok: false, reason: "too_many_sentences" }`), so no existing test changed. Every other reason logs exactly as before.
+- **Option A: abbreviation-aware count, for the length limits only.**
+  - A period after a.m., p.m., e.g., i.e., hrs., approx. or vs. doesn't end a sentence when the next word starts lowercase or with a digit. "10 p.m. to 6 a.m." is 1 sentence; "6 a.m. Then pay starts." is still 2.
+  - The fact checks (amount placement, hidden outcomes, "$0" phrases) keep their own sentence splitting unchanged. Merging sentences there could widen the allowed amounts in a sentence, which would loosen a check.
+- **Prompt line:** "Keep each field within its sentence limit. Write am, pm and hrs without periods."
+- Not touched: `src/app/compare/actions.ts`, `ariDailyLimit` (Lane B's open branch).
+
+**Verified (automated):**
+- Tests first: 18 new, 15 red → 18 green. The 3 that passed before and after are guards: a real 3-sentence summary and a real 2-sentence stops line are still rejected, and other reasons log as before. Test 2 ("…ending in the a.m. on most days") failed before the change, which confirmed the false positive.
+- No existing test changed.
+- vitest: 833 passing (49 files) · tsc: clean · lint: clean · build: OK · local smoke: 8 passed, 1 skipped (N6); Ari's take 7.9 s
+- **6 live asks** (demo trio, B's round-5 answer sets, real model through `askAri` + guard, no limit rows): **6 of 6 passed**, 4.4–5.0 s. B's round 5 on the same sets: 5 of 6, with ask 4 falling back on `too_many_sentences`.
+  - No answer used a period abbreviation, so the new counter changed no verdict in this round. Some fields used their full sentence limit.
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending (not pushed; B's ari-demo-limit merges first)
+
+**Verified (Lance):**
+
+**Known limitations:**
+- Option A only removes false positives from abbreviations. A real over-long answer (like B's 4-sentence trade-off) still falls back. The field-level logs will show which kind happens; add Option B (one retry, shared deadline) only if real overruns keep appearing.
+- 6 asks can't show whether the prompt line helped; it needs the field-level logs from production over a few days.
+- The abbreviation list is short on purpose. A sentence that really ends in "etc." followed by a lowercase word would be undercounted.
+
+**Commits:** 8727d99 (log catch-up), 130ab54 (U15 code + tests), plus this log commit.
