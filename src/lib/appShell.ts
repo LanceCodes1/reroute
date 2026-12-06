@@ -1,4 +1,4 @@
-import { EXAMPLE_COMPARE_HREF, ROUTES_HREF } from "@/lib/siteLinks";
+import { ABOUT_HREF, EXAMPLE_COMPARE_HREF, ROUTES_HREF } from "@/lib/siteLinks";
 
 export type NavItem = { key: string; label: string; href: string; admin?: boolean };
 export type SidebarState = "open" | "closed";
@@ -17,6 +17,7 @@ export function navItems(isAdmin: boolean): NavItem[] {
     { key: "compare", label: "Compare", href: EXAMPLE_COMPARE_HREF },
     { key: "ask", label: "Ask Ari", href: EXAMPLE_COMPARE_HREF }, // Ari lives inside Compare
     { key: "routes", label: "Sample routes", href: ROUTES_HREF },
+    { key: "about", label: "About", href: ABOUT_HREF },
   ];
   if (isAdmin) items.push({ key: "admin", label: "Admin", href: "/navigator", admin: true });
   return items;
@@ -26,6 +27,7 @@ const SECTIONS: [prefix: string, key: string][] = [
   ["/programs", "browse"],
   ["/compare", "compare"],
   ["/routes", "routes"],
+  ["/about", "about"],
   ["/navigator", "admin"],
 ];
 

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { cn } from "cn";
 import { buttonVariants } from "@/components/ui/button";
-import { EXAMPLE_COMPARE_HREF, ROUTES_HREF } from "@/lib/siteLinks";
+import { ABOUT_HREF, EXAMPLE_COMPARE_HREF, ROUTES_HREF } from "@/lib/siteLinks";
 
 
 const IS = [
@@ -91,6 +91,10 @@ export default function LandingPage() {
 
       <footer className="border-t px-4 py-6 text-center text-sm text-muted-foreground">
         Built by Lance Gonzalez · Next Chapter Fall &apos;26 ·{" "}
+        <Link href={ABOUT_HREF} className="underline underline-offset-4 hover:text-foreground">
+          About Reroute
+        </Link>{" "}
+        ·{" "}
         <Link href="/navigator" className="underline underline-offset-4 hover:text-foreground">
           Admin · Navigator sign-in
         </Link>

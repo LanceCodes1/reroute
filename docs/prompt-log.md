@@ -254,6 +254,7 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): 8 passed, 1 skipped (N6); signed-in Ari's take (9.8 s)
 - Post-merge (origin/main with B #27 and A #29 merged in; prompt-log conflicts kept all entries): vitest 815 passing (48 files), tsc clean, lint clean, build OK. Preview smoke (SMOKE_REQUIRE_ARI=1) on the new head: 8 passed, 1 skipped (N6); signed-in Ari's take (9.6 s), with a fresh smoke user. N6 not rerun (shared database).
 - Unexplained: local smoke run 1 (3002, after merging B) failed at `ari-signed-in.spec.ts:35`, the `toHaveText(ARI)` check. It printed `toHaveText(expected)` with no `not`, so it wasn't line 33; the heading was therefore not "Ari's take". Answer on whether a backup answer causes that: yes. That line expects the level-3 heading to read "Ari's take", and a backup answer shows "Backup answer (Ari is unavailable right now)" whatever the backup reason (e.g. too_many_sentences). I didn't save the trace, so the reason is unknown, and the cause is unconfirmed. The next two local runs passed, then the shared smoke user hit its daily limit. Two later preview failures were not Ari: the over-limit user, then a Clerk email that didn't exist.
+- Smoke on production (SMOKE_REQUIRE_ARI=1, https://reroutenav.com): 8 passed, 1 skipped (N6); signed-in Ari's take (9.5 s), merge 1b37850.
 - Reviewer subagent (task text verbatim): 1 high (N6 context plumbing, fixed above); 1 medium (unprotected preview would fail setup, fixed with tests); 2 mediums logged below.
 
 **Verified (Lance):**
@@ -484,3 +485,44 @@ Next: B smoke + PR after the midnight reset; A plans the fallback fix; C plans t
 - The abbreviation list is short on purpose. A sentence that really ends in "etc." followed by a lowercase word would be undercounted.
 
 **Commits:** 8727d99 (log catch-up), 130ab54 (U15 code + tests), e00e668 (Log U15), 7310077 (merge #31), 24a6ebf (round 2), plus the log updates.
+
+## C4: About page, final copy (Sat Dec 5 – Sun Dec 6, 2026, W12)
+
+**Goal:** An About page at `/about` with Lance's final copy, word for word.
+
+**Built:**
+- `/about` (static) inside the shared `PageShell`, with the site-wide "Sample data, not real opportunities." label and one `h1`, "Why Reroute". Sections in order: Why (no heading, under the intro), Who it's for, How it works, What it isn't, Ari. Sentence case throughout.
+- How it works is three numbered road cards (Browse, Compare, Map it out), each with a neutral screenshot placeholder area (decorative, hidden from screen readers), joined by a dashed road line. On a phone the cards stack in one column and the road line is hidden (Lance's choice).
+- Road line (`RoadLine.tsx`, the only client piece; `/about` stays static): fully drawn in the server HTML. After load, only if it starts off-screen, Motion hides it and draws it once with `pathLength` (through a mask so the dashes stay dashes) when it scrolls into view. Reduce Motion, or already in view, leaves it fully drawn and nothing animates.
+- The closing line "Stuck between programs? Get with Ari and reroute." links to the example comparison (the demo trio).
+- One approved copy change: in the Ari paragraph, "using the real data" became "using the numbers on the page". Everything else is Lance's wording exactly.
+- Sidebar "About" item after Sample routes and before Admin (highlights on `/about` only); landing footer link "About Reroute" (footer only).
+- Not touched: Ari, `compare/actions.ts`, `prisma/**`, projection, `scope.md`, `session-log.md`.
+
+**Test changes (Lance approved each):**
+- `appShell.test.ts`, label list: now `Browse, Compare, Ask Ari, Sample routes, About`. Reason: new nav item.
+- `appShell.test.ts`, Admin-last order: now `…, Sample routes, About, Admin`. Reason: new nav item.
+- Added assertions in that file: `/about` is active for About (and `/aboutx` is not), About links to `/about`, `showShell("/about")` is true.
+- `aboutView.test.ts`: the placeholder assertions (every line a `[LANCE: …]`, the old eight-section list) were retired by design once the final copy landed (Lance approved Dec 6). They are replaced by: sections why, who, how, isnt, ari in order; one `h1` "Why Reroute"; one `h2` per later section; Lance's sentences present word for word; sentence-case headings; three numbered road cards with placeholder areas; the dashed line in the server HTML; the closing link; no `[LANCE` left, and no percent signs, program or organization names in the page text.
+
+**Verified (automated):**
+- New and replaced tests were red first (8 of 9 failing against the old page), then green. One of my own new assertions looked for `%` in the raw HTML and caught a CSS class (`right-[16.6667%]`), so it now checks the page text.
+- vitest: 825 passing (49 files) · tsc: clean · lint: clean · build: OK, `/about` static
+- Browser checks on the local production build (Playwright probes, not committed): at 1200 px the road line sits between the badges and there is no sideways scroll; at 390 px the line is hidden, the cards stack and there is no sideways scroll; with the page short enough that the road starts off-screen, the line goes from hidden through 0.18 and 0.64 to fully drawn in about a second; under Reduce Motion it is fully drawn at load. Screenshots at both widths were checked.
+- Found and fixed during the browser check: the SVG ignored `left`/`right` and made the page 272 px too wide at 1200 px; it now has an explicit width.
+- New Playwright checks in `e2e/about.spec.ts`: three cards and no sideways scroll at 390 px, the line fully drawn after scrolling into view, and fully drawn under Reduce Motion. They passed 5 runs in a row.
+- Local smoke (3002, SMOKE_REQUIRE_ARI=1, `+smoked` user): 12 passed, 1 skipped (N6), including the signed-in Ari's take
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): 12 passed, 1 skipped (N6); signed-in Ari's take (11.9 s)
+- Reviewer subagent on the final version (task text verbatim): no high, no medium. Copy matches word for word; the approved change and the test-retirement reason are logged. Lows below.
+
+**Verified (Lance):**
+
+**Known limitations:**
+- The shell renders the page twice for a moment while it hydrates (once as the Suspense fallback, once as the content), so a test that looks up a unique element must wait for a count of 1. The new About checks do; this is the cause of the duplicate-element failures N6 hit earlier.
+- The road line only animates when it starts off-screen. On a tall window where "How it works" is already visible, it just shows drawn.
+- The Why section has no heading of its own (the title and intro serve it).
+- "Paid programs in LA County" and "No program pays to be listed" are Lance's wording next to fictional programs; the What it isn't text says the programs are sample data.
+- The "no org names" check covers a few seed names, not every possible name.
+- The copy test finds each sentence anywhere on the page, so a paragraph moved to the wrong section would still pass (the section-order test only checks the section markers).
+- A visitor who loads the page already scrolled past "How it works" gets no road animation (it just shows drawn).
+- The Sample data label sits above the title and isn't in Lance's copy; `scope.md` requires it on every screen.
