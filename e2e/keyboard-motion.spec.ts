@@ -34,6 +34,8 @@ test.describe("keyboard", () => {
           const a = document.activeElement;
           if (!a || a === document.body || a === document.documentElement) return null;
           if (a.tagName === "IFRAME") return { name: "iframe", ring: true };
+          // Vercel adds its own feedback toolbar to preview deployments only (never to production); it is not our page.
+          if (a.tagName === "VERCEL-LIVE-FEEDBACK") return { name: "vercel preview toolbar", ring: true };
           // The sign-in form is Clerk's own (it draws its own focus style); the page around it is ours.
           if (a.closest(".cl-rootBox, .cl-signIn-root, [class*='cl-']")) return { name: "clerk", ring: true };
           const shows = (e: Element) => {
