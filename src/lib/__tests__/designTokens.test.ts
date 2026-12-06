@@ -1,3 +1,4 @@
+import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { contrastRatio, luminance } from "@/lib/contrast";
@@ -105,5 +106,25 @@ describe("design tokens (globals.css)", () => {
     for (const name of ["action", "action-foreground", "teal-text", "edge", "focus"]) {
       expect(css, `--color-${name}`).toContain(`--color-${name}: var(--${name});`);
     }
+  });
+});
+
+describe("focus ring", () => {
+  it("is one global solid 3px ring in --focus, 2px off the control, and not inside @layer", () => {
+    const at = css.indexOf("\n:focus-visible {");
+    expect(at).toBeGreaterThan(0);
+    const rule = css.slice(at, css.indexOf("\n}", at));
+    expect(rule).toContain("outline: 3px solid var(--focus);");
+    expect(rule).toContain("outline-offset: 2px;");
+    // Not nested in a layer: the text before the rule has as many "{" as "}" (everything above it is closed).
+    const before = css.slice(0, at);
+    expect((before.match(/{/g) ?? []).length).toBe((before.match(/}/g) ?? []).length);
+  });
+
+  it("no component still uses the old translucent focus ring", () => {
+    const files = execSync("grep -rlE 'focus-visible:(ring-ring|ring-3|ring-2|border-ring)' src --include='*.tsx' || true", {
+      encoding: "utf8",
+    }).trim();
+    expect(files).toBe("");
   });
 });

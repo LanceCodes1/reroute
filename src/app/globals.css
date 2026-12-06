@@ -189,7 +189,7 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
   body {
     @apply bg-background text-foreground font-sans;
@@ -215,6 +215,13 @@
       scroll-behavior: auto !important;
     }
   }
+}
+
+/* Visible focus everywhere (WCAG 1.4.11): a solid 3px ring in --focus, 2px off the control. It is not inside @layer on purpose,
+   so it wins over utility classes such as outline-none. The old translucent ring (about 2:1 on the light page) is gone. */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
 }
 
 /* Money, pay figures and counts use tabular numerals so columns line up (Atkinson Hyperlegible Next has tnum). */

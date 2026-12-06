@@ -89,7 +89,7 @@ export function AboutView() {
         </p>
         <Link
           href={EXAMPLE_COMPARE_HREF}
-          className="w-fit rounded-sm py-2 text-lg font-medium text-primary underline underline-offset-4 outline-none hover:text-primary/80 focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="w-fit rounded-sm py-2 text-lg font-medium text-primary underline underline-offset-4 outline-none hover:text-primary/80"
         >
           Stuck between programs? Get with Ari and reroute.
         </Link>

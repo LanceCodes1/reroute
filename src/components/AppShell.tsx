@@ -29,7 +29,7 @@ const ICONS: Record<string, LucideIcon> = {
 };
 
 const ROW =
-  "flex h-11 w-full items-center gap-3 rounded-lg px-3 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring";
+  "flex h-11 w-full items-center gap-3 rounded-lg px-3 text-sm outline-none transition-colors";
 
 function NavList({
   items,
@@ -158,15 +158,15 @@ export function ShellFrame({ pathname, children }: { pathname: string | null; ch
           type="button"
           onClick={() => setOpenAt(pathname ?? "")}
           aria-expanded={menuOpen}
-          className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring md:hidden"
+          className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm outline-none hover:bg-muted md:hidden"
         >
           <Menu aria-hidden className="size-5" />
           Menu
         </button>
-        <Link href="/" className="mr-auto rounded-sm font-heading text-xl font-semibold text-primary outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <Link href="/" className="mr-auto rounded-sm font-heading text-xl font-semibold text-primary outline-none">
           Reroute
         </Link>
-        <AuthLink className="cursor-pointer rounded-sm px-1 py-3 text-sm text-foreground underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring" />
+        <AuthLink className="cursor-pointer rounded-sm px-1 py-3 text-sm text-foreground underline-offset-4 outline-none hover:underline" />
       </header>
 
       <div className="flex min-h-0 flex-1">
@@ -210,7 +210,7 @@ export function ShellFrame({ pathname, children }: { pathname: string | null; ch
                 ref={closeButton}
                 type="button"
                 onClick={closeMenu}
-                className="inline-flex size-11 cursor-pointer items-center justify-center rounded-lg outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex size-11 cursor-pointer items-center justify-center rounded-lg outline-none hover:bg-muted"
               >
                 <X aria-hidden className="size-5" />
                 <span className="sr-only">Close menu</span>
