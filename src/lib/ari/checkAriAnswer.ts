@@ -73,14 +73,22 @@ const RATIO_RE = new RegExp(`\\b${NUMBER_TOKEN}\\s+in\\s+(?:every\\s+)?${NUMBER_
 
 // "$0" for a path that never pays $0 (guard change, Lance OK Dec 5): only "N months at $0" with N equal to a named
 // path's months-at-$0 count, or "no $0 months" when that count is 0.
-const ZERO_MONTHS_RE = new RegExp(`\\b(${NUMBER_TOKEN})\\s+months?\\s+at\\s+\\$0\\b`, "gi");
+// Round 4 (H1): a count phrase can't start right after a digit, ".", "," or "$" ("2.6 unpaid months", "$6 unpaid months"),
+// so cutting the phrase out can't hide the rest of that number from the number check.
+const NOT_INSIDE_A_NUMBER = "(?<![\\d.,$])";
+const ZERO_MONTHS_RE = new RegExp(`${NOT_INSIDE_A_NUMBER}\\b(${NUMBER_TOKEN})\\s+months?\\s+at\\s+\\$0\\b`, "gi");
 const NO_ZERO_MONTHS_RE = /\bno\s+\$0\s+months?\b/gi;
 // U28 review (M1): the same count in other wording ("6 months without pay", "six months with no pay", "6 unpaid months",
 // "6 months unpaid") must equal the described path's months-at-$0 count too.
 // Round 3 (L-a): also "without a paycheck", "with zero pay", "of unpaid training", "before the first paycheck", and
 // "no pay for 6 months".
 const ZERO_MONTHS_WORDED_RE = new RegExp(
-  `\\b(${NUMBER_TOKEN})\\s+(?:unpaid\\s+months?|months?\\s+(?:unpaid|of\\s+unpaid|without\\s+(?:a\\s+|any\\s+)?pay(?:check)?|with\\s+(?:no|zero)\\s+pay(?:check)?|of\\s+no\\s+pay|before\\s+(?:the\\s+|a\\s+)?first\\s+pay(?:check)?))\\b`,
+  `${NOT_INSIDE_A_NUMBER}\\b(${NUMBER_TOKEN})\\s+(?:unpaid\\s+months?|months?\\s+(?:unpaid|of\\s+unpaid|without\\s+(?:a\\s+|any\\s+)?pay(?:check)?|with\\s+(?:no|zero)\\s+pay(?:check)?|of\\s+no\\s+pay))\\b`,
+  "gi",
+);
+// Round 4 (L1): "N months before the first paycheck" describes the first paid month, so N must be that month minus 1.
+const BEFORE_FIRST_PAY_RE = new RegExp(
+  `${NOT_INSIDE_A_NUMBER}\\b(${NUMBER_TOKEN})\\s+months?\\s+before\\s+(?:the\\s+|a\\s+)?first\\s+pay(?:check)?\\b`,
   "gi",
 );
 const ZERO_MONTHS_AFTER_RE = new RegExp(`\\bno\\s+pay(?:check)?\\s+for\\s+(${NUMBER_TOKEN})\\s+months?\\b`, "gi");
@@ -364,6 +372,11 @@ function settlePathPhrases(text: string, resolve: Resolver, facts: PathFacts): s
     const n = wholeNumberAt(text, m.index!, m[1]);
     if (!fits(resolve(m.index!, "described"), (id) => facts.zero.get(id) === n)) return null;
   }
+  for (const m of text.matchAll(BEFORE_FIRST_PAY_RE)) {
+    const n = wholeNumberAt(text, m.index!, m[1]);
+    const firstMonth = (id: string) => Number(/^Month (\d+)$/.exec(facts.firstPaid.get(id) ?? "")?.[1] ?? NaN);
+    if (!fits(resolve(m.index!, "described"), (id) => firstMonth(id) - 1 === n)) return null;
+  }
   for (const m of text.matchAll(ZERO_MONTHS_AFTER_RE)) {
     const at = m.index! + m[0].indexOf(m[1], m[0].toLowerCase().indexOf(" for ") + 5);
     const n = wholeNumberAt(text, at, m[1]);
@@ -378,6 +391,7 @@ function settlePathPhrases(text: string, resolve: Resolver, facts: PathFacts): s
   return text
     .replace(ZERO_MONTHS_RE, " ")
     .replace(ZERO_MONTHS_WORDED_RE, " ")
+    .replace(BEFORE_FIRST_PAY_RE, " ")
     .replace(ZERO_MONTHS_AFTER_RE, " ")
     .replace(NO_ZERO_MONTHS_RE, " ");
 }

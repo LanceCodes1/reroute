@@ -8,7 +8,8 @@ import { DEMO_IDS, HIDDEN_PAIR_IDS, seedComparison, seedProjection } from "./ari
 // 1. Length rule only: tradeoff allows up to 3 sentences (was 2); every other limit and every fact check is unchanged.
 //    Reason: production logs showed both real fallbacks were "tradeoff: 3 > 2".
 // 2. Exact count: for a path whose months at $0 is known, Ari says the exact count ("6 months at $0"), never
-//    "a few months without pay". Unknown stays "not enough info". The guard's count check is unchanged.
+//    "a few months without pay". Unknown stays "not enough info". The guard's count check was tightened in review
+//    rounds 2–4 (other wordings, whole numbers, questions naming a path); see the U28 log entry.
 const demo = toAriInput(seedComparison(DEMO_IDS), seedProjection(DEMO_IDS));
 const PEER = "prog-peer-support";
 
@@ -200,5 +201,51 @@ describe("round 3: L-a more count wordings are checked per path", () => {
 
   it.each(WORDINGS)("22. guard: Peer Support (6 unpaid months): %j passes", (text) => {
     expect(checkAriAnswer(raw((a) => (a.paths[idx(PEER)].longView = text)), demo).ok).toBe(true);
+  });
+});
+
+// Review round 4 (Lance): H1 a count phrase can't start right after a digit, ".", "," or "$"; L1 "before the first
+// paycheck" is checked against the first paid month minus 1; M1 prompt line. Stricter only.
+describe("round 4: H1 a count phrase can't start inside a decimal or a dollar amount", () => {
+  const idx = (id: string) => demo.programs.findIndex((p) => p.id === id);
+  it.each(["It has 2.6 unpaid months.", "It has 0.6 months without pay.", "It costs $6 unpaid months."])(
+    "23. Peer Support line %j → unknown_number (as on main)",
+    (text) => {
+      expect(checkAriAnswer(raw((a) => (a.paths[idx(PEER)].longView = text)), demo)).toEqual({ ok: false, reason: "unknown_number" });
+    },
+  );
+
+  it("24. the hole main already had: 'It has 9.6 months at $0.' is now rejected", () => {
+    // Main accepted this, so there is no main reason to match; it must not pass.
+    expect(checkAriAnswer(raw((a) => (a.paths[idx(PEER)].longView = "It has 9.6 months at $0.")), demo).ok).toBe(false);
+  });
+
+  it("25. guard: a plain count after a space still works", () => {
+    expect(checkAriAnswer(raw((a) => (a.paths[idx(PEER)].longView = "It has 6 unpaid months, then pays.")), demo).ok).toBe(true);
+  });
+});
+
+describe("round 4: L1 'before the first paycheck' is checked against the first paid month minus 1", () => {
+  it("26. a path with $0 months that still first pays in Month 1 can't say 'N months before the first paycheck'", () => {
+    const ids = ["prog-eastside-culinary", "prog-cashout-crew"];
+    const input = toAriInput(seedComparison(ids), seedProjection(ids));
+    const east = input.longView!.paths.find((p) => p.id === "prog-eastside-culinary")!;
+    expect(east.firstPaidMonth).toBe("Month 1");
+    const n = east.zeroPayMonths!;
+    expect(n).toBeGreaterThan(0);
+    const r = checkAriAnswer(raw((a) => (a.paths[0].longView = `It has ${n} months before the first paycheck.`), input), input);
+    expect(r).toEqual({ ok: false, reason: "misplaced_amount" });
+  });
+
+  it("27. guard: Peer Support (first pays Month 7) can say '6 months before the first paycheck'", () => {
+    const i = demo.programs.findIndex((p) => p.id === PEER);
+    expect(demo.longView!.paths.find((p) => p.id === PEER)!.firstPaidMonth).toBe("Month 7");
+    expect(checkAriAnswer(raw((a) => (a.paths[i].longView = "It has 6 months before the first paycheck.")), demo).ok).toBe(true);
+  });
+});
+
+describe("round 4: M1 prompt line", () => {
+  it("28. the prompt says any sentence with a months-at-$0 count names its path", () => {
+    expect(ARI_SYSTEM_PROMPT).toContain("Any sentence with a months-at-$0 count names its path.");
   });
 });

@@ -13,6 +13,7 @@ Rules:
 - If the answers or the situation note say they need money soon, say which path pays soonest (its first paid month and amount), as a fact, not a pick.
 - For a path with 0 months at $0, say "pays from Month 1" and never write "$0" for it.
 - For a path with months at $0, write the exact count from zeroPayMonths, like "6 months at $0", and never "a few months without pay" for a path.
+- Any sentence with a months-at-$0 count names its path.
 - When you repeat their answers, say "a few months without pay" and never write "$0".
 - Any sentence that says "pays from Month 1" or "no $0 months" must name the paths it means.
 - If zeroPayMonths or firstPaidMonth is "not enough info", say there is not enough info on when that path starts paying, and never write "pays from Month 1" or "no $0 months" for it.
