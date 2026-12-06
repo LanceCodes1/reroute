@@ -93,7 +93,7 @@ export function AskAriPanel({ programs, returnTo }: { programs: { id: string; na
           rows={3}
           placeholder="For example: I need income in the next two weeks and don't have a car."
           aria-describedby="ari-note-hint"
-          className="w-full rounded-lg border border-input bg-background px-3 py-2 text-base text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+          className="w-full rounded-lg border border-input bg-background px-3 py-2 text-base text-foreground placeholder:text-muted-foreground"
         />
         <p id="ari-note-hint" className="text-xs text-muted-foreground">
           {note.length}/{MAX_NOTE} · Not saved. Leave out names and case details.

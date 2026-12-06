@@ -4,6 +4,8 @@ import { ABOUT_HREF, EXAMPLE_COMPARE_HREF, ROUTES_HREF } from "@/lib/siteLinks";
 import {
   SIDEBAR_STORAGE_KEY,
   activeKey,
+  mobileNav,
+  moreActive,
   navItems,
   readSidebarState,
   showShell,
@@ -134,5 +136,45 @@ describe("example comparison link", () => {
   it("uses programs that exist and are active in the seed", () => {
     const ids = new URL(EXAMPLE_COMPARE_HREF, "http://x").searchParams.get("ids")!.split(",");
     for (const id of ids) expect(SEED_PROGRAMS.find((p) => p.id === id)?.status, id).toBe("active");
+  });
+});
+
+// Added Dec 6, 2026, reason: bottom nav + More (Lance approved Dec 6). No existing assertion changed: the desktop sidebar
+// keeps its own labels (Browse, Sample routes, ...); the phone bottom nav has its own short labels.
+describe("mobileNav (phone bottom nav)", () => {
+  const labels = (items: { label: string }[]) => items.map((i) => i.label);
+
+  it("shows Explore, Compare, Routes, Ask Ari, then More's items", () => {
+    expect(labels(mobileNav(false).primary)).toEqual(["Explore", "Compare", "Routes", "Ask Ari"]);
+    expect(labels(mobileNav(false).more)).toEqual(["Build my stack", "About"]);
+  });
+
+  it("adds Admin to More last, only for admins", () => {
+    expect(labels(mobileNav(true).more)).toEqual(["Build my stack", "About", "Admin"]);
+    expect(labels(mobileNav(false).more)).not.toContain("Admin");
+    expect(labels(mobileNav(false).primary)).not.toContain("Admin");
+  });
+
+  it("points at the same places as the sidebar", () => {
+    const by = Object.fromEntries([...mobileNav(true).primary, ...mobileNav(true).more].map((i) => [i.key, i.href]));
+    expect(by.browse).toBe("/programs");
+    expect(by.compare).toBe(EXAMPLE_COMPARE_HREF);
+    expect(by.ask).toBe(EXAMPLE_COMPARE_HREF);
+    expect(by.routes).toBe(ROUTES_HREF);
+    expect(by.stack).toBe("/stack");
+    expect(by.about).toBe(ABOUT_HREF);
+    expect(by.admin).toBe("/navigator");
+  });
+
+  it("uses the same keys as the sidebar, so the active highlight is shared", () => {
+    const sidebarKeys = new Set(navItems(true).map((i) => i.key));
+    for (const item of [...mobileNav(true).primary, ...mobileNav(true).more]) expect(sidebarKeys.has(item.key), item.key).toBe(true);
+  });
+
+  it("More is the active item on Build my stack, About and Admin pages only", () => {
+    for (const p of ["/stack", "/about", "/navigator", "/navigator/programs/new"]) expect(moreActive(p), p).toBe(true);
+    for (const p of ["/", "/programs", "/programs/prog-x", "/compare", "/routes", "/stackx", "/aboutx", "/sign-in"]) {
+      expect(moreActive(p), p).toBe(false);
+    }
   });
 });

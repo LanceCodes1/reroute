@@ -515,9 +515,12 @@ Next: B smoke + PR after the midnight reset; A plans the fallback fix; C plans t
 - New Playwright checks in `e2e/about.spec.ts`: three cards and no sideways scroll at 390 px, the line fully drawn after scrolling into view, and fully drawn under Reduce Motion. They passed 5 runs in a row.
 - Local smoke (3002, SMOKE_REQUIRE_ARI=1, `+smoked` user): 12 passed, 1 skipped (N6), including the signed-in Ari's take
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): 12 passed, 1 skipped (N6); signed-in Ari's take (11.9 s)
+- Post-merge (origin/main with U15 #32 merged in; prompt-log conflicts kept all entries): vitest 866 passing (52 files), tsc clean, lint clean, build OK, local smoke (3002, +smoked) 12 passed, 1 skipped (N6); signed-in Ari's take (7.5 s). Preview smoke (SMOKE_REQUIRE_ARI=1) on the merged head: 12 passed, 1 skipped (N6); signed-in Ari's take (11.2 s).
+- Smoke on production (SMOKE_REQUIRE_ARI=1, https://reroutenav.com): 12 passed, 1 skipped (N6); signed-in Ari's take (10.6 s), merge 191975b (PR #30).
 - Reviewer subagent on the final version (task text verbatim): no high, no medium. Copy matches word for word; the approved change and the test-retirement reason are logged. Lows below.
 
 **Verified (Lance):**
+- Dec 6: visual check on the preview, approved for now.
 
 **Known limitations:**
 - The shell renders the page twice for a moment while it hydrates (once as the Suspense fallback, once as the content), so a test that looks up a unique element must wait for a count of 1. The new About checks do; this is the cause of the duplicate-element failures N6 hit earlier.
@@ -640,3 +643,45 @@ Next: B smoke + PR after the midnight reset; A plans the fallback fix; C plans t
 - Round 2's honest false positives ("6 p.m." followed by a digit or quote, then a visible outcome) and "approx." followed by a digit counting as a sentence end are unchanged; fixing them would need a looser rule.
 
 **Commits:** 9296c66 (U15 production smoke line), 31a1cc1 (fixes 1–6 + tests), 6effe5c (review fixes), plus this log commit.
+
+## Phase 1: design foundation, Reroute 2.0 (Sun Dec 6, 2026, W12)
+
+**Goal:** Switch the app to the Reroute 2.0 tokens in one pass without changing any page layout. Old token names point to new values, so pages keep working. Plan and palette: `docs/design/DESIGN-SYSTEM.md`, status: `docs/design/PROGRESS.md`. Pulled forward from Tue Dec 8 by Lance.
+
+**Built (8 small commits, plus review fixes):**
+- **Tokens** (`globals.css`): hex palette for light and dark (Warm Canvas, Midnight Asphalt, Deep Slate, Signal Amber, Burnt Amber, Route Teal, Balanced Slate adjusted to `#5F6B76` / `#8D9AA4`, teal `#1FB5A7` text and `#00A496` fill on dark, errors `#B3261E` / `#FF8A80`). New tokens `--action`, `--action-foreground`, `--teal-text`, `--edge`, `--focus`. `--primary` stays the accent-text color (38 uses), so no page changed. Path Builder colors untouched. This commit also gave `--destructive` the new error colors, so the planned separate "error color" commit was folded in.
+- **Fonts:** Manrope (headings) + Atkinson Hyperlegible Next (body and numbers), two fonts (Lance's decision; not Inter). Space Grotesk and Atkinson Mono removed (nothing used the mono font). `.num` tabular-numerals utility (the font file has `tnum`, checked).
+- **Focus:** one global, unlayered solid 3 px `:focus-visible` ring (2 px offset). 47 old translucent-ring classes removed from 11 files (the old light ring was about 2.0:1 on the page).
+- **Button:** default variant = Signal Amber fill with a dark label, gentle bottom shadow, lift on hover, compress on press, flat disabled; new sizes `action` (52 px), `action-lg` (56 px on phones), `icon-action` (48 px) added next to the old ones; outline has a 3:1 edge.
+- **Card primitive** (`ui/card.tsx`): 20 px radius, padding, hairline plus shadow, selected = 2 px outline plus a checkmark plus "Selected" for screen readers. Not applied to any page yet.
+- **Motion:** constants and CSS follow the new ranges (button 140 ms, page 200 ms with 6 px, route 1.0 s, chart 0.5 s, status 0.2 s). `motion.md` rewritten (no count-ups, no loops). `PathChart.tsx` timing not touched (Lane B).
+- **Bottom nav on phones:** Explore, Compare, Routes, Ask Ari, More (More opens a sheet with Build my stack, About, and Admin for authorized users only; display only, the server still checks). Amber cushion on the active item, labels always shown, 44 px or taller. The "Menu" slide-over is gone. The desktop sidebar keeps its own labels and also gets the amber active item. The Compare bar on Browse sits above the nav.
+- **Docs:** `scope.md` route names (display names decided Dec 6, applied in U21), `motion.md`, a CLAUDE.md pointer to the design docs (a plain pointer, not an `@` import, so the long docs don't load every session), Lance's Dec 6 visual check of C4 and the C4 production smoke (first commit, from `c-next`).
+- Not touched: page layouts, `PathChart`, `PathBuilder`, `src/lib/projection/**`, Ari logic, `compare/actions.ts`, `prisma`, auth.
+
+**Test changes (Lance approved):**
+- `appShell.test.ts`: only additions, reason "bottom nav + More (Lance approved Dec 6)": `mobileNav` labels, hrefs and keys, Admin only for admins, `moreActive`. No existing assertion changed (the sidebar labels are unchanged).
+- No other existing test changed. All other tests are new.
+
+**Verified (automated):**
+- New tests (tests first, red then green): `contrast` (5), `designTokens` (68: 31 pairs in light and dark read from the real stylesheet, approved palette values, Path Builder colors unchanged, new tokens registered, one global focus ring, no old ring classes, no `bg-input` fills), `buttonVariants` (10), `card` (5), `motion` (9), `appShell` (+5)
+- vitest: 1007 passing (60 files) · tsc: clean · lint: clean · build: OK
+- e2e `bottom-nav.spec.ts` (new, 5 tests; stable over 6 runs): the five items at 390 px, More sheet and Escape, More → About with More highlighted, items 44 px or taller, no sideways scroll at 320 px, Compare bar fixed above the nav with the last card clear, sidebar only at 1280 px
+- Local smoke (3002, SMOKE_REQUIRE_ARI=1, `+smoked` user): 19 passed, 1 skipped (N6); signed-in Ari's take (7.9 s)
+- Screenshots of every route at 390 and 1280 px (landing, programs, a program, compare, routes, stack, about, navigator signed out, sign-in), the More sheet, the focus ring, and Browse with the Compare bar: `docs/design/references/phase1/`. No sideways scroll anywhere except `/stack` at 390 px (14 px), which is already that way on production (Lane B).
+- Reviewer subagent (task text verbatim): no high. 4 mediums, all fixed: (1) no `viewport-fit=cover`, so the safe-area padding did nothing on iPhones; (2) the Compare bar could cover the last card. Browser check found the real cause: `.page-enter` kept a transform on `<main>`, which made the "fixed" bar stick to the end of the page, not the screen. This was already on production since C2. Fixed with `backwards` fill and a test; (3) disabled fields became a dark gray block because `--input` is now the 3:1 edge color; (4) `scope.md` claimed a rename the code hasn't had yet. Also fixed: Reduce Motion no longer lifts the button (low).
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): 19 passed, 1 skipped (N6); signed-in Ari's take (10.8 s), including the new bottom-nav and About specs on the preview
+- Post-merge (origin/main with U27 #34 merged in; prompt-log conflict kept all entries): vitest 1042 passing (61 files), contrast and token tests 73 passing, tsc clean, lint clean, build OK, local smoke (3002, +smoked) 19 passed, 1 skipped (N6); signed-in Ari's take (8.3 s). Preview smoke on the merged head, first run: signed-in Ari failed with "smoke user over today's limit" (the other 18 passed). After the smoke users were added to ARI_RAISED_LIMIT_USER_IDS on Dec 6 (Lance approved) and the preview was redeployed, rerun: 19 passed, 1 skipped (N6); signed-in Ari's take (11.0 s).
+
+**Verified (Lance):**
+
+**Known limitations:**
+- The Atkinson font override warning appears at build ("Failed to find font override values"); it was there before and changes nothing visible.
+- The More sheet traps Tab and closes on Escape but doesn't make the page behind it inert; `aria-modal` covers screen readers.
+- "Compare" and "Ask Ari" both lead to the example comparison, so Ask Ari is never highlighted (as in the sidebar).
+- The global focus ring is clipped inside `overflow-hidden` parents; the sidebar has 8 px of padding, enough for the 5 px ring.
+- Focus now shows on the Path Builder chart marks (they hid it with `outline-none`); looks to check in Lane B's facelift.
+- The Card checkmark sits at the top-right and could cover content when a lane adopts it; adjust there.
+- `/stack` overflows 14 px sideways at 390 px (fieldsets), on production too; Lane B.
+- Sample routes keep their old names in code until U21.
+- Phase 1 leaves most pages on the old sizes and shapes; the facelift lanes adopt the new button sizes and cards.
