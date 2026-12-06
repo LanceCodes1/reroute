@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible_Next, Manrope } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
@@ -23,6 +23,9 @@ export const metadata: Metadata = {
   title: "Reroute | See where paid programs lead",
   description: "Compare paid learn-and-earn programs by where people who went before actually landed.",
 };
+
+// viewport-fit=cover lets env(safe-area-inset-bottom) work, so the phone bottom nav clears the iPhone home indicator.
+export const viewport: Viewport = { viewportFit: "cover" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

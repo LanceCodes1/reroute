@@ -128,3 +128,10 @@ describe("focus ring", () => {
     expect(files).toBe("");
   });
 });
+
+describe("form fields", () => {
+  it("--input is the 3:1 control edge, so nothing may use it as a fill (bg-input would be a dark gray block)", () => {
+    const files = execSync("grep -rlE 'bg-input' src --include='*.tsx' || true", { encoding: "utf8" }).trim();
+    expect(files).toBe("");
+  });
+});

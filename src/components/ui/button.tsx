@@ -9,7 +9,7 @@ const buttonVariants = cva(
       variant: {
         // Primary: Signal Amber fill, dark label (never white), gentle bottom shadow, lifts on hover, compresses on press.
         default:
-          "bg-action text-action-foreground shadow-[var(--shadow-button)] hover:-translate-y-0.5 hover:shadow-[var(--shadow-button-hover)] active:translate-y-0 active:scale-[0.98] active:shadow-[var(--shadow-button-pressed)]",
+          "bg-action text-action-foreground shadow-[var(--shadow-button)] hover:-translate-y-0.5 hover:shadow-[var(--shadow-button-hover)] active:translate-y-0 active:scale-[0.98] motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 active:shadow-[var(--shadow-button-pressed)]",
         outline:
           "border-edge bg-card text-foreground hover:bg-muted aria-expanded:bg-muted active:not-aria-[haspopup]:translate-y-px",
         secondary:

@@ -26,6 +26,11 @@ describe("buttonVariants", () => {
     }
   });
 
+  it("under Reduce Motion the primary button does not lift or compress", () => {
+    expect(primary).toContain("motion-reduce:hover:translate-y-0");
+    expect(primary).toContain("motion-reduce:active:scale-100");
+  });
+
   it("disabled is flat: no shadow, no lift, no press", () => {
     expect(primary).toContain("disabled:pointer-events-none");
     expect(primary).toContain("disabled:shadow-none");

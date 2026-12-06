@@ -40,4 +40,11 @@ describe("page-enter CSS matches the constants", () => {
     const offset = Number(/translateY\((\d+)px\)/.exec(keyframes)![1]);
     expect(offset).toBeLessThanOrEqual(PAGE_OFFSET_PX);
   });
+
+  it("does not keep the animated transform after it ends (a leftover transform makes <main> the containing block of fixed bars)", () => {
+    const at = css.indexOf("\n.page-enter {");
+    const rule = css.slice(at, css.indexOf("\n}", at));
+    expect(rule).not.toMatch(/\b(both|forwards)\b/);
+    expect(rule).toMatch(/\bbackwards\b/); // backwards still hides the first frame, so nothing flashes
+  });
 });
