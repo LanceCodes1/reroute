@@ -421,9 +421,72 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
   - Smoke on preview (SMOKE_REQUIRE_ARI=1, PR #31): passed, 8/8 including Ari's take (13.0 s)
 - Merged origin/main (#28 C3 preview bypass, #29 seed guard; clean, all log entries kept), then reran: vitest 831 tests across 50 files, tsc, lint and build all clean.
   - Smoke on preview after the merge (SMOKE_REQUIRE_ARI=1, +smoke-b, cookie bypass from #28): passed, 8/8 including Ari's take (12.0 s)
+- Smoke on production (SMOKE_REQUIRE_ARI=1, +smoke-b, https://reroutenav.com): passed, 8/8 including Ari's take (10.2 s), merge be76432 (PR #31). `ARI_RAISED_LIMIT_USER_IDS` set in Vercel (Production + Preview) by Lance.
 - Hand check (mocked `askAriAction`): passed, see Tests.
 
 **Verified (Lance):**
 
 **Known limitations:**
 - User ids come from Clerk's Dev setup; if the Clerk Production switch happens, the allowlist must be redone.
+
+## U18: Build my stack (Sun Dec 6, 2026, W12)
+
+**Prompt:** Pick 2 programs and their start months, see one combined month-by-month money line, saved in the browser only (no database, no sign-in). Reuse the Path Builder projection math; code owns every number. Lance's choices (Dec 6):
+- Hand-off combine rule, with the line "B takes over from Month N".
+- Year 1 only.
+- A `/stack` page plus a "Build my stack" sidebar item after Compare.
+- No link from /compare.
+- Keep "Saved on this device only", the Clear button and the projection label.
+
+**What was built:**
+- `src/lib/stack/combineStack.ts` (core):
+  - $0 before the first program starts (a known zero). Then the first program's own months until the second starts, then the second's own months (combined month m = its month m − start + 1).
+  - Never adds two lines, so a program's expected job pay after it ends is never counted twice.
+  - Unknown stays unknown. The Year 1 total, months at $0 and first paid month show only when every month is known.
+  - Rejected: the same program twice, the second starting in the same month as the first or earlier, a start month outside 1–12 or not a whole number, a program that isn't in the list.
+  - The result carries the projection label.
+- `src/lib/stack/stackStorage.ts`:
+  - `localStorage["reroute.stack.v1"]` holds `{ v: 1, a: { programId, startMonth }, b: { programId, startMonth } }`, never money; numbers are recomputed every visit.
+  - Bad JSON, the wrong version, a retired or unknown id, a bad month, or blocked storage all read as nothing saved.
+- `src/lib/loadStackOptions.ts`: active programs with approved reports, each with its existing `projectPath` result (computed on the server). Any failure means unavailable, never a partial list.
+- `/stack` page (request-time, inside Suspense) and `StackBuilder`:
+  - two pickers, each with a start month
+  - the hand-off line
+  - 12 bars on one scale (dashed = $0, hatched = not enough info, a divider at the hand-off month)
+  - Over Year 1, months at $0, first paid month
+  - both effort lines, with "(if hired)" on JOB names
+  - a "See it month by month" table
+  - "Saved on this device only." and Clear
+  - the "Sample data" banner and the projection label
+- Sidebar: "Build my stack" after Compare (`/stack`, Layers icon).
+- Not touched: Ari, `compare/actions.ts`, prisma, `projectPath`, `summarizePaths`, the chart files.
+
+**Test changes:** `appShell.test.ts` nav-label assertions updated (label lists, `/stack` href, `activeKey("/stack")`, and `/stackx` not active). Reason: new nav item (Lance approved Dec 6). Red then green.
+
+**Tests (tests first, red then green):**
+- `combineStack.test.ts`: 16 tests (15 red against a stub; the "unknown program" case already matched the stub). Includes a seed check, CashOut Crew from Month 1 then Overnight Resident Aide from Month 3: $3,802 in Month 1, $3,476 from Month 3.
+- `stackStorage.test.ts`: 17 tests (17 red).
+- `loadStackOptions.test.ts`: 4 tests (4 red), database mocked.
+- `e2e/stack.spec.ts`:
+  - Pick two, see the hand-off line and label, 12 table rows; a reload keeps the stack; Clear empties it, and that also holds after a reload.
+  - The second program starting first shows the error.
+  - The error check first matched Next.js's route-announcer alert too, so it now matches our alert by its text.
+
+**Verified (automated):**
+- vitest: 868 tests across 53 files, all pass
+- `npx tsc --noEmit`: clean
+- `npm run lint`: clean
+- `npm run build`: passes, `/stack` partially prerendered (◐)
+- Smoke local (`next start -p 3001`, SMOKE_REQUIRE_ARI=1, +smoke-b):
+  - First run: the stack error check failed (the selector issue above), and Ari showed the backup answer (`too_many_sentences`, the known sentence-limit fallback; Ari is untouched here).
+  - Rerun: passed, 10/10 including both stack specs and Ari's take (7.7 s).
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+
+**Verified (Lance):**
+
+**Known limitations:**
+- Year 1 only: no Years 2, 3 or 5 for a stack (that would need `projectPath` to compute any month; post–Demo Day).
+- Hand-off drops any stipend from the first program still due after the second takes over (late pay caught up in a later month), so the line can be lower than real life.
+- A stack whose taking-over program has no outcome numbers shows unknown months after its program ends (correct, but may surprise).
+- Saved on this device only: on a shared computer the next person sees the stack until someone presses Clear.
+- The month bars aren't keyboard-focusable; the "See it month by month" table has the same numbers.

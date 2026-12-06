@@ -26,12 +26,13 @@ describe("showShell", () => {
 describe("navItems", () => {
   const labels = (admin: boolean) => navItems(admin).map((i) => i.label);
 
-  it("lists Browse, Compare, Ask Ari, Sample routes for everyone", () => {
-    expect(labels(false)).toEqual(["Browse", "Compare", "Ask Ari", "Sample routes"]);
+  // Changed Dec 6, 2026: new nav item (Lance approved Dec 6). "Build my stack" sits right after Compare.
+  it("lists Browse, Compare, Build my stack, Ask Ari, Sample routes for everyone", () => {
+    expect(labels(false)).toEqual(["Browse", "Compare", "Build my stack", "Ask Ari", "Sample routes"]);
   });
 
   it("adds Admin last, only for admins", () => {
-    expect(labels(true)).toEqual(["Browse", "Compare", "Ask Ari", "Sample routes", "Admin"]);
+    expect(labels(true)).toEqual(["Browse", "Compare", "Build my stack", "Ask Ari", "Sample routes", "Admin"]);
     expect(labels(false)).not.toContain("Admin");
   });
 
@@ -41,6 +42,7 @@ describe("navItems", () => {
     expect(by.compare).toBe(EXAMPLE_COMPARE_HREF);
     expect(by.ask).toBe(EXAMPLE_COMPARE_HREF);
     expect(by.admin).toBe("/navigator");
+    expect(by.stack).toBe("/stack");
   });
 
   it("points Sample routes at /routes, and every item is a live link", () => {
@@ -56,6 +58,7 @@ describe("activeKey", () => {
     expect(activeKey("/programs/prog-cashout-crew")).toBe("browse");
     expect(activeKey("/compare")).toBe("compare");
     expect(activeKey("/routes")).toBe("routes");
+    expect(activeKey("/stack")).toBe("stack");
     expect(activeKey("/navigator")).toBe("admin");
     expect(activeKey("/navigator/programs/new")).toBe("admin");
   });
@@ -63,6 +66,7 @@ describe("activeKey", () => {
   it("is null elsewhere and does not match on a shared prefix", () => {
     expect(activeKey("/")).toBeNull();
     expect(activeKey("/routesx")).toBeNull();
+    expect(activeKey("/stackx")).toBeNull();
     expect(activeKey("/programsx")).toBeNull();
     expect(activeKey("/navigators")).toBeNull();
   });
