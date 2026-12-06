@@ -588,6 +588,12 @@ Next: B smoke + PR after the midnight reset; A plans the fallback fix; C plans t
 - Smoke on preview (SMOKE_REQUIRE_ARI=1, +smoke-b, PR #33): passed, 10/10 including both stack specs and Ari's take (10.3 s) (before the M1 fix)
 - After the M1 fix: vitest 870 tests across 53 files; tsc, lint and build clean. Smoke local (port 3001, SMOKE_REQUIRE_ARI=1, +smoke-b): passed, 10/10 including Ari's take (8.7 s)
 - Smoke on preview after the M1 fix (SMOKE_REQUIRE_ARI=1, +smoke-b): passed, 10/10 including both stack specs and Ari's take (9.6 s)
+- Merged origin/main (#32 U15, #30 C4), 53007cd. Conflicts resolved: prompt-log (U18 kept whole at the end; main's entries unchanged), `AppShell.tsx` icons, and the `appShell.test.ts` nav lists combined to Browse, Compare, Build my stack, Ask Ari, Sample routes, About (both approved placements; no assertion dropped). Then: vitest 905 tests across 55 files; tsc, lint and build clean.
+  - Stack spec: text matches made visible-only (Next keeps a hidden copy of the page; same fix as the N6 selectors, b67944a), with the same assertions (d40bf95).
+  - Smoke user +smoke-c for this run, because +smoke-b hit its daily limit (one local run after the merge failed with "smoke user over today's limit").
+  - Smoke local (port 3001, SMOKE_REQUIRE_ARI=1, +smoke-c): passed, 14/14 including both stack specs, the About specs and Ari's take (9.8 s)
+  - Smoke on preview (SMOKE_REQUIRE_ARI=1, +smoke-c): passed, 14/14 including Ari's take (10.2 s)
+- Smoke on production (SMOKE_REQUIRE_ARI=1, +smoke-c, https://reroutenav.com): passed, 14/14 including both stack specs and Ari's take (12.1 s), merge 3399c3d (PR #33).
 
 **Verified (Lance):**
 
