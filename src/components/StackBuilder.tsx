@@ -101,13 +101,14 @@ export function StackBuilder({ options }: { options: StackOption[] }) {
           const idKey = slot === "a" ? "aId" : "bId";
           const startKey = slot === "a" ? "aStart" : "bStart";
           const title = slot === "a" ? "First program" : "Second program (takes over)";
+          // min-w-0: a fieldset is as wide as its widest option by default, which pushed the page 14 px sideways at 390 px.
           return (
-            <fieldset key={slot} className="flex flex-col gap-3 rounded-xl border bg-card p-4">
+            <fieldset key={slot} className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-4">
               <legend className="px-1 font-medium">{title}</legend>
               <label className="flex flex-col gap-1 text-sm">
                 Program
                 <select
-                  className="h-11 rounded-md border bg-background px-3 text-base"
+                  className="h-11 w-full min-w-0 rounded-md border bg-background px-3 text-base"
                   value={form[idKey]}
                   onChange={(e) => update({ ...form, [idKey]: e.target.value })}
                 >
@@ -122,7 +123,7 @@ export function StackBuilder({ options }: { options: StackOption[] }) {
               <label className="flex flex-col gap-1 text-sm">
                 Start month (months since coming home)
                 <select
-                  className="h-11 rounded-md border bg-background px-3 text-base"
+                  className="h-11 w-full min-w-0 rounded-md border bg-background px-3 text-base"
                   value={form[startKey]}
                   onChange={(e) => update({ ...form, [startKey]: Number(e.target.value) })}
                 >
