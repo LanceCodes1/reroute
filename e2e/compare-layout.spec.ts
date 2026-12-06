@@ -17,12 +17,17 @@ test("compare: selected programs as chips with a labeled Remove", async ({ page 
 
 test("compare: summary labels, the AI-explainer label, and the note folded by default", async ({ page }) => {
   await page.goto(TRIO);
-  for (const label of ["Money now", "First-year earnings", "Long-term potential"]) {
+  // Lance's wording (Dec 6).
+  for (const label of ["Most money now", "Most in year one", "Most long-term"]) {
     await expect(page.getByText(label, { exact: true }).filter({ visible: true })).toBeVisible();
   }
   await expect(page.getByText("Overnight Resident Aide (if hired)").filter({ visible: true }).first()).toBeVisible();
 
   await expect(page.getByText("Ari is an AI explainer, not a case manager.").filter({ visible: true })).toBeVisible();
+  // Privacy line (Lance, Dec 6): shown under the folded note, before anyone opens it.
+  await expect(
+    page.getByText("Your note goes to Ari (made by Anthropic) to answer you. Reroute doesn't save it.").filter({ visible: true }),
+  ).toBeVisible();
   const note = page.getByRole("textbox", { name: "Your situation (optional)" });
   await expect(note).toBeHidden();
   await page.getByText("Add your situation (optional)").filter({ visible: true }).click();
