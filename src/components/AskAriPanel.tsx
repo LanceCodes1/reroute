@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Check } from "lucide-react";
 import { useActionState, useState } from "react";
 import { askAriAction, type AskAriState } from "@/app/compare/actions";
 import { Button } from "@/components/ui/button";
@@ -10,7 +11,8 @@ const MAX_NOTE = 300;
 
 const NO_ANSWERS: TapAnswers = { money: "not_sure", zeroPay: "not_sure", hours: "not_sure" };
 
-// One tap question as a row of chips. Real radio inputs: arrow keys move between options, Tab moves on.
+// One tap question as a row of large radio cards (48 px). Real radio inputs: arrow keys move between options, Tab
+// moves on. Picked = amber fill plus a checkmark, never color alone; focus = the solid 3 px ring on the card.
 function TapQuestion({
   q,
   value,
@@ -22,12 +24,12 @@ function TapQuestion({
 }) {
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="mb-1 text-sm font-medium text-foreground">{q.question}</legend>
+      <legend className="mb-1 font-semibold text-foreground">{q.question}</legend>
       <div className="flex flex-wrap gap-2">
         {q.options.map((o) => (
           <label
             key={o.value}
-            className="cursor-pointer rounded-full border px-3 py-1.5 text-sm text-foreground has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-primary-foreground has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50"
+            className="group flex min-h-12 cursor-pointer items-center gap-2 rounded-[16px] border border-edge bg-card px-4 text-base text-foreground has-[:checked]:border-foreground has-[:checked]:bg-action has-[:checked]:font-semibold has-[:checked]:text-action-foreground has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus has-[:focus-visible]:outline-solid"
           >
             <input
               type="radio"
@@ -37,6 +39,7 @@ function TapQuestion({
               onChange={() => onChange(o.value)}
               className="sr-only"
             />
+            <Check aria-hidden="true" className="hidden size-4 group-has-[:checked]:block" strokeWidth={3} />
             {o.label}
           </label>
         ))}
@@ -62,11 +65,14 @@ export function AskAriPanel({ programs, returnTo }: { programs: { id: string; na
   const names = new Map(programs.map((p) => [p.id, p.name]));
 
   return (
-    <section className="flex flex-col gap-4 rounded-xl border bg-card p-4 text-card-foreground">
-      <div className="flex flex-col gap-1">
-        <h2 className="font-heading text-lg font-semibold">Ask Ari</h2>
+    <section className="flex flex-col gap-4 rounded-[20px] border bg-card p-5 text-card-foreground shadow-[var(--shadow-card)] md:p-6">
+      <div className="flex flex-col gap-2">
+        <h2 className="font-heading text-[22px] leading-tight font-bold md:text-[26px]">Ask Ari</h2>
+        <p className="w-fit rounded-[12px] border border-edge bg-muted px-3 py-2 text-sm font-semibold text-foreground">
+          Ari is an AI explainer, not a case manager.
+        </p>
         <p className="text-sm text-muted-foreground">
-          Ari explains the numbers above, including the long view. It doesn&apos;t pick for you.
+          Ari explains the numbers above, including the long view, and the trade-offs. You make the decision.
         </p>
       </div>
 
@@ -81,24 +87,32 @@ export function AskAriPanel({ programs, returnTo }: { programs: { id: string; na
             onChange={(v) => setAnswers((prev) => ({ ...prev, [q.key]: v }))}
           />
         ))}
-        <label htmlFor="ari-note" className="text-sm font-medium text-foreground">
-          Your situation (optional)
-        </label>
-        <textarea
-          id="ari-note"
-          name="note"
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          maxLength={MAX_NOTE}
-          rows={3}
-          placeholder="For example: I need income in the next two weeks and don't have a car."
-          aria-describedby="ari-note-hint"
-          className="w-full rounded-lg border border-input bg-background px-3 py-2 text-base text-foreground placeholder:text-muted-foreground"
-        />
-        <p id="ari-note-hint" className="text-xs text-muted-foreground">
-          {note.length}/{MAX_NOTE} · Not saved. Leave out names and case details.
-        </p>
-        <Button type="submit" size="lg" disabled={pending} className="w-full px-4 sm:w-fit">
+        {/* Collapsed by default (DESIGN-SYSTEM 8). Open or closed, the note is still part of the form. */}
+        <details className="rounded-[16px] border border-edge">
+          <summary className="flex min-h-12 cursor-pointer items-center px-4 font-semibold text-primary underline underline-offset-4">
+            Add your situation (optional)
+          </summary>
+          <div className="flex flex-col gap-2 border-t px-4 py-3">
+            <label htmlFor="ari-note" className="text-sm font-medium text-foreground">
+              Your situation (optional)
+            </label>
+            <textarea
+              id="ari-note"
+              name="note"
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              maxLength={MAX_NOTE}
+              rows={3}
+              placeholder="For example: I need income in the next two weeks and don't have a car."
+              aria-describedby="ari-note-hint"
+              className="w-full rounded-lg border border-input bg-background px-3 py-2 text-base text-foreground placeholder:text-muted-foreground"
+            />
+            <p id="ari-note-hint" className="text-sm text-muted-foreground">
+              {note.length}/{MAX_NOTE} · Not saved. Leave out names and case details.
+            </p>
+          </div>
+        </details>
+        <Button type="submit" size="action-lg" disabled={pending} className="w-full sm:w-fit">
           {pending ? "Asking Ari…" : state?.ok ? "Ask Ari again" : "Ask Ari"}
         </Button>
       </form>
@@ -107,7 +121,7 @@ export function AskAriPanel({ programs, returnTo }: { programs: { id: string; na
         {pending && <p className="text-sm text-muted-foreground">Ari is reading the comparison…</p>}
         {!pending && state && !state.ok && <p className="text-sm text-foreground">{state.message}</p>}
         {!pending && state?.ok && (
-          <article className="flex flex-col gap-3 rounded-lg border bg-background p-4">
+          <article className="flex flex-col gap-3 rounded-[16px] border bg-background p-4">
             <div className="flex items-start justify-between gap-3">
               <h3 className="font-heading text-base font-semibold text-foreground">{HEADINGS[state.result.source]}</h3>
               <Button
@@ -139,7 +153,7 @@ export function AskAriPanel({ programs, returnTo }: { programs: { id: string; na
             <p className="text-foreground">{state.result.answer.summary}</p>
             <ul className="flex flex-col gap-3">
               {state.result.answer.paths.map((p) => (
-                <li key={p.id} className="flex flex-col gap-1 rounded-lg border bg-card px-3 py-2 text-foreground">
+                <li key={p.id} className="flex flex-col gap-1 rounded-[16px] border bg-card px-4 py-3 text-foreground">
                   <h4 className="font-medium">{names.get(p.id) ?? p.id}</h4>
                   <p>{p.longView}</p>
                   <p className="text-sm">

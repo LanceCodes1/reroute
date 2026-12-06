@@ -1,0 +1,36 @@
+import { expect, test } from "@playwright/test";
+
+// U24 Compare facelift (layout only; no Ari call, no database writes). Text matches are visible-only (Next keeps a
+// hidden copy of earlier pages).
+const TRIO = "/compare?ids=prog-cashout-crew,prog-night-aide,prog-peer-support";
+
+test("compare: selected programs as chips with a labeled Remove", async ({ page }) => {
+  await page.goto(TRIO);
+  for (const name of ["CashOut Crew", "Overnight Resident Aide", "Peer Support Specialist Scholarship"]) {
+    await expect(page.getByRole("heading", { level: 2, name, exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: `Remove ${name}` })).toBeVisible();
+  }
+  await page.getByRole("link", { name: "Remove Overnight Resident Aide" }).click();
+  await expect(page).toHaveURL(/ids=prog-cashout-crew,prog-peer-support$/);
+  await expect(page.getByRole("link", { name: /^Remove / }).filter({ visible: true })).toHaveCount(2);
+});
+
+test("compare: summary labels, the AI-explainer label, and the note folded by default", async ({ page }) => {
+  await page.goto(TRIO);
+  for (const label of ["Money now", "First-year earnings", "Long-term potential"]) {
+    await expect(page.getByText(label, { exact: true }).filter({ visible: true })).toBeVisible();
+  }
+  await expect(page.getByText("Overnight Resident Aide (if hired)").filter({ visible: true }).first()).toBeVisible();
+
+  await expect(page.getByText("Ari is an AI explainer, not a case manager.").filter({ visible: true })).toBeVisible();
+  const note = page.getByRole("textbox", { name: "Your situation (optional)" });
+  await expect(note).toBeHidden();
+  await page.getByText("Add your situation (optional)").filter({ visible: true }).click();
+  await expect(note).toBeVisible();
+});
+
+test("compare: no sideways page scroll on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(TRIO);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
