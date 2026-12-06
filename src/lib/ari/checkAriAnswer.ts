@@ -20,7 +20,7 @@ export interface AriPathAnswer {
 export interface AriAnswer {
   summary: string; // ≤2 sentences
   paths: AriPathAnswer[];
-  tradeoff: string; // what fits the answers and the trade-off, never a pick (≤2 sentences)
+  tradeoff: string; // what fits the answers and the trade-off, never a pick (≤3 sentences, U28)
   questions: string[];
 }
 
@@ -77,10 +77,13 @@ const ZERO_MONTHS_RE = new RegExp(`\\b(${NUMBER_TOKEN})\\s+months?\\s+at\\s+\\$0
 const NO_ZERO_MONTHS_RE = /\bno\s+\$0\s+months?\b/gi;
 // U28 review (M1): the same count in other wording ("6 months without pay", "six months with no pay", "6 unpaid months",
 // "6 months unpaid") must equal the described path's months-at-$0 count too.
+// Round 3 (L-a): also "without a paycheck", "with zero pay", "of unpaid training", "before the first paycheck", and
+// "no pay for 6 months".
 const ZERO_MONTHS_WORDED_RE = new RegExp(
-  `\\b(${NUMBER_TOKEN})\\s+(?:unpaid\\s+months?|months?\\s+(?:unpaid|without\\s+(?:any\\s+)?pay(?:check)?|with\\s+no\\s+pay(?:check)?|of\\s+no\\s+pay))\\b`,
+  `\\b(${NUMBER_TOKEN})\\s+(?:unpaid\\s+months?|months?\\s+(?:unpaid|of\\s+unpaid|without\\s+(?:a\\s+|any\\s+)?pay(?:check)?|with\\s+(?:no|zero)\\s+pay(?:check)?|of\\s+no\\s+pay|before\\s+(?:the\\s+|a\\s+)?first\\s+pay(?:check)?))\\b`,
   "gi",
 );
+const ZERO_MONTHS_AFTER_RE = new RegExp(`\\bno\\s+pay(?:check)?\\s+for\\s+(${NUMBER_TOKEN})\\s+months?\\b`, "gi");
 // "pays from Month 1" (and "pays $X/month, from Month 1", "first pay in Month 1"): only for a path whose first paid month is Month 1.
 const PAYS_FROM_MONTH_ONE_RE = /\b(?:pays?|paying|paid|paycheck)\b[^.;]*?\b(?:from|in|at|starting)\s+Month\s+1\b/gi;
 // A sentence splits into clauses here, to find which path a phrase describes.
@@ -340,16 +343,30 @@ type PathFacts = { zero: Map<string, number | null>; firstPaid: Map<string, stri
 // Which paths a phrase is about: a path's own line → that path; in a shared sentence → see describedIn.
 type Resolver = (at: number, kind: "described") => string[];
 
+// Round 3 (H-a): the whole number a count phrase uses. A phrase match can start partway into a run of number words
+// ("forty six months" matches at "six"); the full run's value is what a reader sees (46), so that is what must fit.
+function wholeNumberAt(text: string, start: number, token: string): number {
+  for (const r of text.matchAll(NUMBER_RUN_RE)) {
+    if (r.index! <= start && r.index! + r[0].length >= start + token.length) return wordsValue(r[0]);
+  }
+  return wordsValue(token);
+}
+
 // Checks the "$0" and "pays from Month 1" phrases against the path they describe. Returns the text with the
 // allowed "$0" phrases removed (so the number checks skip them), or null if a phrase doesn't fit its path.
 function settlePathPhrases(text: string, resolve: Resolver, facts: PathFacts): string | null {
   const fits = (ids: string[], ok: (id: string) => boolean) => ids.length > 0 && ids.every(ok);
   for (const m of text.matchAll(ZERO_MONTHS_RE)) {
-    const n = wordsValue(m[1]);
+    const n = wholeNumberAt(text, m.index!, m[1]);
     if (!fits(resolve(m.index!, "described"), (id) => facts.zero.get(id) === n)) return null;
   }
   for (const m of text.matchAll(ZERO_MONTHS_WORDED_RE)) {
-    const n = wordsValue(m[1]);
+    const n = wholeNumberAt(text, m.index!, m[1]);
+    if (!fits(resolve(m.index!, "described"), (id) => facts.zero.get(id) === n)) return null;
+  }
+  for (const m of text.matchAll(ZERO_MONTHS_AFTER_RE)) {
+    const at = m.index! + m[0].indexOf(m[1], m[0].toLowerCase().indexOf(" for ") + 5);
+    const n = wholeNumberAt(text, at, m[1]);
     if (!fits(resolve(m.index!, "described"), (id) => facts.zero.get(id) === n)) return null;
   }
   for (const m of text.matchAll(NO_ZERO_MONTHS_RE)) {
@@ -358,7 +375,11 @@ function settlePathPhrases(text: string, resolve: Resolver, facts: PathFacts): s
   for (const m of text.matchAll(PAYS_FROM_MONTH_ONE_RE)) {
     if (!fits(resolve(m.index! + m[0].length - 1, "described"), (id) => facts.firstPaid.get(id) === "Month 1")) return null;
   }
-  return text.replace(ZERO_MONTHS_RE, " ").replace(ZERO_MONTHS_WORDED_RE, " ").replace(NO_ZERO_MONTHS_RE, " ");
+  return text
+    .replace(ZERO_MONTHS_RE, " ")
+    .replace(ZERO_MONTHS_WORDED_RE, " ")
+    .replace(ZERO_MONTHS_AFTER_RE, " ")
+    .replace(NO_ZERO_MONTHS_RE, " ");
 }
 
 // In a shared sentence: the paths named in the phrase's clause; else the nearest path named before it ("it");
@@ -413,8 +434,9 @@ function hasMisplacedAmount(answer: AriAnswer, input: AriInput): boolean {
   }
   const names = pathNames(input);
   const summaryRow = summaryDollars(input);
-  // Questions are shared sentences too (U28 review, M2): a "$0" needs a named path that has it.
-  for (const sentence of [...sentences(answer.summary), ...sentences(answer.tradeoff), ...answer.questions.flatMap(sentences)]) {
+  // Questions that name a path are shared sentences too (U28 review M2, round 3 option (a)); unnamed ones as on main.
+  const namedQuestions = answer.questions.filter((q) => [...names.values()].some((al) => al.some((a) => q.toLowerCase().includes(a))));
+  for (const sentence of [...sentences(answer.summary), ...sentences(answer.tradeoff), ...namedQuestions.flatMap(sentences)]) {
     const lower = sentence.toLowerCase();
     const ok = new Set(summaryRow);
     for (const [id, aliases] of names) if (aliases.some((a) => lower.includes(a))) own.get(id)?.forEach((n) => ok.add(n));
@@ -511,6 +533,7 @@ export function checkAriAnswer(raw: string, input: AriInput): AriCheck {
     return out ?? text;
   };
   const settleShared = (text: string) => sentences(text).map((sn) => settle(sn, describedIn(sn, names))).join(" ");
+  const namesAPath = (text: string) => [...names.values()].some((aliases) => aliases.some((a) => text.toLowerCase().includes(a)));
   const cleaned: AriAnswer = {
     summary: settleShared(answer.summary),
     paths: answer.paths.map((p) => {
@@ -518,8 +541,9 @@ export function checkAriAnswer(raw: string, input: AriInput): AriCheck {
       return { id: p.id, longView: settle(p.longView, own), stops: settle(p.stops, own), effort: settle(p.effort, own) };
     }),
     tradeoff: settleShared(answer.tradeoff),
-    // U28 review (M2): questions get the same per-path "$0" / "pays from Month 1" check as shared sentences.
-    questions: answer.questions.map(settleShared),
+    // U28 review (M2), round 3 option (a): only a question that NAMES a path gets the per-path "$0" / "pays from
+    // Month 1" check; a question naming none is handled exactly as on main.
+    questions: answer.questions.map((q) => (namesAPath(q) ? settleShared(q) : q)),
   };
   const cleanTexts = [cleaned.summary, ...cleaned.paths.flatMap((p) => [p.longView, p.stops, p.effort]), cleaned.tradeoff, ...cleaned.questions];
 
@@ -534,7 +558,9 @@ export function checkAriAnswer(raw: string, input: AriInput): AriCheck {
   }
 
   const pairs = allowedPairs(input);
-  if (cleanTexts.some((t) => hasUnknownPair(t, pairs, input.programCount))) return { ok: false, reason: "unknown_pair" };
+  // Round 3 (H-b): also check the text before any phrase was cut out; cutting can hide a pair ("7 of 6 months at $0"),
+  // never create one.
+  if ([...cleanTexts, ...texts].some((t) => hasUnknownPair(t, pairs, input.programCount))) return { ok: false, reason: "unknown_pair" };
 
   if (hasMisplacedAmount(cleaned, input)) return { ok: false, reason: "misplaced_amount" };
 

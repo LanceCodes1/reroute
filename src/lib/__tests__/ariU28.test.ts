@@ -145,3 +145,60 @@ describe("review M2: questions get the same per-path $0 check", () => {
     expect(checkAriAnswer(raw((a) => (a.questions = qs)), demo).ok).toBe(true);
   });
 });
+
+// Last review round on PR #36 (Lance: fix H-a, H-b; M-a option (a); L-a wordings as tests; stricter only).
+describe("round 3: count phrases use the whole number, and cutting a phrase can't hide a pair", () => {
+  const idx = (id: string) => demo.programs.findIndex((p) => p.id === id);
+  const MISPLACED = { ok: false, reason: "misplaced_amount" };
+  const UNKNOWN_PAIR = { ok: false, reason: "unknown_pair" };
+
+  it.each([
+    ["path line", (a: AriAnswer) => (a.paths[idx(PEER)].longView = "It has forty six months without pay.")],
+    ["path line, old wording", (a: AriAnswer) => (a.paths[idx(PEER)].longView = "It has forty six months at $0.")],
+    ["tradeoff", (a: AriAnswer) => (a.tradeoff = "Peer Support Specialist Scholarship has forty six months without pay.")],
+  ] as [string, (a: AriAnswer) => void][])("17. H-a: 'forty six' is 46, not 6 (%s) → misplaced_amount", (_l, edit) => {
+    expect(checkAriAnswer(raw(edit), demo)).toEqual(MISPLACED);
+  });
+
+  it("18. H-a guard: 'six' and 'forty-six'-free counts still pass when right", () => {
+    expect(checkAriAnswer(raw((a) => (a.paths[idx(PEER)].longView = "It has six months at $0.")), demo).ok).toBe(true);
+  });
+
+  it.each([
+    ["path line", (a: AriAnswer) => (a.paths[idx(PEER)].longView = "7 of 6 months without pay.")],
+    ["path line", (a: AriAnswer) => (a.paths[idx(PEER)].longView = "1 of 6 unpaid months had a job end.")],
+    ["question", (a: AriAnswer) => (a.questions = ["Peer Support Specialist Scholarship: did 7 of 6 months at $0 lead to a job?", "When does pay start?"])],
+  ] as [string, (a: AriAnswer) => void][])("19. H-b: a made-up pair inside a count phrase (%s) → unknown_pair", (_l, edit) => {
+    expect(checkAriAnswer(raw(edit), demo)).toEqual(UNKNOWN_PAIR);
+  });
+});
+
+describe("round 3: M-a option (a): the question check applies only to questions that name a path", () => {
+  it.each([
+    "What happens during the 6 months at $0?",
+    "Is there any help during the 6 unpaid months?",
+    "Does pay start from Month 1?",
+    "Does the $20/hr include nights?",
+  ])("20. a question that names no path behaves as on main: %j passes", (q) => {
+    expect(checkAriAnswer(raw((a) => (a.questions = [q, "When does pay start?"])), demo).ok).toBe(true);
+  });
+});
+
+describe("round 3: L-a more count wordings are checked per path", () => {
+  const idx = (id: string) => demo.programs.findIndex((p) => p.id === id);
+  const WORDINGS = [
+    "It has 6 months without a paycheck.",
+    "It has no pay for 6 months.",
+    "It has 6 months of unpaid training.",
+    "It has 6 months with zero pay.",
+    "It has 6 months before the first paycheck.",
+  ];
+
+  it.each(WORDINGS)("21. Overnight Resident Aide (no unpaid months): %j → misplaced_amount", (text) => {
+    expect(checkAriAnswer(raw((a) => (a.paths[idx("prog-night-aide")].longView = text)), demo)).toEqual({ ok: false, reason: "misplaced_amount" });
+  });
+
+  it.each(WORDINGS)("22. guard: Peer Support (6 unpaid months): %j passes", (text) => {
+    expect(checkAriAnswer(raw((a) => (a.paths[idx(PEER)].longView = text)), demo).ok).toBe(true);
+  });
+});
