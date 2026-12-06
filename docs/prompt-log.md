@@ -387,8 +387,47 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
 - `npm run build`: passes, `/compare` partially prerendered (◐)
 - Smoke local (`npm start`, localhost:3000): 8 passed, 1 skipped, including signed-in Ari's take with the tap questions
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 8/8 including Ari's take (12.7 s), before the last guard round; rerun after it: passed, 8/8 including Ari's take (11.2 s)
+- Smoke on production (SMOKE_REQUIRE_ARI=1, https://reroutenav.com): 8/8 including Ari's take (12.5 s), merge baddf98.
 
 **Verified (Lance):**
+
+**Known limitations:**
+- Ari sometimes says 'a few months without pay' for Peer Support instead of '6 months at $0'. Post–Demo Day: a prompt line requiring the exact count for a path.
+
+## Ari demo limit: raised daily limit for allowlisted accounts (Sat Dec 5, 2026, W12)
+
+**Prompt:** Demo Day risk: Ari allows 10 asks per Pacific day per user, and the shared smoke user ran out mid-pipeline. Lance chose Option B: an allowlist of Clerk user ids in `ARI_RAISED_LIMIT_USER_IDS` (his admin account and one demo account, set in Vercel by Lance; ids never in chat or code). Raised limit 50, fixed in code. Smoke users' limit and the `canAskAri` test unchanged.
+
+**What was built:**
+- `src/lib/ari/ariDailyLimit.ts`: `ariDailyLimit({ userId, raisedIds })`. It returns 50 when the user id exactly matches an entry in the comma-separated list, otherwise 10. Entries are trimmed and empty ones skipped; missing or garbled config raises nobody. Both limits are constants in code.
+- `askAriAction` passes the Clerk `auth()` user id and the env value to it. That limit goes to `canAskAri` and into the "used today's N answers" message. Signed-out visitors, counting, fail-closed and the quick summary are unchanged.
+
+**Tests:**
+- `ariDailyLimit.test.ts` (8), red against a stub first, then green. No existing test changed.
+- Hand check, kept as a real test (Lance chose Option 1): `src/app/compare/__tests__/askAriLimit.test.ts` (8). It runs `askAriAction` with sign-in, the database and the model call all mocked (no rows, no Clerk, no model calls).
+  - A listed user is live at 10 and 49 asks today and over the limit at 50, with the message showing 50.
+  - A user who isn't listed is over the limit at 10.
+  - With no allowlist set, nobody is raised.
+  - Signed out stays quick, and a failed count still fails closed.
+  - Checked it bites: with the old fixed limit put back in the action, tests 1 and 2 failed.
+
+**Verified (automated):**
+- vitest: 800 tests across 48 files, all pass
+- `npx tsc --noEmit`: clean
+- `npm run lint`: clean
+- `npm run build`: passes
+- Smoke local: 7 passed, 1 failed: "smoke user over today's limit" (about 10 smoke runs today on the long-view PR; the smoke user isn't on the allowlist, so its limit is still 10).
+- Smoke was waiting on the Pacific midnight reset; rerun Sun Dec 6 after it, with the +smoke-b user:
+  - Smoke local (SMOKE_REQUIRE_ARI=1): passed, 8/8 including Ari's take (8.7 s)
+  - Smoke on preview (SMOKE_REQUIRE_ARI=1, PR #31): passed, 8/8 including Ari's take (13.0 s)
+- Merged origin/main (#28 C3 preview bypass, #29 seed guard; clean, all log entries kept), then reran: vitest 831 tests across 50 files, tsc, lint and build all clean.
+  - Smoke on preview after the merge (SMOKE_REQUIRE_ARI=1, +smoke-b, cookie bypass from #28): passed, 8/8 including Ari's take (12.0 s)
+- Hand check (mocked `askAriAction`): passed, see Tests.
+
+**Verified (Lance):**
+
+**Known limitations:**
+- User ids come from Clerk's Dev setup; if the Clerk Production switch happens, the allowlist must be redone.
 
 ## Session: Sat Dec 5, 2026 (W12): three merges, Ari limit built
 Goal: ship B #27, A #29, C3 #28; start the Ari demo limit.
