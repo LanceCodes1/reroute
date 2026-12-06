@@ -390,33 +390,43 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
 
 **Verified (Lance):**
 
-## C4: About page (Sat Dec 5, 2026, W12)
+## C4: About page, final copy (Sat Dec 5 – Sun Dec 6, 2026, W12)
 
-**Goal:** An About page at `/about`. Lance writes all the words; every line of copy is a `[LANCE: …]` placeholder until then.
+**Goal:** An About page at `/about` with Lance's final copy, word for word.
 
 **Built:**
-- `/about` (static) inside the shared `PageShell`, with the site-wide "Sample data, not real opportunities." label, one `h1`, and eight sections (why, who, how it works as 3 numbered steps, what Reroute isn't as 3 bullets, where the numbers come from, about Ari, who made this, next steps). Each section has an `h2` tied to its section with `aria-labelledby`.
-- Sidebar item "About" (Info icon) after Sample routes and before Admin. It highlights on `/about` only (not `/aboutx`).
-- Landing footer link "About Reroute" (footer only, as Lance chose; the hero is unchanged).
-- The page names no programs, organizations, numbers or outcomes. The only fixed text is the Sample data label and two reused links, "Browse programs" and "See an example comparison".
+- `/about` (static) inside the shared `PageShell`, with the site-wide "Sample data, not real opportunities." label and one `h1`, "Why Reroute". Sections in order: Why (no heading, under the intro), Who it's for, How it works, What it isn't, Ari. Sentence case throughout.
+- How it works is three numbered road cards (Browse, Compare, Map it out), each with a neutral screenshot placeholder area (decorative, hidden from screen readers), joined by a dashed road line. On a phone the cards stack in one column and the road line is hidden (Lance's choice).
+- Road line (`RoadLine.tsx`, the only client piece; `/about` stays static): fully drawn in the server HTML. After load, only if it starts off-screen, Motion hides it and draws it once with `pathLength` (through a mask so the dashes stay dashes) when it scrolls into view. Reduce Motion, or already in view, leaves it fully drawn and nothing animates.
+- The closing line "Stuck between programs? Get with Ari and reroute." links to the example comparison (the demo trio).
+- One approved copy change: in the Ari paragraph, "using the real data" became "using the numbers on the page". Everything else is Lance's wording exactly.
+- Sidebar "About" item after Sample routes and before Admin (highlights on `/about` only); landing footer link "About Reroute" (footer only).
 - Not touched: Ari, `compare/actions.ts`, `prisma/**`, projection, `scope.md`, `session-log.md`.
 
-**Test changes (Lance approved):**
+**Test changes (Lance approved each):**
 - `appShell.test.ts`, label list: now `Browse, Compare, Ask Ari, Sample routes, About`. Reason: new nav item.
 - `appShell.test.ts`, Admin-last order: now `…, Sample routes, About, Admin`. Reason: new nav item.
-- Added assertions in that file: `/about` is active for About (and `/aboutx` is not), About links to `/about`, and `showShell("/about")` is true.
+- Added assertions in that file: `/about` is active for About (and `/aboutx` is not), About links to `/about`, `showShell("/about")` is true.
+- `aboutView.test.ts`: the placeholder assertions (every line a `[LANCE: …]`, the old eight-section list) were retired by design once the final copy landed (Lance approved Dec 6). They are replaced by: sections why, who, how, isnt, ari in order; one `h1` "Why Reroute"; one `h2` per later section; Lance's sentences present word for word; sentence-case headings; three numbered road cards with placeholder areas; the dashed line in the server HTML; the closing link; no `[LANCE` left, and no percent signs, program or organization names in the page text.
 
 **Verified (automated):**
-- New tests: 8 in `aboutView.test.ts` (renderToStaticMarkup, no new dependencies) plus 4 new assertions in `appShell.test.ts`. They were red first (missing module and missing nav item), then green. The placeholder test strips tags, placeholders and the three fixed texts and asserts nothing else remains.
-- vitest: 823 passing (49 files) · tsc: clean · lint: clean · build: OK, `/about` static
-- Local smoke (3002): 9 passed, 1 skipped (N6), including the new `e2e/about.spec.ts` (footer link → About, one `h1`, label shown, sidebar item `aria-current`) and the signed-in Ari smoke
-- Reviewer subagent (task text verbatim): no high. 2 mediums: the approved test changes weren't logged (this entry), and the C3 production line sits in this branch (that is the first commit Lance asked for). 4 lows: strict placeholder check and shell wiring test added; the other lows (link texts are real UI text, narrow org-name regex, e2e text selectors) are noted below.
-- Smoke on preview (SMOKE_REQUIRE_ARI=1): 9 passed, 1 skipped (N6); signed-in Ari's take (11.1 s)
+- New and replaced tests were red first (8 of 9 failing against the old page), then green. One of my own new assertions looked for `%` in the raw HTML and caught a CSS class (`right-[16.6667%]`), so it now checks the page text.
+- vitest: 825 passing (49 files) · tsc: clean · lint: clean · build: OK, `/about` static
+- Browser checks on the local production build (Playwright probes, not committed): at 1200 px the road line sits between the badges and there is no sideways scroll; at 390 px the line is hidden, the cards stack and there is no sideways scroll; with the page short enough that the road starts off-screen, the line goes from hidden through 0.18 and 0.64 to fully drawn in about a second; under Reduce Motion it is fully drawn at load. Screenshots at both widths were checked.
+- Found and fixed during the browser check: the SVG ignored `left`/`right` and made the page 272 px too wide at 1200 px; it now has an explicit width.
+- New Playwright checks in `e2e/about.spec.ts`: three cards and no sideways scroll at 390 px, the line fully drawn after scrolling into view, and fully drawn under Reduce Motion. They passed 5 runs in a row.
+- Local smoke (3002, SMOKE_REQUIRE_ARI=1, `+smoked` user): 12 passed, 1 skipped (N6), including the signed-in Ari's take
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+- Reviewer subagent on the final version (task text verbatim): no high, no medium. Copy matches word for word; the approved change and the test-retirement reason are logged. Lows below.
 
 **Verified (Lance):**
 
 **Known limitations:**
-- Until Lance fills in the copy, the page shows only `[LANCE: …]` placeholders. Don't merge before the copy is in, or the live page will show them.
-- The "no org names" test checks a few seed names and `%`, not every possible name.
-- The e2e spec finds the label and `h1` by text and role, so it assumes the shell adds no second `h1` or label.
-- When Lance replaces the placeholders, the strict placeholder test in `aboutView.test.ts` will need updating with his OK, since it asserts that all copy is still a placeholder.
+- The shell renders the page twice for a moment while it hydrates (once as the Suspense fallback, once as the content), so a test that looks up a unique element must wait for a count of 1. The new About checks do; this is the cause of the duplicate-element failures N6 hit earlier.
+- The road line only animates when it starts off-screen. On a tall window where "How it works" is already visible, it just shows drawn.
+- The Why section has no heading of its own (the title and intro serve it).
+- "Paid programs in LA County" and "No program pays to be listed" are Lance's wording next to fictional programs; the What it isn't text says the programs are sample data.
+- The "no org names" check covers a few seed names, not every possible name.
+- The copy test finds each sentence anywhere on the page, so a paragraph moved to the wrong section would still pass (the section-order test only checks the section markers).
+- A visitor who loads the page already scrolled past "How it works" gets no road animation (it just shows drawn).
+- The Sample data label sits above the title and isn't in Lance's copy; `scope.md` requires it on every screen.
