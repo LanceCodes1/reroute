@@ -1,15 +1,25 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { PageShell } from "@/components/PageShell";
+import { SecondaryLink, StateMessage } from "@/components/StateMessage";
+import { TryAgainButton } from "@/components/TryAgainButton";
 
-// Shown when the database is down or the comparison cannot be loaded.
-export default function CompareError({ reset }: { reset: () => void }) {
+// Shown when the comparison cannot be loaded.
+export default function CompareError({ retry }: { retry: () => void }) {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-start gap-4 bg-background px-4 py-8">
-      <p role="alert" className="text-foreground">
-        We couldn&apos;t load this comparison right now. Try again.
-      </p>
-      <Button onClick={reset}>Retry</Button>
-    </main>
+    <PageShell width="wide">
+      <StateMessage
+        title="We couldn't load this comparison."
+        alert
+        actions={
+          <>
+            <TryAgainButton onClick={retry} />
+            <SecondaryLink href="/programs">Choose programs</SecondaryLink>
+          </>
+        }
+      >
+        <p>That&apos;s on our side. Try again in a moment.</p>
+      </StateMessage>
+    </PageShell>
   );
 }

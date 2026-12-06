@@ -6,7 +6,8 @@ test.describe("phone (390 px)", () => {
 
   test("the top bar stays on one line, there is no sideways scroll, and the two actions show", async ({ page }) => {
     await page.goto("/");
-    const bar = page.locator("header").first();
+    // The shell briefly shows its own header while the page hydrates; the landing page's bar is the one with Programs in it.
+    const bar = page.locator("header").filter({ has: page.getByRole("link", { name: "Programs", exact: true }) }).first();
     await expect(bar.getByRole("link", { name: "Programs", exact: true })).toBeVisible();
     await expect(bar.getByRole("link", { name: "Routes", exact: true })).toBeVisible(); // the landing page has no phone nav, so Routes stays reachable here
     await expect(bar.getByRole("link", { name: "Sign in" })).toBeVisible();

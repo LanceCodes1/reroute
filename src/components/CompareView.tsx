@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { X } from "lucide-react";
 import { AskAriPanel } from "@/components/AskAriPanel";
+import { PrimaryLink, SecondaryLink, StateMessage } from "@/components/StateMessage";
 import { PathBuilder } from "@/components/PathBuilder";
 import type { PathBuilderData } from "@/lib/loadComparison";
 import { formatPacificDate } from "@/lib/formatPacificDate";
@@ -174,18 +175,22 @@ export function CompareView({
 // Fewer than 2 programs after cleanup; the missing and too-many notes still apply above the prompt.
 export function CompareEmpty({ missingCount, extraCount }: { missingCount: number; extraCount: number }) {
   return (
-    <div className="flex flex-col items-start gap-3">
+    <div className="flex flex-col gap-4">
       <NotesBox notes={notes(missingCount, extraCount, false)} />
-      <p className="text-lg font-medium text-foreground">Pick 2 or 3 programs to compare.</p>
-      <Link href="/programs" className={linkClass}>
-        ← All programs
-      </Link>
-      <Link
-        href="/compare?ids=prog-cashout-crew,prog-gold-coast-solar,prog-big-rig-academy"
-        className={linkClass}
+      <StateMessage
+        title="Pick 2 or 3 programs to compare."
+        headingLevel={2}
+        actions={
+          <>
+            <PrimaryLink href="/programs">Choose programs</PrimaryLink>
+            <SecondaryLink href="/compare?ids=prog-cashout-crew,prog-gold-coast-solar,prog-big-rig-academy">
+              See an example: CashOut vs Gold Coast vs Big Rig
+            </SecondaryLink>
+          </>
+        }
       >
-        See an example: CashOut vs Gold Coast vs Big Rig
-      </Link>
+        <p>Tick Compare on two or three programs, then open the comparison.</p>
+      </StateMessage>
     </div>
   );
 }
@@ -193,11 +198,8 @@ export function CompareEmpty({ missingCount, extraCount }: { missingCount: numbe
 // comparePrograms threw, so show nothing partial.
 export function CompareUnavailable() {
   return (
-    <div className="flex flex-col items-start gap-3">
-      <p className="text-lg font-medium text-foreground">Comparison unavailable</p>
-      <Link href="/programs" className={linkClass}>
-        ← All programs
-      </Link>
-    </div>
+    <StateMessage title="We couldn't build this comparison." headingLevel={2} alert actions={<PrimaryLink href="/programs">Choose programs</PrimaryLink>}>
+      <p>That&apos;s on our side. Pick your programs again, or try again in a moment.</p>
+    </StateMessage>
   );
 }

@@ -816,8 +816,10 @@ Display names Short-term income / Steady training / Combined pathway (ids unchan
 - Screenshots of `/` and `/about` at 390 and 1280 px, the landing with the is/isn't opened, and "Share what happened" (an outline button): `docs/design/references/u23/`
 - Reviewer subagent (task text verbatim): no high. 2 mediums: (1) Routes was unreachable from the landing page on phones (no phone nav there) → fixed, Routes stays in the top bar; (2) the button border fix reaches Admin and forms → stated above. Lows below.
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): 30 passed, 1 skipped (N6); signed-in Ari's take (11.0 s), including the new landing specs and the updated landing → browse → compare → Ask Ari smoke on the preview
+- Smoke on production (SMOKE_REQUIRE_ARI=1, https://reroutenav.com): 30 passed, 1 skipped (N6); signed-in Ari's take (11.5 s), merge a8c0020 (PR #40).
 
 **Verified (Lance):**
+- Dec 6: approved from 390/1280 screenshots.
 
 **Known limitations:**
 - The landing page has no phone bottom nav (it keeps its own look), so on phones its only links are the two actions, the top bar (Programs, Routes, Sign in) and the footer.
@@ -897,3 +899,38 @@ No change to any number, the projection, chart math, Ari logic or prisma.
 - Smoke on preview (SMOKE_REQUIRE_ARI=1, +smoke-c, PR #41): passed, 33 passed, 1 skipped, including the compare-layout specs and Ari's take (10.3 s)
 
 **Verified (Lance):**
+
+## L3: "What could go wrong on stage" pass (Sun Dec 6, 2026, W12)
+
+**Goal:** Every empty, error and unavailable state on the public pages says it in plain words, in our voice, with one clear next step; a 404 page that matches the design; a keyboard pass and a Reduce Motion pass. Branch `l3-states`, built on `c-next` and merged with main (#39 Compare facelift came in).
+
+**Built:**
+- **One look for every state** (`StateMessage`, `PrimaryLink`, `SecondaryLink`, `TryAgainButton`): a Card (20 px radius) with a plain-words heading, one sentence, then the next step (amber primary button, then an outline link). Errors are announced (`role="alert"`).
+- **404** (`src/app/not-found.tsx`, new): "We can't find that page." / "The link may be old, or the page may have moved." / **Explore programs** + **Go to the home page**. Returns HTTP 404 (checked). A retired or unknown program id keeps its own page: heading "Program not found" (the N6 spec looks for it), "It may have been retired, or the link may be old.", **See all programs**. (That page still returns HTTP 200: the existing streaming limitation.)
+- **Failed to load**: a catch-all `src/app/error.tsx` (new; covers Stack, Routes, About and anything without its own page) plus the programs, program and compare error pages: "We couldn't load …" / "That's on our side. Try again in a moment." / **Try again** + a way out. The buttons use Next 16's `retry` (re-fetches), not `reset` (re-renders only), after the reviewer pointed it out. Checked against a deliberately broken database: Try again runs without a page error and, with the database still down, shows the message again.
+- **Empty and unavailable**: no programs yet ("No programs to show yet." + Go to the home page); Compare with fewer than 2 programs or bad ids (keeps "Pick 2 or 3 programs to compare." and the removed-programs note; now **Choose programs** + the example link; the long example label wraps instead of widening the page); Compare unavailable ("We couldn't build this comparison."); Build my stack's programs can't load (Try again); projection unavailable (the same message plus **Try again**).
+- **Ari** (`AriStatusNote`, new; UI words only): over the daily limit now also says the summary below uses the same numbers; a backup answer says "Ari couldn't answer just now, so this is a plain summary built from the same numbers. You can ask again." The headings ("Quick summary", "Backup answer (Ari is unavailable right now)", "Ari's take") and "You've used today's N Ari answers" are unchanged because the smoke specs look for them. Signed out: the Quick summary and "Sign in for Ari's full take" were already there. Ari logic, `compare/actions.ts`, numbers, projection and prisma are untouched.
+- **Keyboard pass and Reduce Motion pass**: found nothing to fix. Every Tab stop on `/`, `/programs`, a program, `/compare`, `/stack`, `/routes`, `/about`, `/sign-in` and the 404 shows the 3 px focus ring (a card rings the whole card), focus leaves each page (never trapped), and with Reduce Motion on no animation changes position or size. Both are now checked by an e2e spec. I confirmed the Reduce Motion check can fail: without Reduce Motion it finds the page-enter and hero slides.
+
+**Test changes:** none to existing assertions. New: `stateMessages` (43: plain words with no tech words or blame, a heading and a next step, the kept wording, `retry` wiring, Try again on projection-unavailable), `e2e/states.spec.ts` (6) and `e2e/keyboard-motion.spec.ts` (18). One selector in my own earlier `e2e/landing.spec.ts` (U23) was made robust: it read "the first header", but the shell briefly shows its own header while the page hydrates, so it now looks for the header that has the Programs link (it flaked once under load; reason logged).
+
+**Verified (automated):**
+- Tests first: `stateMessages` red against missing modules (38), the compare-overflow and button-wrap checks red then green, the `retry` and projection tests red then green
+- vitest: 1138 passing (68 files) · tsc: clean · lint: clean · build: OK
+- e2e (all, local): 56 passed, 1 skipped (N6), 1 failed: the signed-in Ari check hit the daily limit locally (the local `.env` doesn't have the raised limit). Stable over 3 full runs.
+- Screenshots of every state at 390 px, no sideways scroll in any: `docs/design/references/l3/` (01 404 · 02 program not found · 03 compare with no programs · 04 compare with bad ids · 05 compare with one program · 06 stack with nothing picked · 07 programs failed to load · 08 program failed to load · 09 compare failed to load · 10 stack failed to load · 11 programs empty · 12 projection unavailable · 13 Ari over the limit · 14 Ari backup answer · 15 Ari signed out, the real Quick summary). 07 to 10 come from a local server started with a deliberately wrong database address; 11 to 14 come from a throwaway page rendering the real components (never committed), because those states can't be reached without breaking the data.
+- Reviewer subagent (task text verbatim): no high. 3 mediums: (1) Try again used `reset` → fixed, `retry`; (2) no e2e for the error screens → see limitations; (3) `role="alert"` on server-rendered cards → left, see limitations. Lows below.
+- Merged origin/main (#41 Ari privacy line) before the preview smoke; prompt-log conflict kept both entries; vitest 1138, tsc, lint, build clean; local e2e 56 passed, 1 failed (signed-in Ari over the local daily limit).
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): 57 passed, 1 skipped (N6); signed-in Ari's take (12.2 s), including the new states and keyboard/Reduce Motion specs. First preview run: the keyboard spec failed on every page because Vercel's preview-only feedback toolbar (`vercel-live-feedback`) is a Tab stop with no focus ring; the spec now ignores it (it isn't our page and isn't on production).
+
+**Verified (Lance):**
+
+**Known limitations:**
+- The error pages, Compare unavailable, Stack unavailable, programs empty and the Ari over-limit and backup notes are tested by rendering the words (vitest) and were checked in the browser by hand, but no e2e spec triggers them: that would need a broken database or a forced Ari failure. The screenshots show them.
+- `role="alert"` on a card that arrives in the first page load (Compare unavailable, Stack unavailable) is usually not announced by screen readers; the heading is still the first thing on the page. Focus isn't moved to the message when an error page appears.
+- The Ari server action's own failure message ("Ari couldn't load this comparison. Refresh the page and try again.") is unchanged because `compare/actions.ts` is off limits.
+- Loading messages ("Loading programs…" etc.) are unchanged. Sign-in's own errors are Clerk's.
+- The keyboard spec uses a fixed 600 ms wait before tabbing and stops at 150 Tab presses per page; the Reduce Motion spec checks animations, not hover transitions (those only run on interaction, and the lift is switched off with `motion-reduce`).
+- The keyboard spec ignores Vercel's preview toolbar, so it can't check that element.
+- A page can briefly show the shell's own header while it hydrates (the Suspense fallback); the landing spec now allows for it.
+- The 404 page and the program-not-found page differ in status (404 versus 200 for the program page, because its response has already started streaming).

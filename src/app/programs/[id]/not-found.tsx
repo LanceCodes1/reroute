@@ -1,16 +1,13 @@
-import Link from "next/link";
+import { PageShell } from "@/components/PageShell";
+import { PrimaryLink, StateMessage } from "@/components/StateMessage";
 
-// Shown for an unknown or retired program id.
+// Shown for an unknown or retired program id. The heading text is relied on by the N6 spec.
 export default function ProgramNotFound() {
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-start gap-4 bg-background px-4 py-8">
-      <h1 className="font-heading text-2xl font-semibold text-primary">Program not found</h1>
-      <Link
-        href="/programs"
-        className="text-primary underline-offset-4 hover:underline focus-visible:underline"
-      >
-        ← All programs
-      </Link>
-    </main>
+    <PageShell width="reading">
+      <StateMessage title="Program not found" actions={<PrimaryLink href="/programs">See all programs</PrimaryLink>}>
+        <p>It may have been retired, or the link may be old.</p>
+      </StateMessage>
+    </PageShell>
   );
 }

@@ -1,15 +1,25 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { PageShell } from "@/components/PageShell";
+import { SecondaryLink, StateMessage } from "@/components/StateMessage";
+import { TryAgainButton } from "@/components/TryAgainButton";
 
 // Shown when the whole list cannot load; per-card outcome errors are handled inside the card.
-export default function ProgramsError({ reset }: { reset: () => void }) {
+export default function ProgramsError({ retry }: { retry: () => void }) {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-start gap-4 bg-background px-4 py-8">
-      <p role="alert" className="text-foreground">
-        We couldn&apos;t load programs right now. Try again.
-      </p>
-      <Button onClick={reset}>Retry</Button>
-    </main>
+    <PageShell width="wide">
+      <StateMessage
+        title="We couldn't load the programs."
+        alert
+        actions={
+          <>
+            <TryAgainButton onClick={retry} />
+            <SecondaryLink href="/">Go to the home page</SecondaryLink>
+          </>
+        }
+      >
+        <p>That&apos;s on our side. Try again in a moment.</p>
+      </StateMessage>
+    </PageShell>
   );
 }

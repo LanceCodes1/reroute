@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Check } from "lucide-react";
 import { useActionState, useState } from "react";
 import { askAriAction, type AskAriState } from "@/app/compare/actions";
+import { AriStatusNote } from "@/components/AriStatusNote";
 import { Button } from "@/components/ui/button";
 import { TAP_QUESTIONS, type TapAnswers } from "@/lib/ari/tapAnswers";
 
@@ -150,11 +151,7 @@ export function AskAriPanel({ programs, returnTo }: { programs: { id: string; na
                 Sign in for Ari&apos;s full take
               </Link>
             )}
-            {state.access === "over_limit" && (
-              <p className="text-sm text-muted-foreground">
-                You&apos;ve used today&apos;s {state.dailyLimit} Ari answers. Back tomorrow.
-              </p>
-            )}
+            <AriStatusNote source={state.result.source} access={state.access} dailyLimit={state.dailyLimit} />
             <p className="text-foreground">{state.result.answer.summary}</p>
             <ul className="flex flex-col gap-3">
               {state.result.answer.paths.map((p) => (
