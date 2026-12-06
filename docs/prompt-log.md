@@ -881,3 +881,19 @@ No change to any number, the projection, chart math, Ari logic or prisma.
 - Ari's own answers and the template fallback still say "Most today: …" (Ari logic is out of scope), while the summary row says "Most money now".
 - The privacy line says the note goes to Anthropic; that is true when signed in and under the limit. Signed out (or over the limit) the note isn't sent at all.
 - The `/stack` bars still use the old accent color (no design change asked).
+
+## Ari privacy line: "When you're signed in" (Sun Dec 6, 2026, W12)
+
+**Prompt:** Change the U24 privacy line to "When you're signed in, your note goes to Ari (made by Anthropic) to answer you. Reroute doesn't save it." (Lance approved, from the U24 accuracy note: signed out, or over the daily limit, the note isn't sent at all). Update its test. Ship it the safe way.
+
+**What changed:** `AskAriPanel.tsx`, the one line under the folded note. No Ari logic changed.
+
+**Test change:** `e2e/compare-layout.spec.ts` expects the new line. Reason: Lance's wording. Red against production's old line, then green locally.
+
+**Verified (automated):**
+- vitest: 1095 tests across 67 files, all pass
+- `npx tsc --noEmit`: clean · `npm run lint`: clean · `npm run build`: passes
+- Smoke local (port 3001): 32 passed, 2 skipped. Run with `E2E_CLERK_USER_EMAIL=` (empty, for that one command only; `.env` unchanged), so the signed-in Ari spec skipped: the local server caps +smoke-c at 10 a day and it had used them. Ari is checked on preview, where the raised limit covers +smoke-c. (An earlier local run with the email set failed with "smoke user over today's limit".)
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+
+**Verified (Lance):**
