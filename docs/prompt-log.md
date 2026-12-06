@@ -423,6 +423,7 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
   - Smoke on preview (SMOKE_REQUIRE_ARI=1, PR #31): passed, 8/8 including Ari's take (13.0 s)
 - Merged origin/main (#28 C3 preview bypass, #29 seed guard; clean, all log entries kept), then reran: vitest 831 tests across 50 files, tsc, lint and build all clean.
   - Smoke on preview after the merge (SMOKE_REQUIRE_ARI=1, +smoke-b, cookie bypass from #28): passed, 8/8 including Ari's take (12.0 s)
+- Smoke on production (SMOKE_REQUIRE_ARI=1, +smoke-b, https://reroutenav.com): passed, 8/8 including Ari's take (10.2 s), merge be76432 (PR #31). `ARI_RAISED_LIMIT_USER_IDS` set in Vercel (Production + Preview) by Lance.
 - Hand check (mocked `askAriAction`): passed, see Tests.
 
 **Verified (Lance):**
@@ -526,3 +527,76 @@ Next: B smoke + PR after the midnight reset; A plans the fallback fix; C plans t
 - The copy test finds each sentence anywhere on the page, so a paragraph moved to the wrong section would still pass (the section-order test only checks the section markers).
 - A visitor who loads the page already scrolled past "How it works" gets no road animation (it just shows drawn).
 - The Sample data label sits above the title and isn't in Lance's copy; `scope.md` requires it on every screen.
+
+## U18: Build my stack (Sun Dec 6, 2026, W12)
+
+**Prompt:** Pick 2 programs and their start months, see one combined month-by-month money line, saved in the browser only (no database, no sign-in). Reuse the Path Builder projection math; code owns every number. Lance's choices (Dec 6):
+- Hand-off combine rule, with the line "B takes over from Month N".
+- Year 1 only.
+- A `/stack` page plus a "Build my stack" sidebar item after Compare.
+- No link from /compare.
+- Keep "Saved on this device only", the Clear button and the projection label.
+
+**What was built:**
+- `src/lib/stack/combineStack.ts` (core):
+  - $0 before the first program starts (a known zero). Then the first program's own months until the second starts, then the second's own months (combined month m = its month m − start + 1).
+  - Never adds two lines, so a program's expected job pay after it ends is never counted twice.
+  - Unknown stays unknown. The Year 1 total, months at $0 and first paid month show only when every month is known.
+  - Rejected: the same program twice, the second starting in the same month as the first or earlier, a start month outside 1–12 or not a whole number, a program that isn't in the list.
+  - The second program can't start in the same month as the first, since the first would never count (Lance approved Dec 6).
+  - The result carries the projection label.
+- `src/lib/stack/stackStorage.ts`:
+  - `localStorage["reroute.stack.v1"]` holds `{ v: 1, a: { programId, startMonth }, b: { programId, startMonth } }`, never money; numbers are recomputed every visit.
+  - Bad JSON, the wrong version, a retired or unknown id, a bad month, or blocked storage all read as nothing saved.
+- `src/lib/loadStackOptions.ts`: active programs with approved reports, each with its existing `projectPath` result (computed on the server). Any failure means unavailable, never a partial list.
+- `/stack` page (request-time, inside Suspense) and `StackBuilder`:
+  - two pickers, each with a start month
+  - the hand-off line
+  - 12 bars on one scale (dashed = $0, hatched = not enough info, a divider at the hand-off month)
+  - Over Year 1, months at $0, first paid month
+  - both effort lines, with "(if hired)" on JOB names
+  - a "See it month by month" table
+  - "Saved on this device only." and Clear
+  - the "Sample data" banner and the projection label
+- Sidebar: "Build my stack" after Compare (`/stack`, Layers icon).
+- Not touched: Ari, `compare/actions.ts`, prisma, `projectPath`, `summarizePaths`, the chart files.
+
+**Test changes:** `appShell.test.ts` nav-label assertions updated (label lists, `/stack` href, `activeKey("/stack")`, and `/stackx` not active). Reason: new nav item (Lance approved Dec 6). Red then green.
+
+**Tests (tests first, red then green):**
+- `combineStack.test.ts`: 16 tests (15 red against a stub; the "unknown program" case already matched the stub). Includes a seed check, CashOut Crew from Month 1 then Overnight Resident Aide from Month 3: $3,802 in Month 1, $3,476 from Month 3.
+- `stackStorage.test.ts`: 17 tests (17 red).
+- `loadStackOptions.test.ts`: 4 tests (4 red), database mocked.
+- `e2e/stack.spec.ts`:
+  - Pick two, see the hand-off line and label, 12 table rows; a reload keeps the stack; Clear empties it, and that also holds after a reload.
+  - The second program starting first shows the error.
+  - The error check first matched Next.js's route-announcer alert too, so it now matches our alert by its text.
+
+**Review (fresh reviewer, task text verbatim, Dec 6):** no high flags.
+- The four focus questions came back clean: lines are never added together, unknown months are never shown as a number or $0, only ids and start months reach localStorage, and the saved stack causes no hydration mismatch.
+- Medium M1, **fixed** (Lance OK, tests first, 2 red then green): when every Year 1 month was a known $0, "First paid month" said "Not enough info", contradicting "Over Year 1: $0 · Months at $0: 12" beside it (seed: Big Rig Academy from Month 11, then Print Shop from Month 12). `combineStack` now returns `"none"` for that case, and `firstPaidLabel` shows "None in Year 1". Unknown months still show "Not enough info".
+- Lows L1–L4: logged under Known limitations, not fixed (Lance).
+
+**Verified (automated):**
+- vitest: 868 tests across 53 files, all pass (before the M1 fix)
+- `npx tsc --noEmit`: clean
+- `npm run lint`: clean
+- `npm run build`: passes, `/stack` partially prerendered (◐)
+- Smoke local (`next start -p 3001`, SMOKE_REQUIRE_ARI=1, +smoke-b):
+  - First run: the stack error check failed (the selector issue above), and Ari showed the backup answer (`too_many_sentences`, the known sentence-limit fallback; Ari is untouched here).
+  - Rerun: passed, 10/10 including both stack specs and Ari's take (7.7 s).
+- Smoke on preview (SMOKE_REQUIRE_ARI=1, +smoke-b, PR #33): passed, 10/10 including both stack specs and Ari's take (10.3 s) (before the M1 fix)
+- After the M1 fix: vitest 870 tests across 53 files; tsc, lint and build clean. Smoke local (port 3001, SMOKE_REQUIRE_ARI=1, +smoke-b): passed, 10/10 including Ari's take (8.7 s)
+- Smoke on preview after the M1 fix (SMOKE_REQUIRE_ARI=1, +smoke-b): passed, 10/10 including both stack specs and Ari's take (9.6 s)
+
+**Verified (Lance):**
+
+**Known limitations:**
+- Year 1 only: no Years 2, 3 or 5 for a stack (that would need `projectPath` to compute any month; post–Demo Day).
+- Hand-off drops any stipend from the first program still due after the second takes over (late pay caught up in a later month), so the line can be lower than real life. Review L1 example: Block Builders (first pay after 35 days) from Month 1, then CashOut Crew from Month 2: about $2,400 of Block Builders' first payout never shows.
+- A stack whose taking-over program has no outcome numbers shows unknown months after its program ends (correct, but may surprise).
+- Saved on this device only: on a shared computer the next person sees the stack until someone presses Clear.
+- The month bars aren't keyboard-focusable; the "See it month by month" table has the same numbers.
+- Review L2: after the first edit or Clear, the page reads only this tab's edits, so a Clear in another tab doesn't show here, and this tab's next edit saves the old stack again.
+- Review L3: only a valid stack is saved, so after an invalid pick (same program, or the second starting first), a reload brings back the last valid stack instead of the page as you left it.
+- Review L4: the "not enough info" bar is a hatched block at half height, which can look like a value; the Path Builder chart fills the whole column instead. The table is correct.
