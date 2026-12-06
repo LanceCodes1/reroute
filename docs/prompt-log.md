@@ -807,19 +807,20 @@ No change to any number, the projection, chart math, Ari logic or prisma.
   - "Comparing 3 programs" above the chips.
   - Pay is the strongest figure (24/28 px, tabular), and "X of Y got a job" is in teal text, both with the same words.
   - Row headings are sentence case (they were all-caps), and cards use the new radius and shadow.
-- **Path Builder** (`summaryText.ts` labels only): "Money now", "First-year earnings", "Long-term potential". Same paths, same ties, "(if hired)" kept. New heading size and cards. Chart, numbers and the screen-reader table unchanged.
+- **Path Builder** (`summaryText.ts` labels only): first "Money now" / "First-year earnings" / "Long-term potential"; after Lance's review, **"Most money now" / "Most in year one" / "Most long-term"** (Lance's wording, Dec 6). Same paths, same ties, "(if hired)" kept. New heading size and cards. Chart, numbers and the screen-reader table unchanged.
 - **Ask Ari** (`AskAriPanel.tsx` layout only):
   - "Ari is an AI explainer, not a case manager." right under the heading, and "You make the decision."
   - The note folds behind "Add your situation (optional)" (`<details>`). Open or closed, it stays part of the form, so Ari's input is unchanged.
   - The tap answers are 48 px radio cards: amber fill plus a checkmark when picked (never color alone), and the solid 3 px focus ring.
   - The Ask button uses the new 56/52 px size, and the note hint is 14 px (was 12).
+  - After Lance's review: under the folded note, "Your note goes to Ari (made by Anthropic) to answer you. Reroute doesn't save it." (Lance's wording). The hint dropped its "Not saved." so the two don't repeat; it keeps the counter and "Leave out names and case details."
 - **`/stack`:** month numbers 12 px (were 10); the three totals are 28/32 px tabular figures, one per row on phones; the chart caption and projection label are 14 px; new card style.
 - **`/routes`:** the tabs wrap onto a second line at 390 px, so all three are in view (they used to scroll inside their own box).
 
 **Test changes (reasons):**
-- `pathChartText.test.ts` "labels the three summaries…": the expected labels changed to the new ones (Lance's U24 labels). It went red first, then green. Same paths, ties and "no best" check.
+- `pathChartText.test.ts` "labels the three summaries…": the expected labels changed to the new ones (Lance's U24 labels), and again to "Most money now" / "Most in year one" / "Most long-term" (reason: Lance's wording, Dec 6). Red first, then green, both times. Same paths, ties and "no best" check.
 - `e2e/routes.spec.ts`: the 390 px test now also checks that every tab is fully on screen (the tabs wrap now). Renamed to match.
-- New `e2e/compare-layout.spec.ts` for the new layout: chips with a labeled Remove (and Remove works), the three summary labels with "(if hired)", the AI-explainer label, the note folded until opened, and no sideways scroll at 390 px.
+- New `e2e/compare-layout.spec.ts` for the new layout (labels updated to Lance's wording, plus a check that the privacy line shows): chips with a labeled Remove (and Remove works), the three summary labels with "(if hired)", the AI-explainer label, the note folded until opened, and no sideways scroll at 390 px.
 
 **Verified (automated):**
 - vitest: 1083 tests across 66 files, all pass (after merging origin/main with #37)
@@ -835,7 +836,6 @@ No change to any number, the projection, chart math, Ari logic or prisma.
 **Verified (Lance):**
 
 **Known limitations:**
-- Ari's own answers and the template fallback still say "Most today: …" (Ari logic is out of scope), so the Ari panel and the summary row use different words for the same fact.
-- "Money now: CashOut Crew" drops the "most"; the label reads as a category, while the meaning is still "earns the most today".
-- The Ari panel has no line about where the note goes when signed in (DESIGN-SYSTEM 9's safe wording); the existing hint "Not saved. Leave out names and case details." stays.
+- Ari's own answers and the template fallback still say "Most today: …" (Ari logic is out of scope), while the summary row says "Most money now".
+- The privacy line says the note goes to Anthropic; that is true when signed in and under the limit. Signed out (or over the limit) the note isn't sent at all.
 - The `/stack` bars still use the old accent color (no design change asked).
