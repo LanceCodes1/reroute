@@ -416,7 +416,7 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
 - Found and fixed during the browser check: the SVG ignored `left`/`right` and made the page 272 px too wide at 1200 px; it now has an explicit width.
 - New Playwright checks in `e2e/about.spec.ts`: three cards and no sideways scroll at 390 px, the line fully drawn after scrolling into view, and fully drawn under Reduce Motion. They passed 5 runs in a row.
 - Local smoke (3002, SMOKE_REQUIRE_ARI=1, `+smoked` user): 12 passed, 1 skipped (N6), including the signed-in Ari's take
-- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): 12 passed, 1 skipped (N6); signed-in Ari's take (11.9 s)
 - Reviewer subagent on the final version (task text verbatim): no high, no medium. Copy matches word for word; the approved change and the test-retirement reason are logged. Lows below.
 
 **Verified (Lance):**
