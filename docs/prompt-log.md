@@ -829,7 +829,7 @@ No change to any number, the projection, chart math, Ari logic or prisma.
 - Playwright (port 3001): compare-layout, routes, stack and smoke specs, 12 passed
 - Width at 390 px: `/routes` 390, `/stack` 390, `/compare` (demo trio) fits (spec)
 - Screenshots: `docs/design/references/u24/compare-390.png`, `compare-1280.png`, `stack-390.png`, `stack-1280.png`, `routes-390.png`, `routes-1280.png`
-- Smoke local (port 3001, without SMOKE_REQUIRE_ARI): pending
+- Smoke local (port 3001, without SMOKE_REQUIRE_ARI, +smoke-c): 30 passed, 1 skipped, including Ari's take (8.8 s)
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
 
 **Verified (Lance):**
