@@ -11,6 +11,11 @@
   --font-sans: var(--font-atkinson-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-atkinson-mono), ui-monospace, monospace;
   --font-heading: var(--font-space-grotesk), var(--font-atkinson-sans), sans-serif;
+  --color-action: var(--action);
+  --color-action-foreground: var(--action-foreground);
+  --color-teal-text: var(--teal-text);
+  --color-edge: var(--edge);
+  --color-focus: var(--focus);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -67,41 +72,46 @@
   --tracking-widest: calc(var(--tracking-normal) + 0.1em);
 }
 
-/* Night drive theme (tweakcn). Light mode = app screens. */
+/* Reroute 2.0 (Wayfinding Minimalism). Light mode = app screens. Hex values are validated by src/lib/__tests__/designTokens.test.ts. */
 :root {
-  --background: oklch(0.9703 0.0070 88.6424);
-  --foreground: oklch(0.2178 0 0);
-  --card: oklch(1.0000 0 0);
-  --card-foreground: oklch(0.2178 0 0);
-  --popover: oklch(1.0000 0 0);
-  --popover-foreground: oklch(0.2101 0.0318 264.6645);
-  --primary: oklch(0.5553 0.1455 48.9975);
-  --primary-foreground: oklch(1.0000 0 0);
-  --secondary: oklch(0.5109 0.0861 186.3914);
-  --secondary-foreground: oklch(1.0000 0 0);
-  --muted: oklch(0.9670 0.0029 264.5419);
-  --muted-foreground: oklch(0.5510 0.0234 264.3637);
-  --accent: oklch(0.9491 0 0);
-  --accent-foreground: oklch(0.2101 0.0318 264.6645);
-  --destructive: oklch(0.6368 0.2078 25.3313);
-  --destructive-foreground: oklch(0.9851 0 0);
-  --border: oklch(0.9276 0.0058 264.5313);
-  --input: oklch(0.9276 0.0058 264.5313);
-  /* Fix over the export: ring (and sidebar-ring) now equal --primary. */
-  --ring: oklch(0.5553 0.1455 48.9975);
+  --background: #F6F5F0;
+  --foreground: #101820;
+  --card: #FFFFFF;
+  --card-foreground: #101820;
+  --popover: #FFFFFF;
+  --popover-foreground: #101820;
+  --primary: #995000;
+  --primary-foreground: #FFFFFF;
+  --secondary: #00796F;
+  --secondary-foreground: #FFFFFF;
+  --muted: #EFEDE6;
+  --muted-foreground: #5F6B76;
+  --accent: #EFEDE6;
+  --accent-foreground: #101820;
+  --destructive: #B3261E;
+  --destructive-foreground: #FFFFFF;
+  --border: #D9D7CF;
+  --input: #5F6B76;
+  --ring: #101820;
+  /* Reroute 2.0 tokens (docs/design/DESIGN-SYSTEM.md). action = primary button fill (dark label only); edge = 3:1 control edge; focus = ring; teal-text = outcome text. */
+  --action: #FFBF47;
+  --action-foreground: #101820;
+  --teal-text: #00796F;
+  --edge: #5F6B76;
+  --focus: #101820;
   --chart-1: oklch(0.5940 0.0443 196.0233);
   --chart-2: oklch(0.7214 0.1337 49.9802);
   --chart-3: oklch(0.8721 0.0864 68.5474);
   --chart-4: oklch(0.6268 0 0);
   --chart-5: oklch(0.6830 0 0);
-  --sidebar: oklch(0.9670 0.0029 264.5419);
-  --sidebar-foreground: oklch(0.2101 0.0318 264.6645);
-  --sidebar-primary: oklch(0.6716 0.1368 48.5130);
-  --sidebar-primary-foreground: oklch(1.0000 0 0);
-  --sidebar-accent: oklch(1.0000 0 0);
-  --sidebar-accent-foreground: oklch(0.2101 0.0318 264.6645);
-  --sidebar-border: oklch(0.9276 0.0058 264.5313);
-  --sidebar-ring: oklch(0.5553 0.1455 48.9975);
+  --sidebar: #F6F5F0;
+  --sidebar-foreground: #101820;
+  --sidebar-primary: #FFBF47;
+  --sidebar-primary-foreground: #101820;
+  --sidebar-accent: #EFEDE6;
+  --sidebar-accent-foreground: #101820;
+  --sidebar-border: #D9D7CF;
+  --sidebar-ring: #101820;
   --radius: 0.75rem;
   --shadow-x: 0px;
   --shadow-y: 1px;
@@ -120,43 +130,46 @@
   --tracking-normal: 0rem;
 }
 
-/* Dark mode = the cinematic landing, later wrapped in a .dark container. */
+/* Dark mode = the cinematic landing, wrapped in a .dark container. */
 .dark {
-  --background: oklch(0.1884 0.0128 248.5103);
-  --foreground: oklch(0.9703 0.0070 88.6424);
-  --card: oklch(0.2270 0.0171 248.5868);
-  --card-foreground: oklch(0.9703 0.0070 88.6424);
-  /* Fix over the export: popover now matches --card, with light foreground text. */
-  --popover: oklch(0.2270 0.0171 248.5868);
-  --popover-foreground: oklch(0.9703 0.0070 88.6424);
-  --primary: oklch(0.8186 0.1495 80.7672);
-  --primary-foreground: oklch(0.2178 0 0);
-  --secondary: oklch(0.7423 0.1214 185.3571);
-  --secondary-foreground: oklch(0.2178 0 0);
-  --muted: oklch(0.2520 0 0);
-  --muted-foreground: oklch(0.6268 0 0);
-  --accent: oklch(0.3211 0 0);
-  --accent-foreground: oklch(0.8109 0 0);
-  /* Fix over the export: destructive is now a red (hue 22) with dark foreground text. */
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.2178 0 0);
-  --border: oklch(0.2520 0 0);
-  --input: oklch(0.2520 0 0);
-  /* Fix over the export: ring (and sidebar-ring) now equal the dark --primary. */
-  --ring: oklch(0.8186 0.1495 80.7672);
+  --background: #101820;
+  --foreground: #F6F5F0;
+  --card: #202D38;
+  --card-foreground: #F6F5F0;
+  --popover: #202D38;
+  --popover-foreground: #F6F5F0;
+  --primary: #FFBF47;
+  --primary-foreground: #101820;
+  --secondary: #00A496;
+  --secondary-foreground: #101820;
+  --muted: #17222B;
+  --muted-foreground: #8D9AA4;
+  --accent: #2A3945;
+  --accent-foreground: #F6F5F0;
+  --destructive: #FF8A80;
+  --destructive-foreground: #101820;
+  --border: #34434F;
+  --input: #8D9AA4;
+  --ring: #FFBF47;
+  /* Same new tokens, dark values. */
+  --action: #FFBF47;
+  --action-foreground: #101820;
+  --teal-text: #1FB5A7;
+  --edge: #8D9AA4;
+  --focus: #FFBF47;
   --chart-1: oklch(0.5940 0.0443 196.0233);
   --chart-2: oklch(0.7214 0.1337 49.9802);
   --chart-3: oklch(0.8721 0.0864 68.5474);
   --chart-4: oklch(0.6268 0 0);
   --chart-5: oklch(0.6830 0 0);
-  --sidebar: oklch(0.1822 0 0);
-  --sidebar-foreground: oklch(0.8109 0 0);
-  --sidebar-primary: oklch(0.7214 0.1337 49.9802);
-  --sidebar-primary-foreground: oklch(0.1797 0.0043 308.1928);
-  --sidebar-accent: oklch(0.3211 0 0);
-  --sidebar-accent-foreground: oklch(0.8109 0 0);
-  --sidebar-border: oklch(0.2520 0 0);
-  --sidebar-ring: oklch(0.8186 0.1495 80.7672);
+  --sidebar: #101820;
+  --sidebar-foreground: #F6F5F0;
+  --sidebar-primary: #FFBF47;
+  --sidebar-primary-foreground: #101820;
+  --sidebar-accent: #2A3945;
+  --sidebar-accent-foreground: #F6F5F0;
+  --sidebar-border: #34434F;
+  --sidebar-ring: #FFBF47;
   --radius: 0.75rem;
   --shadow-x: 0px;
   --shadow-y: 1px;
