@@ -114,6 +114,7 @@
   --sidebar-ring: #101820;
   --radius: 0.75rem;
   /* Primary button: a gentle bottom edge plus a soft blur; hover lifts it, press compresses it. */
+  --shadow-card: 0 1px 2px rgb(16 24 32 / 0.06), 0 4px 12px -4px rgb(16 24 32 / 0.1);
   --shadow-button: 0 2px 0 rgb(16 24 32 / 0.18), 0 4px 8px -2px rgb(16 24 32 / 0.16);
   --shadow-button-hover: 0 4px 0 rgb(16 24 32 / 0.16), 0 8px 12px -4px rgb(16 24 32 / 0.18);
   --shadow-button-pressed: 0 1px 0 rgb(16 24 32 / 0.2);
@@ -175,6 +176,7 @@
   --sidebar-border: #34434F;
   --sidebar-ring: #FFBF47;
   --radius: 0.75rem;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 12px -4px rgb(0 0 0 / 0.4);
   --shadow-button: 0 2px 0 rgb(0 0 0 / 0.45), 0 4px 8px -2px rgb(0 0 0 / 0.4);
   --shadow-button-hover: 0 4px 0 rgb(0 0 0 / 0.4), 0 8px 12px -4px rgb(0 0 0 / 0.45);
   --shadow-button-pressed: 0 1px 0 rgb(0 0 0 / 0.5);
