@@ -601,3 +601,42 @@ Next: B smoke + PR after the midnight reset; A plans the fallback fix; C plans t
 - Review L2: after the first edit or Clear, the page reads only this tab's edits, so a Clear in another tab doesn't show here, and this tab's next edit saves the old stack again.
 - Review L3: only a valid stack is saved, so after an invalid pick (same program, or the second starting first), a reload brings back the last valid stack instead of the page as you left it.
 - Review L4: the "not enough info" bar is a hatched block at half height, which can look like a value; the Path Builder chart fills the whole column instead. The table is correct.
+
+## U27: Ari guard closes older hidden-outcome leaks (Sun Dec 6, 2026, W12)
+
+**Goal:** Close the hidden-outcome leaks main already allowed (found by the U15 probe), stricter only, never looser. Lance chose fixes 1–6 from the plan and skipped 7 (aliases).
+
+**Decisions:**
+- **Fix 1: visible programs' own lines.** A pair in a clause that names a hidden program → `hidden_outcome` ("Next Level Tech saw 8 of 10." in Gold Coast's line). A clause with no name still belongs to the line's own program.
+- **Fix 2: more pair wordings.** "out of the / those / these" and "of those / these" now count as pairs ("of the" already did). This also tightens the real-pair check: a made-up "2 out of the 10" is now `unknown_pair`.
+- **Fix 3: next-sentence carry-over** (summary and tradeoff). A sentence with a pair that names no program, right after a sentence naming a hidden program → `hidden_outcome` ("Next Level Tech runs evenings. 8 of 10 got a job.").
+- **Fix 4: name variants.** Hidden names match after normalizing (lowercase; hyphens and punctuation become spaces; spaces collapse), by substring, plus the first two words of a longer name when no other program shares them ("Next Level"). Lance OK'd the small "next level" false-positive risk.
+- **Fix 5:** for the hidden check, "e.g.", "i.e." and "vs." never end a sentence.
+- **Fix 6:** the hidden check keeps a sentence together across a longer abbreviation list (hr(s), wk(s), mo(s), min(s), etc., Inc., Prog., U.S., plus a.m., p.m., approx.) unless a capital follows. The length counter keeps its short list.
+- **Only `src/lib/ari/checkAriAnswer.ts` and its tests changed** (Lane C is on styling in parallel).
+
+**Verified (automated):**
+- Tests first: 32 new (25 red → green; 7 guards held). Review round: 3 more (2 red → green; the third, a fix-6-only case, was shown to fail with the list shrunk to main's). 35 U27 tests; no existing test changed.
+- **Probe (126 phrasings, main vs this branch):** leaks accepted on main 58 of 105, on this branch 3 of 105. Honest or ambiguous phrasings rejected: 8 of 19 on both, the same ones. Nothing main rejects is accepted here.
+  - The 3 still accepted: the aliases "The N.L.T. Fellowship…" and "The Next Lvl. Tech Fellowship…" (fix 7, skipped), and "8 of 10 got a job at 6 p.m. Next Level Tech, that is." (name after the pair, across a capital).
+- vitest: 940 passing (56 files) · tsc · lint · build OK · local smoke 14 passed, 1 skipped (N6); Ari's take 7.8 s
+- 6 live asks (demo trio, B's round-5 answer sets): 6 of 6 passed, 4.7–5.2 s (also 6 of 6 before the review fixes).
+- **Reviewer subagent: 1 high, 3 medium, 3 low.**
+  - **H1 (fixed):** the wider pair pattern could swallow a number ("6 of those 7 of 10" hid the made-up "7 of 10", which main rejects). Pairs are now scanned with both the new and main's exact pattern, so U27 can only add pairs.
+  - **M1 (fixed):** this entry, with aliases under Known limitations.
+  - **M2 (fixed):** the fix-6 tests were also caught by fix 3; added a visible-line case only fix 6 catches. Note: "Next Level Tech. Fellowship saw 8 of 10." is caught by fix 3 in summary/tradeoff, not by normalizing.
+  - **L2 (fixed):** a name with no a-z/0-9 normalized to nothing; main's raw lowercase names are kept as well.
+  - **M3, L1:** logged below.
+  - **L3:** the six fixes landed in one commit (31a1cc1) rather than one per red → green cycle; the review fixes are a separate commit (6effe5c).
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+
+**Verified (Lance):**
+
+**Known limitations:**
+- **Aliases and made-up names (fix 7, skipped):** "N.L.T.", "NLT", "Next Lvl. Tech" are not matched.
+- **New false positives from fix 3:** an honest answer that names a hidden program, then a visible program by a nickname ("CashOut's 2 of 11", "the solar one had 8 of 10"), is rejected because the nickname doesn't count as naming a program. It falls back to the backup. The demo trio has no hidden program, so the demo isn't affected.
+- **New false positives from fixes 1 and 2:** "8 of 10 reported a job compared with no count yet for Next Level Tech." in a visible line (no clause break; with a comma it passes); "3 of those 6 months" or "one of these two options" in a hidden program's own line. Main already rejected the same wording with "of the".
+- "Next Level Tech. Fellowship saw 8 of 10." in a visible program's line still passes (the period splits the name, and fix 3 covers summary and tradeoff only).
+- Round 2's honest false positives ("6 p.m." followed by a digit or quote, then a visible outcome) and "approx." followed by a digit counting as a sentence end are unchanged; fixing them would need a looser rule.
+
+**Commits:** 9296c66 (U15 production smoke line), 31a1cc1 (fixes 1–6 + tests), 6effe5c (review fixes), plus this log commit.
