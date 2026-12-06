@@ -514,9 +514,12 @@ Next: B smoke + PR after the midnight reset; A plans the fallback fix; C plans t
 - New Playwright checks in `e2e/about.spec.ts`: three cards and no sideways scroll at 390 px, the line fully drawn after scrolling into view, and fully drawn under Reduce Motion. They passed 5 runs in a row.
 - Local smoke (3002, SMOKE_REQUIRE_ARI=1, `+smoked` user): 12 passed, 1 skipped (N6), including the signed-in Ari's take
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): 12 passed, 1 skipped (N6); signed-in Ari's take (11.9 s)
+- Post-merge (origin/main with U15 #32 merged in; prompt-log conflicts kept all entries): vitest 866 passing (52 files), tsc clean, lint clean, build OK, local smoke (3002, +smoked) 12 passed, 1 skipped (N6); signed-in Ari's take (7.5 s). Preview smoke (SMOKE_REQUIRE_ARI=1) on the merged head: 12 passed, 1 skipped (N6); signed-in Ari's take (11.2 s).
+- Smoke on production (SMOKE_REQUIRE_ARI=1, https://reroutenav.com): 12 passed, 1 skipped (N6); signed-in Ari's take (10.6 s), merge 191975b (PR #30).
 - Reviewer subagent on the final version (task text verbatim): no high, no medium. Copy matches word for word; the approved change and the test-retirement reason are logged. Lows below.
 
 **Verified (Lance):**
+- Dec 6: visual check on the preview, approved for now.
 
 **Known limitations:**
 - The shell renders the page twice for a moment while it hydrates (once as the Suspense fallback, once as the content), so a test that looks up a unique element must wait for a count of 1. The new About checks do; this is the cause of the duplicate-element failures N6 hit earlier.
