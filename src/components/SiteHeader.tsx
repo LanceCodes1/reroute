@@ -5,8 +5,8 @@ import { EXAMPLE_COMPARE_HREF, ROUTES_HREF } from "@/lib/siteLinks";
 const LINK =
   "rounded-sm px-1 py-3 text-sm text-foreground underline-offset-4 outline-none hover:underline";
 
-// Static server component, dark like the landing page it sits on. On phones only Programs and Sign in show, so the bar
-// stays one line at 390 px (Compare example and Routes are also the page's own actions and the phone nav).
+// Static server component, dark like the landing page it sits on. On phones Compare example is hidden (the page's
+// secondary button is that same link), so the bar stays one line at 390 px; Routes stays, because the landing page has no phone nav.
 export function SiteHeader() {
   return (
     <header className="dark border-b bg-background text-foreground">
@@ -23,7 +23,7 @@ export function SiteHeader() {
         <Link href={EXAMPLE_COMPARE_HREF} className={`${LINK} hidden sm:inline`}>
           Compare example
         </Link>
-        <Link href={ROUTES_HREF} className={`${LINK} hidden sm:inline`}>
+        <Link href={ROUTES_HREF} className={LINK}>
           Routes
         </Link>
         <AuthLink className={`${LINK} cursor-pointer`} />

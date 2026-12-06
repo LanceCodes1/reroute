@@ -8,6 +8,7 @@ test.describe("phone (390 px)", () => {
     await page.goto("/");
     const bar = page.locator("header").first();
     await expect(bar.getByRole("link", { name: "Programs", exact: true })).toBeVisible();
+    await expect(bar.getByRole("link", { name: "Routes", exact: true })).toBeVisible(); // the landing page has no phone nav, so Routes stays reachable here
     await expect(bar.getByRole("link", { name: "Sign in" })).toBeVisible();
     expect((await bar.boundingBox())!.height).toBeLessThan(64); // one line (two lines were about 88 px)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -26,7 +27,7 @@ test("three steps and the line under them, with is/isn't folded away until opene
   for (const step of ["Know what it pays.", "See where it leads.", "Make your own choice."]) {
     await expect(page.getByText(step, { exact: true })).toBeVisible();
   }
-  await expect(page.getByText("No rankings. No pressure. You decide.")).toBeVisible();
+  await expect(page.getByText("No rankings. No pressure. You decide.", { exact: true })).toBeVisible();
   const isnt = page.getByText("Not a job board. You can't apply here.");
   await expect(isnt).toBeHidden();
   await page.getByText("What Reroute is, and isn't").click();
