@@ -5,7 +5,7 @@ import { SecondaryLink, StateMessage } from "@/components/StateMessage";
 import { TryAgainButton } from "@/components/TryAgainButton";
 
 // Catch-all for a page that can't be built (Stack, Routes, About, and anything without its own error page).
-export default function RootError({ reset }: { reset: () => void }) {
+export default function RootError({ retry }: { retry: () => void }) {
   return (
     <PageShell width="reading">
       <StateMessage
@@ -13,7 +13,7 @@ export default function RootError({ reset }: { reset: () => void }) {
         alert
         actions={
           <>
-            <TryAgainButton onClick={reset} />
+            <TryAgainButton onClick={retry} />
             <SecondaryLink href="/">Go to the home page</SecondaryLink>
           </>
         }

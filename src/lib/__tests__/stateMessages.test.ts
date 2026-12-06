@@ -16,15 +16,16 @@ import { StackUnavailable } from "@/components/StackUnavailable";
 import { AriStatusNote } from "@/components/AriStatusNote";
 import { PathBuilder } from "@/components/PathBuilder";
 import { StateMessage } from "@/components/StateMessage";
+import { TryAgainButton } from "@/components/TryAgainButton";
 
 // L3: every "what could go wrong on stage" state says it in plain words, in our voice, with one clear next step.
 const noop = () => {};
 const states: [string, ReactElement][] = [
   ["404 page", createElement(NotFound)],
-  ["any page failed to load", createElement(RootError, { reset: noop })],
-  ["programs failed to load", createElement(ProgramsError, { reset: noop })],
-  ["program failed to load", createElement(ProgramDetailError, { reset: noop })],
-  ["compare failed to load", createElement(CompareError, { reset: noop })],
+  ["any page failed to load", createElement(RootError, { retry: noop })],
+  ["programs failed to load", createElement(ProgramsError, { retry: noop })],
+  ["program failed to load", createElement(ProgramDetailError, { retry: noop })],
+  ["compare failed to load", createElement(CompareError, { retry: noop })],
   ["program not found", createElement(ProgramNotFound)],
   ["no programs yet", createElement(ProgramsEmpty)],
   ["compare: fewer than 2 programs", createElement(CompareEmpty, { missingCount: 0, extraCount: 0 })],
@@ -64,20 +65,56 @@ describe("states: plain words, no blame, a next step", () => {
   }
 
   it("the failed-to-load states have a Try again button and a way out", () => {
-    for (const el of [createElement(RootError, { reset: noop }), createElement(ProgramsError, { reset: noop }), createElement(ProgramDetailError, { reset: noop }), createElement(CompareError, { reset: noop }), createElement(StackUnavailable)]) {
+    for (const el of [createElement(RootError, { retry: noop }), createElement(ProgramsError, { retry: noop }), createElement(ProgramDetailError, { retry: noop }), createElement(CompareError, { retry: noop }), createElement(StackUnavailable)]) {
       const h = html(el);
       expect(h).toMatch(/<button[^>]*>\s*Try again\s*<\/button>/);
     }
-    expect(html(createElement(RootError, { reset: noop }))).toContain('href="/"');
-    expect(html(createElement(ProgramsError, { reset: noop }))).toContain('href="/"');
-    expect(html(createElement(ProgramDetailError, { reset: noop }))).toContain('href="/programs"');
-    expect(html(createElement(CompareError, { reset: noop }))).toContain('href="/programs"');
+    expect(html(createElement(RootError, { retry: noop }))).toContain('href="/"');
+    expect(html(createElement(ProgramsError, { retry: noop }))).toContain('href="/"');
+    expect(html(createElement(ProgramDetailError, { retry: noop }))).toContain('href="/programs"');
+    expect(html(createElement(CompareError, { retry: noop }))).toContain('href="/programs"');
   });
 
   it("the error states are announced to screen readers", () => {
-    for (const el of [createElement(RootError, { reset: noop }), createElement(ProgramsError, { reset: noop }), createElement(ProgramDetailError, { reset: noop }), createElement(CompareError, { reset: noop })]) {
+    for (const el of [createElement(RootError, { retry: noop }), createElement(ProgramsError, { retry: noop }), createElement(ProgramDetailError, { retry: noop }), createElement(CompareError, { retry: noop })]) {
       expect(html(el)).toContain('role="alert"');
     }
+  });
+});
+
+// Next 16 gives an error page `retry` (re-fetch and re-render) and `reset` (re-render only). A server-side load failure needs the
+// re-fetch, or the button looks like it does nothing.
+function findTryAgain(node: unknown): { onClick?: () => void } | null {
+  if (!node || typeof node !== "object") return null;
+  const el = node as { type?: unknown; props?: { children?: unknown; onClick?: () => void; actions?: unknown } };
+  if (el.type === TryAgainButton) return el.props ?? {};
+  if (typeof el.type === "function") return findTryAgain((el.type as (p: unknown) => unknown)(el.props));
+  const kids = [el.props?.children, el.props?.actions].flat(3);
+  for (const k of kids) {
+    const hit = findTryAgain(k);
+    if (hit) return hit;
+  }
+  return null;
+}
+
+describe("error pages use retry, so Try again re-fetches", () => {
+  const pages: [string, (p: { retry: () => void }) => ReactElement][] = [
+    ["root", RootError],
+    ["programs", ProgramsError],
+    ["program", ProgramDetailError],
+    ["compare", CompareError],
+  ];
+  for (const [name, Page] of pages) {
+    it(`${name}: the Try again button is wired to retry`, () => {
+      const retry = () => {};
+      expect(findTryAgain(Page({ retry }))?.onClick).toBe(retry);
+    });
+  }
+});
+
+describe("projection unavailable", () => {
+  it("has a Try again button as its next step", () => {
+    expect(html(createElement(PathBuilder, { data: null }))).toMatch(/<button[^>]*>\s*Try again\s*<\/button>/);
   });
 });
 

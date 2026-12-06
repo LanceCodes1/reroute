@@ -5,7 +5,7 @@ import { SecondaryLink, StateMessage } from "@/components/StateMessage";
 import { TryAgainButton } from "@/components/TryAgainButton";
 
 // Shown when the program cannot be loaded.
-export default function ProgramDetailError({ reset }: { reset: () => void }) {
+export default function ProgramDetailError({ retry }: { retry: () => void }) {
   return (
     <PageShell width="reading">
       <StateMessage
@@ -13,7 +13,7 @@ export default function ProgramDetailError({ reset }: { reset: () => void }) {
         alert
         actions={
           <>
-            <TryAgainButton onClick={reset} />
+            <TryAgainButton onClick={retry} />
             <SecondaryLink href="/programs">See all programs</SecondaryLink>
           </>
         }

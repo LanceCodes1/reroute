@@ -5,7 +5,7 @@ import { SecondaryLink, StateMessage } from "@/components/StateMessage";
 import { TryAgainButton } from "@/components/TryAgainButton";
 
 // Shown when the comparison cannot be loaded.
-export default function CompareError({ reset }: { reset: () => void }) {
+export default function CompareError({ retry }: { retry: () => void }) {
   return (
     <PageShell width="wide">
       <StateMessage
@@ -13,7 +13,7 @@ export default function CompareError({ reset }: { reset: () => void }) {
         alert
         actions={
           <>
-            <TryAgainButton onClick={reset} />
+            <TryAgainButton onClick={retry} />
             <SecondaryLink href="/programs">Choose programs</SecondaryLink>
           </>
         }

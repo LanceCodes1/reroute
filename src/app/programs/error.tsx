@@ -5,7 +5,7 @@ import { SecondaryLink, StateMessage } from "@/components/StateMessage";
 import { TryAgainButton } from "@/components/TryAgainButton";
 
 // Shown when the whole list cannot load; per-card outcome errors are handled inside the card.
-export default function ProgramsError({ reset }: { reset: () => void }) {
+export default function ProgramsError({ retry }: { retry: () => void }) {
   return (
     <PageShell width="wide">
       <StateMessage
@@ -13,7 +13,7 @@ export default function ProgramsError({ reset }: { reset: () => void }) {
         alert
         actions={
           <>
-            <TryAgainButton onClick={reset} />
+            <TryAgainButton onClick={retry} />
             <SecondaryLink href="/">Go to the home page</SecondaryLink>
           </>
         }
