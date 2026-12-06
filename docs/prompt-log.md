@@ -813,8 +813,10 @@ Display names Short-term income / Steady training / Combined pathway (ids unchan
 - Screenshots of `/` and `/about` at 390 and 1280 px, the landing with the is/isn't opened, and "Share what happened" (an outline button): `docs/design/references/u23/`
 - Reviewer subagent (task text verbatim): no high. 2 mediums: (1) Routes was unreachable from the landing page on phones (no phone nav there) → fixed, Routes stays in the top bar; (2) the button border fix reaches Admin and forms → stated above. Lows below.
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): 30 passed, 1 skipped (N6); signed-in Ari's take (11.0 s), including the new landing specs and the updated landing → browse → compare → Ask Ari smoke on the preview
+- Smoke on production (SMOKE_REQUIRE_ARI=1, https://reroutenav.com): 30 passed, 1 skipped (N6); signed-in Ari's take (11.5 s), merge a8c0020 (PR #40).
 
 **Verified (Lance):**
+- Dec 6: approved from 390/1280 screenshots.
 
 **Known limitations:**
 - The landing page has no phone bottom nav (it keeps its own look), so on phones its only links are the two actions, the top bar (Programs, Routes, Sign in) and the footer.
