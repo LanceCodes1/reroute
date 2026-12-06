@@ -812,7 +812,7 @@ Display names Short-term income / Steady training / Combined pathway (ids unchan
 - Local smoke (3002, no SMOKE_REQUIRE_ARI): 29 passed, 1 skipped (N6), 1 failed: the signed-in Ari check hit the daily limit locally (the local `.env` doesn't have the raised limit); not related
 - Screenshots of `/` and `/about` at 390 and 1280 px, the landing with the is/isn't opened, and "Share what happened" (an outline button): `docs/design/references/u23/`
 - Reviewer subagent (task text verbatim): no high. 2 mediums: (1) Routes was unreachable from the landing page on phones (no phone nav there) → fixed, Routes stays in the top bar; (2) the button border fix reaches Admin and forms → stated above. Lows below.
-- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): 30 passed, 1 skipped (N6); signed-in Ari's take (11.0 s), including the new landing specs and the updated landing → browse → compare → Ask Ari smoke on the preview
 
 **Verified (Lance):**
 
