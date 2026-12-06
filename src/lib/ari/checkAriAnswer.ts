@@ -40,7 +40,7 @@ export type AriCheck = { ok: true; answer: AriAnswer } | { ok: false; reason: Ar
 
 const MAX_SUMMARY_SENTENCES = 2;
 const MAX_LONG_VIEW_SENTENCES = 2;
-const MAX_TRADEOFF_SENTENCES = 2;
+const MAX_TRADEOFF_SENTENCES = 3; // U28 (Dec 6, Lance approved): production fallbacks were all "tradeoff: 3 > 2"
 const MAX_LINE_SENTENCES = 1; // stops, effort
 const MIN_QUESTIONS = 2;
 const MAX_QUESTIONS = 3;

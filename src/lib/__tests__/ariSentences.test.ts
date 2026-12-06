@@ -68,7 +68,8 @@ describe("sentenceOverrun: which field ran long, never the text", () => {
     expect(sentenceOverrun(raw((a) => (a.summary = "One thing. Two things. Three things.")))).toBe("summary: 3 > 2");
     expect(sentenceOverrun(raw((a) => (a.paths[1].effort = "It is heavy. It is long.")))).toBe("paths[1].effort: 2 > 1");
     expect(sentenceOverrun(raw((a) => (a.paths[2].longView = "One thing. Two things. Three things.")))).toBe("paths[2].longView: 3 > 2");
-    expect(sentenceOverrun(raw((a) => (a.tradeoff = "One thing. Two things. Three things.")))).toBe("tradeoff: 3 > 2");
+    // U28 (Lance approved Dec 6): tradeoff limit 2 → 3, so 4 sentences.
+    expect(sentenceOverrun(raw((a) => (a.tradeoff = "One thing. Two things. Three things. Four things.")))).toBe("tradeoff: 4 > 3");
   });
 
   it("6. null when every field is within its limit, or the reply isn't a usable answer", () => {
@@ -162,9 +163,9 @@ describe("round 2: lows", () => {
 
   it("15. sentenceOverrun checks fields in the guard's order (summary, tradeoff, then paths)", () => {
     const both = raw((a) => {
-      a.tradeoff = "One thing. Two things. Three things.";
+      a.tradeoff = "One thing. Two things. Three things. Four things."; // U28: limit 3, so 4 sentences
       a.paths[0].effort = "It is heavy. It is long.";
     });
-    expect(sentenceOverrun(both)).toBe("tradeoff: 3 > 2");
+    expect(sentenceOverrun(both)).toBe("tradeoff: 4 > 3");
   });
 });
