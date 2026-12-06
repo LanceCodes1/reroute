@@ -85,4 +85,23 @@ describe("AboutView", () => {
     expect(html).not.toContain("[LANCE");
     expect(text).not.toMatch(/CashOut|Ridgeline|Next Level|of \d+ reported|%/);
   });
+
+  // U23 part 1: same words, new tokens (Card primitive, type scale, 48 px closing link).
+  it("uses the design-system type scale: h1 28/36, h2 22/26", () => {
+    expect(html).toMatch(/<h1[^>]*text-\[28px\][^>]*md:text-\[36px\][^>]*>Why Reroute<\/h1>/);
+    for (const m of html.matchAll(/<h2[^>]*>/g)) {
+      expect(m[0]).toContain("text-[22px]");
+      expect(m[0]).toContain("md:text-[26px]");
+    }
+  });
+
+  it("the road cards are Card primitives (20 px radius), and the step number badges are amber with a dark number", () => {
+    const how = section("how");
+    expect((how.match(/rounded-\[20px\]/g) ?? []).length).toBe(3);
+    expect(how).toMatch(/data-road-step="1"[^>]*bg-action[^>]*text-action-foreground/);
+  });
+
+  it("the closing link is at least 48 px tall", () => {
+    expect(section("ari")).toMatch(/<a[^>]*min-h-12/);
+  });
 });
