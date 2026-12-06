@@ -741,7 +741,7 @@ Display names Short-term income / Steady training / Combined pathway (ids unchan
 - `npm run build`: passes, `/routes` static (○), `/stack` partially prerendered (◐)
 - Overflow measured with Playwright at 390 px: `/routes` scrollWidth 390 (only the tab row extends, inside its own box); `/stack` 404 before, 390 after.
 - Smoke local (port 3001, without SMOKE_REQUIRE_ARI, +smoke-c): 23 passed, 1 skipped, including signed-in Ari's take (8.2 s)
-- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+- Smoke on preview (SMOKE_REQUIRE_ARI=1, +smoke-c, PR #38): passed, 23 passed, 1 skipped, including the 3 routes specs and Ari's take (10.4 s)
 
 **Verified (Lance):**
 
