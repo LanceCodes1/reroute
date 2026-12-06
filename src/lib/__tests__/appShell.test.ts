@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEMO_TRIO, SEED_PROGRAMS } from "@/data/seedData";
-import { EXAMPLE_COMPARE_HREF, ROUTES_HREF } from "@/lib/siteLinks";
+import { ABOUT_HREF, EXAMPLE_COMPARE_HREF, ROUTES_HREF } from "@/lib/siteLinks";
 import {
   SIDEBAR_STORAGE_KEY,
   activeKey,
@@ -26,12 +26,12 @@ describe("showShell", () => {
 describe("navItems", () => {
   const labels = (admin: boolean) => navItems(admin).map((i) => i.label);
 
-  it("lists Browse, Compare, Ask Ari, Sample routes for everyone", () => {
-    expect(labels(false)).toEqual(["Browse", "Compare", "Ask Ari", "Sample routes"]);
+  it("lists Browse, Compare, Ask Ari, Sample routes, About for everyone", () => {
+    expect(labels(false)).toEqual(["Browse", "Compare", "Ask Ari", "Sample routes", "About"]);
   });
 
   it("adds Admin last, only for admins", () => {
-    expect(labels(true)).toEqual(["Browse", "Compare", "Ask Ari", "Sample routes", "Admin"]);
+    expect(labels(true)).toEqual(["Browse", "Compare", "Ask Ari", "Sample routes", "About", "Admin"]);
     expect(labels(false)).not.toContain("Admin");
   });
 
@@ -41,6 +41,11 @@ describe("navItems", () => {
     expect(by.compare).toBe(EXAMPLE_COMPARE_HREF);
     expect(by.ask).toBe(EXAMPLE_COMPARE_HREF);
     expect(by.admin).toBe("/navigator");
+  });
+
+  it("points About at /about", () => {
+    expect(navItems(false).find((i) => i.key === "about")!.href).toBe(ABOUT_HREF);
+    expect(ABOUT_HREF).toBe("/about");
   });
 
   it("points Sample routes at /routes, and every item is a live link", () => {
@@ -56,6 +61,7 @@ describe("activeKey", () => {
     expect(activeKey("/programs/prog-cashout-crew")).toBe("browse");
     expect(activeKey("/compare")).toBe("compare");
     expect(activeKey("/routes")).toBe("routes");
+    expect(activeKey("/about")).toBe("about");
     expect(activeKey("/navigator")).toBe("admin");
     expect(activeKey("/navigator/programs/new")).toBe("admin");
   });
@@ -63,6 +69,7 @@ describe("activeKey", () => {
   it("is null elsewhere and does not match on a shared prefix", () => {
     expect(activeKey("/")).toBeNull();
     expect(activeKey("/routesx")).toBeNull();
+    expect(activeKey("/aboutx")).toBeNull();
     expect(activeKey("/programsx")).toBeNull();
     expect(activeKey("/navigators")).toBeNull();
   });
