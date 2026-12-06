@@ -457,7 +457,7 @@ Next: B smoke + PR after the midnight reset; A plans the fallback fix; C plans t
 - **6 live asks** (demo trio, B's round-5 answer sets, real model through `askAri` + guard, no limit rows): **6 of 6 passed**, 4.4–5.0 s. B's round 5 on the same sets: 5 of 6, with ask 4 falling back on `too_many_sentences`.
   - No answer used a period abbreviation, so the new counter changed no verdict in this round. Some fields used their full sentence limit.
 - Merged origin/main (#31, B's ari-demo-limit); the prompt-log conflict was resolved by keeping every entry (rebuilt from main's log plus this branch's three additions; 0 lines lost on either side). Rerun: vitest 849 passing (51 files) · tsc · lint · build OK · local smoke (Lane A smoke user from .env) 8 passed, 1 skipped (N6); Ari's take 7.9 s
-- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+- Smoke on preview (SMOKE_REQUIRE_ARI=1, PR #32): passed, 8 passed, 1 skipped (N6). Navigator prompt (2.3 s); program-card (2.9 / 0.6 / 0.8 s); demo path (5.4 s); Share (1.0 s); answers kept (2.1 s); signed-in Ari's take (10.3 s)
 
 **Verified (Lance):**
 
