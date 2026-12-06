@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { PageShell } from "@/components/PageShell";
 import { StackBuilder } from "@/components/StackBuilder";
+import { StackUnavailable } from "@/components/StackUnavailable";
 import { loadStackOptions } from "@/lib/loadStackOptions";
 
 // Request-time: programs and projections are read per visit, inside Suspense (cacheComponents is on).
@@ -9,7 +10,7 @@ async function StackLoader() {
   await connection();
   const loaded = await loadStackOptions();
   if (loaded.kind === "unavailable") {
-    return <p className="text-muted-foreground">Programs couldn&apos;t load right now. Refresh the page and try again.</p>;
+    return <StackUnavailable />;
   }
   return <StackBuilder options={loaded.options} />;
 }
