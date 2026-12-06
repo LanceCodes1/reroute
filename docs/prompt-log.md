@@ -472,6 +472,7 @@ Next: B smoke + PR after the midnight reset; A plans the fallback fix; C plans t
   - Every leak it found also passes on main today: "e.g." / "i.e." / "vs." followed by the capitalised hidden name, unlisted abbreviations ("wks.", "etc."), an alias ("NLT"), a plain period between name and pair, "8 out of the 10" (not detected as a pair), the hidden name inside the visible program's own lines, and a hyphenated name. None is new in U15.
   - U15 closes two leaks main lets through (the review's "p.m." cases).
   - U15 adds false positives: honest summaries with "…6 p.m." followed by a digit or a quote mark and then a visible program's outcome are now rejected (fallbacks, not leaks). "approx." followed by a digit counts as a sentence end for the length limit, as on main.
+- Smoke on preview after round 2 (SMOKE_REQUIRE_ARI=1, PR #32): passed, 8 passed, 1 skipped (N6); signed-in Ari's take (10.8 s)
 
 **Verified (Lance):**
 
