@@ -897,3 +897,63 @@ No change to any number, the projection, chart math, Ari logic or prisma.
 - Smoke on preview (SMOKE_REQUIRE_ARI=1, +smoke-c, PR #41): passed, 33 passed, 1 skipped, including the compare-layout specs and Ari's take (10.3 s)
 
 **Verified (Lance):**
+
+## C5: Ask another AI on /compare (Sun Dec 6, 2026, W12)
+
+**Prompt (Lane C plan, Lance approved):** On /compare, a small box "Ask another AI" with two text buttons, "Ask Claude" and "Ask ChatGPT" (no logos). Each copies a prepared question and opens claude.ai or chatgpt.com in a new tab, with a visible note about what's copied and a fallback text area if the clipboard is blocked.
+
+The question is built on the server from the comparison:
+- pay in its own units
+- "X of Y got a job within 90 days" or "Not enough reports yet"
+- length and area
+- the Path Builder's today / Year 1 / Year 5
+- "Sample data, not real opportunities."
+- the fixed ask at the end
+
+No ids, tap answers, anything personal, % or rank; 4,000 characters at most. Tests first. Don't touch Ari, `compare/actions.ts`, projection or prisma.
+
+**What was built:**
+- `src/lib/askOutside.ts` `buildOutsideQuestion(input)` (tests first, 4 red then green; the other 4 already passed against an empty stub):
+  - It reads the same server-built input Ari gets (`toAriInput`, imported read-only), so its numbers are the computed ones.
+  - Each program: name, Pay, Where it led, Length, Area, and "Projected earnings" ("if hired" for JOB paths) with "(projection from sample data, not a promise)".
+  - A missing projection value says "not enough info".
+  - Over 4,000 characters, whole lines come off the end of the facts and "(Shortened to fit.)" is added; the label and the ask always stay.
+  - The demo trio's question is 1,080 characters.
+- `src/components/AskOutside.tsx` (render test first, 3 red then green; 2 already passed against the stub):
+  - Two real links (`target="_blank" rel="noopener noreferrer"`) to https://claude.ai/new and https://chatgpt.com/. The copy starts inside the click, so browsers allow it, and the tab opens as a normal link. No question text goes in the URL.
+  - The note says what's copied, that nothing about the visitor is in it, and that the sites are run by other companies.
+  - "Copied. Paste it into Claude." after copying; if copying fails, an alert and a read-only text area with the question.
+  - The full question is folded under "See the question".
+- `CompareView.tsx` builds the question on the server and shows the box after Ask Ari. If building it ever throws, the box is left out and the rest of the page stays.
+
+**Tests:**
+- `askOutside.test.ts` (8):
+  - every number passes Ari's `allowedNumbers` / `allowedDollars` guard ("Year 1/5" treated as labels, as for Ari)
+  - a hidden outcome says "Not enough reports yet" with no counts
+  - no %, no ids, no ranking words
+  - tap answers don't change it
+  - same text every time
+  - no projection line without the projection
+  - the cap, with a forced-long case
+- `askOutsideView.test.ts` (5): links and new-tab attributes, no images or icons, the note, the folded question, no text area at first.
+- `e2e/ask-outside.spec.ts` (3, new):
+  - each button copies exactly the shown question and opens claude.ai/new or chatgpt.com (both sites answered by a local stub, so no request leaves the test)
+  - a blocked clipboard shows the text area with the question
+  - clicks retry until the page is interactive
+
+**Verified (automated):**
+- vitest: 1108 tests across 69 files, all pass
+- `npx tsc --noEmit`: clean · `npm run lint`: clean · `npm run build`: passes
+- `e2e/ask-outside.spec.ts` on a local production build: 3 passed, twice
+- Smoke local (port 3001, `E2E_CLERK_USER_EMAIL=` empty for that run so the signed-in Ari spec skips; Ari is checked on preview): 35 passed, 2 skipped
+- `/compare` (demo trio) width at 390 px: 390
+- Screenshots: `docs/design/references/c5/compare-390.png`, `compare-1280.png`, `ask-outside-box-390.png`, `ask-outside-box-1280.png`
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+
+**Verified (Lance):**
+
+**Known limitations:**
+- Not everything is copied: verification counts, the most recent exit date and the stop points aren't in the question.
+- The other sites open empty; the visitor pastes the question (no prefill in the URL, on purpose).
+- On browsers that block the copy, the tab still opens; the text area shows when they come back to the page.
+- `askOutside.ts` uses Ari's input builder read-only; if that input changes shape, this question changes with it.
