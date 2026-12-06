@@ -4,6 +4,7 @@ import { auth } from "@clerk/nextjs/server";
 import { askAri, backup, quickAnswer, type AriResult } from "@/lib/ari/askAri";
 import { createAriClient } from "@/lib/ari/anthropicClient";
 import { toAriInput, type AriInput } from "@/lib/ari/ariInput";
+import { ARI_DAILY_LIMIT, ariDailyLimit } from "@/lib/ari/ariDailyLimit";
 import { canAskAri, type AriAccess } from "@/lib/ari/canAskAri";
 import { parseTapAnswers } from "@/lib/ari/tapAnswers";
 import { loadComparison } from "@/lib/loadComparison";
@@ -14,9 +15,6 @@ export type AskAriState =
   | null
   | { ok: true; result: AriResult; access: AriAccess; dailyLimit: number }
   | { ok: false; message: string };
-
-// Live Ari answers per signed-in user per Pacific day. Counts every model attempt (ari + backup).
-const ARI_DAILY_LIMIT = 10;
 
 const LOAD_FAILED = "Ari couldn't load this comparison. Refresh the page and try again.";
 
@@ -40,11 +38,11 @@ export async function askAriAction(_prev: AskAriState, formData: FormData): Prom
   } catch {
     return { ok: false, message: LOAD_FAILED };
   }
-  const reply = (result: AriResult, access: AriAccess): AskAriState => ({
+  const reply = (result: AriResult, access: AriAccess, dailyLimit = ARI_DAILY_LIMIT): AskAriState => ({
     ok: true,
     result,
     access,
-    dailyLimit: ARI_DAILY_LIMIT,
+    dailyLimit,
   });
 
   // Permission is decided here on the server: the session comes from Clerk, never from the form.
@@ -56,6 +54,10 @@ export async function askAriAction(_prev: AskAriState, formData: FormData): Prom
     userId = null;
   }
   if (!userId) return reply(quickAnswer(input), canAskAri({ signedIn: false, asksToday: 0, limit: ARI_DAILY_LIMIT }));
+
+  // Daily limit per Pacific day, counting every model attempt (ari + backup): 10, or 50 for user ids on the
+  // server-side allowlist. The id comes from Clerk's auth(), never from the form.
+  const limit = ariDailyLimit({ userId, raisedIds: process.env.ARI_RAISED_LIMIT_USER_IDS });
 
   // Reserve a row first, then count the others, so simultaneous asks can't both slip under the limit.
   let askId: string | undefined;
@@ -71,20 +73,20 @@ export async function askAriAction(_prev: AskAriState, formData: FormData): Prom
         createdAt: { gte: startOfPacificDay(new Date()) },
       },
     });
-    access = canAskAri({ signedIn: true, asksToday, limit: ARI_DAILY_LIMIT });
+    access = canAskAri({ signedIn: true, asksToday, limit });
   } catch {
     // Fail closed: if the limit can't be checked, no model call; un-charge the reserved row if there is one.
     if (askId) await prisma.ariAsk.update({ where: { id: askId }, data: { source: "quick" } }).catch(() => {});
-    return reply(backup(input, "limit_check_failed"), "live");
+    return reply(backup(input, "limit_check_failed"), "live", limit);
   }
 
   if (access !== "live") {
     await prisma.ariAsk.update({ where: { id: askId }, data: { source: "quick" } }).catch(() => {});
-    return reply(quickAnswer(input), access);
+    return reply(quickAnswer(input), access, limit);
   }
 
   const result = await askAri(input, note, createAriClient());
   // The reserved row already counts; only its label changes, so a failed update is harmless.
   await prisma.ariAsk.update({ where: { id: askId }, data: { source: result.source } }).catch(() => {});
-  return reply(result, "live");
+  return reply(result, "live", limit);
 }
