@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { checkAriAnswer, sentenceOverrun, type AriAnswer } from "@/lib/ari/checkAriAnswer";
 import { ARI_SYSTEM_PROMPT, buildUserMessage } from "@/lib/ari/prompt";
 import { toAriInput, type AriInput } from "@/lib/ari/ariInput";
-import { DEMO_IDS, seedComparison, seedProjection } from "./ariFixtures";
+import { DEMO_IDS, HIDDEN_PAIR_IDS, seedComparison, seedProjection } from "./ariFixtures";
 
 // U28 (Dec 6, 2026, Lance approved):
 // 1. Length rule only: tradeoff allows up to 3 sentences (was 2); every other limit and every fact check is unchanged.
@@ -78,7 +78,70 @@ describe("U28 change 2: exact months at $0 when the count is known", () => {
     const chair = input.longView!.paths.find((p) => p.id === "prog-chair-ready")!;
     expect(chair.zeroPayMonths).toBeNull();
     expect(buildUserMessage(input, null)).toContain('"zeroPayMonths":"not enough info"');
+    // L1 (review): pinned to the count rule's reason, not just "rejected".
     const r = checkAriAnswer(raw((a) => (a.paths[0].longView = "It has 6 months at $0."), input), input);
-    expect(r.ok).toBe(false);
+    expect(r).toEqual({ ok: false, reason: "misplaced_amount" });
+  });
+});
+
+// Review of PR #36 (Lance: fix H1, M1, M2, L1, L2; stricter only).
+describe("review H1 + L2: the third tradeoff sentence can't carry a hidden program's outcome", () => {
+  const hiddenPair = toAriInput(seedComparison(HIDDEN_PAIR_IDS));
+  const HIDDEN = { ok: false, reason: "hidden_outcome" };
+
+  it("9. hidden name, then a filler sentence, then an unnamed pair → hidden_outcome", () => {
+    const text = "Next Level Tech has few reports. It takes time. 8 of 10 got a job within 90 days.";
+    expect(checkAriAnswer(raw((a) => (a.tradeoff = text), hiddenPair), hiddenPair)).toEqual(HIDDEN);
+  });
+
+  it("10. guard: when a visible program is the most recent one named, the unnamed pair is its own and passes", () => {
+    const text = "Next Level Tech has few reports. Gold Coast Solar pays more. 8 of 10 got a job.";
+    expect(checkAriAnswer(raw((a) => (a.tradeoff = text), hiddenPair), hiddenPair).ok).toBe(true);
+  });
+});
+
+describe("review M1: a $0 count in other wording is checked against its own path", () => {
+  const idx = (id: string) => demo.programs.findIndex((p) => p.id === id);
+  const MISPLACED = { ok: false, reason: "misplaced_amount" };
+
+  it.each([
+    ["prog-night-aide", "It has 6 months without pay."],
+    ["prog-night-aide", "It has six months with no pay."],
+    ["prog-cashout-crew", "It has 6 unpaid months."],
+    ["prog-cashout-crew", "It has 6 months unpaid."],
+  ])("11. %s line %j (that path has no unpaid months) → misplaced_amount", (id, text) => {
+    expect(checkAriAnswer(raw((a) => (a.paths[idx(id)].longView = text)), demo)).toEqual(MISPLACED);
+  });
+
+  it("12. in the tradeoff, the count must fit the named path", () => {
+    expect(checkAriAnswer(raw((a) => (a.tradeoff = "Overnight Resident Aide has 6 months without pay.")), demo)).toEqual(MISPLACED);
+  });
+
+  it("13. a path whose count is unknown can't be given one in any wording", () => {
+    const ids = ["prog-chair-ready", "prog-cashout-crew"];
+    const input = toAriInput(seedComparison(ids), seedProjection(ids));
+    expect(checkAriAnswer(raw((a) => (a.paths[0].longView = "It has 6 months without pay."), input), input)).toEqual(MISPLACED);
+  });
+
+  it("14. guard: the right count for the right path passes in each wording", () => {
+    for (const text of ["It has 6 months without pay.", "It has 6 unpaid months.", "It has six months with no pay."]) {
+      expect(checkAriAnswer(raw((a) => (a.paths[idx(PEER)].longView = text)), demo).ok, text).toBe(true);
+    }
+  });
+});
+
+describe("review M2: questions get the same per-path $0 check", () => {
+  const MISPLACED = { ok: false, reason: "misplaced_amount" };
+
+  it.each(["Why does Overnight Resident Aide have 6 months at $0?", "Does CashOut Crew pay $0 at first?"])(
+    "15. question %j → misplaced_amount",
+    (q) => {
+      expect(checkAriAnswer(raw((a) => (a.questions = [q, "When does pay start?"])), demo)).toEqual(MISPLACED);
+    },
+  );
+
+  it("16. guard: a right count for the named path, and plain questions, pass", () => {
+    const qs = ["Why does Peer Support Specialist Scholarship have 6 months at $0?", "When does pay start?"];
+    expect(checkAriAnswer(raw((a) => (a.questions = qs)), demo).ok).toBe(true);
   });
 });

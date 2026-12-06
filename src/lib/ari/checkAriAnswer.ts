@@ -75,6 +75,12 @@ const RATIO_RE = new RegExp(`\\b${NUMBER_TOKEN}\\s+in\\s+(?:every\\s+)?${NUMBER_
 // path's months-at-$0 count, or "no $0 months" when that count is 0.
 const ZERO_MONTHS_RE = new RegExp(`\\b(${NUMBER_TOKEN})\\s+months?\\s+at\\s+\\$0\\b`, "gi");
 const NO_ZERO_MONTHS_RE = /\bno\s+\$0\s+months?\b/gi;
+// U28 review (M1): the same count in other wording ("6 months without pay", "six months with no pay", "6 unpaid months",
+// "6 months unpaid") must equal the described path's months-at-$0 count too.
+const ZERO_MONTHS_WORDED_RE = new RegExp(
+  `\\b(${NUMBER_TOKEN})\\s+(?:unpaid\\s+months?|months?\\s+(?:unpaid|without\\s+(?:any\\s+)?pay(?:check)?|with\\s+no\\s+pay(?:check)?|of\\s+no\\s+pay))\\b`,
+  "gi",
+);
 // "pays from Month 1" (and "pays $X/month, from Month 1", "first pay in Month 1"): only for a path whose first paid month is Month 1.
 const PAYS_FROM_MONTH_ONE_RE = /\b(?:pays?|paying|paid|paycheck)\b[^.;]*?\b(?:from|in|at|starting)\s+Month\s+1\b/gi;
 // A sentence splits into clauses here, to find which path a phrase describes.
@@ -342,13 +348,17 @@ function settlePathPhrases(text: string, resolve: Resolver, facts: PathFacts): s
     const n = wordsValue(m[1]);
     if (!fits(resolve(m.index!, "described"), (id) => facts.zero.get(id) === n)) return null;
   }
+  for (const m of text.matchAll(ZERO_MONTHS_WORDED_RE)) {
+    const n = wordsValue(m[1]);
+    if (!fits(resolve(m.index!, "described"), (id) => facts.zero.get(id) === n)) return null;
+  }
   for (const m of text.matchAll(NO_ZERO_MONTHS_RE)) {
     if (!fits(resolve(m.index!, "described"), (id) => facts.zero.get(id) === 0)) return null;
   }
   for (const m of text.matchAll(PAYS_FROM_MONTH_ONE_RE)) {
     if (!fits(resolve(m.index! + m[0].length - 1, "described"), (id) => facts.firstPaid.get(id) === "Month 1")) return null;
   }
-  return text.replace(ZERO_MONTHS_RE, " ").replace(NO_ZERO_MONTHS_RE, " ");
+  return text.replace(ZERO_MONTHS_RE, " ").replace(ZERO_MONTHS_WORDED_RE, " ").replace(NO_ZERO_MONTHS_RE, " ");
 }
 
 // In a shared sentence: the paths named in the phrase's clause; else the nearest path named before it ("it");
@@ -403,7 +413,8 @@ function hasMisplacedAmount(answer: AriAnswer, input: AriInput): boolean {
   }
   const names = pathNames(input);
   const summaryRow = summaryDollars(input);
-  for (const sentence of [...sentences(answer.summary), ...sentences(answer.tradeoff)]) {
+  // Questions are shared sentences too (U28 review, M2): a "$0" needs a named path that has it.
+  for (const sentence of [...sentences(answer.summary), ...sentences(answer.tradeoff), ...answer.questions.flatMap(sentences)]) {
     const lower = sentence.toLowerCase();
     const ok = new Set(summaryRow);
     for (const [id, aliases] of names) if (aliases.some((a) => lower.includes(a))) own.get(id)?.forEach((n) => ok.add(n));
@@ -449,13 +460,17 @@ export function checkAriAnswer(raw: string, input: AriInput): AriCheck {
     // Summary and tradeoff: a sentence naming a hidden program with a pair; or (fix 3) a sentence with a pair that
     // names no program at all, right after a sentence naming a hidden program.
     for (const field of [answer.summary, answer.tradeoff]) {
-      const parts = hiddenCheckSentences(field);
-      for (const [i, sentence] of parts.entries()) {
-        if (!hasPair(sentence)) continue;
-        if (namesAny(sentence, hiddenAliases)) return { ok: false, reason: "hidden_outcome" };
-        if (i > 0 && !namesAny(sentence, anyAliases) && namesAny(parts[i - 1], hiddenAliases)) {
-          return { ok: false, reason: "hidden_outcome" };
+      // U28 review (H1): an unnamed pair takes the MOST RECENT earlier sentence that names a program (not just the one
+      // right before), so a filler sentence can't separate a hidden name from its outcome.
+      let lastNamed: string | null = null;
+      for (const sentence of hiddenCheckSentences(field)) {
+        if (hasPair(sentence)) {
+          if (namesAny(sentence, hiddenAliases)) return { ok: false, reason: "hidden_outcome" };
+          if (!namesAny(sentence, anyAliases) && lastNamed !== null && namesAny(lastNamed, hiddenAliases)) {
+            return { ok: false, reason: "hidden_outcome" };
+          }
         }
+        if (namesAny(sentence, anyAliases)) lastNamed = sentence;
       }
     }
     // Fix 1: a visible program's own lines: a pair in a clause that names a hidden program.
@@ -503,7 +518,8 @@ export function checkAriAnswer(raw: string, input: AriInput): AriCheck {
       return { id: p.id, longView: settle(p.longView, own), stops: settle(p.stops, own), effort: settle(p.effort, own) };
     }),
     tradeoff: settleShared(answer.tradeoff),
-    questions: answer.questions,
+    // U28 review (M2): questions get the same per-path "$0" / "pays from Month 1" check as shared sentences.
+    questions: answer.questions.map(settleShared),
   };
   const cleanTexts = [cleaned.summary, ...cleaned.paths.flatMap((p) => [p.longView, p.stops, p.effort]), cleaned.tradeoff, ...cleaned.questions];
 
