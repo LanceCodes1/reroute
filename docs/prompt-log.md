@@ -389,3 +389,34 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 8/8 including Ari's take (12.7 s), before the last guard round; rerun after it: passed, 8/8 including Ari's take (11.2 s)
 
 **Verified (Lance):**
+
+## C4: About page (Sat Dec 5, 2026, W12)
+
+**Goal:** An About page at `/about`. Lance writes all the words; every line of copy is a `[LANCE: …]` placeholder until then.
+
+**Built:**
+- `/about` (static) inside the shared `PageShell`, with the site-wide "Sample data, not real opportunities." label, one `h1`, and eight sections (why, who, how it works as 3 numbered steps, what Reroute isn't as 3 bullets, where the numbers come from, about Ari, who made this, next steps). Each section has an `h2` tied to its section with `aria-labelledby`.
+- Sidebar item "About" (Info icon) after Sample routes and before Admin. It highlights on `/about` only (not `/aboutx`).
+- Landing footer link "About Reroute" (footer only, as Lance chose; the hero is unchanged).
+- The page names no programs, organizations, numbers or outcomes. The only fixed text is the Sample data label and two reused links, "Browse programs" and "See an example comparison".
+- Not touched: Ari, `compare/actions.ts`, `prisma/**`, projection, `scope.md`, `session-log.md`.
+
+**Test changes (Lance approved):**
+- `appShell.test.ts`, label list: now `Browse, Compare, Ask Ari, Sample routes, About`. Reason: new nav item.
+- `appShell.test.ts`, Admin-last order: now `…, Sample routes, About, Admin`. Reason: new nav item.
+- Added assertions in that file: `/about` is active for About (and `/aboutx` is not), About links to `/about`, and `showShell("/about")` is true.
+
+**Verified (automated):**
+- New tests: 8 in `aboutView.test.ts` (renderToStaticMarkup, no new dependencies) plus 4 new assertions in `appShell.test.ts`. They were red first (missing module and missing nav item), then green. The placeholder test strips tags, placeholders and the three fixed texts and asserts nothing else remains.
+- vitest: 823 passing (49 files) · tsc: clean · lint: clean · build: OK, `/about` static
+- Local smoke (3002): 9 passed, 1 skipped (N6), including the new `e2e/about.spec.ts` (footer link → About, one `h1`, label shown, sidebar item `aria-current`) and the signed-in Ari smoke
+- Reviewer subagent (task text verbatim): no high. 2 mediums: the approved test changes weren't logged (this entry), and the C3 production line sits in this branch (that is the first commit Lance asked for). 4 lows: strict placeholder check and shell wiring test added; the other lows (link texts are real UI text, narrow org-name regex, e2e text selectors) are noted below.
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+
+**Verified (Lance):**
+
+**Known limitations:**
+- Until Lance fills in the copy, the page shows only `[LANCE: …]` placeholders. Don't merge before the copy is in, or the live page will show them.
+- The "no org names" test checks a few seed names and `%`, not every possible name.
+- The e2e spec finds the label and `h1` by text and role, so it assumes the shell adds no second `h1` or label.
+- When Lance replaces the placeholders, the strict placeholder test in `aboutView.test.ts` will need updating with his OK, since it asserts that all copy is still a placeholder.
