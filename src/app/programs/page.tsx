@@ -7,6 +7,7 @@ import { ProgramCard } from "@/components/ProgramCard";
 import { CompareBar } from "@/components/CompareBar";
 import { CompareSelection } from "@/components/CompareSelection";
 import { PageShell } from "@/components/PageShell";
+import { ProgramsEmpty } from "@/components/ProgramsEmpty";
 
 // Request-time list: the database is read per visit, never at build time.
 async function ProgramList() {
@@ -19,7 +20,7 @@ async function ProgramList() {
     include: { reports: { where: { status: "approved" } } }, // pending/rejected never leave the DB for public pages
   });
 
-  if (programs.length === 0) return <p className="text-muted-foreground">No programs to show yet.</p>;
+  if (programs.length === 0) return <ProgramsEmpty />;
 
   const now = new Date();
   // Each card is computed on the server; the page only prints the result.

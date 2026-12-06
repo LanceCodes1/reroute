@@ -1,15 +1,25 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { PageShell } from "@/components/PageShell";
+import { SecondaryLink, StateMessage } from "@/components/StateMessage";
+import { TryAgainButton } from "@/components/TryAgainButton";
 
-// Shown when the database is down or the program cannot be loaded.
+// Shown when the program cannot be loaded.
 export default function ProgramDetailError({ reset }: { reset: () => void }) {
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-start gap-4 bg-background px-4 py-8">
-      <p role="alert" className="text-foreground">
-        We couldn&apos;t load this program right now. Try again.
-      </p>
-      <Button onClick={reset}>Retry</Button>
-    </main>
+    <PageShell width="reading">
+      <StateMessage
+        title="We couldn't load this program."
+        alert
+        actions={
+          <>
+            <TryAgainButton onClick={reset} />
+            <SecondaryLink href="/programs">See all programs</SecondaryLink>
+          </>
+        }
+      >
+        <p>That&apos;s on our side. Try again in a moment.</p>
+      </StateMessage>
+    </PageShell>
   );
 }

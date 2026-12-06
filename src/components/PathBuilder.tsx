@@ -92,7 +92,7 @@ export function PathBuilder({ data }: { data: PathBuilderData | null }) {
     return (
       <section aria-labelledby="path-builder-title" className="flex flex-col gap-2 rounded-[20px] border bg-card p-5 md:p-6">
         <h2 id="path-builder-title" className="font-heading text-[22px] leading-tight font-bold md:text-[26px]">Path Builder</h2>
-        <p className="text-muted-foreground">The projection isn&apos;t available right now. The comparison below still works.</p>
+        <p className="text-muted-foreground">The projection isn&apos;t available right now. The comparison below still works. Refresh the page to try again.</p>
       </section>
     );
   }
