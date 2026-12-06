@@ -870,7 +870,12 @@ No change to any number, the projection, chart math, Ari logic or prisma.
 - Smoke local (port 3001, without SMOKE_REQUIRE_ARI, +smoke-c): 30 passed, 1 skipped, including Ari's take (8.8 s)
 - Smoke on preview (SMOKE_REQUIRE_ARI=1, +smoke-c, PR #39): passed, 30 passed, 1 skipped, including the 3 compare-layout specs and Ari's take (10.7 s)
 
+- After Lance's review (labels, privacy line): merged origin/main (#40 U23; prompt-log conflict, all entries kept, U24 kept whole at the end); vitest 1095 tests across 67 files, tsc and lint clean, build OK. `/compare` screenshots retaken with the new labels and the privacy line.
+  - Smoke on preview after the merge (SMOKE_REQUIRE_ARI=1, +smoke-c): passed, 33 passed, 1 skipped, including the 3 compare-layout specs and Ari's take (11.3 s)
+- Smoke on production (SMOKE_REQUIRE_ARI=1, +smoke-c, https://reroutenav.com), merge 7ffc8d8 (PR #39): **failed, 1 test**. The signed-in Ari check showed "Backup answer (Ari is unavailable right now)" after 15.7 s (`ari-signed-in.spec.ts:35`). Every other spec passed, including the 3 compare-layout specs. The reason code is in the Vercel log (not visible here). U24 changed no Ari logic: the note is folded but still part of the form, and the spec doesn't type a note. The same check failed once on production after U25 (`too_many_sentences`, tradeoff 3 > 2), which PR #36 (U28) addresses; #36 is still open. Not rerun (Lance decides).
+
 **Verified (Lance):**
+- Dec 6, approved from screenshots + label and privacy-line changes
 
 **Known limitations:**
 - Ari's own answers and the template fallback still say "Most today: …" (Ari logic is out of scope), while the summary row says "Most money now".
