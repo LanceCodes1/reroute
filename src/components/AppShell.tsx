@@ -4,12 +4,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useUser } from "@clerk/nextjs";
-import { Compass, GitCompare, Info, Layers, Menu, PanelLeftClose, PanelLeftOpen, Route, ShieldCheck, Sparkles, X } from "lucide-react";
+import { Compass, Ellipsis, GitCompare, Info, Layers, PanelLeftClose, PanelLeftOpen, Route, ShieldCheck, Sparkles, X } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { AuthLink } from "@/components/AuthLink";
 import { isNavigator } from "@/lib/isNavigator";
 import {
   activeKey,
+  mobileNav,
+  moreActive,
   navItems,
   readSidebarState,
   showShell,
@@ -36,11 +38,13 @@ function NavList({
   active,
   collapsed,
   onNavigate,
+  rowClass = "",
 }: {
   items: NavItem[];
   active: string | null;
   collapsed: boolean;
   onNavigate?: () => void;
+  rowClass?: string;
 }) {
   return (
     <ul className="flex flex-col gap-1">
@@ -60,7 +64,7 @@ function NavList({
               onClick={onNavigate}
               aria-current={isActive ? "page" : undefined}
               title={collapsed ? item.label : undefined}
-              className={`${ROW} hover:bg-muted ${isActive ? "bg-muted font-medium" : ""}`}
+              className={`${ROW} ${rowClass} ${isActive ? "bg-action font-semibold text-action-foreground" : "hover:bg-muted"}`}
             >
               {label}
             </Link>
@@ -97,37 +101,41 @@ function subscribeSidebar(notify: () => void) {
 }
 const sidebarClosed = () => (memory ?? readSidebarState(storage())) === "closed";
 
+// One item of the phone bottom nav: icon and label, always both. Active = amber cushion with a dark icon and label.
+const TAB =
+  "flex min-h-12 min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl px-0.5 py-1 text-sm leading-none transition-colors duration-150";
+
 // The visible chrome. `pathname` is null only in the Suspense fallback, which has no active highlight yet.
 export function ShellFrame({ pathname, children }: { pathname: string | null; children: React.ReactNode }) {
   const { isLoaded, user } = useUser();
   const collapsed = useSyncExternalStore(subscribeSidebar, sidebarClosed, () => false);
-  // The mobile menu is open only on the page it was opened from, so navigating (even Back) closes it.
+  // The More sheet is open only on the page it was opened from, so navigating (even Back) closes it.
   const [openAt, setOpenAt] = useState<string | null>(null);
-  const menuOpen = openAt !== null && openAt === (pathname ?? "");
-  const menuButton = useRef<HTMLButtonElement>(null);
+  const moreOpen = openAt !== null && openAt === (pathname ?? "");
+  const moreButton = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
 
-  function closeMenu() {
+  function closeMore() {
     setOpenAt(null);
-    menuButton.current?.focus();
+    moreButton.current?.focus();
   }
 
   useEffect(() => {
-    if (!menuOpen) return;
+    if (!moreOpen) return;
     closeButton.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setOpenAt(null);
-        menuButton.current?.focus();
+        moreButton.current?.focus();
         return;
       }
       if (e.key !== "Tab") return;
-      // Keep Tab inside the open menu (it is aria-modal): wrap from last to first and back.
-      const focusable = document.querySelectorAll<HTMLElement>("#mobile-menu a[href], #mobile-menu button");
+      // Keep Tab inside the open sheet (it is aria-modal): wrap from last to first and back.
+      const focusable = document.querySelectorAll<HTMLElement>("#more-sheet a[href], #more-sheet button");
       if (focusable.length === 0) return;
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
-      const inside = document.getElementById("mobile-menu")?.contains(document.activeElement);
+      const inside = document.getElementById("more-sheet")?.contains(document.activeElement);
       if (!inside || (e.shiftKey && document.activeElement === first)) {
         e.preventDefault();
         (e.shiftKey ? last : first).focus();
@@ -138,10 +146,13 @@ export function ShellFrame({ pathname, children }: { pathname: string | null; ch
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [menuOpen]);
+  }, [moreOpen]);
 
-  const items = navItems(isLoaded && isNavigator(user?.publicMetadata));
+  const isAdmin = isLoaded && isNavigator(user?.publicMetadata);
+  const items = navItems(isAdmin);
+  const phone = mobileNav(isAdmin);
   const active = pathname === null ? null : activeKey(pathname);
+  const moreIsActive = moreOpen || (pathname !== null && moreActive(pathname));
 
   function toggle() {
     const next: SidebarState = collapsed ? "open" : "closed";
@@ -153,20 +164,10 @@ export function ShellFrame({ pathname, children }: { pathname: string | null; ch
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <header className="flex h-14 shrink-0 items-center gap-3 border-b bg-background px-4">
-        <button
-          ref={menuButton}
-          type="button"
-          onClick={() => setOpenAt(pathname ?? "")}
-          aria-expanded={menuOpen}
-          className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm outline-none hover:bg-muted md:hidden"
-        >
-          <Menu aria-hidden className="size-5" />
-          Menu
-        </button>
-        <Link href="/" className="mr-auto rounded-sm font-heading text-xl font-semibold text-primary outline-none">
+        <Link href="/" className="mr-auto rounded-sm font-heading text-xl font-semibold text-primary">
           Reroute
         </Link>
-        <AuthLink className="cursor-pointer rounded-sm px-1 py-3 text-sm text-foreground underline-offset-4 outline-none hover:underline" />
+        <AuthLink className="cursor-pointer rounded-sm px-1 py-3 text-sm text-foreground underline-offset-4 hover:underline" />
       </header>
 
       <div className="flex min-h-0 flex-1">
@@ -190,34 +191,70 @@ export function ShellFrame({ pathname, children }: { pathname: string | null; ch
           </button>
         </aside>
 
-        {/* min-w-0 lets wide content (tables, charts) scroll inside its own box instead of stretching the page. */}
-        <div className="flex min-w-0 flex-1 flex-col">{children}</div>
+        {/* min-w-0 lets wide content (tables, charts) scroll inside its own box instead of stretching the page.
+            The bottom padding keeps the last lines of a page clear of the phone bottom nav. */}
+        <div className="flex min-w-0 flex-1 flex-col pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0">{children}</div>
       </div>
 
-      {menuOpen && (
+      {/* Phone bottom nav: Explore, Compare, Routes, Ask Ari, More. Only one "Main" nav is visible at a time (this one is
+          display:none from md up, the sidebar is display:none below it). */}
+      <nav
+        aria-label="Main"
+        className="fixed inset-x-0 bottom-0 z-40 flex items-stretch gap-1 border-t bg-background px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0_-4px_12px_-6px_rgb(16_24_32/0.18)] md:hidden"
+      >
+        {phone.primary.map((item) => {
+          const Icon = ICONS[item.key];
+          const isActive = active === item.key;
+          return (
+            <Link
+              key={item.key}
+              href={item.href}
+              aria-current={isActive ? "page" : undefined}
+              className={`${TAB} ${isActive ? "bg-action font-semibold text-action-foreground" : "text-foreground hover:bg-muted"}`}
+            >
+              <Icon aria-hidden className="size-5 shrink-0" />
+              <span>{item.label}</span>
+            </Link>
+          );
+        })}
+        <button
+          ref={moreButton}
+          type="button"
+          onClick={() => setOpenAt(pathname ?? "")}
+          aria-expanded={moreOpen}
+          aria-haspopup="dialog"
+          aria-controls="more-sheet"
+          className={`${TAB} ${moreIsActive ? "bg-action font-semibold text-action-foreground" : "text-foreground hover:bg-muted"}`}
+        >
+          <Ellipsis aria-hidden className="size-5 shrink-0" />
+          <span>More</span>
+        </button>
+      </nav>
+
+      {moreOpen && (
         <div className="fixed inset-0 z-50 md:hidden">
-          <div aria-hidden className="absolute inset-0 bg-black/40 motion-safe:animate-in motion-safe:fade-in" onClick={closeMenu} />
+          <div aria-hidden className="absolute inset-0 bg-black/40 motion-safe:animate-in motion-safe:fade-in" onClick={closeMore} />
           <div
-            id="mobile-menu"
+            id="more-sheet"
             role="dialog"
             aria-modal="true"
-            aria-label="Menu"
-            className="absolute inset-y-0 left-0 flex w-64 max-w-[80vw] flex-col gap-3 border-r bg-background p-3 shadow-lg motion-safe:animate-in motion-safe:slide-in-from-left"
+            aria-label="More"
+            className="absolute inset-x-0 bottom-0 flex flex-col gap-3 rounded-t-[20px] border-t bg-background p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-lg motion-safe:animate-in motion-safe:slide-in-from-bottom"
           >
             <div className="flex items-center justify-between">
-              <span className="px-3 font-heading text-lg font-semibold text-primary">Reroute</span>
+              <span className="px-3 font-heading text-lg font-semibold text-primary">More</span>
               <button
                 ref={closeButton}
                 type="button"
-                onClick={closeMenu}
-                className="inline-flex size-11 cursor-pointer items-center justify-center rounded-lg outline-none hover:bg-muted"
+                onClick={closeMore}
+                className="inline-flex size-12 cursor-pointer items-center justify-center rounded-2xl hover:bg-muted"
               >
                 <X aria-hidden className="size-5" />
-                <span className="sr-only">Close menu</span>
+                <span className="sr-only">Close More</span>
               </button>
             </div>
-            <nav aria-label="Main">
-              <NavList items={items} active={active} collapsed={false} onNavigate={() => setOpenAt(null)} />
+            <nav aria-label="More">
+              <NavList items={phone.more} active={active} collapsed={false} onNavigate={() => setOpenAt(null)} rowClass="h-12" />
             </nav>
           </div>
         </div>
