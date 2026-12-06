@@ -678,8 +678,11 @@ Next: B smoke + PR after the midnight reset; A plans the fallback fix; C plans t
 - Reviewer subagent (task text verbatim): no high. 4 mediums, all fixed: (1) no `viewport-fit=cover`, so the safe-area padding did nothing on iPhones; (2) the Compare bar could cover the last card. Browser check found the real cause: `.page-enter` kept a transform on `<main>`, which made the "fixed" bar stick to the end of the page, not the screen. This was already on production since C2. Fixed with `backwards` fill and a test; (3) disabled fields became a dark gray block because `--input` is now the 3:1 edge color; (4) `scope.md` claimed a rename the code hasn't had yet. Also fixed: Reduce Motion no longer lifts the button (low).
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): 19 passed, 1 skipped (N6); signed-in Ari's take (10.8 s), including the new bottom-nav and About specs on the preview
 - Post-merge (origin/main with U27 #34 merged in; prompt-log conflict kept all entries): vitest 1042 passing (61 files), contrast and token tests 73 passing, tsc clean, lint clean, build OK, local smoke (3002, +smoked) 19 passed, 1 skipped (N6); signed-in Ari's take (8.3 s). Preview smoke on the merged head, first run: signed-in Ari failed with "smoke user over today's limit" (the other 18 passed). After the smoke users were added to ARI_RAISED_LIMIT_USER_IDS on Dec 6 (Lance approved) and the preview was redeployed, rerun: 19 passed, 1 skipped (N6); signed-in Ari's take (11.0 s).
+- Smoke users were added to ARI_RAISED_LIMIT_USER_IDS on Dec 6 (Lance approved).
+- Smoke on production (SMOKE_REQUIRE_ARI=1, https://reroutenav.com): 19 passed, 1 skipped (N6); signed-in Ari's take (9.6 s), merge 9e0741d (PR #35).
 
 **Verified (Lance):**
+- Dec 6: approved from 390 px screenshots.
 
 **Known limitations:**
 - The Atkinson font override warning appears at build ("Failed to find font override values"); it was there before and changes nothing visible.
@@ -750,3 +753,36 @@ Display names Short-term income / Steady training / Combined pathway (ids unchan
 - The phone layout stacks the three big totals in one column (they don't fit side by side at 28 px).
 - The pins are numbered markers on the bars; the words for each pin are in the Key moments list right under the chart, not on the chart itself.
 - `docs/design/PROGRESS.md` still describes the earlier pin rules and has U21 unticked.
+
+## U25 part 1: Programs facelift (Sun Dec 6, 2026, W12)
+
+**Goal:** The Programs list and the program page use the Reroute 2.0 tokens: pay is the biggest figure, the outcome "X of Y" sits right under it, name and org/area are quieter. Branch `u25-programs`, built on top of `c-next` (which carries the Phase 1 production log commit, pushed first).
+
+**Built:**
+- **Program card** (`ProgramCard`, new `SelectableCard`, new `PayLine`): order is name, org · area (small, muted), pay (28/32 on phones and 32 on desktop, bold, tabular), the outcome right under it, then the Compare checkbox. One column at 390 px, two from `md`. It uses the Card primitive (20 px radius). A picked card gets a 2 px outline, a checkmark and "Selected" for screen readers (`SelectableCard` is the one client piece; the card text stays server-rendered). Keyboard focus on the title link now rings the whole card (3 px, 2 px off) and the link draws no second outline. The Compare checkbox pattern is unchanged (same label, accessible name and stretched-link behavior); its label is 44 px tall.
+- **Pay display** (`src/lib/payDisplay.ts`, display only): splits the trailing "(conditions apply)" / "(conditions may apply)" note under the figure in quieter text, and steps long non-cash lines down in size (28 → 24 → 20 px) so "No cash — Class A CDL training…" doesn't shout. `formatPay` and `programOutcomes` are untouched; the figure and note put back together equal the original text (tested).
+- **Program page:** the same hierarchy. Pay and "Where it led" now share one Card, pay first and biggest, the outcome right under it, the evidence notes after it. The `h1` is deliberately smaller than before (24 px on phones, 28 on desktop) so the pay is the biggest figure; this is under the "page heading 28/36" scale. Headings "Pay" and "Where it led" are unchanged.
+- Not touched: Compare, Path Builder, routes, stack, landing, Ari, `compare/actions.ts`, `prisma`.
+
+**Test changes:** none to existing tests or e2e (`program-card.spec.ts` passes unchanged: it still clicks the card's second `<p>`, which is the pay line). All new: `payDisplay` (6), `programLayout` (17), and `e2e/programs-layout.spec.ts` (4, for the new layout: one column and size order at 390 px, a picked card's checkmark and "Selected", two columns at 1280 px, program page order and no sideways scroll).
+
+**Verified (automated):**
+- Tests first: `payDisplay` red against a missing module, `programLayout` red against missing `PayLine` and the old layout (2 detail tests), the focus-ring test red then green
+- vitest: 1065 passing (63 files) · tsc: clean · lint: clean · build: OK
+- e2e `programs-layout.spec.ts` + `program-card.spec.ts`: 7 passed, stable over 3 runs after each change
+- Browser check: with the title link focused, the card has a solid 3 px outline and the link has none
+- Local smoke (3002, no SMOKE_REQUIRE_ARI): 22 passed, 1 skipped (N6), 1 failed: the signed-in Ari check hit "smoke user over today's limit". The local `.env` doesn't have the raised limit (Lance raised it on Preview and Production). Not related to this change; the preview smoke below is the gate.
+- Screenshots of `/programs` and one program page at 390 and 1280 px, plus the selected card and the card focus ring: `docs/design/references/u25/`. No sideways scroll at either width.
+- Reviewer subagent (task text verbatim): no high. 1 medium, fixed (the card lost its whole-card focus ring; now restored with a test). Lows below.
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): 23 passed, 1 skipped (N6); signed-in Ari's take (10.5 s), including the new programs-layout specs and the unchanged program-card specs on the preview
+- Post-merge (origin/main with U21 #38 merged in; prompt-log conflict kept all entries): vitest 1083 passing (66 files), tsc clean, lint clean, build OK. Local smoke (3002, no SMOKE_REQUIRE_ARI): 26 passed, 1 skipped (N6), 1 failed: the signed-in Ari check hit the daily limit locally (the local .env doesn't have the raised limit). Preview smoke (SMOKE_REQUIRE_ARI=1) on the merged head: 27 passed, 1 skipped (N6); signed-in Ari's take (10.6 s).
+
+**Verified (Lance):**
+
+**Known limitations:**
+- The checkmark badge sits under the stretched link, so tapping it opens the program instead of toggling Compare (use the checkbox).
+- The size step for the pay line is chosen by length (up to 24 characters large, up to 38 medium, longer small). A 20 to 24 character figure at 28 px could wrap to two lines on a very narrow phone; none of the seed programs does at 390 px.
+- The conditions note is split off only when `formatPay` ends with "(conditions apply)" or "(conditions may apply)"; if that wording changes, the note stays in the figure (a test on the current wording would then fail).
+- `programs-layout.spec.ts` counts exactly one `svg` in a card (the checkmark), so it needs updating if an icon is added to the card.
+- The "Compare" label is 16 px and 44 px tall, so cards are slightly taller than before.
+- The program page `h1` is smaller than the design scale's page heading, on purpose.
