@@ -672,8 +672,11 @@ Next: B smoke + PR after the midnight reset; A plans the fallback fix; C plans t
 - Reviewer subagent (task text verbatim): no high. 4 mediums, all fixed: (1) no `viewport-fit=cover`, so the safe-area padding did nothing on iPhones; (2) the Compare bar could cover the last card. Browser check found the real cause: `.page-enter` kept a transform on `<main>`, which made the "fixed" bar stick to the end of the page, not the screen. This was already on production since C2. Fixed with `backwards` fill and a test; (3) disabled fields became a dark gray block because `--input` is now the 3:1 edge color; (4) `scope.md` claimed a rename the code hasn't had yet. Also fixed: Reduce Motion no longer lifts the button (low).
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): 19 passed, 1 skipped (N6); signed-in Ari's take (10.8 s), including the new bottom-nav and About specs on the preview
 - Post-merge (origin/main with U27 #34 merged in; prompt-log conflict kept all entries): vitest 1042 passing (61 files), contrast and token tests 73 passing, tsc clean, lint clean, build OK, local smoke (3002, +smoked) 19 passed, 1 skipped (N6); signed-in Ari's take (8.3 s). Preview smoke on the merged head, first run: signed-in Ari failed with "smoke user over today's limit" (the other 18 passed). After the smoke users were added to ARI_RAISED_LIMIT_USER_IDS on Dec 6 (Lance approved) and the preview was redeployed, rerun: 19 passed, 1 skipped (N6); signed-in Ari's take (11.0 s).
+- Smoke users were added to ARI_RAISED_LIMIT_USER_IDS on Dec 6 (Lance approved).
+- Smoke on production (SMOKE_REQUIRE_ARI=1, https://reroutenav.com): 19 passed, 1 skipped (N6); signed-in Ari's take (9.6 s), merge 9e0741d (PR #35).
 
 **Verified (Lance):**
+- Dec 6: approved from 390 px screenshots.
 
 **Known limitations:**
 - The Atkinson font override warning appears at build ("Failed to find font override values"); it was there before and changes nothing visible.
