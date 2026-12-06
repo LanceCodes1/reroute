@@ -1,12 +1,18 @@
 import Link from "next/link";
-import { buttonVariants } from "@/components/ui/button";
+import { RoadLine } from "@/components/RoadLine";
 import { EXAMPLE_COMPARE_HREF } from "@/lib/siteLinks";
 
-// Every line of copy below is a [LANCE: …] placeholder; Lance writes the words. The Sample data label is the site-wide one.
-export const ABOUT_SECTIONS = ["why", "who", "how", "isnt", "numbers", "ari", "made", "next"] as const;
+// The page's words are Lance's, kept exactly as he wrote them (one change he approved: "the numbers on the page").
+export const ABOUT_SECTIONS = ["why", "who", "how", "isnt", "ari"] as const;
 
 const H2 = "font-heading text-xl font-semibold text-primary";
 const BODY = "text-foreground/85";
+
+const STEPS = [
+  { title: "Browse", body: "See paid programs in LA County: what they pay, how long they run, and what they lead to." },
+  { title: "Compare", body: "Put two or three side by side and see where people who went before you actually landed." },
+  { title: "Map it out", body: "Lay out your road month by month, and ask Ari what the numbers mean." },
+];
 
 export function AboutView() {
   return (
@@ -16,68 +22,77 @@ export function AboutView() {
       </p>
 
       <header className="flex flex-col gap-3">
-        <h1 className="font-heading text-3xl font-semibold text-primary">[LANCE: page title]</h1>
-        <p className="text-lg">[LANCE: one-sentence intro]</p>
+        <h1 className="font-heading text-3xl font-semibold text-primary">Why Reroute</h1>
+        <p className="text-lg">Time is currency. See where the road goes before you spend yours.</p>
       </header>
 
-      <section data-section="why" aria-labelledby="about-why" className="flex flex-col gap-2">
-        <h2 id="about-why" className={H2}>[LANCE: heading, why I built this]</h2>
-        <p className={BODY}>[LANCE: why I built this, 2–3 sentences]</p>
+      <section data-section="why" className="flex flex-col gap-2">
+        <p className={BODY}>
+          Time keeps moving, and none of us gets it back. However it was spent inside, it doesn&apos;t have to decide the
+          road we take outside. So when we come home, every step and every route matters. Most of us need money right
+          out the gate, and it&apos;s easy to bounce from one stipend program to the next without knowing which ones
+          actually lead somewhere. Reroute was built to show you where each road goes, from the people who walked it
+          before you to the people who&apos;ll walk it after you, so you can pick the one that&apos;s worth your time.
+        </p>
       </section>
 
       <section data-section="who" aria-labelledby="about-who" className="flex flex-col gap-2">
-        <h2 id="about-who" className={H2}>[LANCE: heading, who this is for]</h2>
-        <p className={BODY}>[LANCE: who this is for, 1–2 sentences, plain words]</p>
+        <h2 id="about-who" className={H2}>Who it&apos;s for</h2>
+        <p className={BODY}>
+          Reroute is for anyone coming home, from the first week out through the first year. In the early weeks, when
+          you&apos;re sorting out parole, housing, an ID and a phone all at once and program deadlines won&apos;t wait,
+          it helps you choose fast and choose well. A few months in, when you&apos;re ready to get serious about what&apos;s
+          next, it helps you pick the program that builds on the last one. It&apos;s also for the navigators and case
+          managers helping people make those calls.
+        </p>
       </section>
 
-      <section data-section="how" aria-labelledby="about-how" className="flex flex-col gap-2">
-        <h2 id="about-how" className={H2}>[LANCE: heading, how it works]</h2>
-        <ol className={`flex list-decimal flex-col gap-1.5 pl-5 ${BODY}`}>
-          <li>[LANCE: step 1, browse paid programs, one sentence]</li>
-          <li>[LANCE: step 2, compare two or three side by side, one sentence]</li>
-          <li>[LANCE: step 3, read what happened to people who went before, one sentence]</li>
-        </ol>
+      <section data-section="how" aria-labelledby="about-how" className="flex flex-col gap-4">
+        <h2 id="about-how" className={H2}>How it works</h2>
+        <div className="relative">
+          <RoadLine />
+          <ol className="relative flex flex-col gap-6 md:grid md:grid-cols-3 md:gap-6">
+            {STEPS.map((step, i) => (
+              <li key={step.title} className="flex flex-col items-center gap-3 md:items-stretch">
+                <span
+                  data-road-step={i + 1}
+                  aria-hidden
+                  className="z-10 flex size-10 items-center justify-center self-center rounded-full border bg-background font-heading text-base font-semibold text-primary"
+                >
+                  {i + 1}
+                </span>
+                <div className="flex w-full flex-1 flex-col gap-2 rounded-xl border bg-card p-4 text-card-foreground">
+                  <h3 className="font-heading text-lg font-semibold">{step.title}</h3>
+                  <p className={BODY}>{step.body}</p>
+                  {/* Neutral space for a screenshot later. */}
+                  <div data-screenshot-placeholder aria-hidden className="mt-auto h-28 rounded-lg border border-dashed bg-muted/40" />
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
       </section>
 
       <section data-section="isnt" aria-labelledby="about-isnt" className="flex flex-col gap-2">
-        <h2 id="about-isnt" className={H2}>[LANCE: heading, what Reroute isn&apos;t]</h2>
-        <div className="rounded-lg border bg-card px-4 py-4 text-card-foreground">
-          <ul className={`flex list-disc flex-col gap-1.5 pl-5 ${BODY}`}>
-            <li>[LANCE: what Reroute isn&apos;t, bullet 1]</li>
-            <li>[LANCE: what Reroute isn&apos;t, bullet 2]</li>
-            <li>[LANCE: what Reroute isn&apos;t, bullet 3]</li>
-          </ul>
-        </div>
+        <h2 id="about-isnt" className={H2}>What it isn&apos;t</h2>
+        <p className={BODY}>
+          Reroute shows where roads have led, not where yours will. It doesn&apos;t replace your navigator, case manager,
+          or parole officer. No program pays to be listed. The programs and stories here are sample data for now.
+        </p>
       </section>
 
-      <section data-section="numbers" aria-labelledby="about-numbers" className="flex flex-col gap-2">
-        <h2 id="about-numbers" className={H2}>[LANCE: heading, where the numbers come from]</h2>
-        <p className={BODY}>[LANCE: how outcomes are counted, 2 sentences, no percentages]</p>
-      </section>
-
-      <section data-section="ari" aria-labelledby="about-ari" className="flex flex-col gap-2">
-        <h2 id="about-ari" className={H2}>[LANCE: heading, about Ari]</h2>
-        <p className={BODY}>[LANCE: about Ari, one sentence: Ari explains, the numbers come from the site]</p>
-      </section>
-
-      <section data-section="made" aria-labelledby="about-made" className="flex flex-col gap-2">
-        <h2 id="about-made" className={H2}>[LANCE: heading, who made this]</h2>
-        <p className={BODY}>[LANCE: your name and one line, Next Chapter Fall &apos;26]</p>
-      </section>
-
-      <section data-section="next" aria-labelledby="about-next" className="flex flex-col gap-3">
-        <h2 id="about-next" className={H2}>[LANCE: heading, what to do next]</h2>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
-          <Link href="/programs" className={buttonVariants({ size: "lg" })}>
-            Browse programs
-          </Link>
-          <Link
-            href={EXAMPLE_COMPARE_HREF}
-            className="rounded-sm py-2 text-base text-primary underline underline-offset-4 outline-none hover:text-primary/80 focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
-            See an example comparison
-          </Link>
-        </div>
+      <section data-section="ari" aria-labelledby="about-ari" className="flex flex-col gap-3">
+        <h2 id="about-ari" className={H2}>Ari</h2>
+        <p className={BODY}>
+          Ari is your guide. Ask anything about the programs you&apos;re comparing, and Ari helps you weigh them using the
+          numbers on the page, or tells you when it doesn&apos;t know.
+        </p>
+        <Link
+          href={EXAMPLE_COMPARE_HREF}
+          className="w-fit rounded-sm py-2 text-lg font-medium text-primary underline underline-offset-4 outline-none hover:text-primary/80 focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          Stuck between programs? Get with Ari and reroute.
+        </Link>
       </section>
     </div>
   );
