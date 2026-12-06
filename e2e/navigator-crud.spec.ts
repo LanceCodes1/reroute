@@ -67,8 +67,8 @@ test("navigator CRUD end to end: create → edit → confirm → report → reje
   expect(navigatorEmail, "E2E_CLERK_NAVIGATOR_EMAIL is not set").toBeTruthy();
   test.setTimeout(300_000);
 
-  const { baseURL, extraHTTPHeaders } = test.info().project.use;
-  const newContext = () => browser.newContext({ baseURL, extraHTTPHeaders });
+  const { baseURL, storageState } = test.info().project.use;
+  const newContext = () => browser.newContext({ baseURL, storageState });
 
   const stamp = new Date().toISOString().replace(/\.\d+Z$/, "Z");
   const name = `E2E – ${stamp}`;
@@ -137,7 +137,7 @@ test("navigator CRUD end to end: create → edit → confirm → report → reje
       await expect(banner(nav, "Program confirmed.")).toBeVisible();
       await expect(programRow(nav, edited)).toContainText(`Confirmed ${today}`);
       await pub.goto(`/programs/${state.id}`);
-      await expect(pub.getByText(`Confirmed ${today}`)).toBeVisible({ timeout: 30_000 });
+      await expect(pub.getByText(`Confirmed ${today}`).filter({ visible: true })).toBeVisible({ timeout: 30_000 });
     });
 
     await test.step("5. a public report lands as pending and doesn't count", async () => {
@@ -149,7 +149,7 @@ test("navigator CRUD end to end: create → edit → confirm → report → reje
       await pub.getByRole("button", { name: "Send report" }).click();
       await expect(pub.getByRole("status").filter({ hasText: "waiting for review" })).toBeVisible();
       await pub.reload();
-      await expect(pub.getByText(/Not enough reports yet/)).toBeVisible({ timeout: 30_000 });
+      await expect(pub.getByText(/Not enough reports yet/).filter({ visible: true })).toBeVisible({ timeout: 30_000 });
     });
 
     await test.step("6. navigator rejects it", async () => {
@@ -167,8 +167,8 @@ test("navigator CRUD end to end: create → edit → confirm → report → reje
 
     await test.step("7. before retiring: visible on /programs, /compare and MCP", async () => {
       await pub.goto(`/compare?ids=${state.id},prog-cashout-crew`);
-      await expect(pub.getByRole("heading", { name: edited })).toBeVisible({ timeout: 30_000 });
-      await expect(pub.getByRole("heading", { name: "CashOut Crew" })).toBeVisible();
+      await expect(pub.getByRole("heading", { name: edited, exact: true })).toBeVisible({ timeout: 30_000 });
+      await expect(pub.getByRole("heading", { name: "CashOut Crew", exact: true })).toBeVisible();
 
       const list = await mcp("list_programs");
       expect((list.programs as { id: string }[]).some((p) => p.id === state.id), "MCP list_programs has it").toBe(true);

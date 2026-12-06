@@ -167,6 +167,7 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
 - Reviewer subagent: 0 high, 1 medium (this entry), 3 low (below). It also confirmed the chart helpers handle the new shapes (a month-15 stop, a 365-day and a 14-day program).
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 8 passed, 1 skipped (N6). Navigator prompt (1.9 s); program-card (3.3 / 1.0 / 0.8 s); demo path (5.4 s); Share (0.7 s); answers kept (1.7 s); signed-in Ari's take (9.7 s)
 - Merged origin/main (#25, C2) before shipping; prompt-log conflict resolved by keeping both entries. Rerun: vitest 665 passing (43 files) · tsc · lint · build OK · local smoke 8 passed, 1 skipped · smoke on preview (SMOKE_REQUIRE_ARI=1): 8 passed, 1 skipped; signed-in Ari's take (10.5 s)
+- Smoke on production (SMOKE_REQUIRE_ARI=1, https://reroutenav.com): 8 passed, 1 skipped (N6); signed-in Ari's take (10.3 s), merge 047524e.
 
 **Verified (Lance):**
 
@@ -209,7 +210,8 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
   - "Sign in" shows in the top bar at 390 and 1200 px
 - Before/after screenshots at 390 and 1200 px (landing, browse, detail, compare, routes, admin): /tmp/c2-shots/before and /after, plus chart-390-viewport.png
 - Reviewer subagent (task text verbatim): no high. 2 mediums fixed (Tab not trapped in the phone menu; toggle far below the fold on long pages). 1 medium (chart scroll unverified) verified above. 1 medium (this log entry) is this entry. Lows below.
-- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): 8 passed, 1 skipped (N6); signed-in Ari's take (10.6 s)
+- Smoke on production (SMOKE_REQUIRE_ARI=1, https://reroutenav.com): 8 passed, 1 skipped (N6); signed-in Ari's take (11.1 s), merge 729ba76.
 
 **Verified (Lance):**
 
@@ -222,6 +224,85 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
 **Known limitations:**
 - Not tried: a frontend-design skill (none installed) and Claude in Chrome (not available here); Lance checks the preview in Chrome.
 - Sample routes is reachable from the sidebar and the landing page and Compare links; the header's "Routes" link no longer exists on app pages.
+
+## C3: Vercel bypass scoped to the preview host (Sat Dec 5, 2026, W12)
+
+**Goal:** Playwright sent the Vercel bypass secret as a header on every request to every host, including Clerk's. Send it only to the preview host.
+
+**Built:**
+- Pure logic in `src/lib/previewBypass.ts`: `needsBypass` (https `*.vercel.app` only), `cookiesFromSetCookie` (every cookie pinned to the preview host, any Domain attribute ignored), `bypassOutcome` (cookie / unprotected / failed).
+- `e2e/global.setup.ts`: for a preview, one Node request to the preview host with the secret and `x-vercel-set-bypass-cookie: true`. Vercel answers with a cookie, which is saved as a Playwright `storageState` file under git-ignored `node_modules/.cache/`. It logs host names only. A rejected secret fails setup with the status code and never prints the secret. An unprotected preview writes an empty state and passes.
+- `playwright.config.ts`: `extraHTTPHeaders` removed; `storageState` is set only for previews. Local and production runs no longer send the secret anywhere (the old config also sent it to production).
+- Deviation from the "e.g. route handler" suggestion: a route handler wouldn't cover `browser.newContext()` (N6 makes its own contexts), so the host-scoped cookie is used instead.
+
+**Test changes (Lance approved each; same assertions, same text):**
+- `navigator-crud.spec.ts` 70–71, test plumbing: the manual contexts took `extraHTTPHeaders` from the config, which is now empty, and `browser.newContext()` doesn't inherit `storageState`. They now pass `{ baseURL, storageState }`.
+- Line 140 and line 152, selector, cause (a): hidden `<Activity>` copy of the previous page. Added `.filter({ visible: true })`.
+- Lines 170 and 171, selector, cause (b): the heading name matched by substring, and the Path Builder's "… : where people stopped" `h3` matched too. Added `exact: true`.
+- Reason for 140–171: N6 hadn't run since C1, and C2/#24 (Path Builder, shell) introduced these. They aren't caused by C3. Claude in Chrome diagnosed the Activity cause on reroutenav.com at Lance's request.
+
+**Verified (automated):**
+- New unit tests: 19 (`previewBypass`), red first (14 against a missing module, 5 against a stub), then green
+- vitest: 684 passing (44 files, after merging origin/main with P4) · tsc: clean · lint: clean · build: OK
+- Local smoke (3002): 8 passed, 1 skipped (N6; no bypass step ran locally)
+- Request log on a protected preview, by host (names and counts only):
+  - preview host: 72 requests, bypass header on 0, bypass cookie on 53
+  - `*.clerk.accounts.dev`: 26 requests; `*.client.protect.clerk.com`: 9; `cdn.protect.clerk.com`: 1; `img.clerk.com`: 1; `vercel.live`: 6. Header on 0 and cookie on 0 for all of them.
+  - Setup log: `secret sent to <preview host> only; 1 cookie(s) scoped to <preview host>`
+- Wrong dummy secret: setup fails with "answered 302 with 1 cookie(s)", with no secret printed
+- N6 on the preview (E2E_NAVIGATOR=1): 1 passed (38.7 s), cleanup OK
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): 8 passed, 1 skipped (N6); signed-in Ari's take (9.8 s)
+- Post-merge (origin/main with B #27 and A #29 merged in; prompt-log conflicts kept all entries): vitest 815 passing (48 files), tsc clean, lint clean, build OK. Preview smoke (SMOKE_REQUIRE_ARI=1) on the new head: 8 passed, 1 skipped (N6); signed-in Ari's take (9.6 s), with a fresh smoke user. N6 not rerun (shared database).
+- Unexplained: local smoke run 1 (3002, after merging B) failed at `ari-signed-in.spec.ts:35`, the `toHaveText(ARI)` check. It printed `toHaveText(expected)` with no `not`, so it wasn't line 33; the heading was therefore not "Ari's take". Answer on whether a backup answer causes that: yes. That line expects the level-3 heading to read "Ari's take", and a backup answer shows "Backup answer (Ari is unavailable right now)" whatever the backup reason (e.g. too_many_sentences). I didn't save the trace, so the reason is unknown, and the cause is unconfirmed. The next two local runs passed, then the shared smoke user hit its daily limit. Two later preview failures were not Ari: the over-limit user, then a Clerk email that didn't exist.
+- Reviewer subagent (task text verbatim): 1 high (N6 context plumbing, fixed above); 1 medium (unprotected preview would fail setup, fixed with tests); 2 mediums logged below.
+
+**Verified (Lance):**
+
+**Known limitations:**
+- A protected preview on a custom (non-`vercel.app`) domain isn't covered.
+- The bypass cookie can appear in Playwright traces under git-ignored `test-results/`, as the old header did. Don't share those artifacts.
+- The "secret unset" branch of setup is untested (`dotenv` reloads it from `.env`, so it couldn't be unset in a test).
+- Setup relies on Vercel answering the bypass request with a 307 and Set-Cookie.
+- Not reproduced: the old behavior (header to Clerk hosts); that would deliberately send the secret to them.
+- Earlier failed N6 runs left three "E2E –" programs (Lance is retiring them by hand). The last run's cleanup was clean.
+- A backup answer fails ari-signed-in.spec.ts:35, and Ari fell back twice today (local run 1, and A's first production run after #29), so the signed-in smoke can fail on a backup. Follow-up for Lane B.
+- Smoke users share one daily Ari limit per user across all lanes; give each lane its own user.
+
+## Seed guard: `prisma db seed` refuses a non-empty database (Sat Dec 5, 2026, W12)
+
+**Goal:** Stop `npx prisma db seed` from ever overwriting the shared production database. It used to upsert every sample program and report, which would overwrite navigator edits, projection data and verification, and un-retire retired programs.
+
+**Decisions (Lance: defaults OK):**
+- **Any Program row counts** (sample or not, active or retired). If the count is 1 or more, seeding refuses and writes nothing.
+- **No override flag.** Every environment shares one database, so there's no legitimate non-empty case.
+- **Insert-only:** `createMany({ skipDuplicates: true })` (INSERT … ON CONFLICT DO NOTHING) replaces `upsert`. Even if the guard were bypassed, seeding could never overwrite or delete a row.
+- **`runSeed(deps, programs, reports)`** in `src/lib/seedGuard.ts` (database access injected, so it's testable):
+  - Count first. 1 or more → refuse with a message naming the count and pointing to `prisma/fill-projection.ts`.
+  - A count that errors, or isn't a whole number of 0 or more → refuse ("couldn't check").
+  - 0 → insert programs, then reports. A failed program insert stops before any report.
+- **`prisma/seed.ts`** is a thin wrapper: the count and inserts run in one transaction (30 s timeout), and a refusal prints the message and exits with code 1.
+- This replaces the older warnings ("never run `prisma db seed` against production") in the Data fill and P4 entries: the script itself now refuses.
+
+**Verified (automated):**
+- Tests first: 12 red (stub) → green.
+- vitest: 677 passing (44 files) · tsc: clean · lint: clean · build: OK · local smoke: 8 passed, 1 skipped (N6)
+- **Real run against the shared database (Lance OK'd it, once):** `npx prisma db seed --config prisma7.config.ts` → "Refusing to seed: the database already has 38 programs. …", exit code 1.
+  - Read-only before and after: programs 38, reports 191, latest program `updatedAt` 2026-12-05T21:54:29.873Z, latest report `createdAt` 21:54:16.492Z and `reviewedAt` 21:54:18.957Z, all identical. Nothing was written.
+- Reviewer subagent: 0 high, 0 medium, 4 low.
+  - Fixed: the comment in `seed.ts` said "nothing can slip in between the check and the writes"; it now says what the transaction does and doesn't guarantee.
+  - Logged: see Known limitations, plus this entry (the missing log entry).
+- Merged origin/main (#27, B Ari long view); prompt-log conflict resolved by keeping all entries. Rerun: vitest 796 passing (47 files) · tsc · lint · build OK · local smoke 8 passed, 1 skipped (N6)
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 8 passed, 1 skipped (N6). Navigator prompt (2.2 s); program-card (3.4 / 0.6 / 0.8 s); demo path (4.7 s); Share (1.7 s); answers kept (2.0 s); signed-in Ari's take (11.3 s)
+
+**Verified (Lance):**
+
+**Known limitations:**
+- **The count doesn't lock the table.** On an empty database, a program created mid-seed would end up next to the sample rows; nothing is ever overwritten. This can't happen on the shared database, which isn't empty and never hard-deletes. A table lock or serializable isolation would make it airtight.
+- **The `seed.ts` wiring has no automated test** (one transaction, `skipDuplicates`, exit code). The refusal path was exercised for real; the empty-database path has only been type-checked.
+- **`skipDuplicates` also skips other unique conflicts** (e.g. two seed reports with the same program and reporter). On an empty database such a row would be dropped silently. The seed data has none today.
+- **The shared database holds 38 programs**: 25 active sample programs, 12 retired E2E programs and 1 retired TEST program (read-only grouped count, Dec 5). The 21:54 UTC writes match Lane C's N6 run on the C3 preview (E2E program created 21:54:00Z, report rejected 21:54:18Z), not this branch.
+
+**Commits:** d29270c (runSeed + 12 tests), a36823c (seed.ts rewired), c6d9d42 (comment fix), plus this log commit ("Log seed guard").
 
 ## B: Ari long view on /compare (Sat Dec 5, 2026, W12)
 
