@@ -641,3 +641,28 @@ Next: B smoke + PR after the midnight reset; A plans the fallback fix; C plans t
 - Round 2's honest false positives ("6 p.m." followed by a digit or quote, then a visible outcome) and "approx." followed by a digit counting as a sentence end are unchanged; fixing them would need a looser rule.
 
 **Commits:** 9296c66 (U15 production smoke line), 31a1cc1 (fixes 1–6 + tests), 6effe5c (review fixes), plus this log commit.
+
+## U28: Ari tradeoff length + exact months at $0 (Sun Dec 6, 2026, W12)
+
+**Goal:** Two small Ari changes Lance approved on Dec 6: let the trade-off run one sentence longer, and have Ari state the exact months at $0 for a path.
+
+**Decisions:**
+- **Tradeoff up to 3 sentences (was 2). Length rule only.** Reason: production logs showed both real fallbacks were `too_many_sentences (tradeoff: 3 > 2)` (Lance approved, Dec 6). Every other field's limit (summary 2, longView 2, stops 1, effort 1) and every fact check is unchanged. The prompt now says "tradeoff": at most 3 sentences.
+- **Exact count:** new prompt line: for a path with months at $0, write the exact count from zeroPayMonths ("6 months at $0"), never "a few months without pay" for a path. "A few months without pay" stays only for repeating the person's own answer. Unknown stays "not enough info". The guard's count check is unchanged: the exact count passes, a wrong count still fails (`misplaced_amount`).
+- **Three existing assertions changed (Lance approved: his tradeoff rule change):** `checkAriAnswer.test.ts` test 32, and `ariSentences.test.ts` tests 5 and 15. Each used a 3-sentence tradeoff as "too long". Under the new limit that is valid, so each now uses 4 sentences and expects the rejection (or `tradeoff: 4 > 3` in the overrun log). Same assertion, one sentence over the new limit.
+- Only `src/lib/ari/**` and its tests changed (Lane C's design work is merging).
+
+**Verified (automated):**
+- Tests first: 8 new; 4 red → green (new limit, overrun log, both prompt lines). The 4 guards held throughout: 4 sentences still rejected, other limits unchanged, exact count passes and a wrong count fails, unknown stays "not enough info".
+- vitest: 948 passing (57 files) · tsc · lint · build OK
+- **Local smoke without the signed-in Ari check:** 13 passed, 2 skipped (N6, and the Ari spec via an empty `E2E_CLERK_USER_EMAIL`, its built-in skip). The raised Ari limit for the smoke users is an allowlist in Vercel only, so locally the smoke user was over today's limit (a first local run stopped with "smoke user over today's limit"). Ari is checked on the preview instead.
+- 6 live asks (demo trio, B's round-5 answer sets): 5 of 6 passed. Ask 2 fell back with `misplaced_amount`; its inputs then passed 4 of 4 on rerun (the failing answer's text wasn't captured).
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending (the Ari gate)
+
+**Verified (Lance):**
+
+**Known limitations:**
+- A one-off `misplaced_amount` in the live asks wasn't reproduced; if it recurs in production, the field-level reason isn't logged for that rule (only for too_many_sentences).
+- The exact-count rule is a prompt line, not a guard: an answer that still says "a few months without pay" for a path passes (no wrong number in it).
+
+**Commits:** bf8996c (U27 production smoke line), 6087988 (U28 code + tests), plus this log commit.
