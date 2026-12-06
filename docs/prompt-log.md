@@ -457,13 +457,29 @@ Next: B smoke + PR after the midnight reset; A plans the fallback fix; C plans t
 - **6 live asks** (demo trio, B's round-5 answer sets, real model through `askAri` + guard, no limit rows): **6 of 6 passed**, 4.4–5.0 s. B's round 5 on the same sets: 5 of 6, with ask 4 falling back on `too_many_sentences`.
   - No answer used a period abbreviation, so the new counter changed no verdict in this round. Some fields used their full sentence limit.
 - Merged origin/main (#31, B's ari-demo-limit); the prompt-log conflict was resolved by keeping every entry (rebuilt from main's log plus this branch's three additions; 0 lines lost on either side). Rerun: vitest 849 passing (51 files) · tsc · lint · build OK · local smoke (Lane A smoke user from .env) 8 passed, 1 skipped (N6); Ari's take 7.9 s
-- Smoke on preview (SMOKE_REQUIRE_ARI=1, PR #32): passed, 8 passed, 1 skipped (N6). Navigator prompt (2.3 s); program-card (2.9 / 0.6 / 0.8 s); demo path (5.4 s); Share (1.0 s); answers kept (2.1 s); signed-in Ari's take (10.3 s)
+- Smoke on preview (SMOKE_REQUIRE_ARI=1, PR #32, before round 2): passed, 8 passed, 1 skipped (N6). Navigator prompt (2.3 s); program-card (2.9 / 0.6 / 0.8 s); demo path (5.4 s); Share (1.0 s); answers kept (2.1 s); signed-in Ari's take (10.3 s)
+
+**Round 2 (review of PR #32; Lance chose Option 1 + both lows):**
+- **Why:** the reviewer found a medium-high flag. `countSentences` no longer cut at "p.m.", but the hidden-outcome check still did, so "Next Level Tech has classes in the p.m. and 8 of 10 got a job." put the hidden name and the borrowed pair in different pieces. Before U15, the length limit had been rejecting the two-sentence form of that (counted as 3 sentences); U15 removed that backstop. The one-sentence form already leaked on main.
+- **Hidden-outcome check (summary and tradeoff)** now keeps pieces together across a listed abbreviation unless a capital follows. Its pieces only get bigger than before, so the check only gets stricter. It is slightly stricter than the length counter (which continues only before lowercase), because Lance's row 2 ("…in the p.m. 8 of 10 got a job…") must be rejected while Low 2 makes "6 p.m. 2 of 11 left early." two sentences for the length limit. Amount placement keeps the old split (bigger pieces would loosen it).
+- **The hidden-outcome check now runs before the length limits**, so a leak is reported as `hidden_outcome`, not `too_many_sentences`. That changes only which reason is reported when an answer breaks more than one rule; every check still runs on an answer that passes. No existing test's expected reason changed.
+- **Low 1:** `sentenceOverrun` checks fields in the guard's order (summary, tradeoff, then paths).
+- **Low 2:** an abbreviation continues a sentence for the length limit only before a lowercase word.
+- Tests first: 7 new (6 red → green; guard test 13 passed before and after). All three summaries from the review are rejected as `hidden_outcome`; the honest two-sentence summary still passes. No test that existed before this PR changed.
+- Rerun: vitest 856 passing (51 files) · tsc · lint · build OK · local smoke 8 passed, 1 skipped (N6); Ari's take 8.0 s.
+- 6 live asks (same sets): 6 of 6 passed, 4.4–5.4 s.
+- **Targeted probe (fresh subagent, 126 abbreviation + hidden-outcome phrasings):** compared on main vs this branch for the key cases:
+  - Every leak it found also passes on main today: "e.g." / "i.e." / "vs." followed by the capitalised hidden name, unlisted abbreviations ("wks.", "etc."), an alias ("NLT"), a plain period between name and pair, "8 out of the 10" (not detected as a pair), the hidden name inside the visible program's own lines, and a hyphenated name. None is new in U15.
+  - U15 closes two leaks main lets through (the review's "p.m." cases).
+  - U15 adds false positives: honest summaries with "…6 p.m." followed by a digit or a quote mark and then a visible program's outcome are now rejected (fallbacks, not leaks). "approx." followed by a digit counts as a sentence end for the length limit, as on main.
 
 **Verified (Lance):**
 
 **Known limitations:**
+- **Pre-existing hidden-outcome gaps (not from U15), found by the probe:** "e.g." / "i.e." / "vs." before the capitalised hidden name, unlisted abbreviations, aliases, a plain period between name and pair, "N out of the M", the hidden name in the visible program's lines, and spelling variants of the name. Worth a separate guard task before Demo Day.
+- Round 2 rejects some honest phrasings ("6 p.m." followed by a digit or quote, then a visible program's outcome); those become fallbacks.
 - Option A only removes false positives from abbreviations. A real over-long answer (like B's 4-sentence trade-off) still falls back. The field-level logs will show which kind happens; add Option B (one retry, shared deadline) only if real overruns keep appearing.
 - 6 asks can't show whether the prompt line helped; it needs the field-level logs from production over a few days.
 - The abbreviation list is short on purpose. A sentence that really ends in "etc." followed by a lowercase word would be undercounted.
 
-**Commits:** 8727d99 (log catch-up), 130ab54 (U15 code + tests), plus this log commit.
+**Commits:** 8727d99 (log catch-up), 130ab54 (U15 code + tests), e00e668 (Log U15), 7310077 (merge #31), 24a6ebf (round 2), plus the log updates.
