@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useUser } from "@clerk/nextjs";
-import { Compass, GitCompare, Menu, PanelLeftClose, PanelLeftOpen, Route, ShieldCheck, Sparkles, X } from "lucide-react";
+import { Compass, GitCompare, Layers, Menu, PanelLeftClose, PanelLeftOpen, Route, ShieldCheck, Sparkles, X } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { AuthLink } from "@/components/AuthLink";
 import { isNavigator } from "@/lib/isNavigator";
@@ -21,6 +21,7 @@ import {
 const ICONS: Record<string, LucideIcon> = {
   browse: Compass,
   compare: GitCompare,
+  stack: Layers,
   ask: Sparkles,
   routes: Route,
   admin: ShieldCheck,

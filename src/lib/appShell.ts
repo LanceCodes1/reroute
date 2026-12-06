@@ -15,6 +15,7 @@ export function navItems(isAdmin: boolean): NavItem[] {
   const items: NavItem[] = [
     { key: "browse", label: "Browse", href: "/programs" },
     { key: "compare", label: "Compare", href: EXAMPLE_COMPARE_HREF },
+    { key: "stack", label: "Build my stack", href: "/stack" },
     { key: "ask", label: "Ask Ari", href: EXAMPLE_COMPARE_HREF }, // Ari lives inside Compare
     { key: "routes", label: "Sample routes", href: ROUTES_HREF },
   ];
@@ -25,6 +26,7 @@ export function navItems(isAdmin: boolean): NavItem[] {
 const SECTIONS: [prefix: string, key: string][] = [
   ["/programs", "browse"],
   ["/compare", "compare"],
+  ["/stack", "stack"],
   ["/routes", "routes"],
   ["/navigator", "admin"],
 ];
