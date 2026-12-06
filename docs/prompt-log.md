@@ -592,6 +592,12 @@ Next: B smoke + PR after the midnight reset; A plans the fallback fix; C plans t
 - Smoke on preview (SMOKE_REQUIRE_ARI=1, +smoke-b, PR #33): passed, 10/10 including both stack specs and Ari's take (10.3 s) (before the M1 fix)
 - After the M1 fix: vitest 870 tests across 53 files; tsc, lint and build clean. Smoke local (port 3001, SMOKE_REQUIRE_ARI=1, +smoke-b): passed, 10/10 including Ari's take (8.7 s)
 - Smoke on preview after the M1 fix (SMOKE_REQUIRE_ARI=1, +smoke-b): passed, 10/10 including both stack specs and Ari's take (9.6 s)
+- Merged origin/main (#32 U15, #30 C4), 53007cd. Conflicts resolved: prompt-log (U18 kept whole at the end; main's entries unchanged), `AppShell.tsx` icons, and the `appShell.test.ts` nav lists combined to Browse, Compare, Build my stack, Ask Ari, Sample routes, About (both approved placements; no assertion dropped). Then: vitest 905 tests across 55 files; tsc, lint and build clean.
+  - Stack spec: text matches made visible-only (Next keeps a hidden copy of the page; same fix as the N6 selectors, b67944a), with the same assertions (d40bf95).
+  - Smoke user +smoke-c for this run, because +smoke-b hit its daily limit (one local run after the merge failed with "smoke user over today's limit").
+  - Smoke local (port 3001, SMOKE_REQUIRE_ARI=1, +smoke-c): passed, 14/14 including both stack specs, the About specs and Ari's take (9.8 s)
+  - Smoke on preview (SMOKE_REQUIRE_ARI=1, +smoke-c): passed, 14/14 including Ari's take (10.2 s)
+- Smoke on production (SMOKE_REQUIRE_ARI=1, +smoke-c, https://reroutenav.com): passed, 14/14 including both stack specs and Ari's take (12.1 s), merge 3399c3d (PR #33).
 
 **Verified (Lance):**
 
@@ -688,6 +694,65 @@ Next: B smoke + PR after the midnight reset; A plans the fallback fix; C plans t
 - `/stack` overflows 14 px sideways at 390 px (fieldsets), on production too; Lane B.
 - Sample routes keep their old names in code until U21.
 - Phase 1 leaves most pages on the old sizes and shapes; the facelift lanes adopt the new button sizes and cards.
+
+## U21: Sample routes redesign (Sun Dec 6, 2026, W12)
+
+**Prompt:** Logic first, then the layout after Lane C's design foundation (#35) merged. Option A from `docs/design/DESIGN-SYSTEM.md`:
+- one road at a time (tabs)
+- three key-moment pins on the chart
+- big totals: Year 1, months with no income, how it ended
+- the month list folded behind "See it month by month"
+- a small totals strip for all three
+- "Sample data" and the fictional labels kept
+
+Display names Short-term income / Steady training / Combined pathway (ids unchanged). Phone first (390 px), then 1280 px. Also fix `/stack` overflowing 14 px sideways at 390 px.
+
+**What was built:**
+- `src/lib/routes/keyMoments.ts` (tests first, 12 red then green; Lance approved the picks as is, earlier-on-a-tie):
+  - The rules, in order: how it ended → first job → first month with no income → the biggest month-to-month change (earlier month on a tie) → the first month home, only as filler.
+  - One moment per month, at most 3. The amounts and notes are copied from the route; nothing is invented.
+  - Picks: Short-term income 3 / 4 / 12; Steady training 1 / 7 / 12; Combined pathway 2 / 8 / 12.
+  - These rules differ slightly from the U21 plan in `PROGRESS.md` ("first month with income"); Lance approved these.
+- `src/lib/routes/displayNames.ts` (tests first, 3 red then green): the three display names; an unknown id falls back to its own name.
+- `src/lib/routes/tabKeys.ts` (tests first, 5 red then green): Left/Right move between tabs and wrap; Home/End jump to the ends.
+- `/routes` (`RoutesView` is now a client component; the page passes program names from the server so seed data stays out of the browser bundle):
+  - a tab row (48 px, `role="tablist"`, arrow keys; on phones it scrolls sideways inside its own box)
+  - the road card with the person "(fictional)" and the tagline
+  - three big totals (28/32 px, tabular numbers)
+  - 12 bars on one scale shared by all three roads, with numbered pins at the key moments
+  - a "Key moments" list giving each pin in words ("Month 3: First month with no income", that month's amount and note)
+  - "See it month by month" in a `<details>`
+  - "All three side by side": three buttons that switch the tab, with "Showing" on the current one and no ranking or "best"
+  - the footer "Fictional routes built from sample data. Not a promise."
+  - the label "Sample data, not real opportunities. Fictional routes."
+  - Month numbers are 12 px (they were 10 px).
+- `/stack`: the two `<fieldset>`s were as wide as the longest program name, so the page was 404 px wide at 390 px. Now `min-w-0` on the fieldsets and `w-full min-w-0` on the selects; the page is exactly 390 px.
+- Screenshots: `docs/design/references/u21/routes-390.png`, `routes-1280.png`, `stack-390.png`, `stack-1280.png`. In full-page phone shots the fixed bottom nav shows partway down the page; that's how full-page screenshots handle a pinned bar.
+
+**e2e changes:**
+- New `e2e/routes.spec.ts`. Reason: the new layout.
+  - Tabs show one road with its totals and 3 key moments; the month list is folded, then 12 rows.
+  - Arrow keys move between tabs; a strip item switches the tab; no "best", "rank" or "winner".
+  - No sideways page scroll at 390 px.
+  - `/routes` is static HTML, so the tab tests first retry a click until React has hydrated.
+- `e2e/stack.spec.ts`: one new check, no sideways page scroll at 390 px with long program names picked. Reason: guards the overflow fix. No existing assertion changed.
+
+**Verified (automated):**
+- vitest: 1060 tests across 64 files, all pass (after merging origin/main with #35)
+- `npx tsc --noEmit`: clean
+- `npm run lint`: clean
+- `npm run build`: passes, `/routes` static (○), `/stack` partially prerendered (◐)
+- Overflow measured with Playwright at 390 px: `/routes` scrollWidth 390 (only the tab row extends, inside its own box); `/stack` 404 before, 390 after.
+- Smoke local (port 3001, without SMOKE_REQUIRE_ARI, +smoke-c): 23 passed, 1 skipped, including signed-in Ari's take (8.2 s)
+- Smoke on preview (SMOKE_REQUIRE_ARI=1, +smoke-c, PR #38): passed, 23 passed, 1 skipped, including the 3 routes specs and Ari's take (10.4 s)
+
+**Verified (Lance):**
+
+**Known limitations:**
+- `/stack` still has 10 px month numbers under its bars (DESIGN-SYSTEM says 12; Lane B's facelift).
+- The phone layout stacks the three big totals in one column (they don't fit side by side at 28 px).
+- The pins are numbered markers on the bars; the words for each pin are in the Key moments list right under the chart, not on the chart itself.
+- `docs/design/PROGRESS.md` still describes the earlier pin rules and has U21 unticked.
 
 ## U25 part 1: Programs facelift (Sun Dec 6, 2026, W12)
 

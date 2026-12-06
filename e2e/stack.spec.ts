@@ -43,3 +43,14 @@ test("build my stack: the second program has to start after the first", async ({
   // Next.js also renders a route-announcer alert, so match ours by its text.
   await expect(page.getByRole("alert").filter({ hasText: "The second program has to start after the first one." })).toBeVisible();
 });
+
+// U21 (Lance, Dec 6): /stack overflowed 14 px sideways at 390 px (the fieldsets were as wide as the longest program name).
+test("build my stack: no sideways page scroll on a phone, with long program names picked", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/stack");
+  const first = page.getByRole("group", { name: "First program" });
+  const second = page.getByRole("group", { name: "Second program (takes over)" });
+  await first.getByLabel("Program").selectOption({ label: "CashOut Crew" });
+  await second.getByLabel("Program").selectOption({ label: "Overnight Resident Aide (if hired)" });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
