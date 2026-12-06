@@ -335,7 +335,9 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
 - `npm run lint`: clean
 - `npm run build`: passes
 - Smoke local: 7 passed, 1 failed: "smoke user over today's limit" (about 10 smoke runs today on the long-view PR; the smoke user isn't on the allowlist, so its limit is still 10).
-- **Smoke is waiting on the Pacific midnight reset:** local and preview smoke (SMOKE_REQUIRE_ARI=1) rerun tomorrow, Sun Dec 6; push and PR only after that.
+- Smoke was waiting on the Pacific midnight reset; rerun Sun Dec 6 after it, with the +smoke-b user:
+  - Smoke local (SMOKE_REQUIRE_ARI=1): passed, 8/8 including Ari's take (8.7 s)
+  - Smoke on preview (SMOKE_REQUIRE_ARI=1, PR #31): passed, 8/8 including Ari's take (13.0 s)
 - Hand check (mocked `askAriAction`): passed, see Tests.
 
 **Verified (Lance):**
