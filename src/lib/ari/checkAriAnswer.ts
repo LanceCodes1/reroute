@@ -360,8 +360,8 @@ function wholeNumberAt(text: string, start: number, token: string): number {
   return wordsValue(token);
 }
 
-// Checks the "$0" and "pays from Month 1" phrases against the path they describe. Returns the text with the
-// allowed "$0" phrases removed (so the number checks skip them), or null if a phrase doesn't fit its path.
+// Checks the "$0" and "pays from Month 1" phrases against the path they describe. Returns the text with only the
+// verified "$0" removed (numbers are never removed), or null if a phrase doesn't fit its path.
 function settlePathPhrases(text: string, resolve: Resolver, facts: PathFacts): string | null {
   const fits = (ids: string[], ok: (id: string) => boolean) => ids.length > 0 && ids.every(ok);
   for (const m of text.matchAll(ZERO_MONTHS_RE)) {
@@ -388,12 +388,11 @@ function settlePathPhrases(text: string, resolve: Resolver, facts: PathFacts): s
   for (const m of text.matchAll(PAYS_FROM_MONTH_ONE_RE)) {
     if (!fits(resolve(m.index! + m[0].length - 1, "described"), (id) => facts.firstPaid.get(id) === "Month 1")) return null;
   }
+  // Round 5 (structural fix): never cut a number out. Only the "$0" inside a verified "N months at $0" or "no $0 months"
+  // phrase is removed (so the dollar check doesn't trip on it); every number stays in the text and must be in the input.
   return text
-    .replace(ZERO_MONTHS_RE, " ")
-    .replace(ZERO_MONTHS_WORDED_RE, " ")
-    .replace(BEFORE_FIRST_PAY_RE, " ")
-    .replace(ZERO_MONTHS_AFTER_RE, " ")
-    .replace(NO_ZERO_MONTHS_RE, " ");
+    .replace(ZERO_MONTHS_RE, (phrase) => phrase.replace(/\$0\b/, " "))
+    .replace(NO_ZERO_MONTHS_RE, (phrase) => phrase.replace(/\$0\b/, " "));
 }
 
 // In a shared sentence: the paths named in the phrase's clause; else the nearest path named before it ("it");

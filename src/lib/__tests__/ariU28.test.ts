@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { checkAriAnswer, sentenceOverrun, type AriAnswer } from "@/lib/ari/checkAriAnswer";
 import { ARI_SYSTEM_PROMPT, buildUserMessage } from "@/lib/ari/prompt";
-import { toAriInput, type AriInput } from "@/lib/ari/ariInput";
+import { allowedNumbers, toAriInput, type AriInput } from "@/lib/ari/ariInput";
 import { DEMO_IDS, HIDDEN_PAIR_IDS, seedComparison, seedProjection } from "./ariFixtures";
 
 // U28 (Dec 6, 2026, Lance approved):
@@ -247,5 +247,51 @@ describe("round 4: L1 'before the first paycheck' is checked against the first p
 describe("round 4: M1 prompt line", () => {
   it("28. the prompt says any sentence with a months-at-$0 count names its path", () => {
     expect(ARI_SYSTEM_PROMPT).toContain("Any sentence with a months-at-$0 count names its path.");
+  });
+});
+
+// Round 5 (Lance: the structural fix). Numbers are never cut out before the number check; only the "$0" inside a
+// verified "N months at $0" / "no $0 months" phrase is removed. Every number in a count phrase must be in the input.
+describe("round 5: count phrases never hide a number from the number check", () => {
+  const idx = (input: AriInput, id: string) => input.programs.findIndex((p) => p.id === id);
+  // A made-up program: Peer Support with 8 months at $0 and first pay in Month 5. 13 and 4 aren't in the input
+  // (9 and 0 are, from other facts such as stop counts, so they can't show a leak here).
+  const madeUp: AriInput = {
+    ...demo,
+    longView: {
+      ...demo.longView!,
+      paths: demo.longView!.paths.map((p) => (p.id === PEER ? { ...p, zeroPayMonths: 8, firstPaidMonth: "Month 5" } : p)),
+    },
+  };
+  const UNKNOWN = { ok: false, reason: "unknown_number" };
+
+  it("29. setup: 13 and 4 are not allowed numbers in the made-up input; 8 is", () => {
+    const allowed = allowedNumbers(madeUp);
+    expect(allowed.has(13)).toBe(false);
+    expect(allowed.has(4)).toBe(false);
+    expect(allowed.has(8)).toBe(true);
+  });
+
+  it("30. stacked phrases can't hide a number: 'It has 13 8 months at $0 unpaid months.' → unknown_number", () => {
+    const r = checkAriAnswer(raw((a) => (a.paths[idx(madeUp, PEER)].longView = "It has 13 8 months at $0 unpaid months."), madeUp), madeUp);
+    expect(r).toEqual(UNKNOWN);
+  });
+
+  it("31. 'N months before the first paycheck' with N not in the input → unknown_number (even though first pay is Month 5)", () => {
+    const r = checkAriAnswer(raw((a) => (a.paths[idx(madeUp, PEER)].longView = "It has 4 months before the first paycheck."), madeUp), madeUp);
+    expect(r).toEqual(UNKNOWN);
+  });
+
+  it("32. a dollar sign with a space before a count phrase is still a dollar amount → unknown_number", () => {
+    expect(checkAriAnswer(raw((a) => (a.paths[idx(demo, PEER)].longView = "It has $ 6 unpaid months.")), demo)).toEqual(UNKNOWN);
+  });
+
+  it("34. guards: the verified $0 phrases and right counts still pass", () => {
+    const i = idx(demo, PEER);
+    for (const text of ["It has 6 months at $0.", "It has 6 unpaid months.", "It has 6 months before the first paycheck."]) {
+      expect(checkAriAnswer(raw((a) => (a.paths[i].longView = text)), demo).ok, text).toBe(true);
+    }
+    const aide = idx(demo, "prog-night-aide");
+    expect(checkAriAnswer(raw((a) => (a.paths[aide].longView = "It has no $0 months.")), demo).ok).toBe(true);
   });
 });
