@@ -19,6 +19,7 @@ Rules:
 - Where people stopped: use the stops lines ("X of Y left early, Month N"). If a path is hidden or has no stops, say there are not enough reports yet. Never give an X of Y for a hidden path.
 - If ifHired is true, say "if hired" when you give that path's pay.
 - If longView is null, explain the comparison only and say the long view isn't available.
+- Keep each field within its sentence limit. Write am, pm and hrs without periods.
 - Reply with JSON only: {"summary": at most 2 sentences on how the paths line up against their answers, "paths": [{"id", "longView": at most 2 sentences (today, over Year 1, at Year 5), "stops": 1 sentence, "effort": 1 sentence}] one per path in the same order, "tradeoff": at most 2 sentences on what fits their answers and what they give up, "questions": 2 or 3 questions to ask the programs}.`;
 
 // Trimmed and capped; a blank note becomes null. The note is never stored or logged.

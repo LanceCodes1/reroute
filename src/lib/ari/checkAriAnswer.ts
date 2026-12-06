@@ -149,6 +149,48 @@ function sentences(text: string): string[] {
     .filter((s) => s.trim() !== "");
 }
 
+// A short list of period abbreviations that don't end a sentence when the next word is lowercase or a digit.
+const ABBREVIATION_END_RE = /\b(?:a\.m|p\.m|e\.g|i\.e|hrs|approx|vs)\.$/i;
+
+// Sentence count for the LENGTH LIMITS only ("10 p.m. to 6 a.m." is one sentence). The fact checks keep using
+// sentences() unchanged, so no check sees bigger sentences than before.
+export function countSentences(text: string): number {
+  let count = 0;
+  let previous = "";
+  for (const piece of sentences(text)) {
+    const continues = ABBREVIATION_END_RE.test(previous) && /^[a-z0-9]/.test(piece);
+    if (!continues) count++;
+    previous = continues ? `${previous} ${piece}` : piece;
+  }
+  return count;
+}
+
+// Which field ran over its sentence limit, as "field: count > max". Never includes the text (logs only).
+export function sentenceOverrun(raw: string): string | null {
+  let v: unknown;
+  try {
+    v = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (typeof v !== "object" || v === null) return null;
+  const a = v as Partial<AriAnswer>;
+  if (typeof a.summary !== "string" || typeof a.tradeoff !== "string" || !Array.isArray(a.paths)) return null;
+  const fields: [string, unknown, number][] = [["summary", a.summary, MAX_SUMMARY_SENTENCES]];
+  a.paths.forEach((p, i) => {
+    fields.push([`paths[${i}].longView`, p?.longView, MAX_LONG_VIEW_SENTENCES]);
+    fields.push([`paths[${i}].stops`, p?.stops, MAX_LINE_SENTENCES]);
+    fields.push([`paths[${i}].effort`, p?.effort, MAX_LINE_SENTENCES]);
+  });
+  fields.push(["tradeoff", a.tradeoff, MAX_TRADEOFF_SENTENCES]);
+  for (const [name, text, max] of fields) {
+    if (typeof text !== "string") continue;
+    const n = countSentences(text);
+    if (n > max) return `${name}: ${n} > ${max}`;
+  }
+  return null;
+}
+
 // "Year 1/2/3/5" are chart labels, and "Month N" is fine for months in the data; both are removed
 // before the number check so a bare number still has to come from the facts.
 function withoutTimeLabels(text: string, months: Set<number>): string {
@@ -298,7 +340,7 @@ export function checkAriAnswer(raw: string, input: AriInput): AriCheck {
   const texts = [answer.summary, ...pathTexts, answer.tradeoff, ...answer.questions];
   if (texts.some((t) => t.trim() === "")) return { ok: false, reason: "empty_text" };
 
-  const over = (t: string, max: number) => sentences(t).length > max;
+  const over = (t: string, max: number) => countSentences(t) > max;
   if (
     over(answer.summary, MAX_SUMMARY_SENTENCES) ||
     over(answer.tradeoff, MAX_TRADEOFF_SENTENCES) ||

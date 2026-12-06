@@ -1,4 +1,4 @@
-import { checkAriAnswer, type AriAnswer } from "@/lib/ari/checkAriAnswer";
+import { checkAriAnswer, sentenceOverrun, type AriAnswer } from "@/lib/ari/checkAriAnswer";
 import { fallbackAnswer } from "@/lib/ari/fallbackAnswer";
 import type { AriInput } from "@/lib/ari/ariInput";
 import { ARI_SYSTEM_PROMPT, buildUserMessage, cleanNote } from "@/lib/ari/prompt";
@@ -64,5 +64,8 @@ export async function askAri(input: AriInput, note: string, client: AriClient | 
   }
 
   const check = checkAriAnswer(raw, input);
-  return check.ok ? { source: "ari", answer: check.answer } : backup(input, check.reason);
+  if (check.ok) return { source: "ari", answer: check.answer };
+  // Too long: log which field and the counts (never the text), so we can see what runs over.
+  const overrun = check.reason === "too_many_sentences" ? sentenceOverrun(raw) : null;
+  return backup(input, overrun ? `${check.reason} (${overrun})` : check.reason);
 }
