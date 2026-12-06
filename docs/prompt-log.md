@@ -872,12 +872,33 @@ No change to any number, the projection, chart math, Ari logic or prisma.
 - Smoke local (port 3001, without SMOKE_REQUIRE_ARI, +smoke-c): 30 passed, 1 skipped, including Ari's take (8.8 s)
 - Smoke on preview (SMOKE_REQUIRE_ARI=1, +smoke-c, PR #39): passed, 30 passed, 1 skipped, including the 3 compare-layout specs and Ari's take (10.7 s)
 
+- After Lance's review (labels, privacy line): merged origin/main (#40 U23; prompt-log conflict, all entries kept, U24 kept whole at the end); vitest 1095 tests across 67 files, tsc and lint clean, build OK. `/compare` screenshots retaken with the new labels and the privacy line.
+  - Smoke on preview after the merge (SMOKE_REQUIRE_ARI=1, +smoke-c): passed, 33 passed, 1 skipped, including the 3 compare-layout specs and Ari's take (11.3 s)
+- Smoke on production (SMOKE_REQUIRE_ARI=1, +smoke-c, https://reroutenav.com), merge 7ffc8d8 (PR #39): **failed, 1 test**. The signed-in Ari check showed "Backup answer (Ari is unavailable right now)" after 15.7 s (`ari-signed-in.spec.ts:35`). Every other spec passed, including the 3 compare-layout specs. The reason code is in the Vercel log (not visible here). U24 changed no Ari logic: the note is folded but still part of the form, and the spec doesn't type a note. The same check failed once on production after U25 (`too_many_sentences`, tradeoff 3 > 2), which PR #36 (U28) addresses; #36 is still open. Not rerun (Lance decides).
+
 **Verified (Lance):**
+- Dec 6, approved from screenshots + label and privacy-line changes
 
 **Known limitations:**
 - Ari's own answers and the template fallback still say "Most today: …" (Ari logic is out of scope), while the summary row says "Most money now".
 - The privacy line says the note goes to Anthropic; that is true when signed in and under the limit. Signed out (or over the limit) the note isn't sent at all.
 - The `/stack` bars still use the old accent color (no design change asked).
+
+## Ari privacy line: "When you're signed in" (Sun Dec 6, 2026, W12)
+
+**Prompt:** Change the U24 privacy line to "When you're signed in, your note goes to Ari (made by Anthropic) to answer you. Reroute doesn't save it." (Lance approved, from the U24 accuracy note: signed out, or over the daily limit, the note isn't sent at all). Update its test. Ship it the safe way.
+
+**What changed:** `AskAriPanel.tsx`, the one line under the folded note. No Ari logic changed.
+
+**Test change:** `e2e/compare-layout.spec.ts` expects the new line. Reason: Lance's wording. Red against production's old line, then green locally.
+
+**Verified (automated):**
+- vitest: 1095 tests across 67 files, all pass
+- `npx tsc --noEmit`: clean · `npm run lint`: clean · `npm run build`: passes
+- Smoke local (port 3001): 32 passed, 2 skipped. Run with `E2E_CLERK_USER_EMAIL=` (empty, for that one command only; `.env` unchanged), so the signed-in Ari spec skipped: the local server caps +smoke-c at 10 a day and it had used them. Ari is checked on preview, where the raised limit covers +smoke-c. (An earlier local run with the email set failed with "smoke user over today's limit".)
+- Smoke on preview (SMOKE_REQUIRE_ARI=1, +smoke-c, PR #41): passed, 33 passed, 1 skipped, including the compare-layout specs and Ari's take (10.3 s)
+
+**Verified (Lance):**
 
 ## L3: "What could go wrong on stage" pass (Sun Dec 6, 2026, W12)
 

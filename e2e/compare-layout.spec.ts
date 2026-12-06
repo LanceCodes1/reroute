@@ -24,9 +24,9 @@ test("compare: summary labels, the AI-explainer label, and the note folded by de
   await expect(page.getByText("Overnight Resident Aide (if hired)").filter({ visible: true }).first()).toBeVisible();
 
   await expect(page.getByText("Ari is an AI explainer, not a case manager.").filter({ visible: true })).toBeVisible();
-  // Privacy line (Lance, Dec 6): shown under the folded note, before anyone opens it.
+  // Privacy line (Lance, Dec 6; "When you're signed in" added so it matches the code: signed out, the note isn't sent).
   await expect(
-    page.getByText("Your note goes to Ari (made by Anthropic) to answer you. Reroute doesn't save it.").filter({ visible: true }),
+    page.getByText("When you're signed in, your note goes to Ari (made by Anthropic) to answer you. Reroute doesn't save it.").filter({ visible: true }),
   ).toBeVisible();
   const note = page.getByRole("textbox", { name: "Your situation (optional)" });
   await expect(note).toBeHidden();
