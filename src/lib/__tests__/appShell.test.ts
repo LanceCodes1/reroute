@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEMO_TRIO, SEED_PROGRAMS } from "@/data/seedData";
-import { EXAMPLE_COMPARE_HREF, ROUTES_HREF } from "@/lib/siteLinks";
+import { ABOUT_HREF, EXAMPLE_COMPARE_HREF, ROUTES_HREF } from "@/lib/siteLinks";
 import {
   SIDEBAR_STORAGE_KEY,
   activeKey,
@@ -13,6 +13,7 @@ import {
 describe("showShell", () => {
   it("hides the shell on the landing page only", () => {
     expect(showShell("/")).toBe(false);
+    expect(showShell("/about")).toBe(true); // About sits inside the shell
     for (const p of ["/programs", "/programs/prog-x", "/compare", "/routes", "/navigator", "/navigator/programs/new", "/sign-in"]) {
       expect(showShell(p), p).toBe(true);
     }
@@ -27,12 +28,13 @@ describe("navItems", () => {
   const labels = (admin: boolean) => navItems(admin).map((i) => i.label);
 
   // Changed Dec 6, 2026: new nav item (Lance approved Dec 6). "Build my stack" sits right after Compare.
-  it("lists Browse, Compare, Build my stack, Ask Ari, Sample routes for everyone", () => {
-    expect(labels(false)).toEqual(["Browse", "Compare", "Build my stack", "Ask Ari", "Sample routes"]);
+  // Merged with C4's About item (after Sample routes) when main came in: both approved placements, no assertion dropped.
+  it("lists Browse, Compare, Build my stack, Ask Ari, Sample routes, About for everyone", () => {
+    expect(labels(false)).toEqual(["Browse", "Compare", "Build my stack", "Ask Ari", "Sample routes", "About"]);
   });
 
   it("adds Admin last, only for admins", () => {
-    expect(labels(true)).toEqual(["Browse", "Compare", "Build my stack", "Ask Ari", "Sample routes", "Admin"]);
+    expect(labels(true)).toEqual(["Browse", "Compare", "Build my stack", "Ask Ari", "Sample routes", "About", "Admin"]);
     expect(labels(false)).not.toContain("Admin");
   });
 
@@ -43,6 +45,11 @@ describe("navItems", () => {
     expect(by.ask).toBe(EXAMPLE_COMPARE_HREF);
     expect(by.admin).toBe("/navigator");
     expect(by.stack).toBe("/stack");
+  });
+
+  it("points About at /about", () => {
+    expect(navItems(false).find((i) => i.key === "about")!.href).toBe(ABOUT_HREF);
+    expect(ABOUT_HREF).toBe("/about");
   });
 
   it("points Sample routes at /routes, and every item is a live link", () => {
@@ -59,6 +66,7 @@ describe("activeKey", () => {
     expect(activeKey("/compare")).toBe("compare");
     expect(activeKey("/routes")).toBe("routes");
     expect(activeKey("/stack")).toBe("stack");
+    expect(activeKey("/about")).toBe("about");
     expect(activeKey("/navigator")).toBe("admin");
     expect(activeKey("/navigator/programs/new")).toBe("admin");
   });
@@ -67,6 +75,7 @@ describe("activeKey", () => {
     expect(activeKey("/")).toBeNull();
     expect(activeKey("/routesx")).toBeNull();
     expect(activeKey("/stackx")).toBeNull();
+    expect(activeKey("/aboutx")).toBeNull();
     expect(activeKey("/programsx")).toBeNull();
     expect(activeKey("/navigators")).toBeNull();
   });
