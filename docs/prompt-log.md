@@ -788,3 +788,38 @@ Display names Short-term income / Steady training / Combined pathway (ids unchan
 - `programs-layout.spec.ts` counts exactly one `svg` in a card (the checkmark), so it needs updating if an icon is added to the card.
 - The "Compare" label is 16 px and 44 px tall, so cards are slightly taller than before.
 - The program page `h1` is smaller than the design scale's page heading, on purpose.
+
+## U23 part 1: Landing + About facelift (Sun Dec 6, 2026, W12)
+
+**Goal:** The landing page gets one primary and one secondary action, three steps, and the is/isn't folded away; its top bar stops wrapping at 390 px. The About page moves to the new tokens with no copy change. Branch `u23-landing-about`, built on `c-next` (which carries the U25 production log commit).
+
+**Built:**
+- **Landing** (`src/app/page.tsx`): the headline and the Sample data label are kept. ONE primary button "Explore programs" (amber, 56 px on phones, 52 px on desktop) and ONE secondary action "See an example comparison" (outline button); "See three sample routes" and "Browse programs" are gone from the page. The headline is now 36 px on phones and 60 px on desktop. Under the road image (kept as is): three numbered step cards, "Know what it pays." / "See where it leads." / "Make your own choice.", then "No rankings. No pressure. You decide.", then a closed expandable section "What Reroute is, and isn't" holding the same is/isn't words as before. The three old point cards are gone. Footer unchanged.
+- **Top bar** (`SiteHeader`, rendered only on the landing page): now dark like the page, one line at 390 px. "Compare example" is hidden below 640 px (the secondary button is that same link); Programs, Routes and Sign in stay, because the landing page has no phone nav and "Routes" would otherwise be unreachable from it.
+- **About** (`AboutView`): same words. h1 28/36 and h2 22/26 on the type scale, the three road cards are Card primitives (20 px radius), step badges are amber with a dark number, the closing link is 48 px tall.
+- **Bug fix, Phase 1:** the Button base forced `border-transparent`, which beat `border-edge` in the stylesheet, so every outline button had no border. Now only the non-outline variants set a transparent border. This is a visible change on outline buttons elsewhere (Admin row buttons, Retire/Un-retire, pending-report rows, Build my stack's Clear, "Share what happened"): they now have the 3:1 edge. I checked "Share what happened" on a program page (screenshot below); I could not screenshot the signed-in Admin pages.
+- Not touched: Compare, Path Builder, routes, stack, programs, Ari, `compare/actions.ts`, `prisma`.
+
+**Test changes (reason: new layout, Lance's instructions):**
+- `e2e/smoke.spec.ts`: one selector, the landing link "Browse programs" → "Explore programs", because the task renames the primary button. Same step, same destination.
+- Everything else is new: `landingView` (8), `aboutView` (+3, additive), `buttonVariants` (+1, the border rule), `e2e/landing.spec.ts` (3). No existing assertion changed or removed.
+
+**Verified (automated):**
+- Tests first: `landingView` red (5 failing) against the old page, the 3 new `aboutView` tests red, the button-border test red (it caught the Phase 1 bug), then green
+- vitest: 1095 passing (67 files) · tsc: clean · lint: clean · build: OK, `/` and `/about` static
+- e2e `landing.spec.ts` + `about.spec.ts` + programs + program-card + bottom-nav: 19 passed, stable over 3 runs
+- Browser checks: at 390 px the top bar is under 64 px tall (one line), no sideways scroll on `/` or `/about`, both actions 52 px or taller; the outline button has a visible `rgb(141,154,164)` border on the dark landing
+- Local smoke (3002, no SMOKE_REQUIRE_ARI): 29 passed, 1 skipped (N6), 1 failed: the signed-in Ari check hit the daily limit locally (the local `.env` doesn't have the raised limit); not related
+- Screenshots of `/` and `/about` at 390 and 1280 px, the landing with the is/isn't opened, and "Share what happened" (an outline button): `docs/design/references/u23/`
+- Reviewer subagent (task text verbatim): no high. 2 mediums: (1) Routes was unreachable from the landing page on phones (no phone nav there) → fixed, Routes stays in the top bar; (2) the button border fix reaches Admin and forms → stated above. Lows below.
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+
+**Verified (Lance):**
+
+**Known limitations:**
+- The landing page has no phone bottom nav (it keeps its own look), so on phones its only links are the two actions, the top bar (Programs, Routes, Sign in) and the footer.
+- The Admin outline buttons now have a border; not screenshot because Admin needs a signed-in navigator.
+- On landing, the "What Reroute is, and isn't" heading is now a `<summary>`, and the Reroute is / isn't headings are h2s inside a closed `<details>`, so the heading list shows them only when opened. The steps section has an aria-label, not a heading.
+- `landing.spec.ts` waits for exactly one `details` before its checks (the shell briefly renders a page twice while it hydrates) and reads the top bar as the first `header`.
+- The About closing link lost its `outline-none`, so it uses the global focus ring like everything else.
+- The new hero image comes later; the road is still the old gradient.
