@@ -657,7 +657,7 @@ Next: B smoke + PR after the midnight reset; A plans the fallback fix; C plans t
 - vitest: 948 passing (57 files) · tsc · lint · build OK
 - **Local smoke without the signed-in Ari check:** 13 passed, 2 skipped (N6, and the Ari spec via an empty `E2E_CLERK_USER_EMAIL`, its built-in skip). The raised Ari limit for the smoke users is an allowlist in Vercel only, so locally the smoke user was over today's limit (a first local run stopped with "smoke user over today's limit"). Ari is checked on the preview instead.
 - 6 live asks (demo trio, B's round-5 answer sets): 5 of 6 passed. Ask 2 fell back with `misplaced_amount`; its inputs then passed 4 of 4 on rerun (the failing answer's text wasn't captured).
-- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending (the Ari gate)
+- Smoke on preview (SMOKE_REQUIRE_ARI=1, PR #36), the Ari gate: passed, 14 passed, 1 skipped (N6); signed-in Ari's take (11.3 s)
 
 **Verified (Lance):**
 
