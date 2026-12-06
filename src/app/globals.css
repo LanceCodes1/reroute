@@ -9,8 +9,8 @@
   --color-foreground: var(--foreground);
   /* Fonts are loaded by next/font in layout.tsx, which sets these --font-* variables on <html>. */
   --font-sans: var(--font-atkinson-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-atkinson-mono), ui-monospace, monospace;
-  --font-heading: var(--font-space-grotesk), var(--font-atkinson-sans), sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace; /* unused today; no mono font is loaded */
+  --font-heading: var(--font-manrope), var(--font-atkinson-sans), sans-serif;
   --color-action: var(--action);
   --color-action-foreground: var(--action-foreground);
   --color-teal-text: var(--teal-text);
@@ -198,7 +198,7 @@
   html {
     @apply font-sans;
   }
-  /* Headings use Space Grotesk; everything else uses Atkinson Hyperlegible. */
+  /* Headings use Manrope; everything else uses Atkinson Hyperlegible Next. */
   h1,
   h2,
   h3 {
@@ -215,6 +215,11 @@
       scroll-behavior: auto !important;
     }
   }
+}
+
+/* Money, pay figures and counts use tabular numerals so columns line up (Atkinson Hyperlegible Next has tnum). */
+.num {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Landing placeholder art (M2 art replaces it): a static night road built from gradients, no images. */
