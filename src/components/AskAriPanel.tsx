@@ -108,10 +108,14 @@ export function AskAriPanel({ programs, returnTo }: { programs: { id: string; na
               className="w-full rounded-lg border border-input bg-background px-3 py-2 text-base text-foreground placeholder:text-muted-foreground"
             />
             <p id="ari-note-hint" className="text-sm text-muted-foreground">
-              {note.length}/{MAX_NOTE} · Not saved. Leave out names and case details.
+              {note.length}/{MAX_NOTE} · Leave out names and case details.
             </p>
           </div>
         </details>
+        {/* Lance's wording (Dec 6); it replaces the hint's "Not saved." so the two don't repeat. */}
+        <p className="text-sm text-muted-foreground">
+          Your note goes to Ari (made by Anthropic) to answer you. Reroute doesn&apos;t save it.
+        </p>
         <Button type="submit" size="action-lg" disabled={pending} className="w-full sm:w-fit">
           {pending ? "Asking Ari…" : state?.ok ? "Ask Ari again" : "Ask Ari"}
         </Button>
