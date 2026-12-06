@@ -421,6 +421,7 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
   - Smoke on preview (SMOKE_REQUIRE_ARI=1, PR #31): passed, 8/8 including Ari's take (13.0 s)
 - Merged origin/main (#28 C3 preview bypass, #29 seed guard; clean, all log entries kept), then reran: vitest 831 tests across 50 files, tsc, lint and build all clean.
   - Smoke on preview after the merge (SMOKE_REQUIRE_ARI=1, +smoke-b, cookie bypass from #28): passed, 8/8 including Ari's take (12.0 s)
+- Smoke on production (SMOKE_REQUIRE_ARI=1, +smoke-b, https://reroutenav.com): passed, 8/8 including Ari's take (10.2 s), merge be76432 (PR #31). `ARI_RAISED_LIMIT_USER_IDS` set in Vercel (Production + Preview) by Lance.
 - Hand check (mocked `askAriAction`): passed, see Tests.
 
 **Verified (Lance):**
