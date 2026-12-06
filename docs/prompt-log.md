@@ -294,6 +294,7 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
   - Logged: see Known limitations, plus this entry (the missing log entry).
 - Merged origin/main (#27, B Ari long view); prompt-log conflict resolved by keeping all entries. Rerun: vitest 796 passing (47 files) · tsc · lint · build OK · local smoke 8 passed, 1 skipped (N6)
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 8 passed, 1 skipped (N6). Navigator prompt (2.2 s); program-card (3.4 / 0.6 / 0.8 s); demo path (4.7 s); Share (1.7 s); answers kept (2.0 s); signed-in Ari's take (11.3 s)
+- Smoke on production run 1 (merge 347cafa): 7 passed, 1 failed, 1 skipped; the signed-in spec got the backup answer (18.6 s). Vercel logs: [ari] backup answer: too_many_sentences at 2:51 PM PT. Run 2: 8 passed, 1 skipped; Ari's take 11.4 s.
 
 **Verified (Lance):**
 
@@ -387,8 +388,103 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
 - `npm run build`: passes, `/compare` partially prerendered (◐)
 - Smoke local (`npm start`, localhost:3000): 8 passed, 1 skipped, including signed-in Ari's take with the tap questions
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): passed, 8/8 including Ari's take (12.7 s), before the last guard round; rerun after it: passed, 8/8 including Ari's take (11.2 s)
+- Smoke on production (SMOKE_REQUIRE_ARI=1, https://reroutenav.com): 8/8 including Ari's take (12.5 s), merge baddf98.
 
 **Verified (Lance):**
+
+**Known limitations:**
+- Ari sometimes says 'a few months without pay' for Peer Support instead of '6 months at $0'. Post–Demo Day: a prompt line requiring the exact count for a path.
+
+## Ari demo limit: raised daily limit for allowlisted accounts (Sat Dec 5, 2026, W12)
+
+**Prompt:** Demo Day risk: Ari allows 10 asks per Pacific day per user, and the shared smoke user ran out mid-pipeline. Lance chose Option B: an allowlist of Clerk user ids in `ARI_RAISED_LIMIT_USER_IDS` (his admin account and one demo account, set in Vercel by Lance; ids never in chat or code). Raised limit 50, fixed in code. Smoke users' limit and the `canAskAri` test unchanged.
+
+**What was built:**
+- `src/lib/ari/ariDailyLimit.ts`: `ariDailyLimit({ userId, raisedIds })`. It returns 50 when the user id exactly matches an entry in the comma-separated list, otherwise 10. Entries are trimmed and empty ones skipped; missing or garbled config raises nobody. Both limits are constants in code.
+- `askAriAction` passes the Clerk `auth()` user id and the env value to it. That limit goes to `canAskAri` and into the "used today's N answers" message. Signed-out visitors, counting, fail-closed and the quick summary are unchanged.
+
+**Tests:**
+- `ariDailyLimit.test.ts` (8), red against a stub first, then green. No existing test changed.
+- Hand check, kept as a real test (Lance chose Option 1): `src/app/compare/__tests__/askAriLimit.test.ts` (8). It runs `askAriAction` with sign-in, the database and the model call all mocked (no rows, no Clerk, no model calls).
+  - A listed user is live at 10 and 49 asks today and over the limit at 50, with the message showing 50.
+  - A user who isn't listed is over the limit at 10.
+  - With no allowlist set, nobody is raised.
+  - Signed out stays quick, and a failed count still fails closed.
+  - Checked it bites: with the old fixed limit put back in the action, tests 1 and 2 failed.
+
+**Verified (automated):**
+- vitest: 800 tests across 48 files, all pass
+- `npx tsc --noEmit`: clean
+- `npm run lint`: clean
+- `npm run build`: passes
+- Smoke local: 7 passed, 1 failed: "smoke user over today's limit" (about 10 smoke runs today on the long-view PR; the smoke user isn't on the allowlist, so its limit is still 10).
+- Smoke was waiting on the Pacific midnight reset; rerun Sun Dec 6 after it, with the +smoke-b user:
+  - Smoke local (SMOKE_REQUIRE_ARI=1): passed, 8/8 including Ari's take (8.7 s)
+  - Smoke on preview (SMOKE_REQUIRE_ARI=1, PR #31): passed, 8/8 including Ari's take (13.0 s)
+- Merged origin/main (#28 C3 preview bypass, #29 seed guard; clean, all log entries kept), then reran: vitest 831 tests across 50 files, tsc, lint and build all clean.
+  - Smoke on preview after the merge (SMOKE_REQUIRE_ARI=1, +smoke-b, cookie bypass from #28): passed, 8/8 including Ari's take (12.0 s)
+- Hand check (mocked `askAriAction`): passed, see Tests.
+
+**Verified (Lance):**
+
+**Known limitations:**
+- User ids come from Clerk's Dev setup; if the Clerk Production switch happens, the allowlist must be redone.
+
+## Session: Sat Dec 5, 2026 (W12): three merges, Ari limit built
+Goal: ship B #27, A #29, C3 #28; start the Ari demo limit.
+Shipped: #27 Ari long view (baddf98, prod 8/8) · #29 seed guard (347cafa, prod run 1 backup answer: too_many_sentences; run 2 8/8) · #28 C3 bypass (1b37850, prod 8/8).
+Decisions locked: merge order B → A → C3 (no file overlap); Ari demo limit = allowlist of Clerk user ids, 50/day, constants in code; one smoke user per lane (C = +smoked); demo on a separate demo account.
+What I changed (and why): moved Lane C to a new smoke user, because the Ari limit is per user and lanes were sharing one.
+Verified: prod smoke after each merge; seed refusal on the real DB (38 programs, nothing written); the Ari limit with 16 tests, including a check that the old limit makes them fail.
+Open: Ari fallbacks are too_many_sentences (2 today); Clerk Production switch timing vs. the allowlist.
+Next: B smoke + PR after the midnight reset; A plans the fallback fix; C plans the About page.
+
+## U15: Fewer Ari too_many_sentences fallbacks (Sat Dec 5, 2026, W12)
+
+**Goal:** Cut Ari's `too_many_sentences` fallbacks (Vercel logs 2:51 PM Dec 5; also 1 of 6 in B's round 5) without loosening any fact check. Lance chose Step 0 + Option A from the plan (no retry, no trimming).
+
+**Decisions:**
+- **Step 0: field-level reason in the log.** `askAri` now logs `[ari] backup answer: too_many_sentences (paths[1].effort: 2 > 1)`: the field name and counts, never the text. It comes from a new `sentenceOverrun(raw)`. `checkAriAnswer`'s result is unchanged (`{ ok: false, reason: "too_many_sentences" }`), so no existing test changed. Every other reason logs exactly as before.
+- **Option A: abbreviation-aware count, for the length limits only.**
+  - A period after a.m., p.m., e.g., i.e., hrs., approx. or vs. doesn't end a sentence when the next word starts lowercase or with a digit. "10 p.m. to 6 a.m." is 1 sentence; "6 a.m. Then pay starts." is still 2.
+  - The fact checks (amount placement, hidden outcomes, "$0" phrases) keep their own sentence splitting unchanged. Merging sentences there could widen the allowed amounts in a sentence, which would loosen a check.
+- **Prompt line:** "Keep each field within its sentence limit. Write am, pm and hrs without periods."
+- Not touched: `src/app/compare/actions.ts`, `ariDailyLimit` (Lane B's open branch).
+
+**Verified (automated):**
+- Tests first: 18 new, 15 red → 18 green. The 3 that passed before and after are guards: a real 3-sentence summary and a real 2-sentence stops line are still rejected, and other reasons log as before. Test 2 ("…ending in the a.m. on most days") failed before the change, which confirmed the false positive.
+- No existing test changed.
+- vitest: 833 passing (49 files) · tsc: clean · lint: clean · build: OK · local smoke: 8 passed, 1 skipped (N6); Ari's take 7.9 s
+- **6 live asks** (demo trio, B's round-5 answer sets, real model through `askAri` + guard, no limit rows): **6 of 6 passed**, 4.4–5.0 s. B's round 5 on the same sets: 5 of 6, with ask 4 falling back on `too_many_sentences`.
+  - No answer used a period abbreviation, so the new counter changed no verdict in this round. Some fields used their full sentence limit.
+- Merged origin/main (#31, B's ari-demo-limit); the prompt-log conflict was resolved by keeping every entry (rebuilt from main's log plus this branch's three additions; 0 lines lost on either side). Rerun: vitest 849 passing (51 files) · tsc · lint · build OK · local smoke (Lane A smoke user from .env) 8 passed, 1 skipped (N6); Ari's take 7.9 s
+- Smoke on preview (SMOKE_REQUIRE_ARI=1, PR #32, before round 2): passed, 8 passed, 1 skipped (N6). Navigator prompt (2.3 s); program-card (2.9 / 0.6 / 0.8 s); demo path (5.4 s); Share (1.0 s); answers kept (2.1 s); signed-in Ari's take (10.3 s)
+
+**Round 2 (review of PR #32; Lance chose Option 1 + both lows):**
+- **Why:** the reviewer found a medium-high flag. `countSentences` no longer cut at "p.m.", but the hidden-outcome check still did, so "Next Level Tech has classes in the p.m. and 8 of 10 got a job." put the hidden name and the borrowed pair in different pieces. Before U15, the length limit had been rejecting the two-sentence form of that (counted as 3 sentences); U15 removed that backstop. The one-sentence form already leaked on main.
+- **Hidden-outcome check (summary and tradeoff)** now keeps pieces together across a listed abbreviation unless a capital follows. Its pieces only get bigger than before, so the check only gets stricter. It is slightly stricter than the length counter (which continues only before lowercase), because Lance's row 2 ("…in the p.m. 8 of 10 got a job…") must be rejected while Low 2 makes "6 p.m. 2 of 11 left early." two sentences for the length limit. Amount placement keeps the old split (bigger pieces would loosen it).
+- **The hidden-outcome check now runs before the length limits**, so a leak is reported as `hidden_outcome`, not `too_many_sentences`. That changes only which reason is reported when an answer breaks more than one rule; every check still runs on an answer that passes. No existing test's expected reason changed.
+- **Low 1:** `sentenceOverrun` checks fields in the guard's order (summary, tradeoff, then paths).
+- **Low 2:** an abbreviation continues a sentence for the length limit only before a lowercase word.
+- Tests first: 7 new (6 red → green; guard test 13 passed before and after). All three summaries from the review are rejected as `hidden_outcome`; the honest two-sentence summary still passes. No test that existed before this PR changed.
+- Rerun: vitest 856 passing (51 files) · tsc · lint · build OK · local smoke 8 passed, 1 skipped (N6); Ari's take 8.0 s.
+- 6 live asks (same sets): 6 of 6 passed, 4.4–5.4 s.
+- **Targeted probe (fresh subagent, 126 abbreviation + hidden-outcome phrasings):** compared on main vs this branch for the key cases:
+  - Every leak it found also passes on main today: "e.g." / "i.e." / "vs." followed by the capitalised hidden name, unlisted abbreviations ("wks.", "etc."), an alias ("NLT"), a plain period between name and pair, "8 out of the 10" (not detected as a pair), the hidden name inside the visible program's own lines, and a hyphenated name. None is new in U15.
+  - U15 closes two leaks main lets through (the review's "p.m." cases).
+  - U15 adds false positives: honest summaries with "…6 p.m." followed by a digit or a quote mark and then a visible program's outcome are now rejected (fallbacks, not leaks). "approx." followed by a digit counts as a sentence end for the length limit, as on main.
+- Smoke on preview after round 2 (SMOKE_REQUIRE_ARI=1, PR #32): passed, 8 passed, 1 skipped (N6); signed-in Ari's take (10.8 s)
+
+**Verified (Lance):**
+
+**Known limitations:**
+- **Pre-existing hidden-outcome gaps (not from U15), found by the probe:** "e.g." / "i.e." / "vs." before the capitalised hidden name, unlisted abbreviations, aliases, a plain period between name and pair, "N out of the M", the hidden name in the visible program's lines, and spelling variants of the name. Worth a separate guard task before Demo Day.
+- Round 2 rejects some honest phrasings ("6 p.m." followed by a digit or quote, then a visible program's outcome); those become fallbacks.
+- Option A only removes false positives from abbreviations. A real over-long answer (like B's 4-sentence trade-off) still falls back. The field-level logs will show which kind happens; add Option B (one retry, shared deadline) only if real overruns keep appearing.
+- 6 asks can't show whether the prompt line helped; it needs the field-level logs from production over a few days.
+- The abbreviation list is short on purpose. A sentence that really ends in "etc." followed by a lowercase word would be undercounted.
+
+**Commits:** 8727d99 (log catch-up), 130ab54 (U15 code + tests), e00e668 (Log U15), 7310077 (merge #31), 24a6ebf (round 2), plus the log updates.
 
 ## C4: About page, final copy (Sat Dec 5 – Sun Dec 6, 2026, W12)
 
