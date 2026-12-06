@@ -13,6 +13,7 @@ import {
 describe("showShell", () => {
   it("hides the shell on the landing page only", () => {
     expect(showShell("/")).toBe(false);
+    expect(showShell("/about")).toBe(true); // About sits inside the shell
     for (const p of ["/programs", "/programs/prog-x", "/compare", "/routes", "/navigator", "/navigator/programs/new", "/sign-in"]) {
       expect(showShell(p), p).toBe(true);
     }

@@ -26,6 +26,16 @@ describe("AboutView", () => {
 
   it("keeps every line of copy a [LANCE: …] placeholder", () => {
     expect(count(/\[LANCE: [^\]]+\]/g)).toBeGreaterThanOrEqual(ABOUT_SECTIONS.length + 2);
+    // Strip tags, placeholders and the three fixed UI texts; nothing else may remain.
+    const left = html
+      .replace(/<[^>]*>/g, " ")
+      .replace(/\[LANCE: [^\]]+\]/g, " ")
+      .replace("Sample data, not real opportunities.", " ")
+      .replace("Browse programs", " ")
+      .replace("See an example comparison", " ")
+      .replace(/&#x27;|&amp;/g, " ")
+      .trim();
+    expect(left).toBe("");
   });
 
   it("lists how it works as an ordered list of three steps", () => {
