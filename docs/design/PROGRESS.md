@@ -10,7 +10,7 @@ Tokens, type, components and rules live in [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md).
 ## Phase checklist
 
 - [x] **Phase 0: design audit** (Dec 6). Read-only. Audit, contrast check (52 pairs), Ari privacy check, the two docs, the Phase 1 plan and the U21 plan. Branch `design-foundation`, docs only.
-- [ ] **Phase 1: foundation** (**Tue Dec 8, one lane, alone**). Tokens, fonts, focus, motion constants, button and card primitives, bottom-nav shell. No page layouts change. See "Phase 1 plan".
+- [ ] **Phase 1: foundation** (pulled forward to Sun Dec 6; one lane, alone). Tokens, fonts, focus, motion constants, button and card primitives, bottom-nav shell. No page layouts change. See "Phase 1 plan". Status: built on branch `design-foundation`, PR pending.
 - [ ] **Phase 2: page facelifts**, split by lane, after Phase 1 is merged:
   - [ ] Lane A: Landing (stays dark) + About
   - [ ] Lane B: Compare + Path Builder + Build my stack
@@ -23,7 +23,7 @@ After Demo Day (not planned now): manual dark/light toggle, Path Builder time ho
 
 ## Decision log
 - Dec 6: schedule, lane split, "landing dark / app light", Sample routes Option A with the three renames, two docs only. (Lance)
-- Dec 6: proposed, awaiting OK: Balanced Slate `#5F6B76` (light) / `#8D9AA4` (dark); Teal Light `#1FB5A7`; Teal Fill (dark) `#00A496`; error `#B3261E` / `#FF8A80`; Atkinson → Inter + Manrope; bottom nav labels; program-card checkbox pattern; scope.md and motion.md updates.
+- Dec 6 (Lance approved): colors (Balanced Slate `#5F6B76` / `#8D9AA4`, teal text `#1FB5A7`, teal fill on dark `#00A496`, errors `#B3261E` / `#FF8A80`); mobile bottom nav = 5 items (Explore, Compare, Routes, Ask Ari, More; More = Build my stack, About, Admin if authorized); fonts = **Manrope for headings + Atkinson Hyperlegible Next for body and numbers (tabular), two fonts, not Inter**; program card keeps its current checkbox pattern, selected = outline + checkmark; scope.md (route renames) and motion.md updated; CLAUDE.md pointer added; Phase 1 pulled forward from Tue Dec 8 to Sun Dec 6.
 
 ---
 

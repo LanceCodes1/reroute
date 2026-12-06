@@ -263,7 +263,7 @@
   clip-path: polygon(48.8% 18%, 51.2% 18%, 94% 100%, 6% 100%);
 }
 
-/* Hero fades up once. Values match DURATION.hero and EASE_OUT in src/lib/motion.ts. Reduce Motion: the rule never applies. */
+/* Hero fades up once (legacy: Lane A's landing facelift replaces it). Values match DURATION.hero and EASE_OUT in src/lib/motion.ts. Reduce Motion: the rule never applies. */
 @media (prefers-reduced-motion: no-preference) {
   .hero-rise {
     animation: hero-rise 800ms cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -280,7 +280,7 @@
   }
 }
 
-/* Page enter: fades up once. Values match DURATION.base and EASE_OUT in src/lib/motion.ts. Pure CSS, so the
+/* Page enter: fades up once. Values match DURATION.page, PAGE_OFFSET_PX and EASE_OUT in src/lib/motion.ts. Pure CSS, so the
    page is never hidden while JavaScript loads. Reduce Motion: fade only, no slide (docs/design/motion.md). */
 @keyframes page-fade {
   from {
@@ -293,7 +293,7 @@
 @keyframes page-enter {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -301,7 +301,7 @@
   }
 }
 .page-enter {
-  animation: page-fade 250ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: page-fade 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 @media (prefers-reduced-motion: no-preference) {
   .page-enter {

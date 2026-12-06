@@ -14,7 +14,7 @@ Put two or three paid programs side by side and see where each one actually led 
 - Clerk navigator sign-in; role checked on the server.
 - Navigators add/edit/confirm/retire programs (retire, never hard-delete).
 - Participant reports saved as pending; navigators approve/reject.
-- Three fictional sample routes: stipend chaser, slow and steady, smart stacker.
+- Three fictional sample routes: short-term income, steady training, combined pathway (renamed Dec 6, 2026 from stipend chaser, slow and steady, smart stacker; Lance approved; route ids and numbers unchanged).
 
 ## Path Builder (in scope since Dec 4, 2026: Shawn 1:1)
 - Users pick 2–3 paths and see a month-by-month earnings projection per path: Year 1 by month, then Years 2, 3 and 5. Shows where people tend to stop (left early, no job yet, job ended) and the effort (hours, length).

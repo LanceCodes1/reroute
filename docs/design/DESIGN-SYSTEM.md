@@ -103,23 +103,23 @@ Phase 1 keeps today's token **names** (shadcn names, used across 40+ files) and 
 
 ## 2. Type
 
-Fonts: **Manrope** (headings and display) and **Inter** (body, controls, numbers), both through `next/font/google`, variable, `display: swap`, latin subset. They replace Atkinson Hyperlegible Next, Atkinson Hyperlegible Mono and Space Grotesk. (Decision for Lance: Atkinson was chosen for legibility. Inter is a good legibility face; we check it at 14 px on a phone in Phase 1. The one `font-mono` use moves to Inter with tabular numerals.)
+Fonts (Lance, Dec 6): **Manrope** for headings and display, **Atkinson Hyperlegible Next** for body, controls and numbers. Two fonts, both through `next/font/google`. They replace Space Grotesk and Atkinson Hyperlegible Mono (nothing used the mono font). Atkinson Hyperlegible Next has tabular numerals (`tnum`, checked in the font file), so money lines up. Not Inter.
 
-Money, pay figures and counts use **tabular numerals** (`font-variant-numeric: tabular-nums`, a `.num` utility). Body line height about 1.5. Headings 1.15 to 1.25.
+Money, pay figures and counts use **tabular numerals** (the `.num` utility) (`font-variant-numeric: tabular-nums`, a `.num` utility). Body line height about 1.5. Headings 1.15 to 1.25.
 
 | Style | Mobile / desktop (px) | Line height | Face and weight |
 |---|---|---|---|
 | Hero | 36 / 60 | 1.15 | Manrope 800 |
 | Page heading (h1) | 28 / 36 | 1.2 | Manrope 700 |
 | Section heading (h2) | 22 / 26 | 1.25 | Manrope 700 |
-| Pay figure | 28 / 32 | 1.2 | Inter 700, tabular |
+| Pay figure | 28 / 32 | 1.2 | Atkinson 700, tabular |
 | Card heading | 18 / 20 | 1.25 | Manrope 700 |
-| Body | 16 | 1.5 | Inter 400 |
-| Button | 16 | 1 | Inter 600 |
-| Supporting | 14 | 1.45 | Inter 400 |
-| Chart labels | 12 to 14 | 1.3 | Inter 500, tabular |
+| Body | 16 | 1.5 | Atkinson 400 |
+| Button | 16 | 1 | Atkinson 600 |
+| Supporting | 14 | 1.45 | Atkinson 400 |
+| Chart labels | 12 to 14 | 1.3 | Atkinson 500, tabular |
 
-Rules: never below 12 px, and 12 only in charts (today two places use `text-[10px]`, in the sample routes bars and the stack builder; they move to 12). No all-caps body text. Sentence case everywhere. Plain words: no tech terms on screen.
+Rules: never below 12 px, and 12 only in charts (today two places use `text-[10px]`, in the sample routes bars and the stack builder; they move to 12 in the lane that owns them). No all-caps body text. Sentence case everywhere. Plain words: no tech terms on screen.
 
 ---
 
@@ -152,7 +152,7 @@ One global rule: `:focus-visible { outline: 3px solid var(--focus); outline-offs
 ## 6. Navigation
 
 - **Desktop:** compact left sidebar (today's). Active item = amber cushion with a dark icon and label.
-- **Mobile:** a persistent **bottom nav** with four items: Explore, Compare, Routes, Ask Ari. Active = amber cushion, dark icon + label (the label is always shown, never icon-only). It replaces the "Menu" slide-over. Items are 48 px tall. About lives in the footer/profile area on mobile (the brief lists four items).
+- **Mobile:** a persistent **bottom nav** with five items (Lance, Dec 6): Explore, Compare, Routes, Ask Ari, **More**. More opens a sheet with Build my stack, About, and Admin (authorized users only). Active = amber cushion, dark icon + label (the label is always shown, never icon-only); More is active on those three pages. It replaces the "Menu" slide-over. Items are 48 px tall. The desktop sidebar keeps its own labels (Browse, Compare, Build my stack, Ask Ari, Sample routes, About).
 - **Admin** is separate and shown only to authorized users (display only; the server re-checks the role).
 - Landing keeps its own header and stays dark.
 - The sidebar and bottom nav are both `<nav aria-label="Main">`, one visible at a time (`hidden md:flex` / `md:hidden`), so a role query for "Main" finds exactly one.
