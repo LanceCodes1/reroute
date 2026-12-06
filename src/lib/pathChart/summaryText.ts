@@ -6,7 +6,8 @@ function joinNames(names: string[]): string {
   return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 }
 
-// "Most today · Most over Year 1 · Most at Year 5". Ties list every path; no best, no score.
+// "Money now · First-year earnings · Long-term potential" (U24 labels; the paths that earn most today, over Year 1,
+// and at Year 5). Ties list every path; no best, no score.
 // JOB paths get "(if hired)" because their projection skips the hire rate.
 export function summaryItems(
   summary: PathSummary,
@@ -21,8 +22,8 @@ export function summaryItems(
   const names = (ids: string[]) => joinNames(ids.map(nameOf));
   const value = (ids: string[]) => (ids.length === 0 ? "Not enough info" : names(ids));
   return [
-    { label: "Most today", value: value(summary.mostToday) },
-    { label: "Most over Year 1", value: value(summary.mostAtYear1) },
-    { label: "Most at Year 5", value: value(summary.mostAtYear5) },
+    { label: "Money now", value: value(summary.mostToday) },
+    { label: "First-year earnings", value: value(summary.mostAtYear1) },
+    { label: "Long-term potential", value: value(summary.mostAtYear5) },
   ];
 }
