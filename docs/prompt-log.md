@@ -480,7 +480,7 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
 - Smoke local (`next start -p 3001`, SMOKE_REQUIRE_ARI=1, +smoke-b):
   - First run: the stack error check failed (the selector issue above), and Ari showed the backup answer (`too_many_sentences`, the known sentence-limit fallback; Ari is untouched here).
   - Rerun: passed, 10/10 including both stack specs and Ari's take (7.7 s).
-- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+- Smoke on preview (SMOKE_REQUIRE_ARI=1, +smoke-b, PR #33): passed, 10/10 including both stack specs and Ari's take (10.3 s)
 
 **Verified (Lance):**
 
