@@ -3,7 +3,7 @@ import { AuthLink } from "@/components/AuthLink";
 import { EXAMPLE_COMPARE_HREF, ROUTES_HREF } from "@/lib/siteLinks";
 
 const LINK =
-  "rounded-sm px-1 py-3 text-sm text-foreground underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50";
+  "rounded-sm px-1 py-3 text-sm text-foreground underline-offset-4 outline-none hover:underline";
 
 // Static server component; wraps on phones instead of hiding links behind a menu.
 export function SiteHeader() {

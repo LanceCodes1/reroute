@@ -475,6 +475,7 @@ Next: B smoke + PR after the midnight reset; A plans the fallback fix; C plans t
   - U15 closes two leaks main lets through (the review's "p.m." cases).
   - U15 adds false positives: honest summaries with "…6 p.m." followed by a digit or a quote mark and then a visible program's outcome are now rejected (fallbacks, not leaks). "approx." followed by a digit counts as a sentence end for the length limit, as on main.
 - Smoke on preview after round 2 (SMOKE_REQUIRE_ARI=1, PR #32): passed, 8 passed, 1 skipped (N6); signed-in Ari's take (10.8 s)
+- Smoke on production (SMOKE_REQUIRE_ARI=1, https://reroutenav.com): 8 passed, 1 skipped (N6); signed-in Ari's take (11.1 s), merge e917177.
 
 **Verified (Lance):**
 
@@ -514,9 +515,12 @@ Next: B smoke + PR after the midnight reset; A plans the fallback fix; C plans t
 - New Playwright checks in `e2e/about.spec.ts`: three cards and no sideways scroll at 390 px, the line fully drawn after scrolling into view, and fully drawn under Reduce Motion. They passed 5 runs in a row.
 - Local smoke (3002, SMOKE_REQUIRE_ARI=1, `+smoked` user): 12 passed, 1 skipped (N6), including the signed-in Ari's take
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): 12 passed, 1 skipped (N6); signed-in Ari's take (11.9 s)
+- Post-merge (origin/main with U15 #32 merged in; prompt-log conflicts kept all entries): vitest 866 passing (52 files), tsc clean, lint clean, build OK, local smoke (3002, +smoked) 12 passed, 1 skipped (N6); signed-in Ari's take (7.5 s). Preview smoke (SMOKE_REQUIRE_ARI=1) on the merged head: 12 passed, 1 skipped (N6); signed-in Ari's take (11.2 s).
+- Smoke on production (SMOKE_REQUIRE_ARI=1, https://reroutenav.com): 12 passed, 1 skipped (N6); signed-in Ari's take (10.6 s), merge 191975b (PR #30).
 - Reviewer subagent on the final version (task text verbatim): no high, no medium. Copy matches word for word; the approved change and the test-retirement reason are logged. Lows below.
 
 **Verified (Lance):**
+- Dec 6: visual check on the preview, approved for now.
 
 **Known limitations:**
 - The shell renders the page twice for a moment while it hydrates (once as the Suspense fallback, once as the content), so a test that looks up a unique element must wait for a count of 1. The new About checks do; this is the cause of the duplicate-element failures N6 hit earlier.
@@ -606,3 +610,84 @@ Next: B smoke + PR after the midnight reset; A plans the fallback fix; C plans t
 - Review L2: after the first edit or Clear, the page reads only this tab's edits, so a Clear in another tab doesn't show here, and this tab's next edit saves the old stack again.
 - Review L3: only a valid stack is saved, so after an invalid pick (same program, or the second starting first), a reload brings back the last valid stack instead of the page as you left it.
 - Review L4: the "not enough info" bar is a hatched block at half height, which can look like a value; the Path Builder chart fills the whole column instead. The table is correct.
+
+## U27: Ari guard closes older hidden-outcome leaks (Sun Dec 6, 2026, W12)
+
+**Goal:** Close the hidden-outcome leaks main already allowed (found by the U15 probe), stricter only, never looser. Lance chose fixes 1–6 from the plan and skipped 7 (aliases).
+
+**Decisions:**
+- **Fix 1: visible programs' own lines.** A pair in a clause that names a hidden program → `hidden_outcome` ("Next Level Tech saw 8 of 10." in Gold Coast's line). A clause with no name still belongs to the line's own program.
+- **Fix 2: more pair wordings.** "out of the / those / these" and "of those / these" now count as pairs ("of the" already did). This also tightens the real-pair check: a made-up "2 out of the 10" is now `unknown_pair`.
+- **Fix 3: next-sentence carry-over** (summary and tradeoff). A sentence with a pair that names no program, right after a sentence naming a hidden program → `hidden_outcome` ("Next Level Tech runs evenings. 8 of 10 got a job.").
+- **Fix 4: name variants.** Hidden names match after normalizing (lowercase; hyphens and punctuation become spaces; spaces collapse), by substring, plus the first two words of a longer name when no other program shares them ("Next Level"). Lance OK'd the small "next level" false-positive risk.
+- **Fix 5:** for the hidden check, "e.g.", "i.e." and "vs." never end a sentence.
+- **Fix 6:** the hidden check keeps a sentence together across a longer abbreviation list (hr(s), wk(s), mo(s), min(s), etc., Inc., Prog., U.S., plus a.m., p.m., approx.) unless a capital follows. The length counter keeps its short list.
+- **Only `src/lib/ari/checkAriAnswer.ts` and its tests changed** (Lane C is on styling in parallel).
+
+**Verified (automated):**
+- Tests first: 32 new (25 red → green; 7 guards held). Review round: 3 more (2 red → green; the third, a fix-6-only case, was shown to fail with the list shrunk to main's). 35 U27 tests; no existing test changed.
+- **Probe (126 phrasings, main vs this branch):** leaks accepted on main 58 of 105, on this branch 3 of 105. Honest or ambiguous phrasings rejected: 8 of 19 on both, the same ones. Nothing main rejects is accepted here.
+  - The 3 still accepted: the aliases "The N.L.T. Fellowship…" and "The Next Lvl. Tech Fellowship…" (fix 7, skipped), and "8 of 10 got a job at 6 p.m. Next Level Tech, that is." (name after the pair, across a capital).
+- vitest: 940 passing (56 files) · tsc · lint · build OK · local smoke 14 passed, 1 skipped (N6); Ari's take 7.8 s
+- 6 live asks (demo trio, B's round-5 answer sets): 6 of 6 passed, 4.7–5.2 s (also 6 of 6 before the review fixes).
+- **Reviewer subagent: 1 high, 3 medium, 3 low.**
+  - **H1 (fixed):** the wider pair pattern could swallow a number ("6 of those 7 of 10" hid the made-up "7 of 10", which main rejects). Pairs are now scanned with both the new and main's exact pattern, so U27 can only add pairs.
+  - **M1 (fixed):** this entry, with aliases under Known limitations.
+  - **M2 (fixed):** the fix-6 tests were also caught by fix 3; added a visible-line case only fix 6 catches. Note: "Next Level Tech. Fellowship saw 8 of 10." is caught by fix 3 in summary/tradeoff, not by normalizing.
+  - **L2 (fixed):** a name with no a-z/0-9 normalized to nothing; main's raw lowercase names are kept as well.
+  - **M3, L1:** logged below.
+  - **L3:** the six fixes landed in one commit (31a1cc1) rather than one per red → green cycle; the review fixes are a separate commit (6effe5c).
+- Smoke on preview (SMOKE_REQUIRE_ARI=1, PR #34), run 1: 12 passed, 2 failed, 1 skipped. The signed-in spec got the backup answer (15.7 s). Vercel logs (Lance checked): `[ari] backup answer: too_many_sentences (tradeoff: 3 > 2)`, a real 3-sentence trade-off, not U27. "share form keeps answers after an error" didn't find an element (6.0 s; that spec doesn't touch Ari). Run 2: 14 passed, 1 skipped; Ari's take 9.9 s.
+
+**Verified (Lance):**
+
+**Known limitations:**
+- **Aliases and made-up names (fix 7, skipped):** "N.L.T.", "NLT", "Next Lvl. Tech" are not matched.
+- **New false positives from fix 3:** an honest answer that names a hidden program, then a visible program by a nickname ("CashOut's 2 of 11", "the solar one had 8 of 10"), is rejected because the nickname doesn't count as naming a program. It falls back to the backup. The demo trio has no hidden program, so the demo isn't affected.
+- **New false positives from fixes 1 and 2:** "8 of 10 reported a job compared with no count yet for Next Level Tech." in a visible line (no clause break; with a comma it passes); "3 of those 6 months" or "one of these two options" in a hidden program's own line. Main already rejected the same wording with "of the".
+- "Next Level Tech. Fellowship saw 8 of 10." in a visible program's line still passes (the period splits the name, and fix 3 covers summary and tradeoff only).
+- Round 2's honest false positives ("6 p.m." followed by a digit or quote, then a visible outcome) and "approx." followed by a digit counting as a sentence end are unchanged; fixing them would need a looser rule.
+
+**Commits:** 9296c66 (U15 production smoke line), 31a1cc1 (fixes 1–6 + tests), 6effe5c (review fixes), plus this log commit.
+
+## Phase 1: design foundation, Reroute 2.0 (Sun Dec 6, 2026, W12)
+
+**Goal:** Switch the app to the Reroute 2.0 tokens in one pass without changing any page layout. Old token names point to new values, so pages keep working. Plan and palette: `docs/design/DESIGN-SYSTEM.md`, status: `docs/design/PROGRESS.md`. Pulled forward from Tue Dec 8 by Lance.
+
+**Built (8 small commits, plus review fixes):**
+- **Tokens** (`globals.css`): hex palette for light and dark (Warm Canvas, Midnight Asphalt, Deep Slate, Signal Amber, Burnt Amber, Route Teal, Balanced Slate adjusted to `#5F6B76` / `#8D9AA4`, teal `#1FB5A7` text and `#00A496` fill on dark, errors `#B3261E` / `#FF8A80`). New tokens `--action`, `--action-foreground`, `--teal-text`, `--edge`, `--focus`. `--primary` stays the accent-text color (38 uses), so no page changed. Path Builder colors untouched. This commit also gave `--destructive` the new error colors, so the planned separate "error color" commit was folded in.
+- **Fonts:** Manrope (headings) + Atkinson Hyperlegible Next (body and numbers), two fonts (Lance's decision; not Inter). Space Grotesk and Atkinson Mono removed (nothing used the mono font). `.num` tabular-numerals utility (the font file has `tnum`, checked).
+- **Focus:** one global, unlayered solid 3 px `:focus-visible` ring (2 px offset). 47 old translucent-ring classes removed from 11 files (the old light ring was about 2.0:1 on the page).
+- **Button:** default variant = Signal Amber fill with a dark label, gentle bottom shadow, lift on hover, compress on press, flat disabled; new sizes `action` (52 px), `action-lg` (56 px on phones), `icon-action` (48 px) added next to the old ones; outline has a 3:1 edge.
+- **Card primitive** (`ui/card.tsx`): 20 px radius, padding, hairline plus shadow, selected = 2 px outline plus a checkmark plus "Selected" for screen readers. Not applied to any page yet.
+- **Motion:** constants and CSS follow the new ranges (button 140 ms, page 200 ms with 6 px, route 1.0 s, chart 0.5 s, status 0.2 s). `motion.md` rewritten (no count-ups, no loops). `PathChart.tsx` timing not touched (Lane B).
+- **Bottom nav on phones:** Explore, Compare, Routes, Ask Ari, More (More opens a sheet with Build my stack, About, and Admin for authorized users only; display only, the server still checks). Amber cushion on the active item, labels always shown, 44 px or taller. The "Menu" slide-over is gone. The desktop sidebar keeps its own labels and also gets the amber active item. The Compare bar on Browse sits above the nav.
+- **Docs:** `scope.md` route names (display names decided Dec 6, applied in U21), `motion.md`, a CLAUDE.md pointer to the design docs (a plain pointer, not an `@` import, so the long docs don't load every session), Lance's Dec 6 visual check of C4 and the C4 production smoke (first commit, from `c-next`).
+- Not touched: page layouts, `PathChart`, `PathBuilder`, `src/lib/projection/**`, Ari logic, `compare/actions.ts`, `prisma`, auth.
+
+**Test changes (Lance approved):**
+- `appShell.test.ts`: only additions, reason "bottom nav + More (Lance approved Dec 6)": `mobileNav` labels, hrefs and keys, Admin only for admins, `moreActive`. No existing assertion changed (the sidebar labels are unchanged).
+- No other existing test changed. All other tests are new.
+
+**Verified (automated):**
+- New tests (tests first, red then green): `contrast` (5), `designTokens` (68: 31 pairs in light and dark read from the real stylesheet, approved palette values, Path Builder colors unchanged, new tokens registered, one global focus ring, no old ring classes, no `bg-input` fills), `buttonVariants` (10), `card` (5), `motion` (9), `appShell` (+5)
+- vitest: 1007 passing (60 files) · tsc: clean · lint: clean · build: OK
+- e2e `bottom-nav.spec.ts` (new, 5 tests; stable over 6 runs): the five items at 390 px, More sheet and Escape, More → About with More highlighted, items 44 px or taller, no sideways scroll at 320 px, Compare bar fixed above the nav with the last card clear, sidebar only at 1280 px
+- Local smoke (3002, SMOKE_REQUIRE_ARI=1, `+smoked` user): 19 passed, 1 skipped (N6); signed-in Ari's take (7.9 s)
+- Screenshots of every route at 390 and 1280 px (landing, programs, a program, compare, routes, stack, about, navigator signed out, sign-in), the More sheet, the focus ring, and Browse with the Compare bar: `docs/design/references/phase1/`. No sideways scroll anywhere except `/stack` at 390 px (14 px), which is already that way on production (Lane B).
+- Reviewer subagent (task text verbatim): no high. 4 mediums, all fixed: (1) no `viewport-fit=cover`, so the safe-area padding did nothing on iPhones; (2) the Compare bar could cover the last card. Browser check found the real cause: `.page-enter` kept a transform on `<main>`, which made the "fixed" bar stick to the end of the page, not the screen. This was already on production since C2. Fixed with `backwards` fill and a test; (3) disabled fields became a dark gray block because `--input` is now the 3:1 edge color; (4) `scope.md` claimed a rename the code hasn't had yet. Also fixed: Reduce Motion no longer lifts the button (low).
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): 19 passed, 1 skipped (N6); signed-in Ari's take (10.8 s), including the new bottom-nav and About specs on the preview
+- Post-merge (origin/main with U27 #34 merged in; prompt-log conflict kept all entries): vitest 1042 passing (61 files), contrast and token tests 73 passing, tsc clean, lint clean, build OK, local smoke (3002, +smoked) 19 passed, 1 skipped (N6); signed-in Ari's take (8.3 s). Preview smoke on the merged head, first run: signed-in Ari failed with "smoke user over today's limit" (the other 18 passed). After the smoke users were added to ARI_RAISED_LIMIT_USER_IDS on Dec 6 (Lance approved) and the preview was redeployed, rerun: 19 passed, 1 skipped (N6); signed-in Ari's take (11.0 s).
+
+**Verified (Lance):**
+
+**Known limitations:**
+- The Atkinson font override warning appears at build ("Failed to find font override values"); it was there before and changes nothing visible.
+- The More sheet traps Tab and closes on Escape but doesn't make the page behind it inert; `aria-modal` covers screen readers.
+- "Compare" and "Ask Ari" both lead to the example comparison, so Ask Ari is never highlighted (as in the sidebar).
+- The global focus ring is clipped inside `overflow-hidden` parents; the sidebar has 8 px of padding, enough for the 5 px ring.
+- Focus now shows on the Path Builder chart marks (they hid it with `outline-none`); looks to check in Lane B's facelift.
+- The Card checkmark sits at the top-right and could cover content when a lane adopts it; adjust there.
+- `/stack` overflows 14 px sideways at 390 px (fieldsets), on production too; Lane B.
+- Sample routes keep their old names in code until U21.
+- Phase 1 leaves most pages on the old sizes and shapes; the facelift lanes adopt the new button sizes and cards.

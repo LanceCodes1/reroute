@@ -9,8 +9,13 @@
   --color-foreground: var(--foreground);
   /* Fonts are loaded by next/font in layout.tsx, which sets these --font-* variables on <html>. */
   --font-sans: var(--font-atkinson-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-atkinson-mono), ui-monospace, monospace;
-  --font-heading: var(--font-space-grotesk), var(--font-atkinson-sans), sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace; /* unused today; no mono font is loaded */
+  --font-heading: var(--font-manrope), var(--font-atkinson-sans), sans-serif;
+  --color-action: var(--action);
+  --color-action-foreground: var(--action-foreground);
+  --color-teal-text: var(--teal-text);
+  --color-edge: var(--edge);
+  --color-focus: var(--focus);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -67,42 +72,52 @@
   --tracking-widest: calc(var(--tracking-normal) + 0.1em);
 }
 
-/* Night drive theme (tweakcn). Light mode = app screens. */
+/* Reroute 2.0 (Wayfinding Minimalism). Light mode = app screens. Hex values are validated by src/lib/__tests__/designTokens.test.ts. */
 :root {
-  --background: oklch(0.9703 0.0070 88.6424);
-  --foreground: oklch(0.2178 0 0);
-  --card: oklch(1.0000 0 0);
-  --card-foreground: oklch(0.2178 0 0);
-  --popover: oklch(1.0000 0 0);
-  --popover-foreground: oklch(0.2101 0.0318 264.6645);
-  --primary: oklch(0.5553 0.1455 48.9975);
-  --primary-foreground: oklch(1.0000 0 0);
-  --secondary: oklch(0.5109 0.0861 186.3914);
-  --secondary-foreground: oklch(1.0000 0 0);
-  --muted: oklch(0.9670 0.0029 264.5419);
-  --muted-foreground: oklch(0.5510 0.0234 264.3637);
-  --accent: oklch(0.9491 0 0);
-  --accent-foreground: oklch(0.2101 0.0318 264.6645);
-  --destructive: oklch(0.6368 0.2078 25.3313);
-  --destructive-foreground: oklch(0.9851 0 0);
-  --border: oklch(0.9276 0.0058 264.5313);
-  --input: oklch(0.9276 0.0058 264.5313);
-  /* Fix over the export: ring (and sidebar-ring) now equal --primary. */
-  --ring: oklch(0.5553 0.1455 48.9975);
+  --background: #F6F5F0;
+  --foreground: #101820;
+  --card: #FFFFFF;
+  --card-foreground: #101820;
+  --popover: #FFFFFF;
+  --popover-foreground: #101820;
+  --primary: #995000;
+  --primary-foreground: #FFFFFF;
+  --secondary: #00796F;
+  --secondary-foreground: #FFFFFF;
+  --muted: #EFEDE6;
+  --muted-foreground: #5F6B76;
+  --accent: #EFEDE6;
+  --accent-foreground: #101820;
+  --destructive: #B3261E;
+  --destructive-foreground: #FFFFFF;
+  --border: #D9D7CF;
+  --input: #5F6B76;
+  --ring: #101820;
+  /* Reroute 2.0 tokens (docs/design/DESIGN-SYSTEM.md). action = primary button fill (dark label only); edge = 3:1 control edge; focus = ring; teal-text = outcome text. */
+  --action: #FFBF47;
+  --action-foreground: #101820;
+  --teal-text: #00796F;
+  --edge: #5F6B76;
+  --focus: #101820;
   --chart-1: oklch(0.5940 0.0443 196.0233);
   --chart-2: oklch(0.7214 0.1337 49.9802);
   --chart-3: oklch(0.8721 0.0864 68.5474);
   --chart-4: oklch(0.6268 0 0);
   --chart-5: oklch(0.6830 0 0);
-  --sidebar: oklch(0.9670 0.0029 264.5419);
-  --sidebar-foreground: oklch(0.2101 0.0318 264.6645);
-  --sidebar-primary: oklch(0.6716 0.1368 48.5130);
-  --sidebar-primary-foreground: oklch(1.0000 0 0);
-  --sidebar-accent: oklch(1.0000 0 0);
-  --sidebar-accent-foreground: oklch(0.2101 0.0318 264.6645);
-  --sidebar-border: oklch(0.9276 0.0058 264.5313);
-  --sidebar-ring: oklch(0.5553 0.1455 48.9975);
+  --sidebar: #F6F5F0;
+  --sidebar-foreground: #101820;
+  --sidebar-primary: #FFBF47;
+  --sidebar-primary-foreground: #101820;
+  --sidebar-accent: #EFEDE6;
+  --sidebar-accent-foreground: #101820;
+  --sidebar-border: #D9D7CF;
+  --sidebar-ring: #101820;
   --radius: 0.75rem;
+  /* Primary button: a gentle bottom edge plus a soft blur; hover lifts it, press compresses it. */
+  --shadow-card: 0 1px 2px rgb(16 24 32 / 0.06), 0 4px 12px -4px rgb(16 24 32 / 0.1);
+  --shadow-button: 0 2px 0 rgb(16 24 32 / 0.18), 0 4px 8px -2px rgb(16 24 32 / 0.16);
+  --shadow-button-hover: 0 4px 0 rgb(16 24 32 / 0.16), 0 8px 12px -4px rgb(16 24 32 / 0.18);
+  --shadow-button-pressed: 0 1px 0 rgb(16 24 32 / 0.2);
   --shadow-x: 0px;
   --shadow-y: 1px;
   --shadow-blur: 4px;
@@ -120,44 +135,51 @@
   --tracking-normal: 0rem;
 }
 
-/* Dark mode = the cinematic landing, later wrapped in a .dark container. */
+/* Dark mode = the cinematic landing, wrapped in a .dark container. */
 .dark {
-  --background: oklch(0.1884 0.0128 248.5103);
-  --foreground: oklch(0.9703 0.0070 88.6424);
-  --card: oklch(0.2270 0.0171 248.5868);
-  --card-foreground: oklch(0.9703 0.0070 88.6424);
-  /* Fix over the export: popover now matches --card, with light foreground text. */
-  --popover: oklch(0.2270 0.0171 248.5868);
-  --popover-foreground: oklch(0.9703 0.0070 88.6424);
-  --primary: oklch(0.8186 0.1495 80.7672);
-  --primary-foreground: oklch(0.2178 0 0);
-  --secondary: oklch(0.7423 0.1214 185.3571);
-  --secondary-foreground: oklch(0.2178 0 0);
-  --muted: oklch(0.2520 0 0);
-  --muted-foreground: oklch(0.6268 0 0);
-  --accent: oklch(0.3211 0 0);
-  --accent-foreground: oklch(0.8109 0 0);
-  /* Fix over the export: destructive is now a red (hue 22) with dark foreground text. */
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.2178 0 0);
-  --border: oklch(0.2520 0 0);
-  --input: oklch(0.2520 0 0);
-  /* Fix over the export: ring (and sidebar-ring) now equal the dark --primary. */
-  --ring: oklch(0.8186 0.1495 80.7672);
+  --background: #101820;
+  --foreground: #F6F5F0;
+  --card: #202D38;
+  --card-foreground: #F6F5F0;
+  --popover: #202D38;
+  --popover-foreground: #F6F5F0;
+  --primary: #FFBF47;
+  --primary-foreground: #101820;
+  --secondary: #00A496;
+  --secondary-foreground: #101820;
+  --muted: #17222B;
+  --muted-foreground: #8D9AA4;
+  --accent: #2A3945;
+  --accent-foreground: #F6F5F0;
+  --destructive: #FF8A80;
+  --destructive-foreground: #101820;
+  --border: #34434F;
+  --input: #8D9AA4;
+  --ring: #FFBF47;
+  /* Same new tokens, dark values. */
+  --action: #FFBF47;
+  --action-foreground: #101820;
+  --teal-text: #1FB5A7;
+  --edge: #8D9AA4;
+  --focus: #FFBF47;
   --chart-1: oklch(0.5940 0.0443 196.0233);
   --chart-2: oklch(0.7214 0.1337 49.9802);
   --chart-3: oklch(0.8721 0.0864 68.5474);
   --chart-4: oklch(0.6268 0 0);
   --chart-5: oklch(0.6830 0 0);
-  --sidebar: oklch(0.1822 0 0);
-  --sidebar-foreground: oklch(0.8109 0 0);
-  --sidebar-primary: oklch(0.7214 0.1337 49.9802);
-  --sidebar-primary-foreground: oklch(0.1797 0.0043 308.1928);
-  --sidebar-accent: oklch(0.3211 0 0);
-  --sidebar-accent-foreground: oklch(0.8109 0 0);
-  --sidebar-border: oklch(0.2520 0 0);
-  --sidebar-ring: oklch(0.8186 0.1495 80.7672);
+  --sidebar: #101820;
+  --sidebar-foreground: #F6F5F0;
+  --sidebar-primary: #FFBF47;
+  --sidebar-primary-foreground: #101820;
+  --sidebar-accent: #2A3945;
+  --sidebar-accent-foreground: #F6F5F0;
+  --sidebar-border: #34434F;
+  --sidebar-ring: #FFBF47;
   --radius: 0.75rem;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 12px -4px rgb(0 0 0 / 0.4);
+  --shadow-button: 0 2px 0 rgb(0 0 0 / 0.45), 0 4px 8px -2px rgb(0 0 0 / 0.4);
+  --shadow-button-hover: 0 4px 0 rgb(0 0 0 / 0.4), 0 8px 12px -4px rgb(0 0 0 / 0.45);
+  --shadow-button-pressed: 0 1px 0 rgb(0 0 0 / 0.5);
   --shadow-x: 0px;
   --shadow-y: 1px;
   --shadow-blur: 4px;
@@ -176,7 +198,7 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
   body {
     @apply bg-background text-foreground font-sans;
@@ -185,7 +207,7 @@
   html {
     @apply font-sans;
   }
-  /* Headings use Space Grotesk; everything else uses Atkinson Hyperlegible. */
+  /* Headings use Manrope; everything else uses Atkinson Hyperlegible Next. */
   h1,
   h2,
   h3 {
@@ -202,6 +224,18 @@
       scroll-behavior: auto !important;
     }
   }
+}
+
+/* Visible focus everywhere (WCAG 1.4.11): a solid 3px ring in --focus, 2px off the control. It is not inside @layer on purpose,
+   so it wins over utility classes such as outline-none. The old translucent ring (about 2:1 on the light page) is gone. */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Money, pay figures and counts use tabular numerals so columns line up (Atkinson Hyperlegible Next has tnum). */
+.num {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Landing placeholder art (M2 art replaces it): a static night road built from gradients, no images. */
@@ -229,7 +263,7 @@
   clip-path: polygon(48.8% 18%, 51.2% 18%, 94% 100%, 6% 100%);
 }
 
-/* Hero fades up once. Values match DURATION.hero and EASE_OUT in src/lib/motion.ts. Reduce Motion: the rule never applies. */
+/* Hero fades up once (legacy: Lane A's landing facelift replaces it). Values match DURATION.hero and EASE_OUT in src/lib/motion.ts. Reduce Motion: the rule never applies. */
 @media (prefers-reduced-motion: no-preference) {
   .hero-rise {
     animation: hero-rise 800ms cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -246,7 +280,7 @@
   }
 }
 
-/* Page enter: fades up once. Values match DURATION.base and EASE_OUT in src/lib/motion.ts. Pure CSS, so the
+/* Page enter: fades up once. Values match DURATION.page, PAGE_OFFSET_PX and EASE_OUT in src/lib/motion.ts. Pure CSS, so the
    page is never hidden while JavaScript loads. Reduce Motion: fade only, no slide (docs/design/motion.md). */
 @keyframes page-fade {
   from {
@@ -259,15 +293,17 @@
 @keyframes page-enter {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
     transform: none;
   }
 }
+/* `backwards`, not `both`: after the animation ends no transform is left on <main>, so position:fixed bars inside it
+   (the Compare bar) stay fixed to the screen. */
 .page-enter {
-  animation: page-fade 250ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: page-fade 200ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 @media (prefers-reduced-motion: no-preference) {
   .page-enter {

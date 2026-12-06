@@ -4,6 +4,8 @@
 @docs/planning.md
 @docs/scope.md
 
+Design (Reroute 2.0): the rules are in docs/design/DESIGN-SYSTEM.md and the status is in docs/design/PROGRESS.md. Read them before any UI change, and update PROGRESS.md at each milestone. (Pointers, not @ imports, so they don't load into every session.)
+
 ## How we work
 - Lance is the human in the loop: propose, explain tradeoffs, recommend. Lance decides.
 - One feature at a time. Ask when unsure; never guess.

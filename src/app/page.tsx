@@ -44,13 +44,13 @@ export default function LandingPage() {
             </Link>
             <Link
               href={EXAMPLE_COMPARE_HREF}
-              className="self-start rounded-sm py-2 text-base text-primary underline underline-offset-4 outline-none hover:text-primary/80 focus-visible:ring-3 focus-visible:ring-ring/50 sm:self-auto"
+              className="self-start rounded-sm py-2 text-base text-primary underline underline-offset-4 outline-none hover:text-primary/80 sm:self-auto"
             >
               See an example comparison
             </Link>
             <Link
               href={ROUTES_HREF}
-              className="self-start rounded-sm py-2 text-base text-primary underline underline-offset-4 outline-none hover:text-primary/80 focus-visible:ring-3 focus-visible:ring-ring/50 sm:self-auto"
+              className="self-start rounded-sm py-2 text-base text-primary underline underline-offset-4 outline-none hover:text-primary/80 sm:self-auto"
             >
               See three sample routes
             </Link>
