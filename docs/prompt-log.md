@@ -776,8 +776,10 @@ Display names Short-term income / Steady training / Combined pathway (ids unchan
 - Reviewer subagent (task text verbatim): no high. 1 medium, fixed (the card lost its whole-card focus ring; now restored with a test). Lows below.
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): 23 passed, 1 skipped (N6); signed-in Ari's take (10.5 s), including the new programs-layout specs and the unchanged program-card specs on the preview
 - Post-merge (origin/main with U21 #38 merged in; prompt-log conflict kept all entries): vitest 1083 passing (66 files), tsc clean, lint clean, build OK. Local smoke (3002, no SMOKE_REQUIRE_ARI): 26 passed, 1 skipped (N6), 1 failed: the signed-in Ari check hit the daily limit locally (the local .env doesn't have the raised limit). Preview smoke (SMOKE_REQUIRE_ARI=1) on the merged head: 27 passed, 1 skipped (N6); signed-in Ari's take (10.6 s).
+- Smoke on production (SMOKE_REQUIRE_ARI=1, https://reroutenav.com), merge 9713fd8 (PR #37), first run: 26 passed, 1 skipped (N6), 1 failed. The signed-in Ari check failed at `ari-signed-in.spec.ts:35` ("SMOKE_REQUIRE_ARI=1 but the backup answer showed"). Vercel log for that run (from Lance): "[ari] backup answer: too_many_sentences (tradeoff: 3 > 2)". Not caused by U25 (no Ari code touched); U28 (PR #36, Lane A) fixes it. Not rerun, by Lance's decision. The preview run of the same merged head had passed (Ari's take, 10.6 s).
 
 **Verified (Lance):**
+- Dec 6: approved from 390/1280 screenshots.
 
 **Known limitations:**
 - The checkmark badge sits under the stretched link, so tapping it opens the program instead of toggling Compare (use the checkbox).
