@@ -27,7 +27,7 @@ export function ProgramCard({ card }: { card: ProgramCardData }) {
       <h2 className="font-heading pr-8 text-lg leading-6 font-semibold text-primary">
         <Link
           href={`/programs/${card.id}`}
-          className="underline-offset-4 after:absolute after:inset-0 after:rounded-[20px] hover:underline focus-visible:underline"
+          className="underline-offset-4 after:absolute after:inset-0 after:rounded-[20px] hover:underline focus-visible:underline focus-visible:outline-none!"
         >
           {card.name}
         </Link>

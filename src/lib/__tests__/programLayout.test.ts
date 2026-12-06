@@ -91,6 +91,14 @@ describe("ProgramCard layout", () => {
     expect(html).not.toContain("Selected");
   });
 
+  it("keyboard focus on the title link rings the whole card (3 px outline, 2 px off), and the link itself draws no second outline", () => {
+    const html = cardHtml("prog-gold-coast-solar");
+    expect(html).toContain("has-[a:focus-visible]:outline-3");
+    expect(html).toContain("has-[a:focus-visible]:outline-focus");
+    expect(html).toContain("has-[a:focus-visible]:outline-offset-2");
+    expect(html).toMatch(/<a[^>]*focus-visible:outline-none!/);
+  });
+
   it("the Compare label is at least 44 px tall", () => {
     expect(cardHtml("prog-gold-coast-solar")).toContain("min-h-11");
   });

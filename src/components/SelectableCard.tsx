@@ -12,7 +12,7 @@ export function SelectableCard({ id, children }: { id: string; children: ReactNo
     <Card
       as="article"
       selected={picks.includes(id)}
-      className="flex h-full flex-col gap-2 transition-[transform,box-shadow] motion-safe:hover:-translate-y-0.5 hover:shadow-md motion-safe:has-[a:focus-visible]:-translate-y-0.5 has-[a:focus-visible]:shadow-md"
+      className="flex h-full flex-col gap-2 transition-[transform,box-shadow] motion-safe:hover:-translate-y-0.5 hover:shadow-md motion-safe:has-[a:focus-visible]:-translate-y-0.5 has-[a:focus-visible]:shadow-md has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-focus has-[a:focus-visible]:outline-offset-2"
     >
       {children}
     </Card>
