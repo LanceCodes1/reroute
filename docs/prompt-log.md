@@ -628,7 +628,7 @@ Next: B smoke + PR after the midnight reset; A plans the fallback fix; C plans t
   - **L2 (fixed):** a name with no a-z/0-9 normalized to nothing; main's raw lowercase names are kept as well.
   - **M3, L1:** logged below.
   - **L3:** the six fixes landed in one commit (31a1cc1) rather than one per red → green cycle; the review fixes are a separate commit (6effe5c).
-- Smoke on preview (SMOKE_REQUIRE_ARI=1, PR #34), run 1: 12 passed, 2 failed, 1 skipped. The signed-in spec got the backup answer (15.7 s; reason only in Vercel logs, not read here; the smoke's demo trio has no hidden program, so the new hidden-outcome code doesn't run for it). "share form keeps answers after an error" didn't find an element (6.0 s; that spec doesn't touch Ari). Run 2: 14 passed, 1 skipped; Ari's take 9.9 s.
+- Smoke on preview (SMOKE_REQUIRE_ARI=1, PR #34), run 1: 12 passed, 2 failed, 1 skipped. The signed-in spec got the backup answer (15.7 s). Vercel logs (Lance checked): `[ari] backup answer: too_many_sentences (tradeoff: 3 > 2)`, a real 3-sentence trade-off, not U27. "share form keeps answers after an error" didn't find an element (6.0 s; that spec doesn't touch Ari). Run 2: 14 passed, 1 skipped; Ari's take 9.9 s.
 
 **Verified (Lance):**
 
