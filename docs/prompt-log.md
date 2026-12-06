@@ -899,3 +899,30 @@ No change to any number, the projection, chart math, Ari logic or prisma.
 - Smoke on production (SMOKE_REQUIRE_ARI=1, +smoke-c, https://reroutenav.com): passed, 33 passed, 1 skipped, including Ari's take (10.7 s), merge e460301 (PR #41).
 
 **Verified (Lance):**
+
+## Demo backup recording (tracker V5) (Sun Dec 6, 2026, W12)
+
+**Prompt:** A Playwright script, not part of the smoke suite, in `scripts/demo/`, that records a slow, human-paced walkthrough of https://reroutenav.com at 1280x720 and 390x844:
+- landing → Explore programs → pick the demo trio → Compare → Path Builder
+- sign in as the smoke user → Ask Ari ("Yes, this month" / "Only a short while" / "About 20 to 30") → Ari's take
+- Build my stack (CashOut Crew from Month 1, Peer Support from Month 3) → Routes (all three tabs) → About
+
+About 2 s on each screen. Rerun once if Ari shows a backup answer. Don't commit videos over 20 MB.
+
+**What was built:**
+- `scripts/demo/playwright.demo.config.ts`: its own config, reusing the smoke suite's global setup for the Clerk test sign-in. `slowMo` 200 ms, base URL https://reroutenav.com (`DEMO_URL` overrides). Run: `npx playwright test --config scripts/demo/playwright.demo.config.ts`.
+- `scripts/demo/record-walkthrough.ts`: one recorded browser context per size, saved with `video.saveAs`.
+  - Smooth scrolling and 2–3 s pauses on each screen.
+  - The sidebar on desktop; the bottom nav and More on the phone.
+  - Asks Ari once more if the backup answer shows.
+  - Logs which answer came back.
+
+**Recorded (production, smoke user +smoke-c, on the raised-limit list there):**
+- `docs/demo/backup-walkthrough.webm`: 1280x720, 78 s, 12.2 MB. Ari's take on the first ask.
+- `docs/demo/backup-walkthrough-phone.webm`: 390x844, 82 s, 9.3 MB. Ari's take on the first ask.
+- Both are under 20 MB, so they are committed.
+- Spot-checked frames (Chrome, local): the three answers picked with checkmarks, the privacy line, "Asking Ari…", the signed-in top bar, and the stack result (CashOut Crew then Peer Support, $22,817 over Year 1) on both sizes.
+
+**Known limitations:**
+- The sign-in step uses Clerk's test sign-in, so the video shows a reload into the signed-in page, not a sign-in form.
+- The videos show whatever production shows on the day they are recorded; rerun the script after later deploys.
