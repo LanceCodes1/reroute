@@ -630,7 +630,7 @@ Next: B smoke + PR after the midnight reset; A plans the fallback fix; C plans t
 - Local smoke (3002, SMOKE_REQUIRE_ARI=1, `+smoked` user): 19 passed, 1 skipped (N6); signed-in Ari's take (7.9 s)
 - Screenshots of every route at 390 and 1280 px (landing, programs, a program, compare, routes, stack, about, navigator signed out, sign-in), the More sheet, the focus ring, and Browse with the Compare bar: `docs/design/references/phase1/`. No sideways scroll anywhere except `/stack` at 390 px (14 px), which is already that way on production (Lane B).
 - Reviewer subagent (task text verbatim): no high. 4 mediums, all fixed: (1) no `viewport-fit=cover`, so the safe-area padding did nothing on iPhones; (2) the Compare bar could cover the last card. Browser check found the real cause: `.page-enter` kept a transform on `<main>`, which made the "fixed" bar stick to the end of the page, not the screen. This was already on production since C2. Fixed with `backwards` fill and a test; (3) disabled fields became a dark gray block because `--input` is now the 3:1 edge color; (4) `scope.md` claimed a rename the code hasn't had yet. Also fixed: Reduce Motion no longer lifts the button (low).
-- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): 19 passed, 1 skipped (N6); signed-in Ari's take (10.8 s), including the new bottom-nav and About specs on the preview
 
 **Verified (Lance):**
 
