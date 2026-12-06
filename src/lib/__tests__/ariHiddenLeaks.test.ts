@@ -130,3 +130,22 @@ describe("fix 6: more abbreviations keep the hidden check's sentence together (t
     expect(countSentences("It runs 6 wks. and then pays.")).toBe(2);
   });
 });
+
+// Review round (U27): the wider pair pattern must never hide a pair main would have read, a name with no a-z/0-9 still
+// matches its raw text, and fix 6 gets a case only it can catch.
+describe("review: stricter only, guarded", () => {
+  it("15. H1: 'X of those Y of Z' still reads 'Y of Z' as a pair (a made-up 7 of 10 → unknown_pair)", () => {
+    expect(checkAriAnswer(answerWith(trio, "summary", "6 of those 7 of 10 got a job."), trio)).toEqual({ ok: false, reason: "unknown_pair" });
+    expect(checkAriAnswer(answerWith(trio, "summary", "6 out of the 7 of 10 got a job."), trio)).toEqual({ ok: false, reason: "unknown_pair" });
+  });
+
+  it("16. M2: fix 6 alone — 'wks.' keeps the hidden name with the pair in a visible program's line", () => {
+    const text = "Next Level Tech runs 6 wks. and 8 of 10 got a job.";
+    expect(checkAriAnswer(answerWith(hiddenPair, `${GOLD}.longView`, text), hiddenPair)).toEqual(HIDDEN);
+  });
+
+  it("17. L2: a hidden program whose name has no a-z/0-9 still matches its raw name", () => {
+    const odd: AriInput = { ...hiddenPair, programs: hiddenPair.programs.map((p) => (p.hidden ? { ...p, name: "★ ★" } : p)) };
+    expect(checkAriAnswer(answerWith(odd, "summary", "★ ★ saw 8 of 10."), odd)).toEqual(HIDDEN);
+  });
+});

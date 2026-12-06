@@ -62,6 +62,12 @@ const PAIR_RE = new RegExp(
   `\\b(${NUMBER_TOKEN})(?:\\s+out\\s+of\\s+(?:(?:the|those|these)\\s+)?|\\s+of\\s+(?:(?:the|those|these)\\s+)?|\\s*\\/\\s*)(${NUMBER_TOKEN})\\b(\\s+(?:paths|programs)\\b)?`,
   "gi",
 );
+// Main's exact pair pattern, kept as a second scan: matches don't overlap, so the wider pattern could swallow a number
+// ("6 of those 7 of 10") and hide a pair main reads ("7 of 10"). Scanning with both means U27 can only add pairs.
+const LEGACY_PAIR_RE = new RegExp(
+  `\\b(${NUMBER_TOKEN})(?:\\s+out\\s+of\\s+|\\s+of\\s+(?:the\\s+)?|\\s*\\/\\s*)(${NUMBER_TOKEN})\\b(\\s+(?:paths|programs)\\b)?`,
+  "gi",
+);
 // Ratio wording works like a percentage: "1 in 3", "one in every three".
 const RATIO_RE = new RegExp(`\\b${NUMBER_TOKEN}\\s+in\\s+(?:every\\s+)?${NUMBER_TOKEN}\\b`, "i");
 
@@ -206,7 +212,10 @@ function hiddenCheckNames(input: AriInput): Map<string, string[]> {
     input.programs.map((p) => {
       const full = words(p.name).join(" ");
       const short = full.replace(/(?: (?:fellowship|program|training|academy|apprenticeship))+$/, "");
-      const names = new Set([full, short].filter(Boolean));
+      // Main's raw lowercase names too, so a name with no a-z/0-9 (which normalises to nothing) still matches.
+      const rawFull = p.name.toLowerCase();
+      const rawShort = rawFull.replace(/(?:\s+(?:fellowship|program|training|academy|apprenticeship))+$/, "");
+      const names = new Set([full, short, rawFull, rawShort].filter(Boolean));
       if (words(p.name).length > 2 && counts.get(firstTwo(p.name)) === 1) names.add(firstTwo(p.name));
       return [p.id, [...names]];
     }),
@@ -214,7 +223,8 @@ function hiddenCheckNames(input: AriInput): Map<string, string[]> {
 }
 const namesAny = (text: string, aliases: string[]) => {
   const n = normalisedForNames(text);
-  return aliases.some((a) => n.includes(a));
+  const raw = text.toLowerCase();
+  return aliases.some((a) => n.includes(a) || raw.includes(a));
 };
 
 // Which field ran over its sentence limit, as "field: count > max". Never includes the text (logs only).
@@ -278,11 +288,13 @@ function hasUnknownNumber(
 // Outcome-style pairs in a text. "one of the three paths" counts paths, not people, so it is skipped.
 function pairsIn(text: string, programCount: number): [number, number][] {
   const out: [number, number][] = [];
-  for (const m of text.matchAll(PAIR_RE)) {
-    const x = wordsValue(m[1]);
-    const y = wordsValue(m[2]);
-    if (m[3] && y === programCount) continue;
-    out.push([x, y]);
+  for (const re of [PAIR_RE, LEGACY_PAIR_RE]) {
+    for (const m of text.matchAll(re)) {
+      const x = wordsValue(m[1]);
+      const y = wordsValue(m[2]);
+      if (m[3] && y === programCount) continue;
+      out.push([x, y]);
+    }
   }
   return out;
 }
@@ -290,9 +302,11 @@ function pairsIn(text: string, programCount: number): [number, number][] {
 // Where each counted pair starts (same skip rule as pairsIn).
 function pairPositions(text: string, programCount: number): number[] {
   const out: number[] = [];
-  for (const m of text.matchAll(PAIR_RE)) {
-    if (m[3] && wordsValue(m[2]) === programCount) continue;
-    out.push(m.index!);
+  for (const re of [PAIR_RE, LEGACY_PAIR_RE]) {
+    for (const m of text.matchAll(re)) {
+      if (m[3] && wordsValue(m[2]) === programCount) continue;
+      out.push(m.index!);
+    }
   }
   return out;
 }
