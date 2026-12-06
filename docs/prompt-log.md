@@ -444,6 +444,7 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
   - Never adds two lines, so a program's expected job pay after it ends is never counted twice.
   - Unknown stays unknown. The Year 1 total, months at $0 and first paid month show only when every month is known.
   - Rejected: the same program twice, the second starting in the same month as the first or earlier, a start month outside 1–12 or not a whole number, a program that isn't in the list.
+  - The second program can't start in the same month as the first, since the first would never count (Lance approved Dec 6).
   - The result carries the projection label.
 - `src/lib/stack/stackStorage.ts`:
   - `localStorage["reroute.stack.v1"]` holds `{ v: 1, a: { programId, startMonth }, b: { programId, startMonth } }`, never money; numbers are recomputed every visit.
