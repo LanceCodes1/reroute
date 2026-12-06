@@ -894,6 +894,6 @@ No change to any number, the projection, chart math, Ari logic or prisma.
 - vitest: 1095 tests across 67 files, all pass
 - `npx tsc --noEmit`: clean · `npm run lint`: clean · `npm run build`: passes
 - Smoke local (port 3001): 32 passed, 2 skipped. Run with `E2E_CLERK_USER_EMAIL=` (empty, for that one command only; `.env` unchanged), so the signed-in Ari spec skipped: the local server caps +smoke-c at 10 a day and it had used them. Ari is checked on preview, where the raised limit covers +smoke-c. (An earlier local run with the email set failed with "smoke user over today's limit".)
-- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+- Smoke on preview (SMOKE_REQUIRE_ARI=1, +smoke-c, PR #41): passed, 33 passed, 1 skipped, including the compare-layout specs and Ari's take (10.3 s)
 
 **Verified (Lance):**
