@@ -475,6 +475,7 @@ Next: B smoke + PR after the midnight reset; A plans the fallback fix; C plans t
   - U15 closes two leaks main lets through (the review's "p.m." cases).
   - U15 adds false positives: honest summaries with "…6 p.m." followed by a digit or a quote mark and then a visible program's outcome are now rejected (fallbacks, not leaks). "approx." followed by a digit counts as a sentence end for the length limit, as on main.
 - Smoke on preview after round 2 (SMOKE_REQUIRE_ARI=1, PR #32): passed, 8 passed, 1 skipped (N6); signed-in Ari's take (10.8 s)
+- Smoke on production (SMOKE_REQUIRE_ARI=1, https://reroutenav.com): 8 passed, 1 skipped (N6); signed-in Ari's take (11.1 s), merge e917177.
 
 **Verified (Lance):**
 
