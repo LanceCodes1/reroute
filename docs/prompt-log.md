@@ -746,7 +746,10 @@ Display names Short-term income / Steady training / Combined pathway (ids unchan
 - Smoke local (port 3001, without SMOKE_REQUIRE_ARI, +smoke-c): 23 passed, 1 skipped, including signed-in Ari's take (8.2 s)
 - Smoke on preview (SMOKE_REQUIRE_ARI=1, +smoke-c, PR #38): passed, 23 passed, 1 skipped, including the 3 routes specs and Ari's take (10.4 s)
 
+- Smoke on production (SMOKE_REQUIRE_ARI=1, +smoke-c, https://reroutenav.com): passed, 23 passed, 1 skipped, including the 3 routes specs and Ari's take (11.2 s), merge 471e012 (PR #38).
+
 **Verified (Lance):**
+- Dec 6, approved from 390/1280 screenshots
 
 **Known limitations:**
 - `/stack` still has 10 px month numbers under its bars (DESIGN-SYSTEM says 12; Lane B's facelift).
@@ -825,3 +828,53 @@ Display names Short-term income / Steady training / Combined pathway (ids unchan
 - `landing.spec.ts` waits for exactly one `details` before its checks (the shell briefly renders a page twice while it hydrates) and reads the top bar as the first `header`.
 - The About closing link lost its `outline-none`, so it uses the global focus ring like everything else.
 - The new hero image comes later; the road is still the old gradient.
+
+## U24: Compare + Path Builder + Build my stack facelift (Sun Dec 6, 2026, W12)
+
+**Prompt:** Layout and styling only, using `docs/design/DESIGN-SYSTEM.md`:
+- selected programs as compact chips with a clear Remove
+- summary labels "Money now" / "First-year earnings" / "Long-term potential" (keep "if hired")
+- the Ari panel labeled "Ari is an AI explainer, not a case manager", with the note folded by default
+- `/stack` month numbers at 12 px and its 3 totals readable on phones
+- Routes: the third tab visible at 390 px
+
+No change to any number, the projection, chart math, Ari logic or prisma.
+
+**What changed:**
+- **Compare:**
+  - The selected programs are compact chips: name (still an `h2` link to the program page, which `navigator-crud.spec.ts` relies on), organization, and a visible "Remove" with an X icon (`aria-label="Remove <name>"`, 44 px).
+  - "Comparing 3 programs" above the chips.
+  - Pay is the strongest figure (24/28 px, tabular), and "X of Y got a job" is in teal text, both with the same words.
+  - Row headings are sentence case (they were all-caps), and cards use the new radius and shadow.
+- **Path Builder** (`summaryText.ts` labels only): first "Money now" / "First-year earnings" / "Long-term potential"; after Lance's review, **"Most money now" / "Most in year one" / "Most long-term"** (Lance's wording, Dec 6). Same paths, same ties, "(if hired)" kept. New heading size and cards. Chart, numbers and the screen-reader table unchanged.
+- **Ask Ari** (`AskAriPanel.tsx` layout only):
+  - "Ari is an AI explainer, not a case manager." right under the heading, and "You make the decision."
+  - The note folds behind "Add your situation (optional)" (`<details>`). Open or closed, it stays part of the form, so Ari's input is unchanged.
+  - The tap answers are 48 px radio cards: amber fill plus a checkmark when picked (never color alone), and the solid 3 px focus ring.
+  - The Ask button uses the new 56/52 px size, and the note hint is 14 px (was 12).
+  - After Lance's review: under the folded note, "Your note goes to Ari (made by Anthropic) to answer you. Reroute doesn't save it." (Lance's wording). The hint dropped its "Not saved." so the two don't repeat; it keeps the counter and "Leave out names and case details."
+- **`/stack`:** month numbers 12 px (were 10); the three totals are 28/32 px tabular figures, one per row on phones; the chart caption and projection label are 14 px; new card style.
+- **`/routes`:** the tabs wrap onto a second line at 390 px, so all three are in view (they used to scroll inside their own box).
+
+**Test changes (reasons):**
+- `pathChartText.test.ts` "labels the three summaries…": the expected labels changed to the new ones (Lance's U24 labels), and again to "Most money now" / "Most in year one" / "Most long-term" (reason: Lance's wording, Dec 6). Red first, then green, both times. Same paths, ties and "no best" check.
+- `e2e/routes.spec.ts`: the 390 px test now also checks that every tab is fully on screen (the tabs wrap now). Renamed to match.
+- New `e2e/compare-layout.spec.ts` for the new layout (labels updated to Lance's wording, plus a check that the privacy line shows): chips with a labeled Remove (and Remove works), the three summary labels with "(if hired)", the AI-explainer label, the note folded until opened, and no sideways scroll at 390 px.
+
+**Verified (automated):**
+- vitest: 1083 tests across 66 files, all pass (after merging origin/main with #37)
+- `npx tsc --noEmit`: clean
+- `npm run lint`: clean
+- `npm run build`: passes
+- Playwright (port 3001): compare-layout, routes, stack and smoke specs, 12 passed
+- Width at 390 px: `/routes` 390, `/stack` 390, `/compare` (demo trio) fits (spec)
+- Screenshots: `docs/design/references/u24/compare-390.png`, `compare-1280.png`, `stack-390.png`, `stack-1280.png`, `routes-390.png`, `routes-1280.png`
+- Smoke local (port 3001, without SMOKE_REQUIRE_ARI, +smoke-c): 30 passed, 1 skipped, including Ari's take (8.8 s)
+- Smoke on preview (SMOKE_REQUIRE_ARI=1, +smoke-c, PR #39): passed, 30 passed, 1 skipped, including the 3 compare-layout specs and Ari's take (10.7 s)
+
+**Verified (Lance):**
+
+**Known limitations:**
+- Ari's own answers and the template fallback still say "Most today: …" (Ari logic is out of scope), while the summary row says "Most money now".
+- The privacy line says the note goes to Anthropic; that is true when signed in and under the limit. Signed out (or over the limit) the note isn't sent at all.
+- The `/stack` bars still use the old accent color (no design change asked).

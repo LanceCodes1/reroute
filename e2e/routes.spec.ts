@@ -65,8 +65,15 @@ test("routes: arrow keys move between tabs, and a strip item switches the tab", 
   await expect(strip).not.toContainText(/best|rank|winner/i);
 });
 
-test("routes: no sideways page scroll on a phone (the tab row scrolls in its own box)", async ({ page }) => {
+// Changed Dec 6, 2026 (U24, Lance): the tabs now wrap instead of scrolling in their own box, so the third tab is
+// visible at 390 px. Same no-sideways-scroll check, plus every tab fully on screen.
+test("routes: no sideways page scroll on a phone, and all three tabs are fully visible", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/routes");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  for (const tab of await page.getByRole("tab").all()) {
+    const box = (await tab.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(390);
+  }
 });

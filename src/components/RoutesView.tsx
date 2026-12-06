@@ -141,9 +141,9 @@ export function RoutesView({ routes, programNames }: { routes: Route[]; programN
 
   return (
     <div className="flex min-w-0 flex-col gap-6">
-      {/* The tab row scrolls sideways inside its own box on narrow phones, never the page. */}
-      <div className="-mx-1 overflow-x-auto px-1 py-1">
-        <div role="tablist" aria-label="Roads" className="flex w-max gap-2" onKeyDown={onKeyDown}>
+      {/* The tabs wrap onto a second line on narrow phones, so all three are always in view (U24). */}
+      <div>
+        <div role="tablist" aria-label="Roads" className="flex flex-wrap gap-2" onKeyDown={onKeyDown}>
           {routes.map((r, i) => {
             const isSelected = i === selected;
             return (
