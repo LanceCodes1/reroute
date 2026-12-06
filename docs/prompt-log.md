@@ -709,7 +709,7 @@ Next: B smoke + PR after the midnight reset; A plans the fallback fix; C plans t
 - Local smoke (3002, no SMOKE_REQUIRE_ARI): 22 passed, 1 skipped (N6), 1 failed: the signed-in Ari check hit "smoke user over today's limit". The local `.env` doesn't have the raised limit (Lance raised it on Preview and Production). Not related to this change; the preview smoke below is the gate.
 - Screenshots of `/programs` and one program page at 390 and 1280 px, plus the selected card and the card focus ring: `docs/design/references/u25/`. No sideways scroll at either width.
 - Reviewer subagent (task text verbatim): no high. 1 medium, fixed (the card lost its whole-card focus ring; now restored with a test). Lows below.
-- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): 23 passed, 1 skipped (N6); signed-in Ari's take (10.5 s), including the new programs-layout specs and the unchanged program-card specs on the preview
 
 **Verified (Lance):**
 
