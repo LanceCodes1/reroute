@@ -948,7 +948,7 @@ No ids, tap answers, anything personal, % or rank; 4,000 characters at most. Tes
 - Smoke local (port 3001, `E2E_CLERK_USER_EMAIL=` empty for that run so the signed-in Ari spec skips; Ari is checked on preview): 35 passed, 2 skipped
 - `/compare` (demo trio) width at 390 px: 390
 - Screenshots: `docs/design/references/c5/compare-390.png`, `compare-1280.png`, `ask-outside-box-390.png`, `ask-outside-box-1280.png`
-- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+- Smoke on preview (SMOKE_REQUIRE_ARI=1, +smoke-c, PR #43): **1 failed**, the rest passed, including the 3 ask-outside specs and Ari's take (11.4 s). The failure: `smoke.spec.ts` "share form keeps answers after an error". The validation message didn't appear within 5 s, and the page snapshot shows the button still on "Sending…" (the server action was slow to answer). C5 doesn't touch that form. That one test rerun alone against the same preview: passed 3 times out of 3. Lance decides whether that counts.
 
 **Verified (Lance):**
 
