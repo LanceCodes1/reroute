@@ -56,9 +56,10 @@ const WORD = `(?:${[...Object.keys(NUMBER_WORDS), ...Object.keys(SCALE_WORDS)].j
 // A run of number words: "forty thousand", "twenty-three", "three thousand eight hundred and two".
 const NUMBER_RUN_RE = new RegExp(`\\b${WORD}(?:(?:\\s+and\\s+|[\\s-]+)${WORD})*\\b`, "gi");
 const NUMBER_TOKEN = `(?:\\d[\\d,]*|${WORD}(?:-${WORD})?)`;
-// An outcome-style count: "8 of 10", "eight of ten", "8 out of 10", "8 of the 10", "8/10".
+// An outcome-style count: "8 of 10", "eight of ten", "8 out of 10", "8 of the 10", "8/10", and (U27) "8 out of the 10",
+// "8 of those 10", "8 out of these 10".
 const PAIR_RE = new RegExp(
-  `\\b(${NUMBER_TOKEN})(?:\\s+out\\s+of\\s+|\\s+of\\s+(?:the\\s+)?|\\s*\\/\\s*)(${NUMBER_TOKEN})\\b(\\s+(?:paths|programs)\\b)?`,
+  `\\b(${NUMBER_TOKEN})(?:\\s+out\\s+of\\s+(?:(?:the|those|these)\\s+)?|\\s+of\\s+(?:(?:the|those|these)\\s+)?|\\s*\\/\\s*)(${NUMBER_TOKEN})\\b(\\s+(?:paths|programs)\\b)?`,
   "gi",
 );
 // Ratio wording works like a percentage: "1 in 3", "one in every three".
@@ -169,12 +170,52 @@ export function countSentences(text: string): number {
   return joinAbbreviations(text, /^[a-z]/).length;
 }
 
-// Sentences for the HIDDEN-OUTCOME check in summary and tradeoff: an abbreviation continues the sentence unless a
-// capital follows, so "in the p.m. 8 of 10 got a job" stays with the program named before it. Pieces only get
-// bigger than sentences(), so this check only gets stricter. Amount placement keeps sentences() (bigger would loosen it).
+// The HIDDEN-OUTCOME check's own sentences. Pieces only get bigger than sentences(), so this check only gets stricter
+// (amount placement keeps sentences(); bigger pieces would loosen it).
+// - "e.g.", "i.e.", "vs." never end a sentence (a program name after them is always capitalised).
+// - Other period abbreviations (a longer list than the length counter's) continue it unless a capital follows,
+//   so "in the p.m. 8 of 10 got a job" and "6 wks. and 8 of 10" stay with the program named before them.
+const HIDDEN_ALWAYS_JOIN_RE = /\b(?:e\.g|i\.e|vs)\.$/i;
+const HIDDEN_JOIN_UNLESS_CAPITAL_RE = /\b(?:a\.m|p\.m|hrs?|approx|wks?|mos?|mins?|etc|inc|prog|u\.s)\.$/i;
 function hiddenCheckSentences(text: string): string[] {
-  return joinAbbreviations(text, /^[^A-Z]/);
+  const out: string[] = [];
+  for (const piece of sentences(text)) {
+    const last = out.length - 1;
+    const prev = last >= 0 ? out[last] : "";
+    const join = last >= 0 && (HIDDEN_ALWAYS_JOIN_RE.test(prev) || (HIDDEN_JOIN_UNLESS_CAPITAL_RE.test(prev) && !/^[A-Z]/.test(piece)));
+    if (join) out[last] = `${prev} ${piece}`;
+    else out.push(piece);
+  }
+  return out;
 }
+
+// Fix 4: names for the hidden check match after normalising (lowercase; hyphens, periods and other punctuation become
+// spaces; spaces collapse). Matching is by substring, like the old raw check, so it catches everything that did, plus
+// the spelling variants: stricter only.
+const normalisedForNames = (text: string) => ` ${text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()} `;
+
+// Every name the hidden check matches for a program: the full name, the name without a trailing
+// Fellowship/Program/Training/Academy/Apprenticeship, and its first two words when the name is longer and no other
+// program shares them ("Next Level").
+function hiddenCheckNames(input: AriInput): Map<string, string[]> {
+  const words = (name: string) => normalisedForNames(name).trim().split(" ");
+  const firstTwo = (name: string) => words(name).slice(0, 2).join(" ");
+  const counts = new Map<string, number>();
+  for (const p of input.programs) counts.set(firstTwo(p.name), (counts.get(firstTwo(p.name)) ?? 0) + 1);
+  return new Map(
+    input.programs.map((p) => {
+      const full = words(p.name).join(" ");
+      const short = full.replace(/(?: (?:fellowship|program|training|academy|apprenticeship))+$/, "");
+      const names = new Set([full, short].filter(Boolean));
+      if (words(p.name).length > 2 && counts.get(firstTwo(p.name)) === 1) names.add(firstTwo(p.name));
+      return [p.id, [...names]];
+    }),
+  );
+}
+const namesAny = (text: string, aliases: string[]) => {
+  const n = normalisedForNames(text);
+  return aliases.some((a) => n.includes(a));
+};
 
 // Which field ran over its sentence limit, as "field: count > max". Never includes the text (logs only).
 export function sentenceOverrun(raw: string): string | null {
@@ -244,6 +285,30 @@ function pairsIn(text: string, programCount: number): [number, number][] {
     out.push([x, y]);
   }
   return out;
+}
+
+// Where each counted pair starts (same skip rule as pairsIn).
+function pairPositions(text: string, programCount: number): number[] {
+  const out: number[] = [];
+  for (const m of text.matchAll(PAIR_RE)) {
+    if (m[3] && wordsValue(m[2]) === programCount) continue;
+    out.push(m.index!);
+  }
+  return out;
+}
+
+// The clause (split like describedIn) that contains position `at`.
+function clauseAt(sentence: string, at: number): string {
+  let start = 0;
+  let end = sentence.length;
+  for (const b of sentence.matchAll(CLAUSE_BREAK_RE)) {
+    if (b.index! < at) start = b.index! + b[0].length;
+    else {
+      end = b.index!;
+      break;
+    }
+  }
+  return sentence.slice(start, end);
 }
 
 // Every pair must be a real one from the input, not two allowed numbers put together.
@@ -354,19 +419,41 @@ export function checkAriAnswer(raw: string, input: AriInput): AriCheck {
   const texts = [answer.summary, ...pathTexts, answer.tradeoff, ...answer.questions];
   if (texts.some((t) => t.trim() === "")) return { ok: false, reason: "empty_text" };
 
-  // Hidden evidence stays hidden (checked before the length limits, so a leak is always reported as a leak): no pair ("N of M", "N out of M", "N/M") tied to a hidden program, even with borrowed numbers.
+  // Hidden evidence stays hidden (checked before the length limits, so a leak is always reported as a leak):
+  // no pair ("N of M", "N out of (the) M", "N of those M", "N/M") tied to a hidden program, even with borrowed numbers.
   const hasPair = (t: string) => pairsIn(t, input.programCount).length > 0;
   const hidden = input.programs.filter((p) => p.hidden);
-  const shared = [...hiddenCheckSentences(answer.summary), ...hiddenCheckSentences(answer.tradeoff)];
-  for (const p of hidden) {
-    const own = answer.paths[expectedIds.indexOf(p.id)];
-    // Full name or short name ("Next Level Tech" for "Next Level Tech Fellowship").
-    const full = p.name.toLowerCase();
-    const short = full.replace(/(?:\s+(?:fellowship|program|training|academy|apprenticeship))+$/, "");
-    const hiddenNames = short && short !== full ? [full, short] : [full];
-    const leaksInShared = shared.some((s) => hiddenNames.some((n) => s.toLowerCase().includes(n)) && hasPair(s));
-    if ([own.longView, own.stops, own.effort].some(hasPair) || leaksInShared) {
-      return { ok: false, reason: "hidden_outcome" };
+  if (hidden.length > 0) {
+    const allNames = hiddenCheckNames(input);
+    const hiddenAliases = hidden.flatMap((p) => allNames.get(p.id) ?? []);
+    const anyAliases = [...allNames.values()].flat();
+    // The hidden program's own lines: any pair at all.
+    for (const p of hidden) {
+      const own = answer.paths[expectedIds.indexOf(p.id)];
+      if ([own.longView, own.stops, own.effort].some(hasPair)) return { ok: false, reason: "hidden_outcome" };
+    }
+    // Summary and tradeoff: a sentence naming a hidden program with a pair; or (fix 3) a sentence with a pair that
+    // names no program at all, right after a sentence naming a hidden program.
+    for (const field of [answer.summary, answer.tradeoff]) {
+      const parts = hiddenCheckSentences(field);
+      for (const [i, sentence] of parts.entries()) {
+        if (!hasPair(sentence)) continue;
+        if (namesAny(sentence, hiddenAliases)) return { ok: false, reason: "hidden_outcome" };
+        if (i > 0 && !namesAny(sentence, anyAliases) && namesAny(parts[i - 1], hiddenAliases)) {
+          return { ok: false, reason: "hidden_outcome" };
+        }
+      }
+    }
+    // Fix 1: a visible program's own lines: a pair in a clause that names a hidden program.
+    for (const p of answer.paths) {
+      if (hidden.some((h) => h.id === p.id)) continue;
+      for (const line of [p.longView, p.stops, p.effort]) {
+        for (const sentence of hiddenCheckSentences(line)) {
+          if (pairPositions(sentence, input.programCount).some((at) => namesAny(clauseAt(sentence, at), hiddenAliases))) {
+            return { ok: false, reason: "hidden_outcome" };
+          }
+        }
+      }
     }
   }
 
