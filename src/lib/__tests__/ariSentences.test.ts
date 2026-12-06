@@ -3,7 +3,7 @@ import { checkAriAnswer, countSentences, sentenceOverrun, type AriAnswer } from 
 import { askAri, type AriClient } from "@/lib/ari/askAri";
 import { ARI_SYSTEM_PROMPT } from "@/lib/ari/prompt";
 import { toAriInput } from "@/lib/ari/ariInput";
-import { TRIO_IDS, seedComparison } from "./ariFixtures";
+import { HIDDEN_PAIR_IDS, TRIO_IDS, seedComparison } from "./ariFixtures";
 
 // U15: fewer too_many_sentences fallbacks without loosening any fact check.
 // - The sentence LIMIT counts "a.m.", "p.m.", "hrs.", "e.g.", "i.e.", "approx.", "vs." as part of a sentence when the
@@ -110,5 +110,61 @@ describe("prompt: one line on sentence limits and abbreviations", () => {
   it("10. tells Ari to keep each field within its limit and write am, pm and hrs without periods", () => {
     expect(ARI_SYSTEM_PROMPT).toContain("Keep each field within its sentence limit");
     expect(ARI_SYSTEM_PROMPT).toContain("Write am, pm and hrs without periods");
+  });
+});
+
+// Round 2 (review of PR #32, Lance's choice): the hidden-outcome check in summary and tradeoff uses the same
+// abbreviation-aware split as the length counter (stricter only); an abbreviation continues a sentence only when the
+// next word starts lowercase; sentenceOverrun checks fields in the guard's order.
+describe("round 2: abbreviations can't split a hidden program's name from an outcome pair", () => {
+  const hiddenPair = toAriInput(seedComparison(HIDDEN_PAIR_IDS));
+  const hiddenRaw = (edit: (a: AriAnswer) => void) => {
+    const a: AriAnswer = {
+      summary: "Here is how they line up.",
+      paths: hiddenPair.programs.map((p) => ({ id: p.id, longView: `${p.name} is one option.`, stops: "See the chart.", effort: "Ask about hours." })),
+      tradeoff: "Each one trades cash now against where it led.",
+      questions: ["When does pay start?", "What help comes after?"],
+    };
+    edit(a);
+    return JSON.stringify(a);
+  };
+
+  it.each([
+    "Next Level Tech has classes in the p.m. and 8 of 10 got a job. Gold Coast Solar Fellowship pays more.",
+    "Next Level Tech has classes in the p.m. 8 of 10 got a job. Gold Coast Solar Fellowship pays more.",
+    "Next Level Tech has classes in the p.m. and 8 of 10 got a job.",
+  ])("11. summary %j → hidden_outcome", (summary) => {
+    expect(checkAriAnswer(hiddenRaw((a) => (a.summary = summary)), hiddenPair)).toEqual({ ok: false, reason: "hidden_outcome" });
+  });
+
+  it("12. the same leak in the tradeoff → hidden_outcome", () => {
+    const r = checkAriAnswer(hiddenRaw((a) => (a.tradeoff = "Next Level Tech runs in the a.m. and 8 of 10 got a job.")), hiddenPair);
+    expect(r).toEqual({ ok: false, reason: "hidden_outcome" });
+  });
+
+  it("13. guard: the hidden program named in one sentence and a visible program's real outcome in another still passes", () => {
+    expect(
+      checkAriAnswer(hiddenRaw((a) => (a.summary = "Next Level Tech has evening classes. Gold Coast Solar Fellowship shows 8 of 10.")), hiddenPair).ok,
+    ).toBe(true);
+    // A capital after "p.m." starts a new sentence, so this is the same honest two-sentence shape.
+    expect(
+      checkAriAnswer(hiddenRaw((a) => (a.summary = "Next Level Tech has classes in the p.m. Gold Coast Solar Fellowship shows 8 of 10.")), hiddenPair).ok,
+    ).toBe(true);
+  });
+});
+
+describe("round 2: lows", () => {
+  it("14. an abbreviation followed by a digit ends the sentence; lowercase still continues it", () => {
+    expect(countSentences("Shifts end at 6 p.m. 2 of 11 left early.")).toBe(2);
+    expect(countSentences("Overnight shifts run 10 p.m. to 6 a.m. five nights a week.")).toBe(1);
+    expect(countSentences("About 40 hrs. a week for 12 weeks.")).toBe(1);
+  });
+
+  it("15. sentenceOverrun checks fields in the guard's order (summary, tradeoff, then paths)", () => {
+    const both = raw((a) => {
+      a.tradeoff = "One thing. Two things. Three things.";
+      a.paths[0].effort = "It is heavy. It is long.";
+    });
+    expect(sentenceOverrun(both)).toBe("tradeoff: 3 > 2");
   });
 });

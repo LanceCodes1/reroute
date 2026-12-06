@@ -152,17 +152,28 @@ function sentences(text: string): string[] {
 // A short list of period abbreviations that don't end a sentence when the next word is lowercase or a digit.
 const ABBREVIATION_END_RE = /\b(?:a\.m|p\.m|e\.g|i\.e|hrs|approx|vs)\.$/i;
 
-// Sentence count for the LENGTH LIMITS only ("10 p.m. to 6 a.m." is one sentence). The fact checks keep using
-// sentences() unchanged, so no check sees bigger sentences than before.
-export function countSentences(text: string): number {
-  let count = 0;
-  let previous = "";
+// Rejoins pieces that sentences() cut after a period abbreviation when the next piece starts with `continues`.
+function joinAbbreviations(text: string, continues: RegExp): string[] {
+  const out: string[] = [];
   for (const piece of sentences(text)) {
-    const continues = ABBREVIATION_END_RE.test(previous) && /^[a-z0-9]/.test(piece);
-    if (!continues) count++;
-    previous = continues ? `${previous} ${piece}` : piece;
+    const last = out.length - 1;
+    if (last >= 0 && ABBREVIATION_END_RE.test(out[last]) && continues.test(piece)) out[last] = `${out[last]} ${piece}`;
+    else out.push(piece);
   }
-  return count;
+  return out;
+}
+
+// Sentence count for the LENGTH LIMITS: an abbreviation continues the sentence only before a lowercase word
+// ("10 p.m. to 6 a.m." is 1; "6 p.m. 2 of 11 left early." is 2).
+export function countSentences(text: string): number {
+  return joinAbbreviations(text, /^[a-z]/).length;
+}
+
+// Sentences for the HIDDEN-OUTCOME check in summary and tradeoff: an abbreviation continues the sentence unless a
+// capital follows, so "in the p.m. 8 of 10 got a job" stays with the program named before it. Pieces only get
+// bigger than sentences(), so this check only gets stricter. Amount placement keeps sentences() (bigger would loosen it).
+function hiddenCheckSentences(text: string): string[] {
+  return joinAbbreviations(text, /^[^A-Z]/);
 }
 
 // Which field ran over its sentence limit, as "field: count > max". Never includes the text (logs only).
@@ -176,13 +187,16 @@ export function sentenceOverrun(raw: string): string | null {
   if (typeof v !== "object" || v === null) return null;
   const a = v as Partial<AriAnswer>;
   if (typeof a.summary !== "string" || typeof a.tradeoff !== "string" || !Array.isArray(a.paths)) return null;
-  const fields: [string, unknown, number][] = [["summary", a.summary, MAX_SUMMARY_SENTENCES]];
+  // Same order as the guard: summary, tradeoff, then each path's lines.
+  const fields: [string, unknown, number][] = [
+    ["summary", a.summary, MAX_SUMMARY_SENTENCES],
+    ["tradeoff", a.tradeoff, MAX_TRADEOFF_SENTENCES],
+  ];
   a.paths.forEach((p, i) => {
     fields.push([`paths[${i}].longView`, p?.longView, MAX_LONG_VIEW_SENTENCES]);
     fields.push([`paths[${i}].stops`, p?.stops, MAX_LINE_SENTENCES]);
     fields.push([`paths[${i}].effort`, p?.effort, MAX_LINE_SENTENCES]);
   });
-  fields.push(["tradeoff", a.tradeoff, MAX_TRADEOFF_SENTENCES]);
   for (const [name, text, max] of fields) {
     if (typeof text !== "string") continue;
     const n = countSentences(text);
@@ -340,6 +354,22 @@ export function checkAriAnswer(raw: string, input: AriInput): AriCheck {
   const texts = [answer.summary, ...pathTexts, answer.tradeoff, ...answer.questions];
   if (texts.some((t) => t.trim() === "")) return { ok: false, reason: "empty_text" };
 
+  // Hidden evidence stays hidden (checked before the length limits, so a leak is always reported as a leak): no pair ("N of M", "N out of M", "N/M") tied to a hidden program, even with borrowed numbers.
+  const hasPair = (t: string) => pairsIn(t, input.programCount).length > 0;
+  const hidden = input.programs.filter((p) => p.hidden);
+  const shared = [...hiddenCheckSentences(answer.summary), ...hiddenCheckSentences(answer.tradeoff)];
+  for (const p of hidden) {
+    const own = answer.paths[expectedIds.indexOf(p.id)];
+    // Full name or short name ("Next Level Tech" for "Next Level Tech Fellowship").
+    const full = p.name.toLowerCase();
+    const short = full.replace(/(?:\s+(?:fellowship|program|training|academy|apprenticeship))+$/, "");
+    const hiddenNames = short && short !== full ? [full, short] : [full];
+    const leaksInShared = shared.some((s) => hiddenNames.some((n) => s.toLowerCase().includes(n)) && hasPair(s));
+    if ([own.longView, own.stops, own.effort].some(hasPair) || leaksInShared) {
+      return { ok: false, reason: "hidden_outcome" };
+    }
+  }
+
   const over = (t: string, max: number) => countSentences(t) > max;
   if (
     over(answer.summary, MAX_SUMMARY_SENTENCES) ||
@@ -392,22 +422,6 @@ export function checkAriAnswer(raw: string, input: AriInput): AriCheck {
   if (hasMisplacedAmount(cleaned, input)) return { ok: false, reason: "misplaced_amount" };
 
   if (texts.some((t) => BANNED.some((re) => re.test(t)))) return { ok: false, reason: "banned_word" };
-
-  // Hidden evidence stays hidden: no pair ("N of M", "N out of M", "N/M") tied to a hidden program, even with borrowed numbers.
-  const hasPair = (t: string) => pairsIn(t, input.programCount).length > 0;
-  const hidden = input.programs.filter((p) => p.hidden);
-  const shared = [...sentences(answer.summary), ...sentences(answer.tradeoff)];
-  for (const p of hidden) {
-    const own = answer.paths[expectedIds.indexOf(p.id)];
-    // Full name or short name ("Next Level Tech" for "Next Level Tech Fellowship").
-    const full = p.name.toLowerCase();
-    const short = full.replace(/(?:\s+(?:fellowship|program|training|academy|apprenticeship))+$/, "");
-    const hiddenNames = short && short !== full ? [full, short] : [full];
-    const leaksInShared = shared.some((s) => hiddenNames.some((n) => s.toLowerCase().includes(n)) && hasPair(s));
-    if ([own.longView, own.stops, own.effort].some(hasPair) || leaksInShared) {
-      return { ok: false, reason: "hidden_outcome" };
-    }
-  }
 
   return { ok: true, answer };
 }
