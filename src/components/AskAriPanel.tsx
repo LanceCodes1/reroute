@@ -112,9 +112,10 @@ export function AskAriPanel({ programs, returnTo }: { programs: { id: string; na
             </p>
           </div>
         </details>
-        {/* Lance's wording (Dec 6); it replaces the hint's "Not saved." so the two don't repeat. */}
+        {/* Lance's wording (Dec 6). Only signed-in asks send the note (signed out, it isn't used). It replaces the hint's
+            "Not saved." so the two don't repeat. */}
         <p className="text-sm text-muted-foreground">
-          Your note goes to Ari (made by Anthropic) to answer you. Reroute doesn&apos;t save it.
+          When you&apos;re signed in, your note goes to Ari (made by Anthropic) to answer you. Reroute doesn&apos;t save it.
         </p>
         <Button type="submit" size="action-lg" disabled={pending} className="w-full sm:w-fit">
           {pending ? "Asking Ari…" : state?.ok ? "Ask Ari again" : "Ask Ari"}
