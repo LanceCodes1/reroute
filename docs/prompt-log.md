@@ -830,7 +830,7 @@ No change to any number, the projection, chart math, Ari logic or prisma.
 - Width at 390 px: `/routes` 390, `/stack` 390, `/compare` (demo trio) fits (spec)
 - Screenshots: `docs/design/references/u24/compare-390.png`, `compare-1280.png`, `stack-390.png`, `stack-1280.png`, `routes-390.png`, `routes-1280.png`
 - Smoke local (port 3001, without SMOKE_REQUIRE_ARI, +smoke-c): 30 passed, 1 skipped, including Ari's take (8.8 s)
-- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+- Smoke on preview (SMOKE_REQUIRE_ARI=1, +smoke-c, PR #39): passed, 30 passed, 1 skipped, including the 3 compare-layout specs and Ari's take (10.7 s)
 
 **Verified (Lance):**
 
