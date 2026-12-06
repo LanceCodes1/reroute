@@ -4,7 +4,7 @@ import { useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
 import type { StackOption } from "@/lib/loadStackOptions";
 import { formatMoneyCents } from "@/lib/pathChart/formatMoney";
-import { combineStack } from "@/lib/stack/combineStack";
+import { combineStack, firstPaidLabel } from "@/lib/stack/combineStack";
 import { STACK_STORAGE_KEY, clearStack, readStack, writeStack, type SavedStack } from "@/lib/stack/stackStorage";
 
 type Form = { aId: string; aStart: number; bId: string; bStart: number };
@@ -197,7 +197,7 @@ export function StackBuilder({ options }: { options: StackOption[] }) {
             </div>
             <div className="flex flex-col">
               <dt className="text-muted-foreground">First paid month</dt>
-              <dd className="font-medium">{result.firstPaidMonth ? `Month ${result.firstPaidMonth}` : "Not enough info"}</dd>
+              <dd className="font-medium">{firstPaidLabel(result.firstPaidMonth)}</dd>
             </div>
           </dl>
 

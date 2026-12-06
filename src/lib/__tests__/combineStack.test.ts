@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { combineStack } from "@/lib/stack/combineStack";
+import { combineStack, firstPaidLabel } from "@/lib/stack/combineStack";
 import { formatMoneyCents } from "@/lib/pathChart/formatMoney";
 import { PROJECTION_LABEL, PROJECTION_MONTHS, type PathProjection } from "@/lib/projection/types";
 import { seedProjection } from "./ariFixtures";
@@ -126,5 +126,24 @@ describe("combineStack: hand-off, Year 1 only (U18, Lance OK Dec 6, 2026)", () =
     expect(r.months[11].programMonth).toBe(10);
     expect(r.label).toBe(PROJECTION_LABEL);
     expect(r.handOffMonth).toBe(3);
+  });
+
+  // Review M1 (Lance OK, Dec 6, 2026): a known all-$0 Year 1 is a fact, not "not enough info".
+  it("10. every Year 1 month a known $0: first paid month is 'none' (shown as 'None in Year 1')", () => {
+    const zero = mk("z0", () => 0);
+    const zero2 = mk("z1", () => 0);
+    const r = combineStack({ programId: "z0", startMonth: 11 }, { programId: "z1", startMonth: 12 }, [zero, zero2]);
+    if (!r.ok) throw new Error("expected ok");
+    expect(r).toMatchObject({ year1Total: 0, zeroPayMonths: 12, firstPaidMonth: "none" });
+    expect(firstPaidLabel(r.firstPaidMonth)).toBe("None in Year 1");
+  });
+
+  it("11. unknown months still give 'Not enough info'; a paid month gives 'Month N'", () => {
+    const gap = mk("gap", (m) => (m === 2 ? null : 0));
+    const r = combineStack({ programId: "gap", startMonth: 1 }, { programId: "b", startMonth: 5 }, [gap, B]);
+    if (!r.ok) throw new Error("expected ok");
+    expect(r.firstPaidMonth).toBeNull();
+    expect(firstPaidLabel(r.firstPaidMonth)).toBe("Not enough info");
+    expect(firstPaidLabel(4)).toBe("Month 4");
   });
 });

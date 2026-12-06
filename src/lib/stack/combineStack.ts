@@ -21,7 +21,7 @@ export type StackResult =
       handOffMonth: number; // "B takes over from Month N"
       year1Total: number | null;
       zeroPayMonths: number | null;
-      firstPaidMonth: number | null;
+      firstPaidMonth: number | "none" | null; // "none": every month known and $0; null: some month unknown
       label: typeof PROJECTION_LABEL;
     }
   | { ok: false; reason: "same_program" | "b_not_after_a" | "bad_start" | "unknown_program" };
@@ -56,7 +56,14 @@ export function combineStack(a: StackPick, b: StackPick, paths: PathProjection[]
     handOffMonth: b.startMonth,
     year1Total: known ? mids.reduce((s, v) => s + v, 0) : null,
     zeroPayMonths: known ? mids.filter((v) => v === 0).length : null,
-    firstPaidMonth: known ? (months.find((m) => (m.mid as number) > 0)?.month ?? null) : null,
+    firstPaidMonth: known ? (months.find((m) => (m.mid as number) > 0)?.month ?? "none") : null,
     label: PROJECTION_LABEL,
   };
+}
+
+// Words for the first paid month: a known all-$0 year is a fact ("None in Year 1"), unknown is never guessed.
+export function firstPaidLabel(v: number | "none" | null): string {
+  if (v === null) return "Not enough info";
+  if (v === "none") return "None in Year 1";
+  return `Month ${v}`;
 }
