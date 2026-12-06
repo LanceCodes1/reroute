@@ -411,7 +411,7 @@ Earlier entries (S1 through C1, Weeks 10–12; 35 entries, 1,037 lines) moved un
 - vitest: 823 passing (49 files) · tsc: clean · lint: clean · build: OK, `/about` static
 - Local smoke (3002): 9 passed, 1 skipped (N6), including the new `e2e/about.spec.ts` (footer link → About, one `h1`, label shown, sidebar item `aria-current`) and the signed-in Ari smoke
 - Reviewer subagent (task text verbatim): no high. 2 mediums: the approved test changes weren't logged (this entry), and the C3 production line sits in this branch (that is the first commit Lance asked for). 4 lows: strict placeholder check and shell wiring test added; the other lows (link texts are real UI text, narrow org-name regex, e2e text selectors) are noted below.
-- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): 9 passed, 1 skipped (N6); signed-in Ari's take (11.1 s)
 
 **Verified (Lance):**
 
