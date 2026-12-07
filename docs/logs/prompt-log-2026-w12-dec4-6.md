@@ -921,8 +921,10 @@ No change to any number, the projection, chart math, Ari logic or prisma.
 - Reviewer subagent (task text verbatim): no high. 3 mediums: (1) Try again used `reset` → fixed, `retry`; (2) no e2e for the error screens → see limitations; (3) `role="alert"` on server-rendered cards → left, see limitations. Lows below.
 - Merged origin/main (#41 Ari privacy line) before the preview smoke; prompt-log conflict kept both entries; vitest 1138, tsc, lint, build clean; local e2e 56 passed, 1 failed (signed-in Ari over the local daily limit).
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): 57 passed, 1 skipped (N6); signed-in Ari's take (12.2 s), including the new states and keyboard/Reduce Motion specs. First preview run: the keyboard spec failed on every page because Vercel's preview-only feedback toolbar (`vercel-live-feedback`) is a Tab stop with no focus ring; the spec now ignores it (it isn't our page and isn't on production).
+- Smoke on production (SMOKE_REQUIRE_ARI=1, https://reroutenav.com), merge 186dfa6 (PR #42), full run: 54 passed, 1 skipped (N6), 3 failed. The signed-in Ari check passed (Ari's take, 11.2 s). The 3 failures were the new `states.spec.ts` compare-empty tests (2) and the `/sign-in` keyboard test: the page body was Clerk's own `too_many_requests` ("Please try again in a bit") answer, i.e. Clerk rate-limited the run (58 tests, 5 workers, every page load goes through Clerk), not our pages (`curl` of `/compare` showed the new state, and `/this-page-does-not-exist` returns 404). A targeted rerun of exactly those tests with one worker (no Ari call): 4 passed. Follow-up: the smoke suite is now big enough to trip Clerk's rate limit on production; run it with fewer workers.
 
 **Verified (Lance):**
+- Dec 6: approved from 390 px state screenshots.
 
 **Known limitations:**
 - The error pages, Compare unavailable, Stack unavailable, programs empty and the Ari over-limit and backup notes are tested by rendering the words (vitest) and were checked in the browser by hand, but no e2e spec triggers them: that would need a broken database or a forced Ari failure. The screenshots show them.
@@ -930,6 +932,7 @@ No change to any number, the projection, chart math, Ari logic or prisma.
 - The Ari server action's own failure message ("Ari couldn't load this comparison. Refresh the page and try again.") is unchanged because `compare/actions.ts` is off limits.
 - Loading messages ("Loading programs…" etc.) are unchanged. Sign-in's own errors are Clerk's.
 - The keyboard spec uses a fixed 600 ms wait before tabbing and stops at 150 Tab presses per page; the Reduce Motion spec checks animations, not hover transitions (those only run on interaction, and the lift is switched off with `motion-reduce`).
+- On production the full smoke can be rate-limited by Clerk (see the production line above); the new state and keyboard specs load many pages in a minute.
 - The keyboard spec ignores Vercel's preview toolbar, so it can't check that element.
 - A page can briefly show the shell's own header while it hydrates (the Suspense fallback); the landing spec now allows for it.
 - The 404 page and the program-not-found page differ in status (404 versus 200 for the program page, because its response has already started streaming).
@@ -988,8 +991,10 @@ No ids, tap answers, anything personal, % or rank; 4,000 characters at most. Tes
 - After #42 (L3) merged: merged origin/main (conflicts: prompt-log, all entries kept with C5 last; `CompareView.tsx`, both new imports kept). vitest 1151 tests across 70 files; tsc and lint clean; build OK.
   - Smoke local (port 3001, signed-in Ari skipped): 58 passed, 2 skipped, 1 failed. L3's new `keyboard-motion.spec.ts` "Reduce Motion › /sign-in: nothing moves" timed out after 60 s waiting for the `/sign-in` heading (Clerk's page; C5 doesn't touch it). The two `/sign-in` keyboard-motion tests rerun alone: 2/2 passed, twice. Treated as a slow Clerk load; the preview smoke is the gate.
   - Smoke on preview after the merge (SMOKE_REQUIRE_ARI=1, +smoke-c, PR #43): passed, 60 passed, 1 skipped, including the 3 ask-outside specs and Ari's take (11.7 s)
+- Smoke on production (SMOKE_REQUIRE_ARI=1, +smoke-c, https://reroutenav.com): passed, 60 passed, 1 skipped, including the 3 ask-outside specs and Ari's take (11.3 s), merge 9a0412f (PR #43).
 
 **Verified (Lance):**
+- Dec 6, approved from screenshots
 
 **Follow-up ticket (for the tracker; the tracker isn't in this repo):**
 - "share form keeps answers after an error" flaked twice (U27 run 1, C5); harden it post-Demo-Day. Both times the form's server action was slow to answer within the 5 s wait (C5: the button was still "Sending…").
@@ -1046,3 +1051,4 @@ No ids, tap answers, anything personal, % or rank; 4,000 characters at most. Tes
 - Nearest-name fallback ("CashOut Crew, unlike Peer Support …, has 6 unpaid months" passes), same as main.
 
 **Commits:** bf8996c (U27 production smoke line), 6087988 (U28 change), 6c2ff0d (Log U28), 062a583 (preview smoke result), daac712 (round 2), de8d58c (round 3), a53a7d5 (round 4), 82a34ec (round 5), 61535cd (round 6), plus this log update.
+
