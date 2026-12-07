@@ -644,25 +644,42 @@ Next: B smoke + PR after the midnight reset; A plans the fallback fix; C plans t
 
 ## U28: Ari tradeoff length + exact months at $0 (Sun Dec 6, 2026, W12)
 
-**Goal:** Two small Ari changes Lance approved on Dec 6: let the trade-off run one sentence longer, and have Ari state the exact months at $0 for a path.
+**Goal:** Two small Ari changes Lance approved on Dec 6: let the trade-off run one sentence longer, and have Ari state the exact months at $0 for a path. Five review rounds then tightened the "$0" count checks; every round was stricter only (nothing looser than main).
 
-**Decisions:**
-- **Tradeoff up to 3 sentences (was 2). Length rule only.** Reason: production logs showed both real fallbacks were `too_many_sentences (tradeoff: 3 > 2)` (Lance approved, Dec 6). Every other field's limit (summary 2, longView 2, stops 1, effort 1) and every fact check is unchanged. The prompt now says "tradeoff": at most 3 sentences.
-- **Exact count:** new prompt line: for a path with months at $0, write the exact count from zeroPayMonths ("6 months at $0"), never "a few months without pay" for a path. "A few months without pay" stays only for repeating the person's own answer. Unknown stays "not enough info". The guard's count check is unchanged: the exact count passes, a wrong count still fails (`misplaced_amount`).
-- **Three existing assertions changed (Lance approved: his tradeoff rule change):** `checkAriAnswer.test.ts` test 32, and `ariSentences.test.ts` tests 5 and 15. Each used a 3-sentence tradeoff as "too long". Under the new limit that is valid, so each now uses 4 sentences and expects the rejection (or `tradeoff: 4 > 3` in the overrun log). Same assertion, one sentence over the new limit.
-- Only `src/lib/ari/**` and its tests changed (Lane C's design work is merging).
+**Decisions (the two changes):**
+- **Tradeoff up to 3 sentences (was 2). Length rule only.** Reason: production logs showed both real fallbacks were `too_many_sentences (tradeoff: 3 > 2)` (Lance approved, Dec 6). Summary 2, longView 2, stops 1, effort 1 unchanged. The prompt says "tradeoff": at most 3 sentences.
+- **Exact count:** prompt lines: for a path with months at $0, write the exact count from zeroPayMonths ("6 months at $0"), never "a few months without pay" for a path; "Any sentence with a months-at-$0 count names its path." "A few months without pay" stays only for repeating the person's own answer. Unknown stays "not enough info".
+- **Three existing assertions changed (Lance approved: his tradeoff rule change):** `checkAriAnswer.test.ts` test 32, `ariSentences.test.ts` tests 5 and 15. Each used a 3-sentence tradeoff as "too long"; under the new limit that is valid, so each now uses 4 sentences and still expects the rejection (or `tradeoff: 4 > 3`).
+- Only `src/lib/ari/**` and its tests changed.
+
+**Review rounds (each: fresh reviewer → Lance's decision → tests first, red → green):**
+- **Round 2 (daac712; 9 red → green).** The reviewer found the 3rd tradeoff sentence let "hidden name. filler. unnamed pair" pass U27's carry-over rule (H1), and that "$0" counts in other wordings and in questions weren't checked per path (M1, M2). Fixes: an unnamed pair takes the most recent sentence that names a program; "N months without pay / with no pay / unpaid / N unpaid months" checked like "N months at $0"; questions get the per-path check; two test tightenings.
+- **Round 3 (de8d58c; 15 red → green).** The reviewer found that cutting a verified phrase out let "forty six" read as 6 and hid made-up pairs ("7 of 6 months at $0"), and that honest unnamed questions were rejected. Fixes: count phrases use the whole number; the pair check also reads the uncut text; only questions that **name** a path get the new checks (unnamed ones behave as on main, Lance's option (a)); more wordings ("without a paycheck", "no pay for N months", "of unpaid training", "with zero pay").
+- **Round 4 (a53a7d5; 6 red → green).** The reviewer found "2.6 / 0.6 / $6 unpaid months" passed (a phrase starting inside a number). Fixes: a count phrase can't start right after a digit, ".", "," or "$" (also closes main's "9.6 months at $0"); "N months before the first paycheck" is checked against the first paid month minus 1; the "names its path" prompt line.
+- **Round 5, structural fix (82a34ec; 3 red → green).** The round-4 review found more holes from the same design (stacked phrases, a number not in the input in "N months before the first paycheck", "$ 6 unpaid months"). **Why the structural fix:** every hole came from cutting whole count phrases, numbers included, out of the text before the number check, so each new wording or edge case needed its own guard. Now numbers are never cut; only the verified "$0" inside "N months at $0" / "no $0 months" is removed. Every number must be in the input, as everywhere else. Tests use a made-up program (Peer Support with 8 months at $0, first pay Month 5) and first assert that their numbers really aren't allowed (9 and 0 already are, from other facts, so 13 and 4 are used).
+- **Round 6, final (61535cd; 7 red → green).** The round-5 review found a question naming a path could carry "$0.90" (the "$0" was matched inside "$0.90", removed, and ".90" read as 90). Fix: "$0" counts only when it stands alone, in both patterns and the removal step. This also closes main's "$0.xx" hole in path lines, summary and tradeoff. Plus test numbering and a note on test 32.
+- **Final fresh review (Lance's stop rule: only a new leak Ari could realistically write for the demo trio or seed programs stops the merge):** none found. Everything it found is on main already or contrived (below).
 
 **Verified (automated):**
-- Tests first: 8 new; 4 red → green (new limit, overrun log, both prompt lines). The 4 guards held throughout: 4 sentences still rejected, other limits unchanged, exact count passes and a wrong count fails, unknown stays "not enough info".
-- vitest: 948 passing (57 files) · tsc · lint · build OK
-- **Local smoke without the signed-in Ari check:** 13 passed, 2 skipped (N6, and the Ari spec via an empty `E2E_CLERK_USER_EMAIL`, its built-in skip). The raised Ari limit for the smoke users is an allowlist in Vercel only, so locally the smoke user was over today's limit (a first local run stopped with "smoke user over today's limit"). Ari is checked on the preview instead.
-- 6 live asks (demo trio, B's round-5 answer sets): 5 of 6 passed. Ask 2 fell back with `misplaced_amount`; its inputs then passed 4 of 4 on rerun (the failing answer's text wasn't captured).
-- Smoke on preview (SMOKE_REQUIRE_ARI=1, PR #36), the Ari gate: passed, 14 passed, 1 skipped (N6); signed-in Ari's take (11.3 s)
+- Tests first throughout: 28 test blocks in `ariU28.test.ts` (62 cases), 44 red → green across the original change (4) and rounds 2–6 (9, 15, 6, 3, 7). No existing test changed except the 3 approved.
+- vitest: 1002 passing (57 files) · tsc · lint · build OK
+- Probe (126 abbreviation + hidden-outcome phrasings, every round): nothing that pre-U27 main rejects is accepted; 16 of 126 accepted.
+- Local smoke without the signed-in Ari check, every round: 13 passed, 2 skipped (N6, and the Ari spec via an empty `E2E_CLERK_USER_EMAIL`, its built-in skip). The raised Ari limit for the smoke users is an allowlist in Vercel only, so locally the smoke user was over today's limit (a first local run stopped with "smoke user over today's limit"). Ari is checked on the preview instead.
+- 6 live asks (demo trio, B's round-5 answer sets): original change 5 of 6; round 2: 6 of 6; round 3: 5 of 6; rounds 4, 5, 6: 6 of 6. The two fallbacks were both ask 2 with `misplaced_amount`; its inputs then passed 8 of 8 reruns, and the failing text wasn't captured.
+- Smoke on preview (SMOKE_REQUIRE_ARI=1, PR #36), before the review rounds, the Ari gate: passed, 14 passed, 1 skipped (N6); signed-in Ari's take (11.3 s)
 
 **Verified (Lance):**
 
-**Known limitations:**
-- A one-off `misplaced_amount` in the live asks wasn't reproduced; if it recurs in production, the field-level reason isn't logged for that rule (only for too_many_sentences).
-- The exact-count rule is a prompt line, not a guard: an answer that still says "a few months without pay" for a path passes (no wrong number in it).
+**Post-Demo-Day ticket (L-b):** questions and carried-over outcomes aren't covered by the hidden-outcome check. A question that names a hidden program with a pair ("Next Level Tech: did 8 of 10 get a job?") and an outcome carried across fields (a hidden program named in the summary, "8 of 10 got a job." in the tradeoff) pass, on main and here.
 
-**Commits:** bf8996c (U27 production smoke line), 6087988 (U28 code + tests), plus this log commit.
+**Known limitations:**
+- **Count wordings the guard doesn't check (medium, on main, realistic):** "pays $0 for 7 months", "5 months with no income", "5 months of training with no pay", "pays $0/month for the first 7 months". A wrong count passes when the number appears anywhere in the input. U28's exact-count prompt makes these somewhat more likely. Candidate for the post-Demo-Day ticket.
+- **Misleading but checked-number sentences (low, on main):** "Eastside Culinary Collective has 9 months at $0 before it starts paying." (it first pays in Month 1) passes; a pronoun sentence can borrow the summary row's dollars or another count ("CashOut Crew pays $3,802/month today. 3 of 11 reported a job." where 3 of 11 is its left-early count). The 3rd tradeoff sentence gives these more room.
+- **New fallbacks, never leaks (accepted):** honest count sentences that don't name their path; path-naming questions about pay ("Could Peer Support … pay from Month 1?"); a true count whose number isn't in the input ("4 months before the first paycheck"); some honest third tradeoff sentences after a hidden program.
+- **Contrived only:** "$0k" (now matches as "$0"; no number hidden), "one and five months at $0" read as 6 (stricter elsewhere).
+- Unnamed questions behave as on main, so "What happens after 5 months at $0?" with a wrong count passes (Lance's option (a)).
+- The exact-count rule is a prompt line, not a guard: "a few months without pay" for a path still passes.
+- Tests 24, 34, 35, 36 assert only that the answer is rejected (they were red before green, so not vacuous today).
+- Nearest-name fallback ("CashOut Crew, unlike Peer Support …, has 6 unpaid months" passes), same as main.
+
+**Commits:** bf8996c (U27 production smoke line), 6087988 (U28 change), 6c2ff0d (Log U28), 062a583 (preview smoke result), daac712 (round 2), de8d58c (round 3), a53a7d5 (round 4), 82a34ec (round 5), 61535cd (round 6), plus this log update.
