@@ -1,9 +1,12 @@
 import { checkAriAnswer, sentenceOverrun, type AriAnswer } from "@/lib/ari/checkAriAnswer";
+import { correctionNote } from "@/lib/ari/correctionNote";
 import { fallbackAnswer } from "@/lib/ari/fallbackAnswer";
 import type { AriInput } from "@/lib/ari/ariInput";
 import { ARI_SYSTEM_PROMPT, buildUserMessage, cleanNote } from "@/lib/ari/prompt";
 
-export const ARI_TIMEOUT_MS = 10_000;
+// One budget for both tries (U31: 20 s, Lance OK); a retry starts only with at least 7 s left.
+export const ARI_TIMEOUT_MS = 20_000;
+export const ARI_RETRY_MIN_MS = 7_000;
 
 export interface AriRequest {
   system: string;
@@ -36,11 +39,19 @@ export function quickAnswer(input: AriInput): AriResult {
   return { source: "quick", answer: fallbackAnswer(input, "quick") };
 }
 
-// Ari's words, the server's facts: any failure or unchecked answer becomes the template backup.
+// Why a check failed, with the field and counts for a too-long answer (never the text).
+function rejectDetail(reason: string, raw: string): string {
+  const overrun = reason === "too_many_sentences" ? sentenceOverrun(raw) : null;
+  return overrun ? `${reason} (${overrun})` : reason;
+}
+
+// Ari's words, the server's facts: an answer the check rejects gets one retry with a short correction note
+// (U31); anything else, or a second rejection, becomes the template backup. Both tries share one time budget.
 export async function askAri(input: AriInput, note: string, client: AriClient | null): Promise<AriResult> {
   if (!client) return backup(input, "no_client");
 
   const controller = new AbortController();
+  const deadline = Date.now() + ARI_TIMEOUT_MS;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
     timer = setTimeout(() => {
@@ -48,24 +59,42 @@ export async function askAri(input: AriInput, note: string, client: AriClient | 
       reject(new AriTimeout());
     }, ARI_TIMEOUT_MS);
   });
+  const situation = cleanNote(note);
+  const ask = (correction?: string) =>
+    Promise.race([
+      client.complete({ system: ARI_SYSTEM_PROMPT, user: buildUserMessage(input, situation, correction), signal: controller.signal }),
+      timeout,
+    ]);
+  const failure = (error: unknown) => (error instanceof AriTimeout ? "timeout" : `error:${(error as Error)?.name ?? "unknown"}`);
 
-  let raw: string;
   try {
-    const request = client.complete({
-      system: ARI_SYSTEM_PROMPT,
-      user: buildUserMessage(input, cleanNote(note)),
-      signal: controller.signal,
-    });
-    raw = await Promise.race([request, timeout]);
-  } catch (error) {
-    return backup(input, error instanceof AriTimeout ? "timeout" : `error:${(error as Error)?.name ?? "unknown"}`);
+    let raw: string;
+    try {
+      raw = await ask();
+    } catch (error) {
+      return backup(input, failure(error));
+    }
+    const first = checkAriAnswer(raw, input);
+    if (first.ok) return { source: "ari", answer: first.answer };
+    const firstReason = rejectDetail(first.reason, raw);
+    if (deadline - Date.now() < ARI_RETRY_MIN_MS) return backup(input, `${firstReason}; no time to retry`);
+
+    let retryRaw: string;
+    try {
+      retryRaw = await ask(correctionNote(first.reason, raw, input));
+    } catch (error) {
+      console.warn(`[ari] retry: ${firstReason} → backup: ${failure(error)}`);
+      return backup(input, failure(error));
+    }
+    const second = checkAriAnswer(retryRaw, input);
+    if (second.ok) {
+      console.warn(`[ari] retry: ${firstReason} → ok`);
+      return { source: "ari", answer: second.answer };
+    }
+    const secondReason = rejectDetail(second.reason, retryRaw);
+    console.warn(`[ari] retry: ${firstReason} → backup: ${secondReason}`);
+    return backup(input, secondReason);
   } finally {
     clearTimeout(timer);
   }
-
-  const check = checkAriAnswer(raw, input);
-  if (check.ok) return { source: "ari", answer: check.answer };
-  // Too long: log which field and the counts (never the text), so we can see what runs over.
-  const overrun = check.reason === "too_many_sentences" ? sentenceOverrun(raw) : null;
-  return backup(input, overrun ? `${check.reason} (${overrun})` : check.reason);
 }

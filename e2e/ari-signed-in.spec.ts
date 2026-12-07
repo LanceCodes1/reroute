@@ -25,7 +25,7 @@ test("signed in → compare trio → Ask Ari gives Ari's take", async ({ page })
   await page.getByRole("radio", { name: "About 20 to 30" }).check({ force: true });
   await page.getByRole("button", { name: "Ask Ari" }).click();
   const heading = page.getByRole("heading", { level: 3, name: new RegExp(`^(${ARI}|${escape(BACKUP)}|${QUICK})$`) });
-  await expect(heading).toBeVisible({ timeout: 20_000 });
+  await expect(heading).toBeVisible({ timeout: 30_000 }); // U31: Ari has a 20 s budget for two tries
 
   // Quick summary while signed in means the daily limit was hit (or the session didn't reach the server).
   const overLimit = page.getByText(/You've used today's \d+ Ari answers/);

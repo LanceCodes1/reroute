@@ -21,7 +21,7 @@ export function createAriClient(): AriClient | null {
           messages: [{ role: "user", content: user }],
           output_config: { effort: "low", format: { type: "json_schema", schema: ARI_ANSWER_SCHEMA } },
         },
-        // askAri owns the 10 s limit; no SDK retries so a slow model can't stretch it.
+        // askAri owns the 20 s budget shared by both tries; no SDK retries so a slow model can't stretch it.
         { signal, maxRetries: 0 },
       );
       // Anything but a finished answer (max_tokens, refusal) goes to the backup.

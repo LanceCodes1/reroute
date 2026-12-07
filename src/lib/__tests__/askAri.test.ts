@@ -66,12 +66,12 @@ describe("askAri", () => {
     expect(await askAri(trio, "", client)).toEqual({ source: "backup", answer: backup });
   });
 
-  it("5. falls back after 10 seconds and aborts the request", async () => {
+  it("5. falls back after 20 seconds (U31 budget, Lance OK Dec 6) and aborts the request", async () => {
     vi.useFakeTimers();
     const { client, calls } = fakeClient(() => new Promise<string>(() => {}));
     const pending = askAri(trio, "", client);
     await vi.advanceTimersByTimeAsync(ARI_TIMEOUT_MS);
-    expect(ARI_TIMEOUT_MS).toBe(10_000);
+    expect(ARI_TIMEOUT_MS).toBe(20_000);
     expect(await pending).toEqual({ source: "backup", answer: backup });
     expect(calls[0].signal.aborted).toBe(true);
   });
