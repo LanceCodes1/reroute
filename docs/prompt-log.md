@@ -1002,3 +1002,37 @@ No ids, tap answers, anything personal, % or rank; 4,000 characters at most. Tes
 - The other sites open empty; the visitor pastes the question (no prefill in the URL, on purpose).
 - On browsers that block the copy, the tab still opens; the text area shows when they come back to the page.
 - `askOutside.ts` uses Ari's input builder read-only; if that input changes shape, this question changes with it.
+
+## U5: Ari invite for signed-out visitors (Sun Dec 6, 2026, W12)
+
+**Prompt:** On /compare, when someone is signed out, make the invite to Ari's full take clear and inviting: one short line on what Ari adds, plus a primary "Sign in for Ari's full take" button that returns to the same comparison. Keep the signed-out quick summary as is. Design system; no changes to Ari logic, `actions.ts`, the limit, projection or prisma.
+
+**What was built:**
+- `src/lib/ariInvite.ts` (tests first, 6 red then green across the file):
+  - `ARI_INVITE_LINE` = "Sign in to get Ari's take: your answers explained in plain words."
+  - `ariSignInHref(returnTo)` builds `/sign-in?redirect_url=…`. Only same-site paths come back; anything else returns to `/compare` (no open redirect).
+  - `showAriInvite` is true once Clerk has loaded and the visitor is signed out. It's false while a quick summary is showing, because that answer has its own sign-in link (no duplicate link on the page). The invite comes back after Clear.
+- `src/components/AriSignInInvite.tsx`: the line and a primary link (`action-lg`, amber, merged with `cn` so its text is 16 px like `<Button>`), full width on phones, side by side from `sm`.
+- `AskAriPanel.tsx` shows it under the AI-explainer label, before the questions. Signed-out visitors can still ask for the quick summary, unchanged.
+- It reads Clerk's `useAuth` in the browser, for display only; the server action still decides who gets Ari.
+
+**Tests:**
+- `ariInvite.test.ts` (6): the return link, same-site only, when the invite shows, no duplicate during the quick summary, the line, the primary link.
+- New `e2e/ari-invite.spec.ts` (2), for the new invite:
+  - Signed out: the line and exactly one sign-in link, whose return address decodes to this comparison's own URL; clicking it opens sign-in.
+  - After the quick summary there is still one sign-in link (the summary's) and the line is hidden; after Clear the invite is back.
+  - My first expectation was wrong: the page passes its own URL with commas already as `%2C`, so the link has `%252C`, the same as the existing quick-summary link. The spec now decodes it and compares.
+- No existing test changed. `ari-signed-in.spec.ts` already asserts no "Sign in for Ari's full take" link when signed in, which also covers the invite.
+
+**Verified (automated):**
+- vitest: 1157 tests across 71 files, all pass
+- `npx tsc --noEmit`: clean · `npm run lint`: clean · `npm run build`: passes
+- Smoke local (port 3001, `E2E_CLERK_USER_EMAIL=` empty for that run; signed-in Ari checked on preview): 61 passed, 2 skipped. After the button-text fix, `ari-invite` and `smoke` specs: 5 passed.
+- Screenshots (signed out): `docs/design/references/u5/compare-signed-out-390.png`, `compare-signed-out-1280.png`, `ari-invite-390.png`, `ari-invite-1280.png`
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+
+**Verified (Lance):**
+
+**Known limitations:**
+- Signed out, the panel has two amber buttons (the invite and "Ask Ari", which gives the quick summary). The design system says one primary action per screen.
+- The invite appears once Clerk has loaded in the browser, so it shows a moment after the page.
