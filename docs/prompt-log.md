@@ -70,3 +70,32 @@ Earlier entries moved unchanged to [docs/logs/](logs/):
 
 **Known limitations:**
 - The invite appears once Clerk has loaded in the browser, so it shows a moment after the page.
+
+## U31: Ari gets one retry before the backup answer (Sun Dec 6, 2026, W12)
+
+**Prompt:** If checkAriAnswer rejects an answer, ask the model once more with a short correction note naming only the rule that failed, never echoing the rejected text; the retry goes through the exact same checks; still rejected → the backup answer. One shared time budget for both tries. The daily limit still counts one ask. Log both reasons on a retry. Fact checks unchanged; don't touch compare/actions.ts beyond what the retry strictly needs.
+
+**Decisions:**
+- **Budget (Lance, Dec 6):** one 20 s budget for both tries (was 10 s for one try); a retry starts only with at least 7 s left. Timeouts and API errors go straight to the backup, no retry (the task retries on a rejected answer only).
+- **Correction note** (`src/lib/ari/correctionNote.ts`): fixed text per reject reason. For too many sentences it names the field, the path's name from the server's input and the two counts ("Your effort line for Gold Coast Solar Fellowship had 2 sentences; the limit is 1."). It never quotes the rejected answer.
+- **Retry request:** a fresh request with the same system prompt and facts plus a `correction` field (first asks have none), so the rejected answer is never sent back. One system-prompt line explains the field.
+- **Logs:** `[ari] retry: <reason> → ok` or `[ari] retry: <reason> → backup: <reason>`; the existing `[ari] backup answer: <reason>` line stays, so a backup still logs one such line per ask. Too little time left: `[ari] backup answer: <reason>; no time to retry`. No answer text, note or correction text.
+- **compare/actions.ts: no change.** It already reserves one limit row before `askAri` and relabels it once with the final source, so a retry counts as one ask. The UI is unchanged ("Asking Ari…").
+- **Test changes (Lance OK):** askAri test 5 now asserts the 20 s budget (was 10 s); the signed-in smoke waits 30 s for the answer heading (was 20 s). Still requires Ari's take.
+
+**Verified (automated):**
+- New tests: `ariRetry.test.ts`, 25 (correction notes, retry flow, shared budget). Red: 20 failing, 5 guards passing (no echo, no retry after an error or timeout, the retry is still checked). Then green.
+- vitest 1252 passing (74 files, after merging main #44, #45) · tsc · lint · build OK.
+- Local smoke without the signed-in Ari check (empty `E2E_CLERK_USER_EMAIL`): 60 passed, 1 failed, 2 skipped. The failure was the known `landing.spec.ts` sub-pixel flake; rerun alone 3 of 3 passed.
+- 10 live asks (demo trio, real model through `askAri`, no DB rows): first try passed 7 of 10; retry rescued 3 of 3 (all `too_many_sentences (tradeoff: 4 > 3)`); final backups 0 of 10. Latency: first-try passes 4.8–5.8 s (median 5.3 s); rescued asks 9.8–10.7 s.
+- Fresh reviewer: no high or medium flags. Lows: (1) stale "10 s" comment in anthropicClient.ts, fixed; (2) a retry ending in the backup logs two lines (retry + backup answer), kept on purpose; (3) a skipped retry for lack of time logs only the backup line; (4) Vercel's function time limit isn't set in the repo (no `maxDuration`), confirm on the preview; (5) the new system-prompt line goes to every ask.
+- Merged origin/main (#44, #45): the prompt-log split rebuilt from main's log plus the U28 production line, 0 lines lost.
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+
+**Verified (Lance):**
+
+**Known limitations:**
+- The retry adds about 5 s to a rescued ask (about 10 s instead of 5 s).
+- A rejected answer that took more than 13 s gets no retry (not enough of the 20 s left).
+- Each retry is a second model call (cost), but still one ask against the daily limit.
+- No `maxDuration` in the repo: the worst case (about 20 s plus DB calls) relies on the Vercel project's default function time limit.
