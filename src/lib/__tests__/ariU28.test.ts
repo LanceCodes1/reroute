@@ -282,16 +282,54 @@ describe("round 5: count phrases never hide a number from the number check", () 
     expect(r).toEqual(UNKNOWN);
   });
 
+  // Caught by the dollar check ("$ 6"), not by the count phrases; tests 30 and 31 are the ones that pin the structural fix.
   it("32. a dollar sign with a space before a count phrase is still a dollar amount → unknown_number", () => {
     expect(checkAriAnswer(raw((a) => (a.paths[idx(demo, PEER)].longView = "It has $ 6 unpaid months.")), demo)).toEqual(UNKNOWN);
   });
 
-  it("34. guards: the verified $0 phrases and right counts still pass", () => {
+  it("33. guards: the verified $0 phrases and right counts still pass", () => {
     const i = idx(demo, PEER);
     for (const text of ["It has 6 months at $0.", "It has 6 unpaid months.", "It has 6 months before the first paycheck."]) {
       expect(checkAriAnswer(raw((a) => (a.paths[i].longView = text)), demo).ok, text).toBe(true);
     }
     const aide = idx(demo, "prog-night-aide");
+    expect(checkAriAnswer(raw((a) => (a.paths[aide].longView = "It has no $0 months.")), demo).ok).toBe(true);
+  });
+});
+
+// Round 6 (final; Lance): "$0" counts only when it stands alone, not when it starts "$0.90" or "$0,90", in both $0
+// patterns and the removal step. Fixes questions naming a path (new in round 3) and main's hole in other fields.
+describe("round 6: '$0' must stand alone", () => {
+  const i = demo.programs.findIndex((p) => p.id === PEER);
+
+  it.each([
+    "Why does Peer Support Specialist Scholarship have 6 months at $0.90?",
+    "Does Peer Support Specialist Scholarship have 6 months at $0.5?",
+    "Does Peer Support Specialist Scholarship have 6 months at $0.06?",
+  ])("34. a question naming a path: %j is rejected", (q) => {
+    expect(checkAriAnswer(raw((a) => (a.questions = [q, "When does pay start?"])), demo).ok).toBe(false);
+  });
+
+  it("35. Eastside question: '…9 months at $0.30 an hour?' is rejected", () => {
+    const ids = ["prog-eastside-culinary", "prog-cashout-crew"];
+    const input = toAriInput(seedComparison(ids), seedProjection(ids));
+    const n = input.longView!.paths.find((p) => p.id === "prog-eastside-culinary")!.zeroPayMonths;
+    const q = `Does Eastside Culinary Collective pay ${n} months at $0.30 an hour?`;
+    expect(checkAriAnswer(raw((a) => (a.questions = [q, "When does pay start?"]), input), input).ok).toBe(false);
+  });
+
+  it.each([
+    ["path line", (a: AriAnswer) => (a.paths[i].longView = "It has 6 months at $0.90 an hour.")],
+    ["path line", (a: AriAnswer) => (a.paths[i].longView = "It has 6 months at $0,90 a day.")],
+    ["tradeoff", (a: AriAnswer) => (a.tradeoff = "Peer Support Specialist Scholarship has 6 months at $0.90 an hour.")],
+  ] as [string, (a: AriAnswer) => void][])("36. main's hole: a '$0.xx' amount in a %s is rejected", (_l, edit) => {
+    expect(checkAriAnswer(raw(edit), demo).ok).toBe(false);
+  });
+
+  it("37. guards: '$0' at the end of a sentence, and 'no $0 months', still pass", () => {
+    expect(checkAriAnswer(raw((a) => (a.paths[i].longView = "It has 6 months at $0.")), demo).ok).toBe(true);
+    expect(checkAriAnswer(raw((a) => (a.paths[i].longView = "It has 6 months at $0, then pays.")), demo).ok).toBe(true);
+    const aide = demo.programs.findIndex((p) => p.id === "prog-night-aide");
     expect(checkAriAnswer(raw((a) => (a.paths[aide].longView = "It has no $0 months.")), demo).ok).toBe(true);
   });
 });

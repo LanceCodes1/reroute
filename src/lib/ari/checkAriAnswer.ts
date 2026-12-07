@@ -76,8 +76,11 @@ const RATIO_RE = new RegExp(`\\b${NUMBER_TOKEN}\\s+in\\s+(?:every\\s+)?${NUMBER_
 // Round 4 (H1): a count phrase can't start right after a digit, ".", "," or "$" ("2.6 unpaid months", "$6 unpaid months"),
 // so cutting the phrase out can't hide the rest of that number from the number check.
 const NOT_INSIDE_A_NUMBER = "(?<![\\d.,$])";
-const ZERO_MONTHS_RE = new RegExp(`${NOT_INSIDE_A_NUMBER}\\b(${NUMBER_TOKEN})\\s+months?\\s+at\\s+\\$0\\b`, "gi");
-const NO_ZERO_MONTHS_RE = /\bno\s+\$0\s+months?\b/gi;
+// Round 6: "$0" counts only when it stands alone ("$0." or "$0," at a sentence or clause end is fine), never as the
+// start of "$0.90" or "$0,90".
+const STANDALONE_ZERO = "\\$0(?![.,]?\\d)";
+const ZERO_MONTHS_RE = new RegExp(`${NOT_INSIDE_A_NUMBER}\\b(${NUMBER_TOKEN})\\s+months?\\s+at\\s+${STANDALONE_ZERO}`, "gi");
+const NO_ZERO_MONTHS_RE = new RegExp(`\\bno\\s+${STANDALONE_ZERO}\\s+months?\\b`, "gi");
 // U28 review (M1): the same count in other wording ("6 months without pay", "six months with no pay", "6 unpaid months",
 // "6 months unpaid") must equal the described path's months-at-$0 count too.
 // Round 3 (L-a): also "without a paycheck", "with zero pay", "of unpaid training", "before the first paycheck", and
@@ -391,8 +394,8 @@ function settlePathPhrases(text: string, resolve: Resolver, facts: PathFacts): s
   // Round 5 (structural fix): never cut a number out. Only the "$0" inside a verified "N months at $0" or "no $0 months"
   // phrase is removed (so the dollar check doesn't trip on it); every number stays in the text and must be in the input.
   return text
-    .replace(ZERO_MONTHS_RE, (phrase) => phrase.replace(/\$0\b/, " "))
-    .replace(NO_ZERO_MONTHS_RE, (phrase) => phrase.replace(/\$0\b/, " "));
+    .replace(ZERO_MONTHS_RE, (phrase) => phrase.replace(new RegExp(STANDALONE_ZERO), " "))
+    .replace(NO_ZERO_MONTHS_RE, (phrase) => phrase.replace(new RegExp(STANDALONE_ZERO), " "));
 }
 
 // In a shared sentence: the paths named in the phrase's clause; else the nearest path named before it ("it");
