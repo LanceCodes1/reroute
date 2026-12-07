@@ -1,7 +1,12 @@
 import Link from "next/link";
+import { X } from "lucide-react";
 import { AskAriPanel } from "@/components/AskAriPanel";
+import { AskOutside } from "@/components/AskOutside";
+import { PrimaryLink, SecondaryLink, StateMessage } from "@/components/StateMessage";
 import { PathBuilder } from "@/components/PathBuilder";
 import type { PathBuilderData } from "@/lib/loadComparison";
+import { toAriInput } from "@/lib/ari/ariInput";
+import { buildOutsideQuestion } from "@/lib/askOutside";
 import { formatPacificDate } from "@/lib/formatPacificDate";
 import { formatSourceLine } from "@/lib/formatSourceLine";
 import type { Comparison, ComparisonRow } from "@/lib/comparePrograms";
@@ -23,12 +28,15 @@ const linkClass = "text-primary underline-offset-4 hover:underline focus-visible
 // Outcome cell: same size and weight as pay, neutral color, no rank or percent.
 function OutcomeCell({ outcome }: { outcome: OutcomeSummary }) {
   if (outcome.hidden || outcome.jobCount === null || outcome.knownCount === null || !outcome.latestExitDate) {
-    return <p className="text-lg font-medium text-foreground">Not enough reports yet</p>;
+    return <p className="text-lg font-semibold text-foreground">Not enough reports yet</p>;
   }
   return (
     <>
-      <p className="text-lg font-medium text-foreground">
-        {outcome.jobCount} of {outcome.knownCount} got a job within 90 days of leaving
+      <p className="text-lg font-semibold text-teal-text">
+        <span className="num">
+          {outcome.jobCount} of {outcome.knownCount}
+        </span>{" "}
+        got a job within 90 days of leaving
       </p>
       <p className="text-sm text-muted-foreground">
         Most recent exit: {formatPacificDate(outcome.latestExitDate, "month")}
@@ -44,7 +52,8 @@ function Cell({ row, index }: { row: ComparisonRow; index: number }) {
     case "verification":
       return <p className="text-foreground">{formatSourceLine(row.cells[index])}</p>;
     case "pay":
-      return <p className="text-lg font-medium text-foreground">{row.cells[index]}</p>;
+      // Pay is the strongest figure on the page (DESIGN-SYSTEM 4).
+      return <p className="num text-2xl leading-tight font-bold text-foreground md:text-[28px]">{row.cells[index]}</p>;
     case "duration":
     case "area":
       return <p className="text-foreground">{row.cells[index]}</p>;
@@ -65,7 +74,7 @@ function notes(missingCount: number, extraCount: number, anyHidden: boolean): st
 function NotesBox({ notes: list }: { notes: string[] }) {
   if (list.length === 0) return null;
   return (
-    <div className="flex flex-col gap-1 rounded-lg border bg-card px-4 py-3 text-sm text-foreground">
+    <div className="flex flex-col gap-1 rounded-[16px] border bg-card px-4 py-3 text-sm text-foreground">
       {list.map((note) => (
         <p key={note}>{note}</p>
       ))}
@@ -87,6 +96,13 @@ export function CompareView({
   returnTo: string;
 }) {
   const columns = GRID_COLUMNS[comparison.programs.length];
+  // C5: the "Ask another AI" question is built here on the server from the same computed facts Ari gets.
+  let outsideQuestion: string | null = null;
+  try {
+    outsideQuestion = buildOutsideQuestion(toAriInput(comparison, projection));
+  } catch {
+    outsideQuestion = null; // the box is left out; the rest of the page still works
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -96,40 +112,53 @@ export function CompareView({
       </Link>
       <NotesBox notes={notes(missingCount, extraCount, comparison.anyHidden)} />
 
-      {/* Headers: name links to the detail page; Remove rebuilds ?ids without that id. */}
-      <ul className={`grid gap-4 ${columns}`}>
-        {comparison.programs.map((program) => {
-          const remaining = comparison.programs
-            .filter((p) => p.id !== program.id)
-            .map((p) => encodeURIComponent(p.id))
-            .join(",");
-          return (
-            <li key={program.id} className="flex flex-col gap-1 rounded-xl border bg-card p-4 text-card-foreground">
-              <h2 className="font-heading text-lg font-semibold">
-                <Link href={`/programs/${program.id}`} className={linkClass}>
-                  {program.name}
+      {/* Compact chips: name links to the detail page; Remove rebuilds ?ids without that id. */}
+      <section aria-labelledby="comparing-title" className="flex flex-col gap-2">
+        <p id="comparing-title" className="text-sm text-muted-foreground">
+          Comparing {comparison.programs.length} programs
+        </p>
+        <ul className="flex flex-wrap gap-2">
+          {comparison.programs.map((program) => {
+            const remaining = comparison.programs
+              .filter((p) => p.id !== program.id)
+              .map((p) => encodeURIComponent(p.id))
+              .join(",");
+            return (
+              <li
+                key={program.id}
+                className="flex min-h-12 max-w-full items-center gap-1 rounded-[16px] border border-edge bg-card py-1 pr-1 pl-4 text-card-foreground"
+              >
+                <div className="flex min-w-0 flex-col">
+                  <h2 className="font-heading text-base leading-tight font-bold">
+                    <Link href={`/programs/${program.id}`} className={linkClass}>
+                      {program.name}
+                    </Link>
+                  </h2>
+                  <p className="truncate text-sm text-muted-foreground">{program.orgName}</p>
+                </div>
+                <Link
+                  href={`/compare?ids=${remaining}`}
+                  aria-label={`Remove ${program.name}`}
+                  className="ml-2 flex h-11 shrink-0 items-center gap-1 rounded-[12px] px-3 text-sm font-semibold text-foreground hover:bg-muted"
+                >
+                  <X aria-hidden="true" className="size-4" />
+                  Remove
                 </Link>
-              </h2>
-              <p className="text-sm text-muted-foreground">{program.orgName}</p>
-              <Link href={`/compare?ids=${remaining}`} className={`w-fit text-sm ${linkClass}`}>
-                Remove
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
 
       <PathBuilder data={projection} />
 
       {/* One section per row, in comparePrograms order; every program's cell is labeled by name on small screens. */}
       {comparison.rows.map((row) => (
         <section key={row.key} className="flex flex-col gap-3">
-          <h3 className="font-heading text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-            {ROW_LABELS[row.key]}
-          </h3>
+          <h3 className="font-heading text-lg leading-tight font-bold text-foreground">{ROW_LABELS[row.key]}</h3>
           <div className={`grid gap-4 ${columns}`}>
             {comparison.programs.map((program, index) => (
-              <div key={program.id} className="flex flex-col gap-1 rounded-xl border bg-card p-4 text-card-foreground">
+              <div key={program.id} className="flex flex-col gap-1 rounded-[16px] border bg-card p-4 text-card-foreground shadow-[var(--shadow-card)]">
                 <p className="text-sm text-muted-foreground md:hidden">{program.name}</p>
                 <Cell row={row} index={index} />
               </div>
@@ -149,6 +178,8 @@ export function CompareView({
       </Link>
 
       <AskAriPanel programs={comparison.programs.map((p) => ({ id: p.id, name: p.name }))} returnTo={returnTo} />
+
+      {outsideQuestion && <AskOutside question={outsideQuestion} />}
     </div>
   );
 }
@@ -156,18 +187,22 @@ export function CompareView({
 // Fewer than 2 programs after cleanup; the missing and too-many notes still apply above the prompt.
 export function CompareEmpty({ missingCount, extraCount }: { missingCount: number; extraCount: number }) {
   return (
-    <div className="flex flex-col items-start gap-3">
+    <div className="flex flex-col gap-4">
       <NotesBox notes={notes(missingCount, extraCount, false)} />
-      <p className="text-lg font-medium text-foreground">Pick 2 or 3 programs to compare.</p>
-      <Link href="/programs" className={linkClass}>
-        ← All programs
-      </Link>
-      <Link
-        href="/compare?ids=prog-cashout-crew,prog-gold-coast-solar,prog-big-rig-academy"
-        className={linkClass}
+      <StateMessage
+        title="Pick 2 or 3 programs to compare."
+        headingLevel={2}
+        actions={
+          <>
+            <PrimaryLink href="/programs">Choose programs</PrimaryLink>
+            <SecondaryLink href="/compare?ids=prog-cashout-crew,prog-gold-coast-solar,prog-big-rig-academy">
+              See an example: CashOut vs Gold Coast vs Big Rig
+            </SecondaryLink>
+          </>
+        }
       >
-        See an example: CashOut vs Gold Coast vs Big Rig
-      </Link>
+        <p>Tick Compare on two or three programs, then open the comparison.</p>
+      </StateMessage>
     </div>
   );
 }
@@ -175,11 +210,8 @@ export function CompareEmpty({ missingCount, extraCount }: { missingCount: numbe
 // comparePrograms threw, so show nothing partial.
 export function CompareUnavailable() {
   return (
-    <div className="flex flex-col items-start gap-3">
-      <p className="text-lg font-medium text-foreground">Comparison unavailable</p>
-      <Link href="/programs" className={linkClass}>
-        ← All programs
-      </Link>
-    </div>
+    <StateMessage title="We couldn't build this comparison." headingLevel={2} alert actions={<PrimaryLink href="/programs">Choose programs</PrimaryLink>}>
+      <p>That&apos;s on our side. Pick your programs again, or try again in a moment.</p>
+    </StateMessage>
   );
 }

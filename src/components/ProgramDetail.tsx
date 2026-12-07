@@ -1,3 +1,5 @@
+import { PayLine } from "@/components/PayLine";
+import { Card } from "@/components/ui/card";
 import { formatSourceLine } from "@/lib/formatSourceLine";
 import type {
   ProgramDetail as ProgramDetailData,
@@ -31,7 +33,7 @@ function OutcomeBox({ outcome }: { outcome: ProgramDetailOutcome }) {
   }
   return (
     <div className="flex flex-col gap-2">
-      {/* Same size and weight as the pay line; neutral color, no rank or percent. */}
+      {/* Right under the pay: neutral color, no rank or percent. */}
       <p className="text-lg font-medium text-foreground">
         {outcome.jobCount} of {outcome.knownCount} got a job within 90 days of leaving
       </p>
@@ -60,7 +62,7 @@ export function ProgramDetail({ detail }: { detail: ProgramDetailData }) {
   return (
     <article className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
-        <h1 className="font-heading text-3xl font-semibold text-primary">{detail.name}</h1>
+        <h1 className="font-heading text-2xl leading-8 font-semibold text-primary md:text-[28px] md:leading-9">{detail.name}</h1>
         <p className="text-muted-foreground">
           {detail.orgName} · {detail.area}
         </p>
@@ -78,20 +80,20 @@ export function ProgramDetail({ detail }: { detail: ProgramDetailData }) {
         )}
       </header>
 
-      <section className="flex flex-col gap-2 rounded-xl border bg-card p-5 text-card-foreground">
-        <h2 className="font-heading text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-          Pay
-        </h2>
-        <p className="text-lg font-medium text-foreground">{detail.payText}</p>
-        <ConditionsLine conditions={detail.conditions} />
-      </section>
-
-      <section className="flex flex-col gap-2 rounded-xl border bg-card p-5 text-card-foreground">
-        <h2 className="font-heading text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-          Where it led
-        </h2>
-        <OutcomeBox outcome={detail.outcome} />
-      </section>
+      {/* Pay first and biggest, the outcome right under it, in one card; the evidence notes follow the outcome. */}
+      <Card as="section" className="flex flex-col gap-5">
+        <div className="flex flex-col gap-2">
+          <h2 className="font-heading text-sm font-semibold uppercase tracking-wide text-muted-foreground">Pay</h2>
+          <PayLine text={detail.payText} />
+          <ConditionsLine conditions={detail.conditions} />
+        </div>
+        <div className="flex flex-col gap-2 border-t pt-4">
+          <h2 className="font-heading text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+            Where it led
+          </h2>
+          <OutcomeBox outcome={detail.outcome} />
+        </div>
+      </Card>
 
       {detail.lastConfirmed && (
         <p className="text-sm text-muted-foreground">Confirmed {detail.lastConfirmed}</p>

@@ -1,5 +1,11 @@
-import { SEED_PROGRAMS } from "@/data/seedData";
+"use client";
+
+import { useRef, useState } from "react";
+import { Card } from "@/components/ui/card";
+import { routeDisplayName } from "@/lib/routes/displayNames";
+import { keyMoments } from "@/lib/routes/keyMoments";
 import { routeSummary } from "@/lib/routes/routeSummary";
+import { nextTabIndex } from "@/lib/routes/tabKeys";
 import type { Route, RouteEnding } from "@/lib/routes/types";
 
 const ENDING_LABEL: Record<RouteEnding, string> = {
@@ -8,88 +14,201 @@ const ENDING_LABEL: Record<RouteEnding, string> = {
   in_training: "Still in training",
 };
 
-const PROGRAM_NAMES = new Map(SEED_PROGRAMS.map((p) => [p.id, p.name]));
-const BAR_AREA_PX = 96;
+const BAR_AREA_PX = 128;
 
 function dollars(cents: number): string {
   return `$${(cents / 100).toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
 }
 
-function RouteCard({ route, maxCents }: { route: Route; maxCents: number }) {
+// One road: big totals, the month bars with three numbered pins, the pin list in words, and the folded month list.
+function RoadPanel({ route, maxCents, programNames }: { route: Route; maxCents: number; programNames: Record<string, string> }) {
   const summary = routeSummary(route);
   const months = [...route.months].sort((a, b) => a.month - b.month);
+  const moments = keyMoments(route);
+  const pinAt = new Map(moments.map((k, i) => [k.month, i + 1]));
 
   return (
-    <article className="flex flex-col gap-4 rounded-xl border bg-card p-5 text-card-foreground">
-      <header>
-        <h2 className="font-heading text-xl font-semibold text-primary">{route.name}</h2>
+    <Card as="article" className="flex flex-col gap-5">
+      <header className="flex flex-col gap-1">
+        <h2 className="font-heading text-[22px] leading-tight font-bold md:text-[26px]">{routeDisplayName(route)}</h2>
         <p className="text-sm text-muted-foreground">
           {route.personName} (fictional). {route.tagline}
         </p>
       </header>
 
-      {/* One neutral color, one shared scale across all three routes; no color judgment. */}
-      <div aria-hidden="true" className="flex items-end gap-1" style={{ height: BAR_AREA_PX + 20 }}>
-        {months.map((m) => {
-          const height = maxCents > 0 ? Math.round((m.incomeCents / maxCents) * BAR_AREA_PX) : 0;
-          return (
-            <div key={m.month} className="flex flex-1 flex-col items-center justify-end gap-1">
-              {m.incomeCents > 0 ? (
-                <div className="w-full rounded-sm bg-primary" style={{ height: Math.max(height, 2) }} />
-              ) : (
-                <div className="h-3 w-full rounded-sm border border-dashed border-muted-foreground" />
-              )}
-              <span className="text-[10px] leading-none text-muted-foreground">{m.month}</span>
-            </div>
-          );
-        })}
-      </div>
-      <p className="-mt-2 text-xs text-muted-foreground">Month since coming home. Dashed = no income.</p>
-
-      <dl className="grid grid-cols-1 gap-2 text-sm">
-        <div className="flex justify-between gap-2">
-          <dt className="text-muted-foreground">Total earned</dt>
-          <dd className="font-medium">{dollars(summary.totalCents)}</dd>
+      <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="flex flex-col gap-1">
+          <dt className="text-sm text-muted-foreground">Earned in Year 1</dt>
+          <dd className="num text-[28px] leading-tight font-bold md:text-[32px]">{dollars(summary.totalCents)}</dd>
         </div>
-        <div className="flex justify-between gap-2">
-          <dt className="text-muted-foreground">Months with no income</dt>
-          <dd className="font-medium">{summary.noIncomeMonths}</dd>
+        <div className="flex flex-col gap-1">
+          <dt className="text-sm text-muted-foreground">Months with no income</dt>
+          <dd className="num text-[28px] leading-tight font-bold md:text-[32px]">{summary.noIncomeMonths}</dd>
         </div>
-        <div className="flex justify-between gap-2">
-          <dt className="text-muted-foreground">Where they ended</dt>
-          <dd className="font-medium">{ENDING_LABEL[summary.ending]}</dd>
+        <div className="flex flex-col gap-1">
+          <dt className="text-sm text-muted-foreground">How it ended</dt>
+          <dd className="text-[28px] leading-tight font-bold md:text-[32px]">{ENDING_LABEL[summary.ending]}</dd>
         </div>
-        {summary.monthsCovered < 12 && (
-          <div className="flex justify-between gap-2">
-            <dt className="text-muted-foreground">Months of data</dt>
-            <dd className="font-medium">{summary.monthsCovered}</dd>
-          </div>
-        )}
       </dl>
 
-      <ol className="flex flex-col gap-1 border-t pt-3 text-sm">
-        {months.map((m) => {
-          const names = m.programIds.map((id) => PROGRAM_NAMES.get(id) ?? id);
-          const where = names.length > 0 ? names.join(" + ") : m.kind === "job" ? "Job" : "No program";
-          return (
-            <li key={m.month}>
-              <span className="font-medium">Month {m.month}:</span> {dollars(m.incomeCents)}, {where}.{" "}
-              <span className="text-muted-foreground">{m.note}</span>
+      <figure className="flex flex-col gap-2">
+        {/* One neutral color on one scale shared by all three roads; dashed = no income. Pins are numbered; the list below says what each one is. */}
+        <div aria-hidden="true" className="flex items-end gap-1" style={{ height: BAR_AREA_PX + 52 }}>
+          {months.map((m) => {
+            const height = maxCents > 0 ? Math.round((m.incomeCents / maxCents) * BAR_AREA_PX) : 0;
+            const pin = pinAt.get(m.month);
+            return (
+              <div key={m.month} className="flex min-w-0 flex-1 flex-col items-center justify-end gap-1">
+                {pin && (
+                  <span className="num flex size-6 shrink-0 items-center justify-center rounded-full bg-action text-xs font-bold text-action-foreground ring-2 ring-foreground">
+                    {pin}
+                  </span>
+                )}
+                {m.incomeCents > 0 ? (
+                  <div className="w-full rounded-sm bg-teal-text" style={{ height: Math.max(height, 2) }} />
+                ) : (
+                  <div className="h-3 w-full rounded-sm border border-dashed border-muted-foreground" />
+                )}
+                <span className="num text-xs leading-none text-muted-foreground">{m.month}</span>
+              </div>
+            );
+          })}
+        </div>
+        <figcaption className="text-sm text-muted-foreground">Month since coming home. Dashed = no income.</figcaption>
+      </figure>
+
+      <section aria-label="Key moments" className="flex flex-col gap-2">
+        <h3 className="font-heading text-lg font-bold">Key moments</h3>
+        <ol className="flex flex-col gap-3">
+          {moments.map((k, i) => (
+            <li key={k.month} className="flex gap-3">
+              <span
+                aria-hidden="true"
+                className="num flex size-6 shrink-0 items-center justify-center rounded-full bg-action text-xs font-bold text-action-foreground ring-2 ring-foreground"
+              >
+                {i + 1}
+              </span>
+              <div className="flex min-w-0 flex-col">
+                <span className="font-semibold">
+                  Month {k.month}: {k.label}
+                </span>
+                <span className="text-sm text-muted-foreground">
+                  <span className="num">{dollars(k.incomeCents)}</span> that month. {k.note}
+                </span>
+              </div>
             </li>
-          );
-        })}
-      </ol>
-    </article>
+          ))}
+        </ol>
+      </section>
+
+      <details className="rounded-[16px] border">
+        <summary className="flex min-h-12 cursor-pointer items-center px-4 font-semibold text-primary underline underline-offset-4">
+          See it month by month
+        </summary>
+        <ol className="flex flex-col gap-2 border-t px-4 py-3 text-sm">
+          {months.map((m) => {
+            const names = m.programIds.map((id) => programNames[id] ?? id);
+            const where = names.length > 0 ? names.join(" + ") : m.kind === "job" ? "Job" : "No program";
+            return (
+              <li key={m.month}>
+                <span className="font-semibold">Month {m.month}:</span> <span className="num">{dollars(m.incomeCents)}</span>, {where}.{" "}
+                <span className="text-muted-foreground">{m.note}</span>
+              </li>
+            );
+          })}
+        </ol>
+      </details>
+    </Card>
   );
 }
 
-export function RoutesView({ routes }: { routes: Route[] }) {
+// Option A (Lance, Dec 6): one road at a time behind tabs, plus a strip comparing all three. No ranking, no "best".
+export function RoutesView({ routes, programNames }: { routes: Route[]; programNames: Record<string, string> }) {
+  const [selected, setSelected] = useState(0);
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const maxCents = Math.max(0, ...routes.flatMap((r) => r.months.map((m) => m.incomeCents)));
+  const current = routes[selected];
+
+  function onKeyDown(e: React.KeyboardEvent) {
+    const next = nextTabIndex(selected, e.key, routes.length);
+    if (next === null) return;
+    e.preventDefault();
+    setSelected(next);
+    tabs.current[next]?.focus();
+  }
+
+  if (!current) return null;
+
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-3 md:items-start">
-      {routes.map((r) => (
-        <RouteCard key={r.id} route={r} maxCents={maxCents} />
-      ))}
+    <div className="flex min-w-0 flex-col gap-6">
+      {/* The tabs wrap onto a second line on narrow phones, so all three are always in view (U24). */}
+      <div>
+        <div role="tablist" aria-label="Roads" className="flex flex-wrap gap-2" onKeyDown={onKeyDown}>
+          {routes.map((r, i) => {
+            const isSelected = i === selected;
+            return (
+              <button
+                key={r.id}
+                ref={(el) => {
+                  tabs.current[i] = el;
+                }}
+                type="button"
+                role="tab"
+                id={`road-tab-${r.id}`}
+                aria-selected={isSelected}
+                aria-controls={`road-panel-${r.id}`}
+                tabIndex={isSelected ? 0 : -1}
+                onClick={() => setSelected(i)}
+                className={`flex h-12 items-center rounded-[16px] px-4 text-base font-semibold whitespace-nowrap transition-colors ${
+                  isSelected ? "bg-action text-action-foreground" : "border border-edge bg-card text-foreground hover:bg-muted"
+                }`}
+              >
+                {routeDisplayName(r)}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div role="tabpanel" id={`road-panel-${current.id}`} aria-labelledby={`road-tab-${current.id}`}>
+        <RoadPanel route={current} maxCents={maxCents} programNames={programNames} />
+      </div>
+
+      <section aria-labelledby="all-three" className="flex flex-col gap-3">
+        <h2 id="all-three" className="font-heading text-[22px] leading-tight font-bold md:text-[26px]">
+          All three side by side
+        </h2>
+        <ul className="grid grid-cols-1 gap-3 md:grid-cols-3">
+          {routes.map((r, i) => {
+            const s = routeSummary(r);
+            const isSelected = i === selected;
+            return (
+              <li key={r.id}>
+                <button
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => setSelected(i)}
+                  className={`flex w-full flex-col gap-1 rounded-[16px] border bg-card p-4 text-left transition-colors hover:bg-muted ${
+                    isSelected ? "border-2 border-foreground" : "border-edge"
+                  }`}
+                >
+                  <span className="flex items-center justify-between gap-2 font-semibold">
+                    {routeDisplayName(r)}
+                    {isSelected && <span className="text-sm font-normal text-muted-foreground">Showing</span>}
+                  </span>
+                  <span className="text-sm">
+                    Year 1: <span className="num font-semibold">{dollars(s.totalCents)}</span>
+                  </span>
+                  <span className="text-sm">
+                    No income: <span className="num font-semibold">{s.noIncomeMonths}</span> {s.noIncomeMonths === 1 ? "month" : "months"}
+                  </span>
+                  <span className="text-sm">Ended: {ENDING_LABEL[s.ending]}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
     </div>
   );
 }

@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { RoadLine } from "@/components/RoadLine";
+import { Card } from "@/components/ui/card";
 import { EXAMPLE_COMPARE_HREF } from "@/lib/siteLinks";
 
 // The page's words are Lance's, kept exactly as he wrote them (one change he approved: "the numbers on the page").
 export const ABOUT_SECTIONS = ["why", "who", "how", "isnt", "ari"] as const;
 
-const H2 = "font-heading text-xl font-semibold text-primary";
+const H2 = "font-heading text-[22px] leading-7 font-bold text-primary md:text-[26px] md:leading-8";
 const BODY = "text-foreground/85";
 
 const STEPS = [
@@ -22,7 +23,7 @@ export function AboutView() {
       </p>
 
       <header className="flex flex-col gap-3">
-        <h1 className="font-heading text-3xl font-semibold text-primary">Why Reroute</h1>
+        <h1 className="font-heading text-[28px] leading-9 font-extrabold text-primary md:text-[36px] md:leading-10">Why Reroute</h1>
         <p className="text-lg">Time is currency. See where the road goes before you spend yours.</p>
       </header>
 
@@ -57,16 +58,16 @@ export function AboutView() {
                 <span
                   data-road-step={i + 1}
                   aria-hidden
-                  className="z-10 flex size-10 items-center justify-center self-center rounded-full border bg-background font-heading text-base font-semibold text-primary"
+                  className="z-10 flex size-10 items-center justify-center self-center rounded-full bg-action font-heading text-base font-semibold text-action-foreground shadow-[var(--shadow-button)]"
                 >
                   {i + 1}
                 </span>
-                <div className="flex w-full flex-1 flex-col gap-2 rounded-xl border bg-card p-4 text-card-foreground">
-                  <h3 className="font-heading text-lg font-semibold">{step.title}</h3>
+                <Card className="flex w-full flex-1 flex-col gap-2">
+                  <h3 className="font-heading text-lg leading-6 font-semibold">{step.title}</h3>
                   <p className={BODY}>{step.body}</p>
                   {/* Neutral space for a screenshot later. */}
-                  <div data-screenshot-placeholder aria-hidden className="mt-auto h-28 rounded-lg border border-dashed bg-muted/40" />
-                </div>
+                  <div data-screenshot-placeholder aria-hidden className="mt-auto h-28 rounded-xl border border-dashed bg-muted/40" />
+                </Card>
               </li>
             ))}
           </ol>
@@ -89,7 +90,7 @@ export function AboutView() {
         </p>
         <Link
           href={EXAMPLE_COMPARE_HREF}
-          className="w-fit rounded-sm py-2 text-lg font-medium text-primary underline underline-offset-4 outline-none hover:text-primary/80 focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="flex min-h-12 w-fit items-center rounded-sm text-lg font-medium text-primary underline underline-offset-4 hover:text-primary/80"
         >
           Stuck between programs? Get with Ari and reroute.
         </Link>

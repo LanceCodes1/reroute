@@ -101,13 +101,14 @@ export function StackBuilder({ options }: { options: StackOption[] }) {
           const idKey = slot === "a" ? "aId" : "bId";
           const startKey = slot === "a" ? "aStart" : "bStart";
           const title = slot === "a" ? "First program" : "Second program (takes over)";
+          // min-w-0: a fieldset is as wide as its widest option by default, which pushed the page 14 px sideways at 390 px.
           return (
-            <fieldset key={slot} className="flex flex-col gap-3 rounded-xl border bg-card p-4">
-              <legend className="px-1 font-medium">{title}</legend>
+            <fieldset key={slot} className="flex min-w-0 flex-col gap-3 rounded-[20px] border bg-card p-5 shadow-[var(--shadow-card)]">
+              <legend className="px-1 font-heading font-bold">{title}</legend>
               <label className="flex flex-col gap-1 text-sm">
                 Program
                 <select
-                  className="h-11 rounded-md border bg-background px-3 text-base"
+                  className="h-11 w-full min-w-0 rounded-md border bg-background px-3 text-base"
                   value={form[idKey]}
                   onChange={(e) => update({ ...form, [idKey]: e.target.value })}
                 >
@@ -122,7 +123,7 @@ export function StackBuilder({ options }: { options: StackOption[] }) {
               <label className="flex flex-col gap-1 text-sm">
                 Start month (months since coming home)
                 <select
-                  className="h-11 rounded-md border bg-background px-3 text-base"
+                  className="h-11 w-full min-w-0 rounded-md border bg-background px-3 text-base"
                   value={form[startKey]}
                   onChange={(e) => update({ ...form, [startKey]: Number(e.target.value) })}
                 >
@@ -149,8 +150,8 @@ export function StackBuilder({ options }: { options: StackOption[] }) {
       {!result && <p className="text-muted-foreground">Pick two programs to see your money line.</p>}
 
       {result?.ok && a && b && (
-        <article aria-labelledby="stack-result" className="flex flex-col gap-4 rounded-xl border bg-card p-5">
-          <h2 id="stack-result" className="font-heading text-xl font-semibold text-primary">
+        <article aria-labelledby="stack-result" className="flex flex-col gap-5 rounded-[20px] border bg-card p-5 shadow-[var(--shadow-card)] md:p-6">
+          <h2 id="stack-result" className="font-heading text-[22px] leading-tight font-bold md:text-[26px]">
             Your first year: {nameOf(a)}, then {nameOf(b)}
           </h2>
           <p>
@@ -177,27 +178,28 @@ export function StackBuilder({ options }: { options: StackOption[] }) {
                   ) : (
                     <div className="h-3 w-full rounded-sm border border-dashed border-muted-foreground" />
                   )}
-                  <span className="text-[10px] leading-none text-muted-foreground">{m.month}</span>
+                  <span className="num text-xs leading-none text-muted-foreground">{m.month}</span>
                 </div>
               );
             })}
           </div>
-          <p className="-mt-2 text-xs text-muted-foreground">
+          <p className="-mt-2 text-sm text-muted-foreground">
             Month since coming home. Dashed = $0. Hatched = not enough info. The line marks where the second program takes over.
           </p>
 
-          <dl className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-3">
+          {/* Big, tabular figures; one per row on phones so each stays readable. */}
+          <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div className="flex flex-col">
-              <dt className="text-muted-foreground">Over Year 1</dt>
-              <dd className="font-medium">{formatMoneyCents(result.year1Total)}</dd>
+              <dt className="text-sm text-muted-foreground">Over Year 1</dt>
+              <dd className="num text-[28px] leading-tight font-bold md:text-[32px]">{formatMoneyCents(result.year1Total)}</dd>
             </div>
             <div className="flex flex-col">
-              <dt className="text-muted-foreground">Months at $0</dt>
-              <dd className="font-medium">{result.zeroPayMonths ?? "Not enough info"}</dd>
+              <dt className="text-sm text-muted-foreground">Months at $0</dt>
+              <dd className="num text-[28px] leading-tight font-bold md:text-[32px]">{result.zeroPayMonths ?? "Not enough info"}</dd>
             </div>
             <div className="flex flex-col">
-              <dt className="text-muted-foreground">First paid month</dt>
-              <dd className="font-medium">{firstPaidLabel(result.firstPaidMonth)}</dd>
+              <dt className="text-sm text-muted-foreground">First paid month</dt>
+              <dd className="text-[28px] leading-tight font-bold md:text-[32px]">{firstPaidLabel(result.firstPaidMonth)}</dd>
             </div>
           </dl>
 
@@ -236,7 +238,7 @@ export function StackBuilder({ options }: { options: StackOption[] }) {
             </div>
           </details>
 
-          <p className="text-xs text-muted-foreground">{result.label}</p>
+          <p className="text-sm text-muted-foreground">{result.label}</p>
         </article>
       )}
     </section>

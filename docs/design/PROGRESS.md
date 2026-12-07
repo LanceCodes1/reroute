@@ -1,0 +1,98 @@
+# Design facelift: progress
+
+Tokens, type, components and rules live in [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md). This file tracks the phases and the plans. Update it at every milestone.
+
+## Schedule (locked Dec 6, 2026)
+- New features stop **Thu Dec 10**.
+- Facelift continues to a **hard stop Sun Dec 13**.
+- Freeze for the **Mon Dec 14** dry run.
+
+## Phase checklist
+
+- [x] **Phase 0: design audit** (Dec 6). Read-only. Audit, contrast check (52 pairs), Ari privacy check, the two docs, the Phase 1 plan and the U21 plan. Branch `design-foundation`, docs only.
+- [ ] **Phase 1: foundation** (pulled forward to Sun Dec 6; one lane, alone). Tokens, fonts, focus, motion constants, button and card primitives, bottom-nav shell. No page layouts change. See "Phase 1 plan". Status: built on branch `design-foundation`, PR pending.
+- [ ] **Phase 2: page facelifts**, split by lane, after Phase 1 is merged:
+  - [ ] Lane A: Landing (stays dark) + About
+  - [ ] Lane B: Compare + Path Builder + Build my stack
+  - [ ] Lane C: Programs + Sample routes (U21) + mobile bottom nav content
+- [ ] **U21: Sample routes redesign** (Lane C, after Phase 1). See "U21 plan".
+- [ ] **Final pass** (Fri Dec 12 to Sat Dec 13): 390 px and 1280 px walk-through of every page, keyboard walk-through, contrast re-run, Reduce Motion check.
+- [ ] **Hard stop Sun Dec 13.** Freeze Mon Dec 14.
+
+After Demo Day (not planned now): manual dark/light toggle, Path Builder time horizons, Admin redesign, wordmark/logo, search and filters, compare tray, Ari one question at a time.
+
+## Decision log
+- Dec 6: schedule, lane split, "landing dark / app light", Sample routes Option A with the three renames, two docs only. (Lance)
+- Dec 6 (Lance approved): colors (Balanced Slate `#5F6B76` / `#8D9AA4`, teal text `#1FB5A7`, teal fill on dark `#00A496`, errors `#B3261E` / `#FF8A80`); mobile bottom nav = 5 items (Explore, Compare, Routes, Ask Ari, More; More = Build my stack, About, Admin if authorized); fonts = **Manrope for headings + Atkinson Hyperlegible Next for body and numbers (tabular), two fonts, not Inter**; program card keeps its current checkbox pattern, selected = outline + checkmark; scope.md (route renames) and motion.md updated; CLAUDE.md pointer added; Phase 1 pulled forward from Tue Dec 8 to Sun Dec 6.
+
+---
+
+## Phase 1 plan: switch the app to the new tokens in one pass, without breaking pages
+
+**Idea: old names point to new values first.** The app already uses shadcn token names everywhere (`text-primary` 38 uses in 21 files, `bg-card` 40, `text-muted-foreground` 90, `font-heading` 36). Phase 1 changes what those names *mean*, not which names the pages use. No page file is edited except where listed. Today's palette is already close (background `#F7F5F0` vs `#F6F5F0`, primary `#B45309` vs `#995000`, secondary `#0F766E` vs `#00796F`, dark background `#0F1419` vs `#101820`), so the visual change is small and safe.
+
+**Steps (small commits, each one builds and passes tests):**
+1. **Tokens** (`src/app/globals.css`): replace the oklch values with the DESIGN-SYSTEM hex values for both `:root` and `.dark`. Add `--action`, `--action-foreground`, `--teal-text`, `--edge`, `--focus` and register them in `@theme inline`. `--path-*` untouched. One commit.
+2. **Fonts** (`src/app/layout.tsx`, `globals.css`): `Manrope` + `Inter` through `next/font/google`; `--font-heading` and `--font-sans` point at them; Atkinson and Space Grotesk removed. `.num` tabular-numerals utility. Check the build and the page weight (variable fonts, latin subset).
+3. **Focus** (`globals.css`): one global `:focus-visible` rule (3 px solid `--focus`, 2 px offset). Remove `focus-visible:ring-3 focus-visible:ring-ring/50` from the 18 places it appears (a mechanical edit in `button.tsx`, `input.tsx`, `textarea.tsx`, `AppShell.tsx`, `SiteHeader.tsx`, `CompareToggle.tsx` and others), because the current ring is about 2.0:1 on the light page.
+4. **Button** (`src/components/ui/button.tsx`): default variant switches to `--action` fill with `--action-foreground`; hover lift, press, shadow; new sizes `action` (52 px) and `action-lg` (56 px mobile) are **added**; the existing sizes stay, so dense admin rows keep working. Radius 16 px for the new sizes only. Pages move to the new sizes in their own lane.
+5. **Card primitive** (new `src/components/ui/card.tsx` or a `.card` class): 20 px radius, padding, hairline plus shadow, a `selected` state (outline plus a checkmark slot). Not applied to pages yet.
+6. **Error color**: `--destructive` gets the new values (text and icons), which fixes the current ~3.5:1 error text in `ShareReport`, `ProgramForm`, `PendingReportRow` and the inputs, with no edits to those files.
+7. **Motion constants** (`src/lib/motion.ts`, `src/app/globals.css`, `docs/design/motion.md`): page enter 200 ms with a 6 px move; hero 1,000 ms; chart reveal and Ari status as new constants. `PathChart.tsx` timing is **not** touched in Phase 1 (Lane B owns it).
+8. **Mobile bottom nav shell** (`src/components/AppShell.tsx`, `src/lib/appShell.ts`): the four items (Explore, Compare, Routes, Ask Ari) in a `<nav aria-label="Main">` shown only below `md`; the "Menu" slide-over is removed on phones; the sidebar stays on desktop. Content padding at the bottom so nothing hides behind it. (The labels and About placement need Lance's answer, see DESIGN-SYSTEM section 11.)
+
+**Files touched:** `src/app/globals.css`, `src/app/layout.tsx`, `src/components/ui/{button,input,textarea}.tsx`, `src/components/{AppShell,SiteHeader,CompareToggle}.tsx` (focus classes), `src/lib/{motion,appShell,siteLinks}.ts`, `docs/design/motion.md`, plus the focus-class edits in the other files from `grep ring-ring/50` (class-string changes only). **Not touched:** `src/lib/projection/**`, `src/lib/ari/**` logic, `compare/actions.ts`, `prisma`, auth, `PathChart.tsx`, `PathBuilder.tsx`, page layouts.
+
+**Tests that would change (each needs Lance's OK and a logged reason):**
+- `src/lib/__tests__/appShell.test.ts`: the label list and Admin-last order if nav labels change ("Browse" → "Explore", "Sample routes" → "Routes"), the nav item count, and the new bottom-nav assertions. This is the only unit test tied to nav labels.
+- `e2e/about.spec.ts`: `getByRole("navigation", { name: "Main" }).getByRole("link", { name: "About" })`. Passes unchanged if both navs are named "Main" and only one is visible, and if About stays in the sidebar on desktop. Needs the same check at 390 px if About moves.
+- `e2e/smoke.spec.ts` and `e2e/program-card.spec.ts`: depend on heading text, link names ("Browse programs", "Compare →") and the program card's DOM (`article`, `p[2]`). **No change in Phase 1** (no copy or structure edits); they are the regression net.
+- No unit or e2e test asserts a color, class or font, so token changes break nothing by themselves.
+- New tests: contrast table as a Vitest test (pairs and minimum ratios, pure functions, no dependency), `.num` / token presence is not tested; bottom-nav visibility test in Playwright at 390 px and 1280 px.
+
+**How I'll check it at 390 px and 1280 px:**
+1. `npx vitest run`, `npx tsc --noEmit`, `npm run lint`, `npm run build`.
+2. Playwright script (not committed): every route (`/`, `/programs`, a program, `/compare` demo trio, `/routes`, `/stack`, `/about`, `/navigator` signed out, `/sign-in`) at **390 × 800** and **1280 × 800**, light, screenshots into `docs/design/references/phase1/`, plus: no horizontal overflow (`scrollWidth <= innerWidth`), one visible `<nav aria-label="Main">`, Tab walk shows a visible 3 px ring on the first 10 stops, Reduce Motion emulation shows no movement.
+3. Contrast test (above) green for all 52 pairs, with the proposed values.
+4. Local smoke on 3002 (`SMOKE_REQUIRE_ARI=1`), then the Vercel preview smoke, then Lance's visual check before any merge.
+5. Rollback: each step is its own commit, and the token step alone restores the old look by reverting one file.
+
+**Risks:** a font swap changes text widths (a few cards may wrap differently, so we check every page); the translucent ring removal touches many files (mechanical, but we review the diff); the bottom nav takes screen height on small phones (content gets bottom padding, checked at 320 px).
+
+---
+
+## U21 plan: Sample routes redesign (separate task, Lane C, after Phase 1)
+
+**Goal (Option A):** one road at a time, with tabs for the three roads; three key-moment pins on the chart; big totals (Year 1, months with no income, how it ended); the month-by-month list folded behind "See it month by month"; a small totals strip that compares all three. Renames: Stipend chaser → **Short-term income**, Slow and steady → **Steady training**, Smart stacker → **Combined pathway**. Clearly fictional. Route data and numbers unchanged.
+
+**Layout in words:**
+- Top: the "Sample data, not real opportunities. Fictional routes." label, h1 "Routes", one line of intro.
+- A tab row ("Short-term income", "Steady training", "Combined pathway"), each tab 48 px tall, `role="tablist"` with arrow-key support; on mobile it scrolls sideways inside its own box, never the page. The selected tab has an amber cushion with dark text.
+- One road card below: name, the fictional person ("Tomas Reyes (fictional)") and the one-line tagline.
+- Three **big totals** (28/32 tabular): Year 1 earned (the sum of months 1 to 12), months with no income, how it ended (Job / No job / Still in training, words, not color).
+- The month chart: the 12 bars on the shared scale (same scale across all three roads, so switching tabs is honest), with **three pins** at the key moments, each a labeled marker with words ("Month 3: gap between programs"). Which three pins: the first paid month, the biggest change (a gap, a job start or an overlap), and the ending. Pins carry text, not just color or shape.
+- "See it month by month" (a `<details>` element): the existing list (Month n: $x, program names, note).
+- Below: a **totals strip** with all three roads side by side (name, Year 1 earned, months with no income, ending), no ranking, no "best", no highlight of a winner. A tap on a strip item switches the tab.
+- Footer line: "Fictional routes built from sample data. Not a promise."
+
+**Logic (core logic rule: tests first, red then green):**
+- `keyMoments(route)`: a pure function in `src/lib/routes/keyMoments.ts` that picks the three months from the route data (first month with income; the month with the largest income change; the last month) and returns `{ month, kind, text }`. Numbers come only from the route data. Tests: all three roads, a route with no income at all, an under-12-month route, ties (earliest month wins), out-of-order months.
+- `routeSummary` is reused as is (`totalCents`, `noIncomeMonths`, `ending`). It is not changed.
+- The shared scale `maxCents` is reused from today's `RoutesView`.
+
+**Files I'd change or add:**
+- Edit `src/lib/routes/sampleRoutes.ts`: the three `name` strings only (ids stay `stipend-chaser`, `slow-and-steady`, `smart-stacker`, so no links break). Edit `src/lib/routes/types.ts`: the comment example.
+- Add `src/lib/routes/keyMoments.ts` and `src/lib/__tests__/keyMoments.test.ts`.
+- Rewrite `src/components/RoutesView.tsx` (tabs, big totals, chart with pins, folded list); add `src/components/RouteTotalsStrip.tsx` and a small client component for the tab state (the page stays a static server page; the tab state needs the client).
+- Edit `src/app/routes/page.tsx` (intro copy only).
+- Edit `docs/scope.md` (the three route names, with Lance's OK) and `docs/prompt-log.md`.
+- Not touched: `src/lib/projection/**`, Ari, `compare/actions.ts`, `prisma`.
+
+**Tests:**
+- New: `keyMoments.test.ts` (above); a render test with `renderToStaticMarkup` (no new dependencies): the three new names appear, the old names do not, one `h1`, the totals show the numbers from `routeSummary`, no `%`, the folded list is a `<details>` with all 12 months, the strip lists all three roads with no "best".
+- Changed (needs Lance's OK, reason "rename and layout change"): `sampleRoutes.test.ts` only if it asserts a name; today it does not (its test titles mention the old names, which I would update). `routeSummary.test.ts` unchanged.
+- New e2e (no Ari, no database): `/routes` at 390 px and 1280 px: the three tabs, arrow keys switch road, the totals change with the tab, "See it month by month" opens the 12-month list, no sideways scroll, the totals strip is visible.
+
+**How it uses the new tokens:** surfaces `--card` with the 20 px card radius; tab selected = `--action` cushion with `--action-foreground`; big totals in the pay-figure style (Inter 700, tabular); bars in one neutral color (Midnight / Canvas at the `--edge` contrast), **not** the Path Builder colors, so Sample routes is never mistaken for a ranking; pins use `--primary` (Burnt Amber on light) with text labels; supporting text `--muted-foreground`; focus ring `--focus`; motion: the bars reveal once in 400 to 600 ms (opacity and transform only, none under Reduce Motion), no counters.
+
+**Dependencies:** Phase 1 must be merged first (tokens, button sizes, focus, bottom nav).

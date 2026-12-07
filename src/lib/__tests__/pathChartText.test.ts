@@ -110,12 +110,15 @@ function path(id: string): PathProjection {
 
 describe("summaryItems", () => {
   const paths = [path("a"), path("b"), path("c")];
+  // Labels changed Dec 6, 2026 (U24): first "Money now" / "First-year earnings" / "Long-term potential", then Lance's
+  // wording, Dec 6: "Most money now" / "Most in year one" / "Most long-term". Same three summaries and path names;
+  // Ari's own summary lines keep their wording (Ari logic unchanged).
   it("labels the three summaries with path names; no 'best' wording", () => {
     const items = summaryItems({ mostToday: ["a"], mostAtYear1: ["b"], mostAtYear5: ["c"] }, paths);
     expect(items).toEqual([
-      { label: "Most today", value: "Path a" },
-      { label: "Most over Year 1", value: "Path b" },
-      { label: "Most at Year 5", value: "Path c" },
+      { label: "Most money now", value: "Path a" },
+      { label: "Most in year one", value: "Path b" },
+      { label: "Most long-term", value: "Path c" },
     ]);
     expect(JSON.stringify(items)).not.toMatch(/best|score|rank/i);
   });

@@ -7,7 +7,7 @@ const QUICK = "Quick summary";
 test("landing → browse → compare trio → Ask Ari", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("See where paid programs actually lead.");
-  await page.getByRole("link", { name: "Browse programs" }).click();
+  await page.getByRole("link", { name: "Explore programs" }).click();
   await expect(page).toHaveURL(/\/programs$/);
 
   for (const name of ["CashOut Crew", "Gold Coast Solar Fellowship", "Big Rig Academy"]) {

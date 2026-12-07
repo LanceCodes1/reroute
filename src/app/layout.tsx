@@ -1,9 +1,5 @@
-import type { Metadata } from "next";
-import {
-  Atkinson_Hyperlegible_Mono,
-  Atkinson_Hyperlegible_Next,
-  Space_Grotesk,
-} from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Atkinson_Hyperlegible_Next, Manrope } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
 import { MotionProvider } from "@/components/motion-provider";
@@ -11,19 +7,15 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { Suspense } from "react";
 import { AppShell, ShellFrame } from "@/components/AppShell";
 
-// Each font exposes a CSS variable that globals.css maps to --font-sans, --font-mono, and --font-heading.
+// Two fonts (Lance, Dec 6): Manrope for headings, Atkinson Hyperlegible Next for body and numbers.
+// Each exposes a CSS variable that globals.css maps to --font-heading and --font-sans.
 const atkinsonSans = Atkinson_Hyperlegible_Next({
   variable: "--font-atkinson-sans",
   subsets: ["latin"],
 });
 
-const atkinsonMono = Atkinson_Hyperlegible_Mono({
-  variable: "--font-atkinson-mono",
-  subsets: ["latin"],
-});
-
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
+const manrope = Manrope({
+  variable: "--font-manrope",
   subsets: ["latin"],
 });
 
@@ -32,11 +24,14 @@ export const metadata: Metadata = {
   description: "Compare paid learn-and-earn programs by where people who went before actually landed.",
 };
 
+// viewport-fit=cover lets env(safe-area-inset-bottom) work, so the phone bottom nav clears the iPhone home indicator.
+export const viewport: Viewport = { viewportFit: "cover" };
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${atkinsonSans.variable} ${atkinsonMono.variable} ${spaceGrotesk.variable} h-full`}
+      className={`${atkinsonSans.variable} ${manrope.variable} h-full`}
     >
       <body className="min-h-full flex flex-col antialiased font-sans">
         {/* Not `dynamic`: the provider reads no request data, so static pages stay static. */}

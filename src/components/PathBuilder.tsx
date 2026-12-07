@@ -6,6 +6,7 @@ import { summaryItems } from "@/lib/pathChart/summaryText";
 import { formatMonthLabel, stopTableLine } from "@/lib/pathChart/stopLabels";
 import { ifHiredNote } from "@/lib/pathChart/pathTypeNote";
 import type { PathBuilderData } from "@/lib/loadComparison";
+import { TryAgainButton } from "@/components/TryAgainButton";
 import { PROJECTION_LABEL } from "@/lib/projection/types";
 
 // Effort per path, under the chart. Stacks on phones.
@@ -13,8 +14,8 @@ function EffortRows({ data }: { data: PathBuilderData }) {
   return (
     <ul className="grid gap-3 md:grid-cols-3">
       {data.paths.map((p, i) => (
-        <li key={p.programId} className="flex flex-col gap-1 rounded-lg border bg-card px-4 py-3 text-card-foreground">
-          <p className="flex items-center gap-2 font-medium">
+        <li key={p.programId} className="flex flex-col gap-1 rounded-[16px] border bg-card px-4 py-3 text-card-foreground">
+          <p className="flex items-center gap-2 font-semibold">
             <PathSwatch index={i} />
             {p.name}
             {ifHiredNote(data.pathTypes[p.programId]) && (
@@ -90,9 +91,10 @@ function ChartTable({ data }: { data: PathBuilderData }) {
 export function PathBuilder({ data }: { data: PathBuilderData | null }) {
   if (!data) {
     return (
-      <section aria-labelledby="path-builder-title" className="flex flex-col gap-2 rounded-xl border bg-card p-4">
-        <h2 id="path-builder-title" className="font-heading text-xl font-semibold">Path Builder</h2>
-        <p className="text-muted-foreground">The projection isn&apos;t available right now. The comparison below still works.</p>
+      <section aria-labelledby="path-builder-title" className="flex flex-col gap-2 rounded-[20px] border bg-card p-5 md:p-6">
+        <h2 id="path-builder-title" className="font-heading text-[22px] leading-tight font-bold md:text-[26px]">Path Builder</h2>
+        <p className="text-muted-foreground">The projection isn&apos;t available right now. The comparison below still works. Refresh the page to try again.</p>
+        <TryAgainButton />
       </section>
     );
   }
@@ -101,21 +103,21 @@ export function PathBuilder({ data }: { data: PathBuilderData | null }) {
   return (
     <section aria-labelledby="path-builder-title" className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 id="path-builder-title" className="font-heading text-xl font-semibold">Path Builder</h2>
+        <h2 id="path-builder-title" className="font-heading text-[22px] leading-tight font-bold md:text-[26px]">Path Builder</h2>
         <p className="text-sm text-muted-foreground">Earnings per month, month by month in Year 1, then Years 2, 3 and 5.</p>
       </div>
 
       <dl className="grid gap-3 sm:grid-cols-3">
         {summaryItems(data.summary, data.paths, data.pathTypes).map((item) => (
-          <div key={item.label} className="rounded-lg border bg-card px-4 py-3 text-card-foreground">
+          <div key={item.label} className="flex flex-col gap-1 rounded-[16px] border bg-card px-4 py-3 text-card-foreground">
             <dt className="text-sm text-muted-foreground">{item.label}</dt>
-            <dd className="font-medium text-foreground">{item.value}</dd>
+            <dd className="font-heading text-lg leading-snug font-bold text-foreground">{item.value}</dd>
           </div>
         ))}
       </dl>
 
-      <div className="flex flex-col gap-3 rounded-xl border bg-card p-4 text-card-foreground">
-        <p className="w-fit rounded-full border px-3 py-1 text-xs text-foreground">{PROJECTION_LABEL}</p>
+      <div className="flex flex-col gap-3 rounded-[20px] border bg-card p-4 text-card-foreground shadow-[var(--shadow-card)] md:p-6">
+        <p className="w-fit rounded-full border px-3 py-1 text-sm text-foreground">{PROJECTION_LABEL}</p>
         <PathChart paths={data.paths} pathTypes={data.pathTypes} />
         {hidden.map((p) => (
           <p key={p.programId} className="text-sm text-muted-foreground">

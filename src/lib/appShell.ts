@@ -24,6 +24,23 @@ export function navItems(isAdmin: boolean): NavItem[] {
   return items;
 }
 
+// Phone bottom nav (Lance, Dec 6): Explore, Compare, Routes, Ask Ari, and a More button holding Build my stack, About and
+// (admins only, display only) Admin. Keys match navItems, so the active highlight is shared with the sidebar.
+export function mobileNav(isAdmin: boolean): { primary: NavItem[]; more: NavItem[] } {
+  const primary: NavItem[] = [
+    { key: "browse", label: "Explore", href: "/programs" },
+    { key: "compare", label: "Compare", href: EXAMPLE_COMPARE_HREF },
+    { key: "routes", label: "Routes", href: ROUTES_HREF },
+    { key: "ask", label: "Ask Ari", href: EXAMPLE_COMPARE_HREF }, // Ari lives inside Compare
+  ];
+  const more: NavItem[] = [
+    { key: "stack", label: "Build my stack", href: "/stack" },
+    { key: "about", label: "About", href: ABOUT_HREF },
+  ];
+  if (isAdmin) more.push({ key: "admin", label: "Admin", href: "/navigator", admin: true });
+  return { primary, more };
+}
+
 const SECTIONS: [prefix: string, key: string][] = [
   ["/programs", "browse"],
   ["/compare", "compare"],
@@ -56,4 +73,12 @@ export function writeSidebarState(storage: Pick<Storage, "setItem"> | null, stat
   } catch {
     // Not remembering is fine; the sidebar still works.
   }
+}
+
+const MORE_KEYS = new Set(["stack", "about", "admin"]);
+
+// More is the highlighted bottom-nav item while you are on one of the pages inside it.
+export function moreActive(pathname: string): boolean {
+  const key = activeKey(pathname);
+  return key !== null && MORE_KEYS.has(key);
 }

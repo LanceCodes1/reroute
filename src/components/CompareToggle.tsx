@@ -12,7 +12,7 @@ export function CompareToggle({ id, name }: { id: string; name: string }) {
 
   return (
     <label
-      className={`relative z-10 flex w-fit items-center gap-2 py-1 text-sm text-foreground ${disabled ? "pointer-events-none opacity-50" : "cursor-pointer"}`}
+      className={`relative z-10 flex min-h-11 w-fit items-center gap-2 py-1 text-base text-foreground ${disabled ? "pointer-events-none opacity-50" : "cursor-pointer"}`}
     >
       <input
         type="checkbox"
@@ -20,7 +20,7 @@ export function CompareToggle({ id, name }: { id: string; name: string }) {
         disabled={disabled}
         onChange={() => toggle(id)}
         aria-label={`Compare ${name}`}
-        className="size-5 accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className="size-5 accent-primary"
       />
       Compare
     </label>

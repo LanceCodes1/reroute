@@ -515,9 +515,12 @@ Next: B smoke + PR after the midnight reset; A plans the fallback fix; C plans t
 - New Playwright checks in `e2e/about.spec.ts`: three cards and no sideways scroll at 390 px, the line fully drawn after scrolling into view, and fully drawn under Reduce Motion. They passed 5 runs in a row.
 - Local smoke (3002, SMOKE_REQUIRE_ARI=1, `+smoked` user): 12 passed, 1 skipped (N6), including the signed-in Ari's take
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): 12 passed, 1 skipped (N6); signed-in Ari's take (11.9 s)
+- Post-merge (origin/main with U15 #32 merged in; prompt-log conflicts kept all entries): vitest 866 passing (52 files), tsc clean, lint clean, build OK, local smoke (3002, +smoked) 12 passed, 1 skipped (N6); signed-in Ari's take (7.5 s). Preview smoke (SMOKE_REQUIRE_ARI=1) on the merged head: 12 passed, 1 skipped (N6); signed-in Ari's take (11.2 s).
+- Smoke on production (SMOKE_REQUIRE_ARI=1, https://reroutenav.com): 12 passed, 1 skipped (N6); signed-in Ari's take (10.6 s), merge 191975b (PR #30).
 - Reviewer subagent on the final version (task text verbatim): no high, no medium. Copy matches word for word; the approved change and the test-retirement reason are logged. Lows below.
 
 **Verified (Lance):**
+- Dec 6: visual check on the preview, approved for now.
 
 **Known limitations:**
 - The shell renders the page twice for a moment while it hydrates (once as the Suspense fallback, once as the content), so a test that looks up a unique element must wait for a count of 1. The new About checks do; this is the cause of the duplicate-element failures N6 hit earlier.
@@ -589,6 +592,12 @@ Next: B smoke + PR after the midnight reset; A plans the fallback fix; C plans t
 - Smoke on preview (SMOKE_REQUIRE_ARI=1, +smoke-b, PR #33): passed, 10/10 including both stack specs and Ari's take (10.3 s) (before the M1 fix)
 - After the M1 fix: vitest 870 tests across 53 files; tsc, lint and build clean. Smoke local (port 3001, SMOKE_REQUIRE_ARI=1, +smoke-b): passed, 10/10 including Ari's take (8.7 s)
 - Smoke on preview after the M1 fix (SMOKE_REQUIRE_ARI=1, +smoke-b): passed, 10/10 including both stack specs and Ari's take (9.6 s)
+- Merged origin/main (#32 U15, #30 C4), 53007cd. Conflicts resolved: prompt-log (U18 kept whole at the end; main's entries unchanged), `AppShell.tsx` icons, and the `appShell.test.ts` nav lists combined to Browse, Compare, Build my stack, Ask Ari, Sample routes, About (both approved placements; no assertion dropped). Then: vitest 905 tests across 55 files; tsc, lint and build clean.
+  - Stack spec: text matches made visible-only (Next keeps a hidden copy of the page; same fix as the N6 selectors, b67944a), with the same assertions (d40bf95).
+  - Smoke user +smoke-c for this run, because +smoke-b hit its daily limit (one local run after the merge failed with "smoke user over today's limit").
+  - Smoke local (port 3001, SMOKE_REQUIRE_ARI=1, +smoke-c): passed, 14/14 including both stack specs, the About specs and Ari's take (9.8 s)
+  - Smoke on preview (SMOKE_REQUIRE_ARI=1, +smoke-c): passed, 14/14 including Ari's take (10.2 s)
+- Smoke on production (SMOKE_REQUIRE_ARI=1, +smoke-c, https://reroutenav.com): passed, 14/14 including both stack specs and Ari's take (12.1 s), merge 3399c3d (PR #33).
 
 **Verified (Lance):**
 
@@ -641,6 +650,357 @@ Next: B smoke + PR after the midnight reset; A plans the fallback fix; C plans t
 - Round 2's honest false positives ("6 p.m." followed by a digit or quote, then a visible outcome) and "approx." followed by a digit counting as a sentence end are unchanged; fixing them would need a looser rule.
 
 **Commits:** 9296c66 (U15 production smoke line), 31a1cc1 (fixes 1–6 + tests), 6effe5c (review fixes), plus this log commit.
+
+## Phase 1: design foundation, Reroute 2.0 (Sun Dec 6, 2026, W12)
+
+**Goal:** Switch the app to the Reroute 2.0 tokens in one pass without changing any page layout. Old token names point to new values, so pages keep working. Plan and palette: `docs/design/DESIGN-SYSTEM.md`, status: `docs/design/PROGRESS.md`. Pulled forward from Tue Dec 8 by Lance.
+
+**Built (8 small commits, plus review fixes):**
+- **Tokens** (`globals.css`): hex palette for light and dark (Warm Canvas, Midnight Asphalt, Deep Slate, Signal Amber, Burnt Amber, Route Teal, Balanced Slate adjusted to `#5F6B76` / `#8D9AA4`, teal `#1FB5A7` text and `#00A496` fill on dark, errors `#B3261E` / `#FF8A80`). New tokens `--action`, `--action-foreground`, `--teal-text`, `--edge`, `--focus`. `--primary` stays the accent-text color (38 uses), so no page changed. Path Builder colors untouched. This commit also gave `--destructive` the new error colors, so the planned separate "error color" commit was folded in.
+- **Fonts:** Manrope (headings) + Atkinson Hyperlegible Next (body and numbers), two fonts (Lance's decision; not Inter). Space Grotesk and Atkinson Mono removed (nothing used the mono font). `.num` tabular-numerals utility (the font file has `tnum`, checked).
+- **Focus:** one global, unlayered solid 3 px `:focus-visible` ring (2 px offset). 47 old translucent-ring classes removed from 11 files (the old light ring was about 2.0:1 on the page).
+- **Button:** default variant = Signal Amber fill with a dark label, gentle bottom shadow, lift on hover, compress on press, flat disabled; new sizes `action` (52 px), `action-lg` (56 px on phones), `icon-action` (48 px) added next to the old ones; outline has a 3:1 edge.
+- **Card primitive** (`ui/card.tsx`): 20 px radius, padding, hairline plus shadow, selected = 2 px outline plus a checkmark plus "Selected" for screen readers. Not applied to any page yet.
+- **Motion:** constants and CSS follow the new ranges (button 140 ms, page 200 ms with 6 px, route 1.0 s, chart 0.5 s, status 0.2 s). `motion.md` rewritten (no count-ups, no loops). `PathChart.tsx` timing not touched (Lane B).
+- **Bottom nav on phones:** Explore, Compare, Routes, Ask Ari, More (More opens a sheet with Build my stack, About, and Admin for authorized users only; display only, the server still checks). Amber cushion on the active item, labels always shown, 44 px or taller. The "Menu" slide-over is gone. The desktop sidebar keeps its own labels and also gets the amber active item. The Compare bar on Browse sits above the nav.
+- **Docs:** `scope.md` route names (display names decided Dec 6, applied in U21), `motion.md`, a CLAUDE.md pointer to the design docs (a plain pointer, not an `@` import, so the long docs don't load every session), Lance's Dec 6 visual check of C4 and the C4 production smoke (first commit, from `c-next`).
+- Not touched: page layouts, `PathChart`, `PathBuilder`, `src/lib/projection/**`, Ari logic, `compare/actions.ts`, `prisma`, auth.
+
+**Test changes (Lance approved):**
+- `appShell.test.ts`: only additions, reason "bottom nav + More (Lance approved Dec 6)": `mobileNav` labels, hrefs and keys, Admin only for admins, `moreActive`. No existing assertion changed (the sidebar labels are unchanged).
+- No other existing test changed. All other tests are new.
+
+**Verified (automated):**
+- New tests (tests first, red then green): `contrast` (5), `designTokens` (68: 31 pairs in light and dark read from the real stylesheet, approved palette values, Path Builder colors unchanged, new tokens registered, one global focus ring, no old ring classes, no `bg-input` fills), `buttonVariants` (10), `card` (5), `motion` (9), `appShell` (+5)
+- vitest: 1007 passing (60 files) · tsc: clean · lint: clean · build: OK
+- e2e `bottom-nav.spec.ts` (new, 5 tests; stable over 6 runs): the five items at 390 px, More sheet and Escape, More → About with More highlighted, items 44 px or taller, no sideways scroll at 320 px, Compare bar fixed above the nav with the last card clear, sidebar only at 1280 px
+- Local smoke (3002, SMOKE_REQUIRE_ARI=1, `+smoked` user): 19 passed, 1 skipped (N6); signed-in Ari's take (7.9 s)
+- Screenshots of every route at 390 and 1280 px (landing, programs, a program, compare, routes, stack, about, navigator signed out, sign-in), the More sheet, the focus ring, and Browse with the Compare bar: `docs/design/references/phase1/`. No sideways scroll anywhere except `/stack` at 390 px (14 px), which is already that way on production (Lane B).
+- Reviewer subagent (task text verbatim): no high. 4 mediums, all fixed: (1) no `viewport-fit=cover`, so the safe-area padding did nothing on iPhones; (2) the Compare bar could cover the last card. Browser check found the real cause: `.page-enter` kept a transform on `<main>`, which made the "fixed" bar stick to the end of the page, not the screen. This was already on production since C2. Fixed with `backwards` fill and a test; (3) disabled fields became a dark gray block because `--input` is now the 3:1 edge color; (4) `scope.md` claimed a rename the code hasn't had yet. Also fixed: Reduce Motion no longer lifts the button (low).
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): 19 passed, 1 skipped (N6); signed-in Ari's take (10.8 s), including the new bottom-nav and About specs on the preview
+- Post-merge (origin/main with U27 #34 merged in; prompt-log conflict kept all entries): vitest 1042 passing (61 files), contrast and token tests 73 passing, tsc clean, lint clean, build OK, local smoke (3002, +smoked) 19 passed, 1 skipped (N6); signed-in Ari's take (8.3 s). Preview smoke on the merged head, first run: signed-in Ari failed with "smoke user over today's limit" (the other 18 passed). After the smoke users were added to ARI_RAISED_LIMIT_USER_IDS on Dec 6 (Lance approved) and the preview was redeployed, rerun: 19 passed, 1 skipped (N6); signed-in Ari's take (11.0 s).
+- Smoke users were added to ARI_RAISED_LIMIT_USER_IDS on Dec 6 (Lance approved).
+- Smoke on production (SMOKE_REQUIRE_ARI=1, https://reroutenav.com): 19 passed, 1 skipped (N6); signed-in Ari's take (9.6 s), merge 9e0741d (PR #35).
+
+**Verified (Lance):**
+- Dec 6: approved from 390 px screenshots.
+
+**Known limitations:**
+- The Atkinson font override warning appears at build ("Failed to find font override values"); it was there before and changes nothing visible.
+- The More sheet traps Tab and closes on Escape but doesn't make the page behind it inert; `aria-modal` covers screen readers.
+- "Compare" and "Ask Ari" both lead to the example comparison, so Ask Ari is never highlighted (as in the sidebar).
+- The global focus ring is clipped inside `overflow-hidden` parents; the sidebar has 8 px of padding, enough for the 5 px ring.
+- Focus now shows on the Path Builder chart marks (they hid it with `outline-none`); looks to check in Lane B's facelift.
+- The Card checkmark sits at the top-right and could cover content when a lane adopts it; adjust there.
+- `/stack` overflows 14 px sideways at 390 px (fieldsets), on production too; Lane B.
+- Sample routes keep their old names in code until U21.
+- Phase 1 leaves most pages on the old sizes and shapes; the facelift lanes adopt the new button sizes and cards.
+
+## U21: Sample routes redesign (Sun Dec 6, 2026, W12)
+
+**Prompt:** Logic first, then the layout after Lane C's design foundation (#35) merged. Option A from `docs/design/DESIGN-SYSTEM.md`:
+- one road at a time (tabs)
+- three key-moment pins on the chart
+- big totals: Year 1, months with no income, how it ended
+- the month list folded behind "See it month by month"
+- a small totals strip for all three
+- "Sample data" and the fictional labels kept
+
+Display names Short-term income / Steady training / Combined pathway (ids unchanged). Phone first (390 px), then 1280 px. Also fix `/stack` overflowing 14 px sideways at 390 px.
+
+**What was built:**
+- `src/lib/routes/keyMoments.ts` (tests first, 12 red then green; Lance approved the picks as is, earlier-on-a-tie):
+  - The rules, in order: how it ended → first job → first month with no income → the biggest month-to-month change (earlier month on a tie) → the first month home, only as filler.
+  - One moment per month, at most 3. The amounts and notes are copied from the route; nothing is invented.
+  - Picks: Short-term income 3 / 4 / 12; Steady training 1 / 7 / 12; Combined pathway 2 / 8 / 12.
+  - These rules differ slightly from the U21 plan in `PROGRESS.md` ("first month with income"); Lance approved these.
+- `src/lib/routes/displayNames.ts` (tests first, 3 red then green): the three display names; an unknown id falls back to its own name.
+- `src/lib/routes/tabKeys.ts` (tests first, 5 red then green): Left/Right move between tabs and wrap; Home/End jump to the ends.
+- `/routes` (`RoutesView` is now a client component; the page passes program names from the server so seed data stays out of the browser bundle):
+  - a tab row (48 px, `role="tablist"`, arrow keys; on phones it scrolls sideways inside its own box)
+  - the road card with the person "(fictional)" and the tagline
+  - three big totals (28/32 px, tabular numbers)
+  - 12 bars on one scale shared by all three roads, with numbered pins at the key moments
+  - a "Key moments" list giving each pin in words ("Month 3: First month with no income", that month's amount and note)
+  - "See it month by month" in a `<details>`
+  - "All three side by side": three buttons that switch the tab, with "Showing" on the current one and no ranking or "best"
+  - the footer "Fictional routes built from sample data. Not a promise."
+  - the label "Sample data, not real opportunities. Fictional routes."
+  - Month numbers are 12 px (they were 10 px).
+- `/stack`: the two `<fieldset>`s were as wide as the longest program name, so the page was 404 px wide at 390 px. Now `min-w-0` on the fieldsets and `w-full min-w-0` on the selects; the page is exactly 390 px.
+- Screenshots: `docs/design/references/u21/routes-390.png`, `routes-1280.png`, `stack-390.png`, `stack-1280.png`. In full-page phone shots the fixed bottom nav shows partway down the page; that's how full-page screenshots handle a pinned bar.
+
+**e2e changes:**
+- New `e2e/routes.spec.ts`. Reason: the new layout.
+  - Tabs show one road with its totals and 3 key moments; the month list is folded, then 12 rows.
+  - Arrow keys move between tabs; a strip item switches the tab; no "best", "rank" or "winner".
+  - No sideways page scroll at 390 px.
+  - `/routes` is static HTML, so the tab tests first retry a click until React has hydrated.
+- `e2e/stack.spec.ts`: one new check, no sideways page scroll at 390 px with long program names picked. Reason: guards the overflow fix. No existing assertion changed.
+
+**Verified (automated):**
+- vitest: 1060 tests across 64 files, all pass (after merging origin/main with #35)
+- `npx tsc --noEmit`: clean
+- `npm run lint`: clean
+- `npm run build`: passes, `/routes` static (○), `/stack` partially prerendered (◐)
+- Overflow measured with Playwright at 390 px: `/routes` scrollWidth 390 (only the tab row extends, inside its own box); `/stack` 404 before, 390 after.
+- Smoke local (port 3001, without SMOKE_REQUIRE_ARI, +smoke-c): 23 passed, 1 skipped, including signed-in Ari's take (8.2 s)
+- Smoke on preview (SMOKE_REQUIRE_ARI=1, +smoke-c, PR #38): passed, 23 passed, 1 skipped, including the 3 routes specs and Ari's take (10.4 s)
+
+- Smoke on production (SMOKE_REQUIRE_ARI=1, +smoke-c, https://reroutenav.com): passed, 23 passed, 1 skipped, including the 3 routes specs and Ari's take (11.2 s), merge 471e012 (PR #38).
+
+**Verified (Lance):**
+- Dec 6, approved from 390/1280 screenshots
+
+**Known limitations:**
+- `/stack` still has 10 px month numbers under its bars (DESIGN-SYSTEM says 12; Lane B's facelift).
+- The phone layout stacks the three big totals in one column (they don't fit side by side at 28 px).
+- The pins are numbered markers on the bars; the words for each pin are in the Key moments list right under the chart, not on the chart itself.
+- `docs/design/PROGRESS.md` still describes the earlier pin rules and has U21 unticked.
+
+## U25 part 1: Programs facelift (Sun Dec 6, 2026, W12)
+
+**Goal:** The Programs list and the program page use the Reroute 2.0 tokens: pay is the biggest figure, the outcome "X of Y" sits right under it, name and org/area are quieter. Branch `u25-programs`, built on top of `c-next` (which carries the Phase 1 production log commit, pushed first).
+
+**Built:**
+- **Program card** (`ProgramCard`, new `SelectableCard`, new `PayLine`): order is name, org · area (small, muted), pay (28/32 on phones and 32 on desktop, bold, tabular), the outcome right under it, then the Compare checkbox. One column at 390 px, two from `md`. It uses the Card primitive (20 px radius). A picked card gets a 2 px outline, a checkmark and "Selected" for screen readers (`SelectableCard` is the one client piece; the card text stays server-rendered). Keyboard focus on the title link now rings the whole card (3 px, 2 px off) and the link draws no second outline. The Compare checkbox pattern is unchanged (same label, accessible name and stretched-link behavior); its label is 44 px tall.
+- **Pay display** (`src/lib/payDisplay.ts`, display only): splits the trailing "(conditions apply)" / "(conditions may apply)" note under the figure in quieter text, and steps long non-cash lines down in size (28 → 24 → 20 px) so "No cash — Class A CDL training…" doesn't shout. `formatPay` and `programOutcomes` are untouched; the figure and note put back together equal the original text (tested).
+- **Program page:** the same hierarchy. Pay and "Where it led" now share one Card, pay first and biggest, the outcome right under it, the evidence notes after it. The `h1` is deliberately smaller than before (24 px on phones, 28 on desktop) so the pay is the biggest figure; this is under the "page heading 28/36" scale. Headings "Pay" and "Where it led" are unchanged.
+- Not touched: Compare, Path Builder, routes, stack, landing, Ari, `compare/actions.ts`, `prisma`.
+
+**Test changes:** none to existing tests or e2e (`program-card.spec.ts` passes unchanged: it still clicks the card's second `<p>`, which is the pay line). All new: `payDisplay` (6), `programLayout` (17), and `e2e/programs-layout.spec.ts` (4, for the new layout: one column and size order at 390 px, a picked card's checkmark and "Selected", two columns at 1280 px, program page order and no sideways scroll).
+
+**Verified (automated):**
+- Tests first: `payDisplay` red against a missing module, `programLayout` red against missing `PayLine` and the old layout (2 detail tests), the focus-ring test red then green
+- vitest: 1065 passing (63 files) · tsc: clean · lint: clean · build: OK
+- e2e `programs-layout.spec.ts` + `program-card.spec.ts`: 7 passed, stable over 3 runs after each change
+- Browser check: with the title link focused, the card has a solid 3 px outline and the link has none
+- Local smoke (3002, no SMOKE_REQUIRE_ARI): 22 passed, 1 skipped (N6), 1 failed: the signed-in Ari check hit "smoke user over today's limit". The local `.env` doesn't have the raised limit (Lance raised it on Preview and Production). Not related to this change; the preview smoke below is the gate.
+- Screenshots of `/programs` and one program page at 390 and 1280 px, plus the selected card and the card focus ring: `docs/design/references/u25/`. No sideways scroll at either width.
+- Reviewer subagent (task text verbatim): no high. 1 medium, fixed (the card lost its whole-card focus ring; now restored with a test). Lows below.
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): 23 passed, 1 skipped (N6); signed-in Ari's take (10.5 s), including the new programs-layout specs and the unchanged program-card specs on the preview
+- Post-merge (origin/main with U21 #38 merged in; prompt-log conflict kept all entries): vitest 1083 passing (66 files), tsc clean, lint clean, build OK. Local smoke (3002, no SMOKE_REQUIRE_ARI): 26 passed, 1 skipped (N6), 1 failed: the signed-in Ari check hit the daily limit locally (the local .env doesn't have the raised limit). Preview smoke (SMOKE_REQUIRE_ARI=1) on the merged head: 27 passed, 1 skipped (N6); signed-in Ari's take (10.6 s).
+- Smoke on production (SMOKE_REQUIRE_ARI=1, https://reroutenav.com), merge 9713fd8 (PR #37), first run: 26 passed, 1 skipped (N6), 1 failed. The signed-in Ari check failed at `ari-signed-in.spec.ts:35` ("SMOKE_REQUIRE_ARI=1 but the backup answer showed"). Vercel log for that run (from Lance): "[ari] backup answer: too_many_sentences (tradeoff: 3 > 2)". Not caused by U25 (no Ari code touched); U28 (PR #36, Lane A) fixes it. Not rerun, by Lance's decision. The preview run of the same merged head had passed (Ari's take, 10.6 s).
+
+**Verified (Lance):**
+- Dec 6: approved from 390/1280 screenshots.
+
+**Known limitations:**
+- The checkmark badge sits under the stretched link, so tapping it opens the program instead of toggling Compare (use the checkbox).
+- The size step for the pay line is chosen by length (up to 24 characters large, up to 38 medium, longer small). A 20 to 24 character figure at 28 px could wrap to two lines on a very narrow phone; none of the seed programs does at 390 px.
+- The conditions note is split off only when `formatPay` ends with "(conditions apply)" or "(conditions may apply)"; if that wording changes, the note stays in the figure (a test on the current wording would then fail).
+- `programs-layout.spec.ts` counts exactly one `svg` in a card (the checkmark), so it needs updating if an icon is added to the card.
+- The "Compare" label is 16 px and 44 px tall, so cards are slightly taller than before.
+- The program page `h1` is smaller than the design scale's page heading, on purpose.
+
+## U23 part 1: Landing + About facelift (Sun Dec 6, 2026, W12)
+
+**Goal:** The landing page gets one primary and one secondary action, three steps, and the is/isn't folded away; its top bar stops wrapping at 390 px. The About page moves to the new tokens with no copy change. Branch `u23-landing-about`, built on `c-next` (which carries the U25 production log commit).
+
+**Built:**
+- **Landing** (`src/app/page.tsx`): the headline and the Sample data label are kept. ONE primary button "Explore programs" (amber, 56 px on phones, 52 px on desktop) and ONE secondary action "See an example comparison" (outline button); "See three sample routes" and "Browse programs" are gone from the page. The headline is now 36 px on phones and 60 px on desktop. Under the road image (kept as is): three numbered step cards, "Know what it pays." / "See where it leads." / "Make your own choice.", then "No rankings. No pressure. You decide.", then a closed expandable section "What Reroute is, and isn't" holding the same is/isn't words as before. The three old point cards are gone. Footer unchanged.
+- **Top bar** (`SiteHeader`, rendered only on the landing page): now dark like the page, one line at 390 px. "Compare example" is hidden below 640 px (the secondary button is that same link); Programs, Routes and Sign in stay, because the landing page has no phone nav and "Routes" would otherwise be unreachable from it.
+- **About** (`AboutView`): same words. h1 28/36 and h2 22/26 on the type scale, the three road cards are Card primitives (20 px radius), step badges are amber with a dark number, the closing link is 48 px tall.
+- **Bug fix, Phase 1:** the Button base forced `border-transparent`, which beat `border-edge` in the stylesheet, so every outline button had no border. Now only the non-outline variants set a transparent border. This is a visible change on outline buttons elsewhere (Admin row buttons, Retire/Un-retire, pending-report rows, Build my stack's Clear, "Share what happened"): they now have the 3:1 edge. I checked "Share what happened" on a program page (screenshot below); I could not screenshot the signed-in Admin pages.
+- Not touched: Compare, Path Builder, routes, stack, programs, Ari, `compare/actions.ts`, `prisma`.
+
+**Test changes (reason: new layout, Lance's instructions):**
+- `e2e/smoke.spec.ts`: one selector, the landing link "Browse programs" → "Explore programs", because the task renames the primary button. Same step, same destination.
+- Everything else is new: `landingView` (8), `aboutView` (+3, additive), `buttonVariants` (+1, the border rule), `e2e/landing.spec.ts` (3). No existing assertion changed or removed.
+
+**Verified (automated):**
+- Tests first: `landingView` red (5 failing) against the old page, the 3 new `aboutView` tests red, the button-border test red (it caught the Phase 1 bug), then green
+- vitest: 1095 passing (67 files) · tsc: clean · lint: clean · build: OK, `/` and `/about` static
+- e2e `landing.spec.ts` + `about.spec.ts` + programs + program-card + bottom-nav: 19 passed, stable over 3 runs
+- Browser checks: at 390 px the top bar is under 64 px tall (one line), no sideways scroll on `/` or `/about`, both actions 52 px or taller; the outline button has a visible `rgb(141,154,164)` border on the dark landing
+- Local smoke (3002, no SMOKE_REQUIRE_ARI): 29 passed, 1 skipped (N6), 1 failed: the signed-in Ari check hit the daily limit locally (the local `.env` doesn't have the raised limit); not related
+- Screenshots of `/` and `/about` at 390 and 1280 px, the landing with the is/isn't opened, and "Share what happened" (an outline button): `docs/design/references/u23/`
+- Reviewer subagent (task text verbatim): no high. 2 mediums: (1) Routes was unreachable from the landing page on phones (no phone nav there) → fixed, Routes stays in the top bar; (2) the button border fix reaches Admin and forms → stated above. Lows below.
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): 30 passed, 1 skipped (N6); signed-in Ari's take (11.0 s), including the new landing specs and the updated landing → browse → compare → Ask Ari smoke on the preview
+- Smoke on production (SMOKE_REQUIRE_ARI=1, https://reroutenav.com): 30 passed, 1 skipped (N6); signed-in Ari's take (11.5 s), merge a8c0020 (PR #40).
+
+**Verified (Lance):**
+- Dec 6: approved from 390/1280 screenshots.
+
+**Known limitations:**
+- The landing page has no phone bottom nav (it keeps its own look), so on phones its only links are the two actions, the top bar (Programs, Routes, Sign in) and the footer.
+- The Admin outline buttons now have a border; not screenshot because Admin needs a signed-in navigator.
+- On landing, the "What Reroute is, and isn't" heading is now a `<summary>`, and the Reroute is / isn't headings are h2s inside a closed `<details>`, so the heading list shows them only when opened. The steps section has an aria-label, not a heading.
+- `landing.spec.ts` waits for exactly one `details` before its checks (the shell briefly renders a page twice while it hydrates) and reads the top bar as the first `header`.
+- The About closing link lost its `outline-none`, so it uses the global focus ring like everything else.
+- The new hero image comes later; the road is still the old gradient.
+
+## U24: Compare + Path Builder + Build my stack facelift (Sun Dec 6, 2026, W12)
+
+**Prompt:** Layout and styling only, using `docs/design/DESIGN-SYSTEM.md`:
+- selected programs as compact chips with a clear Remove
+- summary labels "Money now" / "First-year earnings" / "Long-term potential" (keep "if hired")
+- the Ari panel labeled "Ari is an AI explainer, not a case manager", with the note folded by default
+- `/stack` month numbers at 12 px and its 3 totals readable on phones
+- Routes: the third tab visible at 390 px
+
+No change to any number, the projection, chart math, Ari logic or prisma.
+
+**What changed:**
+- **Compare:**
+  - The selected programs are compact chips: name (still an `h2` link to the program page, which `navigator-crud.spec.ts` relies on), organization, and a visible "Remove" with an X icon (`aria-label="Remove <name>"`, 44 px).
+  - "Comparing 3 programs" above the chips.
+  - Pay is the strongest figure (24/28 px, tabular), and "X of Y got a job" is in teal text, both with the same words.
+  - Row headings are sentence case (they were all-caps), and cards use the new radius and shadow.
+- **Path Builder** (`summaryText.ts` labels only): first "Money now" / "First-year earnings" / "Long-term potential"; after Lance's review, **"Most money now" / "Most in year one" / "Most long-term"** (Lance's wording, Dec 6). Same paths, same ties, "(if hired)" kept. New heading size and cards. Chart, numbers and the screen-reader table unchanged.
+- **Ask Ari** (`AskAriPanel.tsx` layout only):
+  - "Ari is an AI explainer, not a case manager." right under the heading, and "You make the decision."
+  - The note folds behind "Add your situation (optional)" (`<details>`). Open or closed, it stays part of the form, so Ari's input is unchanged.
+  - The tap answers are 48 px radio cards: amber fill plus a checkmark when picked (never color alone), and the solid 3 px focus ring.
+  - The Ask button uses the new 56/52 px size, and the note hint is 14 px (was 12).
+  - After Lance's review: under the folded note, "Your note goes to Ari (made by Anthropic) to answer you. Reroute doesn't save it." (Lance's wording). The hint dropped its "Not saved." so the two don't repeat; it keeps the counter and "Leave out names and case details."
+- **`/stack`:** month numbers 12 px (were 10); the three totals are 28/32 px tabular figures, one per row on phones; the chart caption and projection label are 14 px; new card style.
+- **`/routes`:** the tabs wrap onto a second line at 390 px, so all three are in view (they used to scroll inside their own box).
+
+**Test changes (reasons):**
+- `pathChartText.test.ts` "labels the three summaries…": the expected labels changed to the new ones (Lance's U24 labels), and again to "Most money now" / "Most in year one" / "Most long-term" (reason: Lance's wording, Dec 6). Red first, then green, both times. Same paths, ties and "no best" check.
+- `e2e/routes.spec.ts`: the 390 px test now also checks that every tab is fully on screen (the tabs wrap now). Renamed to match.
+- New `e2e/compare-layout.spec.ts` for the new layout (labels updated to Lance's wording, plus a check that the privacy line shows): chips with a labeled Remove (and Remove works), the three summary labels with "(if hired)", the AI-explainer label, the note folded until opened, and no sideways scroll at 390 px.
+
+**Verified (automated):**
+- vitest: 1083 tests across 66 files, all pass (after merging origin/main with #37)
+- `npx tsc --noEmit`: clean
+- `npm run lint`: clean
+- `npm run build`: passes
+- Playwright (port 3001): compare-layout, routes, stack and smoke specs, 12 passed
+- Width at 390 px: `/routes` 390, `/stack` 390, `/compare` (demo trio) fits (spec)
+- Screenshots: `docs/design/references/u24/compare-390.png`, `compare-1280.png`, `stack-390.png`, `stack-1280.png`, `routes-390.png`, `routes-1280.png`
+- Smoke local (port 3001, without SMOKE_REQUIRE_ARI, +smoke-c): 30 passed, 1 skipped, including Ari's take (8.8 s)
+- Smoke on preview (SMOKE_REQUIRE_ARI=1, +smoke-c, PR #39): passed, 30 passed, 1 skipped, including the 3 compare-layout specs and Ari's take (10.7 s)
+
+- After Lance's review (labels, privacy line): merged origin/main (#40 U23; prompt-log conflict, all entries kept, U24 kept whole at the end); vitest 1095 tests across 67 files, tsc and lint clean, build OK. `/compare` screenshots retaken with the new labels and the privacy line.
+  - Smoke on preview after the merge (SMOKE_REQUIRE_ARI=1, +smoke-c): passed, 33 passed, 1 skipped, including the 3 compare-layout specs and Ari's take (11.3 s)
+- Smoke on production (SMOKE_REQUIRE_ARI=1, +smoke-c, https://reroutenav.com), merge 7ffc8d8 (PR #39): **failed, 1 test**. The signed-in Ari check showed "Backup answer (Ari is unavailable right now)" after 15.7 s (`ari-signed-in.spec.ts:35`). Every other spec passed, including the 3 compare-layout specs. The reason code is in the Vercel log (not visible here). U24 changed no Ari logic: the note is folded but still part of the form, and the spec doesn't type a note. The same check failed once on production after U25 (`too_many_sentences`, tradeoff 3 > 2), which PR #36 (U28) addresses; #36 is still open. Not rerun (Lance decides).
+
+**Verified (Lance):**
+- Dec 6, approved from screenshots + label and privacy-line changes
+
+**Known limitations:**
+- Ari's own answers and the template fallback still say "Most today: …" (Ari logic is out of scope), while the summary row says "Most money now".
+- The privacy line says the note goes to Anthropic; that is true when signed in and under the limit. Signed out (or over the limit) the note isn't sent at all.
+- The `/stack` bars still use the old accent color (no design change asked).
+
+## Ari privacy line: "When you're signed in" (Sun Dec 6, 2026, W12)
+
+**Prompt:** Change the U24 privacy line to "When you're signed in, your note goes to Ari (made by Anthropic) to answer you. Reroute doesn't save it." (Lance approved, from the U24 accuracy note: signed out, or over the daily limit, the note isn't sent at all). Update its test. Ship it the safe way.
+
+**What changed:** `AskAriPanel.tsx`, the one line under the folded note. No Ari logic changed.
+
+**Test change:** `e2e/compare-layout.spec.ts` expects the new line. Reason: Lance's wording. Red against production's old line, then green locally.
+
+**Verified (automated):**
+- vitest: 1095 tests across 67 files, all pass
+- `npx tsc --noEmit`: clean · `npm run lint`: clean · `npm run build`: passes
+- Smoke local (port 3001): 32 passed, 2 skipped. Run with `E2E_CLERK_USER_EMAIL=` (empty, for that one command only; `.env` unchanged), so the signed-in Ari spec skipped: the local server caps +smoke-c at 10 a day and it had used them. Ari is checked on preview, where the raised limit covers +smoke-c. (An earlier local run with the email set failed with "smoke user over today's limit".)
+- Smoke on preview (SMOKE_REQUIRE_ARI=1, +smoke-c, PR #41): passed, 33 passed, 1 skipped, including the compare-layout specs and Ari's take (10.3 s)
+
+**Verified (Lance):**
+
+## L3: "What could go wrong on stage" pass (Sun Dec 6, 2026, W12)
+
+**Goal:** Every empty, error and unavailable state on the public pages says it in plain words, in our voice, with one clear next step; a 404 page that matches the design; a keyboard pass and a Reduce Motion pass. Branch `l3-states`, built on `c-next` and merged with main (#39 Compare facelift came in).
+
+**Built:**
+- **One look for every state** (`StateMessage`, `PrimaryLink`, `SecondaryLink`, `TryAgainButton`): a Card (20 px radius) with a plain-words heading, one sentence, then the next step (amber primary button, then an outline link). Errors are announced (`role="alert"`).
+- **404** (`src/app/not-found.tsx`, new): "We can't find that page." / "The link may be old, or the page may have moved." / **Explore programs** + **Go to the home page**. Returns HTTP 404 (checked). A retired or unknown program id keeps its own page: heading "Program not found" (the N6 spec looks for it), "It may have been retired, or the link may be old.", **See all programs**. (That page still returns HTTP 200: the existing streaming limitation.)
+- **Failed to load**: a catch-all `src/app/error.tsx` (new; covers Stack, Routes, About and anything without its own page) plus the programs, program and compare error pages: "We couldn't load …" / "That's on our side. Try again in a moment." / **Try again** + a way out. The buttons use Next 16's `retry` (re-fetches), not `reset` (re-renders only), after the reviewer pointed it out. Checked against a deliberately broken database: Try again runs without a page error and, with the database still down, shows the message again.
+- **Empty and unavailable**: no programs yet ("No programs to show yet." + Go to the home page); Compare with fewer than 2 programs or bad ids (keeps "Pick 2 or 3 programs to compare." and the removed-programs note; now **Choose programs** + the example link; the long example label wraps instead of widening the page); Compare unavailable ("We couldn't build this comparison."); Build my stack's programs can't load (Try again); projection unavailable (the same message plus **Try again**).
+- **Ari** (`AriStatusNote`, new; UI words only): over the daily limit now also says the summary below uses the same numbers; a backup answer says "Ari couldn't answer just now, so this is a plain summary built from the same numbers. You can ask again." The headings ("Quick summary", "Backup answer (Ari is unavailable right now)", "Ari's take") and "You've used today's N Ari answers" are unchanged because the smoke specs look for them. Signed out: the Quick summary and "Sign in for Ari's full take" were already there. Ari logic, `compare/actions.ts`, numbers, projection and prisma are untouched.
+- **Keyboard pass and Reduce Motion pass**: found nothing to fix. Every Tab stop on `/`, `/programs`, a program, `/compare`, `/stack`, `/routes`, `/about`, `/sign-in` and the 404 shows the 3 px focus ring (a card rings the whole card), focus leaves each page (never trapped), and with Reduce Motion on no animation changes position or size. Both are now checked by an e2e spec. I confirmed the Reduce Motion check can fail: without Reduce Motion it finds the page-enter and hero slides.
+
+**Test changes:** none to existing assertions. New: `stateMessages` (43: plain words with no tech words or blame, a heading and a next step, the kept wording, `retry` wiring, Try again on projection-unavailable), `e2e/states.spec.ts` (6) and `e2e/keyboard-motion.spec.ts` (18). One selector in my own earlier `e2e/landing.spec.ts` (U23) was made robust: it read "the first header", but the shell briefly shows its own header while the page hydrates, so it now looks for the header that has the Programs link (it flaked once under load; reason logged).
+
+**Verified (automated):**
+- Tests first: `stateMessages` red against missing modules (38), the compare-overflow and button-wrap checks red then green, the `retry` and projection tests red then green
+- vitest: 1138 passing (68 files) · tsc: clean · lint: clean · build: OK
+- e2e (all, local): 56 passed, 1 skipped (N6), 1 failed: the signed-in Ari check hit the daily limit locally (the local `.env` doesn't have the raised limit). Stable over 3 full runs.
+- Screenshots of every state at 390 px, no sideways scroll in any: `docs/design/references/l3/` (01 404 · 02 program not found · 03 compare with no programs · 04 compare with bad ids · 05 compare with one program · 06 stack with nothing picked · 07 programs failed to load · 08 program failed to load · 09 compare failed to load · 10 stack failed to load · 11 programs empty · 12 projection unavailable · 13 Ari over the limit · 14 Ari backup answer · 15 Ari signed out, the real Quick summary). 07 to 10 come from a local server started with a deliberately wrong database address; 11 to 14 come from a throwaway page rendering the real components (never committed), because those states can't be reached without breaking the data.
+- Reviewer subagent (task text verbatim): no high. 3 mediums: (1) Try again used `reset` → fixed, `retry`; (2) no e2e for the error screens → see limitations; (3) `role="alert"` on server-rendered cards → left, see limitations. Lows below.
+- Merged origin/main (#41 Ari privacy line) before the preview smoke; prompt-log conflict kept both entries; vitest 1138, tsc, lint, build clean; local e2e 56 passed, 1 failed (signed-in Ari over the local daily limit).
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): 57 passed, 1 skipped (N6); signed-in Ari's take (12.2 s), including the new states and keyboard/Reduce Motion specs. First preview run: the keyboard spec failed on every page because Vercel's preview-only feedback toolbar (`vercel-live-feedback`) is a Tab stop with no focus ring; the spec now ignores it (it isn't our page and isn't on production).
+
+**Verified (Lance):**
+
+**Known limitations:**
+- The error pages, Compare unavailable, Stack unavailable, programs empty and the Ari over-limit and backup notes are tested by rendering the words (vitest) and were checked in the browser by hand, but no e2e spec triggers them: that would need a broken database or a forced Ari failure. The screenshots show them.
+- `role="alert"` on a card that arrives in the first page load (Compare unavailable, Stack unavailable) is usually not announced by screen readers; the heading is still the first thing on the page. Focus isn't moved to the message when an error page appears.
+- The Ari server action's own failure message ("Ari couldn't load this comparison. Refresh the page and try again.") is unchanged because `compare/actions.ts` is off limits.
+- Loading messages ("Loading programs…" etc.) are unchanged. Sign-in's own errors are Clerk's.
+- The keyboard spec uses a fixed 600 ms wait before tabbing and stops at 150 Tab presses per page; the Reduce Motion spec checks animations, not hover transitions (those only run on interaction, and the lift is switched off with `motion-reduce`).
+- The keyboard spec ignores Vercel's preview toolbar, so it can't check that element.
+- A page can briefly show the shell's own header while it hydrates (the Suspense fallback); the landing spec now allows for it.
+- The 404 page and the program-not-found page differ in status (404 versus 200 for the program page, because its response has already started streaming).
+
+## C5: Ask another AI on /compare (Sun Dec 6, 2026, W12)
+
+**Prompt (Lane C plan, Lance approved):** On /compare, a small box "Ask another AI" with two text buttons, "Ask Claude" and "Ask ChatGPT" (no logos). Each copies a prepared question and opens claude.ai or chatgpt.com in a new tab, with a visible note about what's copied and a fallback text area if the clipboard is blocked.
+
+The question is built on the server from the comparison:
+- pay in its own units
+- "X of Y got a job within 90 days" or "Not enough reports yet"
+- length and area
+- the Path Builder's today / Year 1 / Year 5
+- "Sample data, not real opportunities."
+- the fixed ask at the end
+
+No ids, tap answers, anything personal, % or rank; 4,000 characters at most. Tests first. Don't touch Ari, `compare/actions.ts`, projection or prisma.
+
+**What was built:**
+- `src/lib/askOutside.ts` `buildOutsideQuestion(input)` (tests first, 4 red then green; the other 4 already passed against an empty stub):
+  - It reads the same server-built input Ari gets (`toAriInput`, imported read-only), so its numbers are the computed ones.
+  - Each program: name, Pay, Where it led, Length, Area, and "Projected earnings" ("if hired" for JOB paths) with "(projection from sample data, not a promise)".
+  - A missing projection value says "not enough info".
+  - Over 4,000 characters, whole lines come off the end of the facts and "(Shortened to fit.)" is added; the label and the ask always stay.
+  - The demo trio's question is 1,080 characters.
+- `src/components/AskOutside.tsx` (render test first, 3 red then green; 2 already passed against the stub):
+  - Two real links (`target="_blank" rel="noopener noreferrer"`) to https://claude.ai/new and https://chatgpt.com/. The copy starts inside the click, so browsers allow it, and the tab opens as a normal link. No question text goes in the URL.
+  - The note says what's copied, that nothing about the visitor is in it, and that the sites are run by other companies.
+  - "Copied. Paste it into Claude." after copying; if copying fails, an alert and a read-only text area with the question.
+  - The full question is folded under "See the question".
+- `CompareView.tsx` builds the question on the server and shows the box after Ask Ari. If building it ever throws, the box is left out and the rest of the page stays.
+
+**Tests:**
+- `askOutside.test.ts` (8):
+  - every number passes Ari's `allowedNumbers` / `allowedDollars` guard ("Year 1/5" treated as labels, as for Ari)
+  - a hidden outcome says "Not enough reports yet" with no counts
+  - no %, no ids, no ranking words
+  - tap answers don't change it
+  - same text every time
+  - no projection line without the projection
+  - the cap, with a forced-long case
+- `askOutsideView.test.ts` (5): links and new-tab attributes, no images or icons, the note, the folded question, no text area at first.
+- `e2e/ask-outside.spec.ts` (3, new):
+  - each button copies exactly the shown question and opens claude.ai/new or chatgpt.com (both sites answered by a local stub, so no request leaves the test)
+  - a blocked clipboard shows the text area with the question
+  - clicks retry until the page is interactive
+
+**Verified (automated):**
+- vitest: 1108 tests across 69 files, all pass
+- `npx tsc --noEmit`: clean · `npm run lint`: clean · `npm run build`: passes
+- `e2e/ask-outside.spec.ts` on a local production build: 3 passed, twice
+- Smoke local (port 3001, `E2E_CLERK_USER_EMAIL=` empty for that run so the signed-in Ari spec skips; Ari is checked on preview): 35 passed, 2 skipped
+- `/compare` (demo trio) width at 390 px: 390
+- Screenshots: `docs/design/references/c5/compare-390.png`, `compare-1280.png`, `ask-outside-box-390.png`, `ask-outside-box-1280.png`
+- Smoke on preview (SMOKE_REQUIRE_ARI=1, +smoke-c, PR #43): **1 failed**, the rest passed, including the 3 ask-outside specs and Ari's take (11.4 s). The failure: `smoke.spec.ts` "share form keeps answers after an error". The validation message didn't appear within 5 s, and the page snapshot shows the button still on "Sending…" (the server action was slow to answer). C5 doesn't touch that form. That one test rerun alone against the same preview: passed 3 times out of 3. **Lance accepted it as a flake** (C5 doesn't touch that form; 3/3 reruns passed).
+- After #42 (L3) merged: merged origin/main (conflicts: prompt-log, all entries kept with C5 last; `CompareView.tsx`, both new imports kept). vitest 1151 tests across 70 files; tsc and lint clean; build OK.
+  - Smoke local (port 3001, signed-in Ari skipped): 58 passed, 2 skipped, 1 failed. L3's new `keyboard-motion.spec.ts` "Reduce Motion › /sign-in: nothing moves" timed out after 60 s waiting for the `/sign-in` heading (Clerk's page; C5 doesn't touch it). The two `/sign-in` keyboard-motion tests rerun alone: 2/2 passed, twice. Treated as a slow Clerk load; the preview smoke is the gate.
+  - Smoke on preview after the merge (SMOKE_REQUIRE_ARI=1, +smoke-c, PR #43): passed, 60 passed, 1 skipped, including the 3 ask-outside specs and Ari's take (11.7 s)
+
+**Verified (Lance):**
+
+**Follow-up ticket (for the tracker; the tracker isn't in this repo):**
+- "share form keeps answers after an error" flaked twice (U27 run 1, C5); harden it post-Demo-Day. Both times the form's server action was slow to answer within the 5 s wait (C5: the button was still "Sending…").
+
+**Known limitations:**
+- Not everything is copied: verification counts, the most recent exit date and the stop points aren't in the question.
+- The other sites open empty; the visitor pastes the question (no prefill in the URL, on purpose).
+- On browsers that block the copy, the tab still opens; the text area shows when they come back to the page.
+- `askOutside.ts` uses Ari's input builder read-only; if that input changes shape, this question changes with it.
 
 ## U28: Ari tradeoff length + exact months at $0 (Sun Dec 6, 2026, W12)
 

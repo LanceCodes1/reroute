@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { cn } from "cn";
+import { ChevronDown } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { ABOUT_HREF, EXAMPLE_COMPARE_HREF, ROUTES_HREF } from "@/lib/siteLinks";
-
+import { Card } from "@/components/ui/card";
+import { ABOUT_HREF, EXAMPLE_COMPARE_HREF } from "@/lib/siteLinks";
 
 const IS = [
   "A way to compare paid programs by where people actually ended up.",
@@ -16,11 +16,7 @@ const ISNT = [
   "Ari explains the numbers but doesn't pick for you.",
 ];
 
-const POINTS = [
-  "Pay first, outcomes right next to it.",
-  "No scores. You decide.",
-  "Ask Ari to explain the numbers in plain words.",
-];
+const STEPS = ["Know what it pays.", "See where it leads.", "Make your own choice."];
 
 // Static landing page; the .dark wrapper scopes the Night drive dark tokens to this screen only.
 export default function LandingPage() {
@@ -32,44 +28,57 @@ export default function LandingPage() {
         </p>
 
         <section className="hero-rise flex flex-col gap-5">
-          <h1 className="text-4xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl">
+          <h1 className="text-[36px] leading-[1.15] font-extrabold tracking-tight text-balance sm:text-[60px]">
             See where paid programs actually lead.
           </h1>
           <p className="max-w-prose text-lg text-pretty text-foreground/85">
             Compare learn-and-earn programs by what they pay and where people who went before you ended up.
           </p>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
-            <Link href="/programs" className={cn(buttonVariants({ size: "lg" }), "h-12 px-6 text-base")}>
-              Browse programs
+          {/* ONE primary action and ONE secondary action. */}
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+            <Link href="/programs" className={`${buttonVariants({ size: "action-lg" })} w-full sm:w-auto`}>
+              Explore programs
             </Link>
             <Link
               href={EXAMPLE_COMPARE_HREF}
-              className="self-start rounded-sm py-2 text-base text-primary underline underline-offset-4 outline-none hover:text-primary/80 focus-visible:ring-3 focus-visible:ring-ring/50 sm:self-auto"
+              className={`${buttonVariants({ variant: "outline", size: "action" })} w-full sm:w-auto`}
             >
               See an example comparison
-            </Link>
-            <Link
-              href={ROUTES_HREF}
-              className="self-start rounded-sm py-2 text-base text-primary underline underline-offset-4 outline-none hover:text-primary/80 focus-visible:ring-3 focus-visible:ring-ring/50 sm:self-auto"
-            >
-              See three sample routes
             </Link>
           </div>
         </section>
 
         <div aria-hidden className="night-road h-40 rounded-xl sm:h-56" />
 
-        <section aria-labelledby="what-reroute-is" className="flex flex-col gap-4">
-          <h2 id="what-reroute-is" className="text-2xl font-semibold tracking-tight">
+        <section aria-label="How it works" className="flex flex-col gap-4">
+          <ol className="grid gap-3 sm:grid-cols-3">
+            {STEPS.map((step, i) => (
+              <Card as="li" key={step} className="flex flex-col gap-3 md:p-5">
+                <span
+                  aria-hidden
+                  className="flex size-10 items-center justify-center rounded-full bg-action font-heading text-base font-semibold text-action-foreground"
+                >
+                  {i + 1}
+                </span>
+                <span className="font-heading text-lg leading-6 font-semibold">{step}</span>
+              </Card>
+            ))}
+          </ol>
+          <p className="text-lg font-medium text-foreground">No rankings. No pressure. You decide.</p>
+        </section>
+
+        <details className="group rounded-[20px] border bg-card text-card-foreground">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-[20px] px-5 py-3 font-heading text-lg font-semibold [&::-webkit-details-marker]:hidden">
             What Reroute is, and isn&apos;t
-          </h2>
-          <div className="grid gap-4 sm:grid-cols-2">
+            <ChevronDown aria-hidden className="size-5 shrink-0 transition-transform duration-150 group-open:rotate-180" />
+          </summary>
+          <div className="grid gap-4 px-5 pb-5 sm:grid-cols-2">
             {[
               { title: "Reroute is", items: IS },
               { title: "Reroute isn't", items: ISNT },
             ].map(({ title, items }) => (
-              <div key={title} className="rounded-lg border bg-card px-4 py-4 text-card-foreground">
-                <h3 className="mb-2 font-medium text-primary">{title}</h3>
+              <div key={title}>
+                <h2 className="mb-2 font-heading text-base font-semibold text-primary">{title}</h2>
                 <ul className="flex list-disc flex-col gap-1.5 pl-5 text-foreground/85">
                   {items.map((item) => (
                     <li key={item}>{item}</li>
@@ -78,15 +87,7 @@ export default function LandingPage() {
               </div>
             ))}
           </div>
-        </section>
-
-        <ul className="grid gap-3 sm:grid-cols-3">
-          {POINTS.map((point) => (
-            <li key={point} className="rounded-lg border bg-card px-4 py-3 text-card-foreground">
-              {point}
-            </li>
-          ))}
-        </ul>
+        </details>
       </main>
 
       <footer className="border-t px-4 py-6 text-center text-sm text-muted-foreground">
