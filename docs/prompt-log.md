@@ -1020,7 +1020,7 @@ No ids, tap answers, anything personal, % or rank; 4,000 characters at most. Tes
 - vitest: 1157 passing (71 files) · tsc: clean · lint: clean · build: OK
 - Merged origin/main first (#43 C5 came in with no conflicts; #36 U28 is still open)
 - Reviewer subagent (task text verbatim): no high. 3 mediums on PROGRESS.md wording (C5 "live" not proven → softened; "all merged and live" → qualified; #36 "still open" → checked with GitHub, it is open). Lows: the 5-worker default is machine-dependent (now stated), exact-match local hosts only (others just run slower), a config-wiring test (added).
-- Smoke on preview (SMOKE_REQUIRE_ARI=1, 2 workers): pending
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): "Running 61 tests using 2 workers" (the new setting at work); 60 passed, 1 skipped (N6); signed-in Ari's take (11.3 s); no Clerk rate-limit answers
 
 **Verified (Lance):**
 
