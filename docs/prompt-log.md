@@ -1029,7 +1029,7 @@ No ids, tap answers, anything personal, % or rank; 4,000 characters at most. Tes
 - Smoke on preview (SMOKE_REQUIRE_ARI=1, PR #36), before the review rounds, the Ari gate: passed, 14 passed, 1 skipped (N6); signed-in Ari's take (11.3 s)
 
 - Merged origin/main (#35, #37–#43; none touch `src/lib/ari/**`); prompt-log conflict resolved by rebuilding from main's log plus this branch's two additions (0 lines lost on either side). Rerun: vitest 1213 passing (71 files) · tsc · lint · build OK · local smoke without the Ari check 58 passed, 1 failed, 2 skipped. The failure is `landing.spec.ts` "phone (390 px) … top bar" (from main's UI work): rerun alone it passed once and failed once with `Expected: >= 52, Received: 51.999969482421875`, a sub-pixel flake, not U28.
-- Smoke on preview after the merge (SMOKE_REQUIRE_ARI=1, PR #36): pending
+- Smoke on preview after the merge (SMOKE_REQUIRE_ARI=1, PR #36), the Ari gate: signed-in Ari's take passed (13.5 s); 59 passed, 1 failed, 1 skipped. The failure was `states.spec.ts` "compare with bad ids and one real program" (from main's L3 work): its removed-programs line matched 2 elements. Rerun alone it passed 6 of 6 on the preview and 6 of 6 on production (main without U28), so a one-off, not U28.
 
 **Verified (Lance):**
 
