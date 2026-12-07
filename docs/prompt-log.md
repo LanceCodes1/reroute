@@ -1077,7 +1077,9 @@ No ids, tap answers, anything personal, % or rank; 4,000 characters at most. Tes
 - Screenshots (signed out): `docs/design/references/u5/compare-signed-out-390.png`, `compare-signed-out-1280.png`, `ari-invite-390.png`, `ari-invite-1280.png`
 - Merged origin/main (#36 U28; prompt-log conflict, all entries kept, U5 last): vitest 1219 tests across 72 files; tsc and lint clean; build OK.
   - Smoke local (signed-in Ari skipped): 60 passed, 2 skipped, 1 failed: `keyboard-motion.spec.ts` "Tab through /sign-in" timed out after 60 s waiting for Clerk's sign-in page (U5 doesn't touch it; the same slow load as the C5 run). The two `/sign-in` tests rerun alone: 2/2 passed, twice.
-- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+- Smoke on preview (SMOKE_REQUIRE_ARI=1, +smoke-c, PR #45, after merging #36 U28): **2 failed**, every other spec passed (including both ari-invite specs). STOPPED; not rerun (Lance decides).
+  - The Ari gate: `ari-signed-in.spec.ts` showed "Backup answer (Ari is unavailable right now)" after 16.7 s. U5 doesn't change Ari, and the spec's own check confirms the invite doesn't show when signed in. This head includes #36 (U28), which changed Ari's guard. The reason code is in the Vercel log (not visible here).
+  - "share form keeps answers after an error" (6.0 s): the button was still "Sending…", the same slow server action Lance accepted as a flake on C5 (ticketed).
 
 **Verified (Lance):**
 
