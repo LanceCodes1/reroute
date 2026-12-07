@@ -923,8 +923,10 @@ No change to any number, the projection, chart math, Ari logic or prisma.
 - Reviewer subagent (task text verbatim): no high. 3 mediums: (1) Try again used `reset` → fixed, `retry`; (2) no e2e for the error screens → see limitations; (3) `role="alert"` on server-rendered cards → left, see limitations. Lows below.
 - Merged origin/main (#41 Ari privacy line) before the preview smoke; prompt-log conflict kept both entries; vitest 1138, tsc, lint, build clean; local e2e 56 passed, 1 failed (signed-in Ari over the local daily limit).
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): 57 passed, 1 skipped (N6); signed-in Ari's take (12.2 s), including the new states and keyboard/Reduce Motion specs. First preview run: the keyboard spec failed on every page because Vercel's preview-only feedback toolbar (`vercel-live-feedback`) is a Tab stop with no focus ring; the spec now ignores it (it isn't our page and isn't on production).
+- Smoke on production (SMOKE_REQUIRE_ARI=1, https://reroutenav.com), merge 186dfa6 (PR #42), full run: 54 passed, 1 skipped (N6), 3 failed. The signed-in Ari check passed (Ari's take, 11.2 s). The 3 failures were the new `states.spec.ts` compare-empty tests (2) and the `/sign-in` keyboard test: the page body was Clerk's own `too_many_requests` ("Please try again in a bit") answer, i.e. Clerk rate-limited the run (58 tests, 5 workers, every page load goes through Clerk), not our pages (`curl` of `/compare` showed the new state, and `/this-page-does-not-exist` returns 404). A targeted rerun of exactly those tests with one worker (no Ari call): 4 passed. Follow-up: the smoke suite is now big enough to trip Clerk's rate limit on production; run it with fewer workers.
 
 **Verified (Lance):**
+- Dec 6: approved from 390 px state screenshots.
 
 **Known limitations:**
 - The error pages, Compare unavailable, Stack unavailable, programs empty and the Ari over-limit and backup notes are tested by rendering the words (vitest) and were checked in the browser by hand, but no e2e spec triggers them: that would need a broken database or a forced Ari failure. The screenshots show them.
@@ -932,6 +934,7 @@ No change to any number, the projection, chart math, Ari logic or prisma.
 - The Ari server action's own failure message ("Ari couldn't load this comparison. Refresh the page and try again.") is unchanged because `compare/actions.ts` is off limits.
 - Loading messages ("Loading programs…" etc.) are unchanged. Sign-in's own errors are Clerk's.
 - The keyboard spec uses a fixed 600 ms wait before tabbing and stops at 150 Tab presses per page; the Reduce Motion spec checks animations, not hover transitions (those only run on interaction, and the lift is switched off with `motion-reduce`).
+- On production the full smoke can be rate-limited by Clerk (see the production line above); the new state and keyboard specs load many pages in a minute.
 - The keyboard spec ignores Vercel's preview toolbar, so it can't check that element.
 - A page can briefly show the shell's own header while it hydrates (the Suspense fallback); the landing spec now allows for it.
 - The 404 page and the program-not-found page differ in status (404 versus 200 for the program page, because its response has already started streaming).
@@ -1048,6 +1051,31 @@ No ids, tap answers, anything personal, % or rank; 4,000 characters at most. Tes
 - Nearest-name fallback ("CashOut Crew, unlike Peer Support …, has 6 unpaid months" passes), same as main.
 
 **Commits:** bf8996c (U27 production smoke line), 6087988 (U28 change), 6c2ff0d (Log U28), 062a583 (preview smoke result), daac712 (round 2), de8d58c (round 3), a53a7d5 (round 4), 82a34ec (round 5), 61535cd (round 6), plus this log update.
+
+## C-smoke: 2 Playwright workers against a remote site (Sun Dec 6, 2026, W12)
+
+**Prompt:** When SMOKE_URL is a remote site (preview or production), run Playwright with 2 workers instead of 5; local runs keep the default. Also bring `docs/design/PROGRESS.md` up to date (U21 ticked, current pin rules, Phase 1 and U21–U25 and L3 status).
+
+**Reason:** Clerk's Development rate limit tripped on the L3 production smoke (Dec 6): three tests got Clerk's own "too_many_requests" answer instead of our pages (58 tests on 5 workers, and every page load goes through Clerk). They passed on their own with one worker.
+
+**What changed:**
+- `src/lib/smokeWorkers.ts` (tests first, red against a missing module, then green): `smokeWorkers(url)` returns 2 for any remote host and `undefined` (Playwright's default, half the CPU cores, 5 on this 10-core Mac) for `localhost`, `127.0.0.1`, `::1`, no URL, or something that isn't a URL. A lookalike such as `localhost.evil.example` counts as remote. `playwright.config.ts` has `workers: smokeWorkers(process.env.SMOKE_URL)`; a test guards that line.
+- `docs/design/PROGRESS.md`: phase checklist ticked (Phase 1, Phase 2 lanes, U21, L3, C5), the current key-moment pin rules replace the planned ones, a decision-log line for this change, and the open follow-ups. C5 is marked merged with its production smoke "not in the log yet" (the log has none for #43).
+- Not touched: app code, tests' assertions, Ari, projection, prisma.
+
+**Verified (automated):**
+- New tests: `smokeWorkers` (6), red first, then green
+- vitest: 1157 passing (71 files) · tsc: clean · lint: clean · build: OK
+- Merged origin/main first (#43 C5 came in with no conflicts; #36 U28 is still open)
+- Reviewer subagent (task text verbatim): no high. 3 mediums on PROGRESS.md wording (C5 "live" not proven → softened; "all merged and live" → qualified; #36 "still open" → checked with GitHub, it is open). Lows: the 5-worker default is machine-dependent (now stated), exact-match local hosts only (others just run slower), a config-wiring test (added).
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): "Running 61 tests using 2 workers" (the new setting at work); 60 passed, 1 skipped (N6); signed-in Ari's take (11.3 s); no Clerk rate-limit answers
+
+**Verified (Lance):**
+
+**Known limitations:**
+- Remote runs are slower (2 workers instead of up to 5).
+- Hosts like `0.0.0.0`, `foo.localhost` and LAN addresses count as remote and run with 2 workers.
+- The setting only reads `SMOKE_URL`; running Playwright with `--workers` on the command line still overrides it.
 
 ## U5: Ari invite for signed-out visitors (Sun Dec 6, 2026, W12)
 
