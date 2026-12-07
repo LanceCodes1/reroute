@@ -293,11 +293,12 @@ describe("checkAriAnswer: long view", () => {
     expect(checkAriAnswer(raw(a), noZero)).toEqual({ ok: false, reason: "unknown_number" });
   });
 
-  it("32. sentence limits: longView ≤2, effort 1, tradeoff ≤2", () => {
+  // U28 (Lance approved Dec 6): tradeoff limit 2 → 3, so the tradeoff case uses 4 sentences.
+  it("32. sentence limits: longView ≤2, effort 1, tradeoff ≤3", () => {
     const three = "One thing. Two things. Three things.";
     expect(checkAriAnswer(demoWith((a) => (a.paths[0].longView = three)), demo)).toEqual({ ok: false, reason: "too_many_sentences" });
     expect(checkAriAnswer(demoWith((a) => (a.paths[0].effort = "It is heavy. It is long.")), demo)).toEqual({ ok: false, reason: "too_many_sentences" });
-    expect(checkAriAnswer(demoWith((a) => (a.tradeoff = three)), demo)).toEqual({ ok: false, reason: "too_many_sentences" });
+    expect(checkAriAnswer(demoWith((a) => (a.tradeoff = `${three} Four things.`)), demo)).toEqual({ ok: false, reason: "too_many_sentences" });
   });
 
   it("33. rejects a missing tradeoff, or a path missing its effort", () => {
