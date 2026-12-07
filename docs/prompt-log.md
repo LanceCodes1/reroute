@@ -986,6 +986,8 @@ No ids, tap answers, anything personal, % or rank; 4,000 characters at most. Tes
 - `/compare` (demo trio) width at 390 px: 390
 - Screenshots: `docs/design/references/c5/compare-390.png`, `compare-1280.png`, `ask-outside-box-390.png`, `ask-outside-box-1280.png`
 - Smoke on preview (SMOKE_REQUIRE_ARI=1, +smoke-c, PR #43): **1 failed**, the rest passed, including the 3 ask-outside specs and Ari's take (11.4 s). The failure: `smoke.spec.ts` "share form keeps answers after an error". The validation message didn't appear within 5 s, and the page snapshot shows the button still on "Sending…" (the server action was slow to answer). C5 doesn't touch that form. That one test rerun alone against the same preview: passed 3 times out of 3. **Lance accepted it as a flake** (C5 doesn't touch that form; 3/3 reruns passed).
+- After #42 (L3) merged: merged origin/main (conflicts: prompt-log, all entries kept with C5 last; `CompareView.tsx`, both new imports kept). vitest 1151 tests across 70 files; tsc and lint clean; build OK.
+  - Smoke local (port 3001, signed-in Ari skipped): 58 passed, 2 skipped, 1 failed. L3's new `keyboard-motion.spec.ts` "Reduce Motion › /sign-in: nothing moves" timed out after 60 s waiting for the `/sign-in` heading (Clerk's page; C5 doesn't touch it). The two `/sign-in` keyboard-motion tests rerun alone: 2/2 passed, twice. Treated as a slow Clerk load; the preview smoke is the gate.
 
 **Verified (Lance):**
 
