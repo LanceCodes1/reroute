@@ -993,8 +993,10 @@ No ids, tap answers, anything personal, % or rank; 4,000 characters at most. Tes
 - After #42 (L3) merged: merged origin/main (conflicts: prompt-log, all entries kept with C5 last; `CompareView.tsx`, both new imports kept). vitest 1151 tests across 70 files; tsc and lint clean; build OK.
   - Smoke local (port 3001, signed-in Ari skipped): 58 passed, 2 skipped, 1 failed. L3's new `keyboard-motion.spec.ts` "Reduce Motion › /sign-in: nothing moves" timed out after 60 s waiting for the `/sign-in` heading (Clerk's page; C5 doesn't touch it). The two `/sign-in` keyboard-motion tests rerun alone: 2/2 passed, twice. Treated as a slow Clerk load; the preview smoke is the gate.
   - Smoke on preview after the merge (SMOKE_REQUIRE_ARI=1, +smoke-c, PR #43): passed, 60 passed, 1 skipped, including the 3 ask-outside specs and Ari's take (11.7 s)
+- Smoke on production (SMOKE_REQUIRE_ARI=1, +smoke-c, https://reroutenav.com): passed, 60 passed, 1 skipped, including the 3 ask-outside specs and Ari's take (11.3 s), merge 9a0412f (PR #43).
 
 **Verified (Lance):**
+- Dec 6, approved from screenshots
 
 **Follow-up ticket (for the tracker; the tracker isn't in this repo):**
 - "share form keeps answers after an error" flaked twice (U27 run 1, C5); harden it post-Demo-Day. Both times the form's server action was slow to answer within the 5 s wait (C5: the button was still "Sending…").
@@ -1074,3 +1076,43 @@ No ids, tap answers, anything personal, % or rank; 4,000 characters at most. Tes
 - Remote runs are slower (2 workers instead of up to 5).
 - Hosts like `0.0.0.0`, `foo.localhost` and LAN addresses count as remote and run with 2 workers.
 - The setting only reads `SMOKE_URL`; running Playwright with `--workers` on the command line still overrides it.
+
+## U5: Ari invite for signed-out visitors (Sun Dec 6, 2026, W12)
+
+**Prompt:** On /compare, when someone is signed out, make the invite to Ari's full take clear and inviting: one short line on what Ari adds, plus a primary "Sign in for Ari's full take" button that returns to the same comparison. Keep the signed-out quick summary as is. Design system; no changes to Ari logic, `actions.ts`, the limit, projection or prisma.
+
+**What was built:**
+- `src/lib/ariInvite.ts` (tests first, 6 red then green across the file):
+  - `ARI_INVITE_LINE` = "Sign in to get Ari's take: your answers explained in plain words."
+  - `ariSignInHref(returnTo)` builds `/sign-in?redirect_url=…`. Only same-site paths come back; anything else returns to `/compare` (no open redirect).
+  - `showAriInvite` is true once Clerk has loaded and the visitor is signed out. It's false while a quick summary is showing, because that answer has its own sign-in link (no duplicate link on the page). The invite comes back after Clear.
+- `src/components/AriSignInInvite.tsx`: the line and a primary link (`action-lg`, amber, merged with `cn` so its text is 16 px like `<Button>`), full width on phones, side by side from `sm`.
+- `AskAriPanel.tsx` shows it under the AI-explainer label, before the questions. Signed-out visitors can still ask for the quick summary, unchanged.
+- It reads Clerk's `useAuth` in the browser, for display only; the server action still decides who gets Ari.
+- **Lance's tweak (approved Dec 6):** signed out, the invite is the only primary (amber) button. "Ask Ari" (the quick summary) uses the outline style (`askAriButtonVariant`, tests first, 2 red then green). Signed in, or before Clerk has loaded, it stays the usual primary button. Screenshots retaken.
+
+**Tests:**
+- `ariInvite.test.ts` (8): the return link, same-site only, when the invite shows, no duplicate during the quick summary, the line, the primary link, and the Ask button's style signed out versus signed in or loading.
+- New `e2e/ari-invite.spec.ts` (2), for the new invite:
+  - Signed out: the line and exactly one sign-in link, whose return address decodes to this comparison's own URL; the invite link is amber and "Ask Ari" is the outline style (Lance's tweak); clicking the invite opens sign-in.
+  - After the quick summary there is still one sign-in link (the summary's) and the line is hidden; after Clear the invite is back.
+  - My first expectation was wrong: the page passes its own URL with commas already as `%2C`, so the link has `%252C`, the same as the existing quick-summary link. The spec now decodes it and compares.
+- No existing test changed. `ari-signed-in.spec.ts` already asserts no "Sign in for Ari's full take" link when signed in, which also covers the invite.
+
+**Verified (automated):**
+- vitest: 1157 tests across 71 files, all pass
+- `npx tsc --noEmit`: clean · `npm run lint`: clean · `npm run build`: passes
+- Smoke local (port 3001, `E2E_CLERK_USER_EMAIL=` empty for that run; signed-in Ari checked on preview): 61 passed, 2 skipped. After the button-text fix, `ari-invite` and `smoke` specs: 5 passed.
+- Screenshots (signed out): `docs/design/references/u5/compare-signed-out-390.png`, `compare-signed-out-1280.png`, `ari-invite-390.png`, `ari-invite-1280.png`
+- Merged origin/main (#36 U28; prompt-log conflict, all entries kept, U5 last): vitest 1219 tests across 72 files; tsc and lint clean; build OK.
+  - Smoke local (signed-in Ari skipped): 60 passed, 2 skipped, 1 failed: `keyboard-motion.spec.ts` "Tab through /sign-in" timed out after 60 s waiting for Clerk's sign-in page (U5 doesn't touch it; the same slow load as the C5 run). The two `/sign-in` tests rerun alone: 2/2 passed, twice.
+- Smoke on preview (SMOKE_REQUIRE_ARI=1, +smoke-c, PR #45, after merging #36 U28): **2 failed**, every other spec passed (including both ari-invite specs). STOPPED; not rerun (Lance decides).
+  - The Ari gate: `ari-signed-in.spec.ts` showed "Backup answer (Ari is unavailable right now)" after 16.7 s. U5 doesn't change Ari, and the spec's own check confirms the invite doesn't show when signed in. This head includes #36 (U28), which changed Ari's guard. The reason code is in the Vercel log (not visible here).
+  - "share form keeps answers after an error" (6.0 s): the button was still "Sending…", the same slow server action Lance accepted as a flake on C5 (ticketed).
+- After Lance's tweak and #44 (C-smoke) merged: merged origin/main (prompt-log conflict, all entries kept, U5 last). vitest 1227 tests across 73 files; tsc and lint clean; build OK. Smoke local (signed-in Ari skipped): 61 passed, 2 skipped.
+  - Smoke on preview after the merge (SMOKE_REQUIRE_ARI=1, +smoke-c, PR #45, 2 workers): passed, 62 passed, 1 skipped, including both ari-invite specs and Ari's take (8.9 s)
+
+**Verified (Lance):**
+
+**Known limitations:**
+- The invite appears once Clerk has loaded in the browser, so it shows a moment after the page.
