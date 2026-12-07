@@ -37,7 +37,7 @@
 - `/about/creator` width: 390 at 390 px, 1280 at 1280 px
 - Smoke local (port 3001, `E2E_CLERK_USER_EMAIL=` empty for that run; signed-in Ari checked on preview): 63 passed, 2 skipped, 1 failed. `navigator.spec.ts` "signed-out /navigator shows the sign-in prompt" hit a strict-mode duplicate (Next's hidden page copy; that older spec's text match isn't visible-only). It passed 3/3 alone. Not changed here; a selector change needs Lance's OK.
 - Screenshots: `docs/design/references/u19/creator-390.png`, `creator-1280.png`, `about-link-390.png`, `about-link-1280.png`
-- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+- Smoke on preview (SMOKE_REQUIRE_ARI=1, +smoke-c, PR #47, 2 workers): 63 passed, 1 skipped, **2 failed**. The 3 creator specs and Ari's take (14.2 s) passed. The 2 failures are in L3's `states.spec.ts` ("compare with no programs…", "compare with bad ids and one real program…"): strict-mode duplicates from Next's hidden page copy (those older specs' text matches aren't visible-only); U19 doesn't touch Compare. `states.spec.ts` rerun alone against the same preview: 6/6 passed, twice. Not changed here (a selector change needs Lance's OK). Lance decides.
 
 **Verified (Lance):**
 
@@ -45,3 +45,4 @@
 - No "Sample data, not real opportunities." label on this page. `scope.md` asks for it on every screen, but this page is about a real person, so the label could read as if the bio weren't real. Lance's call.
 - The LG circle is decorative (`aria-hidden`) because the name is right beside it.
 - On phones, "More" is the highlighted bottom-nav item on this page (it counts as part of About).
+- Older specs whose text matches aren't visible-only (`navigator.spec.ts`, `states.spec.ts`) flake on Next's hidden page copy; worth a visible-only pass post-Demo-Day.
