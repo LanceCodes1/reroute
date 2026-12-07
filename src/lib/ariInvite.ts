@@ -20,3 +20,9 @@ export function showAriInvite({
 }): boolean {
   return isLoaded && isSignedIn === false && resultAccess !== "quick";
 }
+
+// Lance (Dec 6): signed out, the invite is the only primary button, so "Ask Ari" (the quick summary) is outline.
+// Until Clerk has loaded, or when signed in, it stays the usual primary button.
+export function askAriButtonVariant({ isLoaded, isSignedIn }: { isLoaded: boolean; isSignedIn: boolean | undefined }): "default" | "outline" {
+  return isLoaded && isSignedIn === false ? "outline" : "default";
+}

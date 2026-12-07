@@ -18,6 +18,12 @@ test("signed out: the invite line and a primary sign-in link that returns to thi
   expect(new URL(href, "http://x").searchParams.get("redirect_url")).toBe(
     "/compare?ids=prog-cashout-crew%2Cprog-night-aide%2Cprog-peer-support",
   );
+  // Lance's tweak (Dec 6): signed out, the invite is the only primary (amber) button; "Ask Ari" is the outline style.
+  await expect(signIn).toHaveClass(/\bbg-action\b/);
+  const ask = page.getByRole("button", { name: "Ask Ari" });
+  await expect(ask).not.toHaveClass(/\bbg-action\b/);
+  await expect(ask).toHaveClass(/\bbg-card\b/);
+
   await signIn.click();
   await expect(page).toHaveURL(/\/sign-in\?redirect_url=%2Fcompare%3Fids%3Dprog-cashout-crew/);
 });

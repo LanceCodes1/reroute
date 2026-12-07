@@ -8,7 +8,7 @@ import { askAriAction, type AskAriState } from "@/app/compare/actions";
 import { AriStatusNote } from "@/components/AriStatusNote";
 import { AriSignInInvite } from "@/components/AriSignInInvite";
 import { Button } from "@/components/ui/button";
-import { ariSignInHref, showAriInvite } from "@/lib/ariInvite";
+import { ariSignInHref, askAriButtonVariant, showAriInvite } from "@/lib/ariInvite";
 import { TAP_QUESTIONS, type TapAnswers } from "@/lib/ari/tapAnswers";
 
 const MAX_NOTE = 300;
@@ -126,7 +126,13 @@ export function AskAriPanel({ programs, returnTo }: { programs: { id: string; na
         <p className="text-sm text-muted-foreground">
           When you&apos;re signed in, your note goes to Ari (made by Anthropic) to answer you. Reroute doesn&apos;t save it.
         </p>
-        <Button type="submit" size="action-lg" disabled={pending} className="w-full sm:w-fit">
+        <Button
+          type="submit"
+          size="action-lg"
+          variant={askAriButtonVariant({ isLoaded, isSignedIn })}
+          disabled={pending}
+          className="w-full sm:w-fit"
+        >
           {pending ? "Asking Ari…" : state?.ok ? "Ask Ari again" : "Ask Ari"}
         </Button>
       </form>

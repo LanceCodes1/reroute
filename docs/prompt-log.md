@@ -1061,11 +1061,12 @@ No ids, tap answers, anything personal, % or rank; 4,000 characters at most. Tes
 - `src/components/AriSignInInvite.tsx`: the line and a primary link (`action-lg`, amber, merged with `cn` so its text is 16 px like `<Button>`), full width on phones, side by side from `sm`.
 - `AskAriPanel.tsx` shows it under the AI-explainer label, before the questions. Signed-out visitors can still ask for the quick summary, unchanged.
 - It reads Clerk's `useAuth` in the browser, for display only; the server action still decides who gets Ari.
+- **Lance's tweak (approved Dec 6):** signed out, the invite is the only primary (amber) button. "Ask Ari" (the quick summary) uses the outline style (`askAriButtonVariant`, tests first, 2 red then green). Signed in, or before Clerk has loaded, it stays the usual primary button. Screenshots retaken.
 
 **Tests:**
-- `ariInvite.test.ts` (6): the return link, same-site only, when the invite shows, no duplicate during the quick summary, the line, the primary link.
+- `ariInvite.test.ts` (8): the return link, same-site only, when the invite shows, no duplicate during the quick summary, the line, the primary link, and the Ask button's style signed out versus signed in or loading.
 - New `e2e/ari-invite.spec.ts` (2), for the new invite:
-  - Signed out: the line and exactly one sign-in link, whose return address decodes to this comparison's own URL; clicking it opens sign-in.
+  - Signed out: the line and exactly one sign-in link, whose return address decodes to this comparison's own URL; the invite link is amber and "Ask Ari" is the outline style (Lance's tweak); clicking the invite opens sign-in.
   - After the quick summary there is still one sign-in link (the summary's) and the line is hidden; after Clear the invite is back.
   - My first expectation was wrong: the page passes its own URL with commas already as `%2C`, so the link has `%252C`, the same as the existing quick-summary link. The spec now decodes it and compares.
 - No existing test changed. `ari-signed-in.spec.ts` already asserts no "Sign in for Ari's full take" link when signed in, which also covers the invite.
@@ -1084,5 +1085,4 @@ No ids, tap answers, anything personal, % or rank; 4,000 characters at most. Tes
 **Verified (Lance):**
 
 **Known limitations:**
-- Signed out, the panel has two amber buttons (the invite and "Ask Ari", which gives the quick summary). The design system says one primary action per screen.
 - The invite appears once Clerk has loaded in the browser, so it shows a moment after the page.

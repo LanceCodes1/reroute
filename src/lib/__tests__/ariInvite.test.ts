@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { ARI_INVITE_LINE, ariSignInHref, showAriInvite } from "@/lib/ariInvite";
+import { ARI_INVITE_LINE, ariSignInHref, askAriButtonVariant, showAriInvite } from "@/lib/ariInvite";
 import { AriSignInInvite } from "@/components/AriSignInInvite";
 
 // U5: a clear invite to Ari's full take for signed-out visitors on /compare.
@@ -43,5 +43,16 @@ describe("AriSignInInvite", () => {
   it("6. a primary 'Sign in for Ari's full take' link to the given href", () => {
     expect(html).toMatch(/<a[^>]*href="\/sign-in\?redirect_url=%2Fcompare"[^>]*>Sign in for Ari&#x27;s full take<\/a>/);
     expect(html).toContain("bg-action");
+  });
+});
+
+// Lance's tweak (Dec 6): signed out, the invite is the only primary (amber) button; "Ask Ari" (quick summary) is outline.
+describe("askAriButtonVariant", () => {
+  it("7. signed out: outline, so the invite is the one primary button", () => {
+    expect(askAriButtonVariant({ isLoaded: true, isSignedIn: false })).toBe("outline");
+  });
+  it("8. signed in, or before Clerk has loaded: the usual primary button", () => {
+    expect(askAriButtonVariant({ isLoaded: true, isSignedIn: true })).toBe("default");
+    expect(askAriButtonVariant({ isLoaded: false, isSignedIn: undefined })).toBe("default");
   });
 });
