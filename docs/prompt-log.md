@@ -989,8 +989,10 @@ No ids, tap answers, anything personal, % or rank; 4,000 characters at most. Tes
 - After #42 (L3) merged: merged origin/main (conflicts: prompt-log, all entries kept with C5 last; `CompareView.tsx`, both new imports kept). vitest 1151 tests across 70 files; tsc and lint clean; build OK.
   - Smoke local (port 3001, signed-in Ari skipped): 58 passed, 2 skipped, 1 failed. L3's new `keyboard-motion.spec.ts` "Reduce Motion › /sign-in: nothing moves" timed out after 60 s waiting for the `/sign-in` heading (Clerk's page; C5 doesn't touch it). The two `/sign-in` keyboard-motion tests rerun alone: 2/2 passed, twice. Treated as a slow Clerk load; the preview smoke is the gate.
   - Smoke on preview after the merge (SMOKE_REQUIRE_ARI=1, +smoke-c, PR #43): passed, 60 passed, 1 skipped, including the 3 ask-outside specs and Ari's take (11.7 s)
+- Smoke on production (SMOKE_REQUIRE_ARI=1, +smoke-c, https://reroutenav.com): passed, 60 passed, 1 skipped, including the 3 ask-outside specs and Ari's take (11.3 s), merge 9a0412f (PR #43).
 
 **Verified (Lance):**
+- Dec 6, approved from screenshots
 
 **Follow-up ticket (for the tracker; the tracker isn't in this repo):**
 - "share form keeps answers after an error" flaked twice (U27 run 1, C5); harden it post-Demo-Day. Both times the form's server action was slow to answer within the 5 s wait (C5: the button was still "Sending…").
