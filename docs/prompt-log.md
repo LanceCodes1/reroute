@@ -922,8 +922,10 @@ No change to any number, the projection, chart math, Ari logic or prisma.
 - Reviewer subagent (task text verbatim): no high. 3 mediums: (1) Try again used `reset` → fixed, `retry`; (2) no e2e for the error screens → see limitations; (3) `role="alert"` on server-rendered cards → left, see limitations. Lows below.
 - Merged origin/main (#41 Ari privacy line) before the preview smoke; prompt-log conflict kept both entries; vitest 1138, tsc, lint, build clean; local e2e 56 passed, 1 failed (signed-in Ari over the local daily limit).
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): 57 passed, 1 skipped (N6); signed-in Ari's take (12.2 s), including the new states and keyboard/Reduce Motion specs. First preview run: the keyboard spec failed on every page because Vercel's preview-only feedback toolbar (`vercel-live-feedback`) is a Tab stop with no focus ring; the spec now ignores it (it isn't our page and isn't on production).
+- Smoke on production (SMOKE_REQUIRE_ARI=1, https://reroutenav.com), merge 186dfa6 (PR #42), full run: 54 passed, 1 skipped (N6), 3 failed. The signed-in Ari check passed (Ari's take, 11.2 s). The 3 failures were the new `states.spec.ts` compare-empty tests (2) and the `/sign-in` keyboard test: the page body was Clerk's own `too_many_requests` ("Please try again in a bit") answer, i.e. Clerk rate-limited the run (58 tests, 5 workers, every page load goes through Clerk), not our pages (`curl` of `/compare` showed the new state, and `/this-page-does-not-exist` returns 404). A targeted rerun of exactly those tests with one worker (no Ari call): 4 passed. Follow-up: the smoke suite is now big enough to trip Clerk's rate limit on production; run it with fewer workers.
 
 **Verified (Lance):**
+- Dec 6: approved from 390 px state screenshots.
 
 **Known limitations:**
 - The error pages, Compare unavailable, Stack unavailable, programs empty and the Ari over-limit and backup notes are tested by rendering the words (vitest) and were checked in the browser by hand, but no e2e spec triggers them: that would need a broken database or a forced Ari failure. The screenshots show them.
@@ -931,6 +933,7 @@ No change to any number, the projection, chart math, Ari logic or prisma.
 - The Ari server action's own failure message ("Ari couldn't load this comparison. Refresh the page and try again.") is unchanged because `compare/actions.ts` is off limits.
 - Loading messages ("Loading programs…" etc.) are unchanged. Sign-in's own errors are Clerk's.
 - The keyboard spec uses a fixed 600 ms wait before tabbing and stops at 150 Tab presses per page; the Reduce Motion spec checks animations, not hover transitions (those only run on interaction, and the lift is switched off with `motion-reduce`).
+- On production the full smoke can be rate-limited by Clerk (see the production line above); the new state and keyboard specs load many pages in a minute.
 - The keyboard spec ignores Vercel's preview toolbar, so it can't check that element.
 - A page can briefly show the shell's own header while it hydrates (the Suspense fallback); the landing spec now allows for it.
 - The 404 page and the program-not-found page differ in status (404 versus 200 for the program page, because its response has already started streaming).
