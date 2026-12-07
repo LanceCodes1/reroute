@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { X } from "lucide-react";
 import { AskAriPanel } from "@/components/AskAriPanel";
+import { AskOutside } from "@/components/AskOutside";
 import { PrimaryLink, SecondaryLink, StateMessage } from "@/components/StateMessage";
 import { PathBuilder } from "@/components/PathBuilder";
 import type { PathBuilderData } from "@/lib/loadComparison";
+import { toAriInput } from "@/lib/ari/ariInput";
+import { buildOutsideQuestion } from "@/lib/askOutside";
 import { formatPacificDate } from "@/lib/formatPacificDate";
 import { formatSourceLine } from "@/lib/formatSourceLine";
 import type { Comparison, ComparisonRow } from "@/lib/comparePrograms";
@@ -93,6 +96,13 @@ export function CompareView({
   returnTo: string;
 }) {
   const columns = GRID_COLUMNS[comparison.programs.length];
+  // C5: the "Ask another AI" question is built here on the server from the same computed facts Ari gets.
+  let outsideQuestion: string | null = null;
+  try {
+    outsideQuestion = buildOutsideQuestion(toAriInput(comparison, projection));
+  } catch {
+    outsideQuestion = null; // the box is left out; the rest of the page still works
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -168,6 +178,8 @@ export function CompareView({
       </Link>
 
       <AskAriPanel programs={comparison.programs.map((p) => ({ id: p.id, name: p.name }))} returnTo={returnTo} />
+
+      {outsideQuestion && <AskOutside question={outsideQuestion} />}
     </div>
   );
 }
