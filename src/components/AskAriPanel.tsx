@@ -2,10 +2,13 @@
 
 import Link from "next/link";
 import { Check } from "lucide-react";
+import { useAuth } from "@clerk/nextjs";
 import { useActionState, useState } from "react";
 import { askAriAction, type AskAriState } from "@/app/compare/actions";
 import { AriStatusNote } from "@/components/AriStatusNote";
+import { AriSignInInvite } from "@/components/AriSignInInvite";
 import { Button } from "@/components/ui/button";
+import { ariSignInHref, showAriInvite } from "@/lib/ariInvite";
 import { TAP_QUESTIONS, type TapAnswers } from "@/lib/ari/tapAnswers";
 
 const MAX_NOTE = 300;
@@ -64,6 +67,9 @@ export function AskAriPanel({ programs, returnTo }: { programs: { id: string; na
   // Controlled so the choices stay visible after asking (React resets uncontrolled fields after an action).
   const [answers, setAnswers] = useState<TapAnswers>(NO_ANSWERS);
   const names = new Map(programs.map((p) => [p.id, p.name]));
+  // Display only (the server action still decides who gets Ari): invite signed-out visitors to Ari's full take.
+  const { isLoaded, isSignedIn } = useAuth();
+  const invite = showAriInvite({ isLoaded, isSignedIn, resultAccess: state?.ok ? state.access : null });
 
   return (
     <section className="flex flex-col gap-4 rounded-[20px] border bg-card p-5 text-card-foreground shadow-[var(--shadow-card)] md:p-6">
@@ -76,6 +82,8 @@ export function AskAriPanel({ programs, returnTo }: { programs: { id: string; na
           Ari explains the numbers above, including the long view, and the trade-offs. You make the decision.
         </p>
       </div>
+
+      {invite && <AriSignInInvite href={ariSignInHref(returnTo)} />}
 
       <form action={formAction} className="flex flex-col gap-3">
         <input type="hidden" name="ids" value={programs.map((p) => p.id).join(",")} />
