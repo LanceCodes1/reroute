@@ -1,6 +1,7 @@
 import "dotenv/config";
 import { defineConfig, devices } from "@playwright/test";
 import { PREVIEW_STATE_FILE, needsBypass } from "./src/lib/previewBypass";
+import { smokeWorkers } from "./src/lib/smokeWorkers";
 
 const smokeUrl = process.env.SMOKE_URL ?? "http://localhost:3000";
 
@@ -9,6 +10,8 @@ export default defineConfig({
   globalSetup: "./e2e/global.setup.ts",
   timeout: 60_000,
   retries: 0,
+  // 2 workers against a remote site (Clerk's Development rate limit); local runs keep the default.
+  workers: smokeWorkers(process.env.SMOKE_URL),
   reporter: "list",
   use: {
     baseURL: smokeUrl,

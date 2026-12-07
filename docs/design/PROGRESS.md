@@ -7,23 +7,29 @@ Tokens, type, components and rules live in [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md).
 - Facelift continues to a **hard stop Sun Dec 13**.
 - Freeze for the **Mon Dec 14** dry run.
 
-## Phase checklist
+## Phase checklist (updated Dec 6, 2026)
 
-- [x] **Phase 0: design audit** (Dec 6). Read-only. Audit, contrast check (52 pairs), Ari privacy check, the two docs, the Phase 1 plan and the U21 plan. Branch `design-foundation`, docs only.
-- [ ] **Phase 1: foundation** (pulled forward to Sun Dec 6; one lane, alone). Tokens, fonts, focus, motion constants, button and card primitives, bottom-nav shell. No page layouts change. See "Phase 1 plan". Status: built on branch `design-foundation`, PR pending.
-- [ ] **Phase 2: page facelifts**, split by lane, after Phase 1 is merged:
-  - [ ] Lane A: Landing (stays dark) + About
-  - [ ] Lane B: Compare + Path Builder + Build my stack
-  - [ ] Lane C: Programs + Sample routes (U21) + mobile bottom nav content
-- [ ] **U21: Sample routes redesign** (Lane C, after Phase 1). See "U21 plan".
+- [x] **Phase 0: design audit** (Dec 6). Read-only. Audit, contrast check (52 pairs), Ari privacy check, the two docs, the Phase 1 plan and the U21 plan.
+- [x] **Phase 1: foundation** (Dec 6, PR #35, live). Tokens, fonts, focus ring, motion constants, button and Card primitives, phone bottom nav (Explore, Compare, Routes, Ask Ari, More).
+- [x] **Phase 2: page facelifts**, all merged and live:
+  - [x] Lane A: Landing (stays dark) + About: C4 About copy (#30), U23 part 1 (#40)
+  - [x] Lane B: Compare + Path Builder + Build my stack: U24 (#39)
+  - [x] Lane C: Programs: U25 part 1 (#37); Sample routes: U21 (#38); mobile bottom nav: Phase 1
+- [x] **U21: Sample routes redesign** (#38, live). Pin rules below.
+- [x] **L3: "what could go wrong on stage"** (#42, live): plain-words states with a next step, a 404 page, keyboard and Reduce Motion sweeps (now e2e specs).
+- [x] **C5: Ask another AI on /compare** (#43, live): copy-and-open buttons for Claude and ChatGPT, no model call from us.
 - [ ] **Final pass** (Fri Dec 12 to Sat Dec 13): 390 px and 1280 px walk-through of every page, keyboard walk-through, contrast re-run, Reduce Motion check.
 - [ ] **Hard stop Sun Dec 13.** Freeze Mon Dec 14.
+
+Open follow-ups: Admin pages not restyled (post-demo); the new landing hero image (later); the Ari backup-answer fallbacks (`too_many_sentences`, U28 / PR #36, Lane A); the smoke suite runs with 2 workers against remote sites because Clerk's Development rate limit tripped on the L3 production smoke.
 
 After Demo Day (not planned now): manual dark/light toggle, Path Builder time horizons, Admin redesign, wordmark/logo, search and filters, compare tray, Ari one question at a time.
 
 ## Decision log
 - Dec 6: schedule, lane split, "landing dark / app light", Sample routes Option A with the three renames, two docs only. (Lance)
 - Dec 6 (Lance approved): colors (Balanced Slate `#5F6B76` / `#8D9AA4`, teal text `#1FB5A7`, teal fill on dark `#00A496`, errors `#B3261E` / `#FF8A80`); mobile bottom nav = 5 items (Explore, Compare, Routes, Ask Ari, More; More = Build my stack, About, Admin if authorized); fonts = **Manrope for headings + Atkinson Hyperlegible Next for body and numbers (tabular), two fonts, not Inter**; program card keeps its current checkbox pattern, selected = outline + checkmark; scope.md (route renames) and motion.md updated; CLAUDE.md pointer added; Phase 1 pulled forward from Tue Dec 8 to Sun Dec 6.
+- Dec 6: smoke runs against a remote site (preview, production) use 2 Playwright workers instead of 5; local runs keep the default. Reason: Clerk Development rate limit tripped on the L3 production smoke.
+- Dec 6 (Lance): U21's key-moment pin rules replace the ones first planned (see the U21 section).
 
 ---
 
@@ -61,7 +67,9 @@ After Demo Day (not planned now): manual dark/light toggle, Path Builder time ho
 
 ---
 
-## U21 plan: Sample routes redesign (separate task, Lane C, after Phase 1)
+## U21: Sample routes redesign (done, PR #38, live)
+
+_What follows began as the plan; where the build differs, the text below says what shipped._
 
 **Goal (Option A):** one road at a time, with tabs for the three roads; three key-moment pins on the chart; big totals (Year 1, months with no income, how it ended); the month-by-month list folded behind "See it month by month"; a small totals strip that compares all three. Renames: Stipend chaser → **Short-term income**, Slow and steady → **Steady training**, Smart stacker → **Combined pathway**. Clearly fictional. Route data and numbers unchanged.
 
@@ -70,13 +78,13 @@ After Demo Day (not planned now): manual dark/light toggle, Path Builder time ho
 - A tab row ("Short-term income", "Steady training", "Combined pathway"), each tab 48 px tall, `role="tablist"` with arrow-key support; on mobile it scrolls sideways inside its own box, never the page. The selected tab has an amber cushion with dark text.
 - One road card below: name, the fictional person ("Tomas Reyes (fictional)") and the one-line tagline.
 - Three **big totals** (28/32 tabular): Year 1 earned (the sum of months 1 to 12), months with no income, how it ended (Job / No job / Still in training, words, not color).
-- The month chart: the 12 bars on the shared scale (same scale across all three roads, so switching tabs is honest), with **three pins** at the key moments, each a labeled marker with words ("Month 3: gap between programs"). Which three pins: the first paid month, the biggest change (a gap, a job start or an overlap), and the ending. Pins carry text, not just color or shape.
+- The month chart: the 12 bars on the shared scale (same scale across all three roads, so switching tabs is honest), with **numbered pins** at up to three key moments, plus a "Key moments" list right under the chart giving each pin in words ("Month 3: First month with no income", that month's amount and note). Pins carry text in the list, not just color or shape. **Current pin rules (Lance approved):** in this order, how it ended, then the first job, then the first month with no income, then the biggest month-to-month change (the earlier month on a tie), then the first month home only as a filler; one moment per month, at most three. Picks: Short-term income months 3, 4, 12; Steady training 1, 7, 12; Combined pathway 2, 8, 12.
 - "See it month by month" (a `<details>` element): the existing list (Month n: $x, program names, note).
 - Below: a **totals strip** with all three roads side by side (name, Year 1 earned, months with no income, ending), no ranking, no "best", no highlight of a winner. A tap on a strip item switches the tab.
 - Footer line: "Fictional routes built from sample data. Not a promise."
 
 **Logic (core logic rule: tests first, red then green):**
-- `keyMoments(route)`: a pure function in `src/lib/routes/keyMoments.ts` that picks the three months from the route data (first month with income; the month with the largest income change; the last month) and returns `{ month, kind, text }`. Numbers come only from the route data. Tests: all three roads, a route with no income at all, an under-12-month route, ties (earliest month wins), out-of-order months.
+- `keyMoments(route)`: a pure function in `src/lib/routes/keyMoments.ts` that picks up to three months from the route data by the pin rules above and returns `{ month, kind, text }` (amounts and notes copied from the route; nothing invented). Numbers come only from the route data. Tests: all three roads, a route with no income at all, an under-12-month route, ties (earliest month wins), out-of-order months.
 - `routeSummary` is reused as is (`totalCents`, `noIncomeMonths`, `ending`). It is not changed.
 - The shared scale `maxCents` is reused from today's `RoutesView`.
 
