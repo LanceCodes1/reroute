@@ -1,4 +1,4 @@
-// How many Playwright workers a smoke run uses. Remote sites (preview, production) get 2: with the default 5, the big suite
+// How many Playwright workers a smoke run uses. Remote sites (preview, production) get 2: with Playwright's default (half the CPU cores, 5 on a 10-core Mac), the big suite
 // tripped Clerk's Development rate limit on the L3 production smoke (Dec 6, 2026). Local runs keep Playwright's default
 // (undefined).
 export const REMOTE_SMOKE_WORKERS = 2;

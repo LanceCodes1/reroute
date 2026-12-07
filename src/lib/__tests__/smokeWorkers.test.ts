@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { REMOTE_SMOKE_WORKERS, smokeWorkers } from "@/lib/smokeWorkers";
 
@@ -28,5 +29,12 @@ describe("smokeWorkers", () => {
   it("a lookalike host is still remote", () => {
     expect(smokeWorkers("https://localhost.evil.example")).toBe(2);
     expect(smokeWorkers("https://127.0.0.1.example.com")).toBe(2);
+  });
+});
+
+describe("playwright.config.ts", () => {
+  it("passes the setting to Playwright (dropping the line would put remote runs back on the default)", () => {
+    const config = readFileSync("playwright.config.ts", "utf8");
+    expect(config).toContain("workers: smokeWorkers(process.env.SMOKE_URL),");
   });
 });

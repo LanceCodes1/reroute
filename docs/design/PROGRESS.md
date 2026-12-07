@@ -11,13 +11,13 @@ Tokens, type, components and rules live in [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md).
 
 - [x] **Phase 0: design audit** (Dec 6). Read-only. Audit, contrast check (52 pairs), Ari privacy check, the two docs, the Phase 1 plan and the U21 plan.
 - [x] **Phase 1: foundation** (Dec 6, PR #35, live). Tokens, fonts, focus ring, motion constants, button and Card primitives, phone bottom nav (Explore, Compare, Routes, Ask Ari, More).
-- [x] **Phase 2: page facelifts**, all merged and live:
+- [x] **Phase 2: page facelifts**, merged and live (the Programs, Landing and About items are "part 1": the facelift of those pages, not every later idea):
   - [x] Lane A: Landing (stays dark) + About: C4 About copy (#30), U23 part 1 (#40)
   - [x] Lane B: Compare + Path Builder + Build my stack: U24 (#39)
   - [x] Lane C: Programs: U25 part 1 (#37); Sample routes: U21 (#38); mobile bottom nav: Phase 1
 - [x] **U21: Sample routes redesign** (#38, live). Pin rules below.
 - [x] **L3: "what could go wrong on stage"** (#42, live): plain-words states with a next step, a 404 page, keyboard and Reduce Motion sweeps (now e2e specs).
-- [x] **C5: Ask another AI on /compare** (#43, live): copy-and-open buttons for Claude and ChatGPT, no model call from us.
+- [x] **C5: Ask another AI on /compare** (#43, merged; its production smoke isn't in the log yet): copy-and-open buttons for Claude and ChatGPT, no model call from us.
 - [ ] **Final pass** (Fri Dec 12 to Sat Dec 13): 390 px and 1280 px walk-through of every page, keyboard walk-through, contrast re-run, Reduce Motion check.
 - [ ] **Hard stop Sun Dec 13.** Freeze Mon Dec 14.
 
@@ -28,7 +28,7 @@ After Demo Day (not planned now): manual dark/light toggle, Path Builder time ho
 ## Decision log
 - Dec 6: schedule, lane split, "landing dark / app light", Sample routes Option A with the three renames, two docs only. (Lance)
 - Dec 6 (Lance approved): colors (Balanced Slate `#5F6B76` / `#8D9AA4`, teal text `#1FB5A7`, teal fill on dark `#00A496`, errors `#B3261E` / `#FF8A80`); mobile bottom nav = 5 items (Explore, Compare, Routes, Ask Ari, More; More = Build my stack, About, Admin if authorized); fonts = **Manrope for headings + Atkinson Hyperlegible Next for body and numbers (tabular), two fonts, not Inter**; program card keeps its current checkbox pattern, selected = outline + checkmark; scope.md (route renames) and motion.md updated; CLAUDE.md pointer added; Phase 1 pulled forward from Tue Dec 8 to Sun Dec 6.
-- Dec 6: smoke runs against a remote site (preview, production) use 2 Playwright workers instead of 5; local runs keep the default. Reason: Clerk Development rate limit tripped on the L3 production smoke.
+- Dec 6: smoke runs against a remote site (preview, production) use 2 Playwright workers instead of Playwright's default (5 on a 10-core Mac); local runs keep the default. Reason: Clerk Development rate limit tripped on the L3 production smoke.
 - Dec 6 (Lance): U21's key-moment pin rules replace the ones first planned (see the U21 section).
 
 ---
