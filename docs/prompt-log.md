@@ -1028,6 +1028,9 @@ No ids, tap answers, anything personal, % or rank; 4,000 characters at most. Tes
 - 6 live asks (demo trio, B's round-5 answer sets): original change 5 of 6; round 2: 6 of 6; round 3: 5 of 6; rounds 4, 5, 6: 6 of 6. The two fallbacks were both ask 2 with `misplaced_amount`; its inputs then passed 8 of 8 reruns, and the failing text wasn't captured.
 - Smoke on preview (SMOKE_REQUIRE_ARI=1, PR #36), before the review rounds, the Ari gate: passed, 14 passed, 1 skipped (N6); signed-in Ari's take (11.3 s)
 
+- Merged origin/main (#35, #37–#43; none touch `src/lib/ari/**`); prompt-log conflict resolved by rebuilding from main's log plus this branch's two additions (0 lines lost on either side). Rerun: vitest 1213 passing (71 files) · tsc · lint · build OK · local smoke without the Ari check 58 passed, 1 failed, 2 skipped. The failure is `landing.spec.ts` "phone (390 px) … top bar" (from main's UI work): rerun alone it passed once and failed once with `Expected: >= 52, Received: 51.999969482421875`, a sub-pixel flake, not U28.
+- Smoke on preview after the merge (SMOKE_REQUIRE_ARI=1, PR #36): pending
+
 **Verified (Lance):**
 
 **Post-Demo-Day ticket (L-b):** questions and carried-over outcomes aren't covered by the hidden-outcome check. A question that names a hidden program with a pair ("Next Level Tech: did 8 of 10 get a job?") and an outcome carried across fields (a hidden program named in the summary, "8 of 10 got a job." in the tradeoff) pass, on main and here.
