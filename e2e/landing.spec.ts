@@ -11,7 +11,11 @@ test.describe("phone (390 px)", () => {
     await expect(bar.getByRole("link", { name: "Programs", exact: true })).toBeVisible();
     await expect(bar.getByRole("link", { name: "Routes", exact: true })).toBeVisible(); // the landing page has no phone nav, so Routes stays reachable here
     await expect(bar.getByRole("link", { name: "Sign in" })).toBeVisible();
-    expect((await bar.boundingBox())!.height).toBeLessThan(64); // one line (two lines were about 88 px)
+    // Measure only after hydration (Sign in shows once Clerk has loaded, just above) and after the fonts have loaded, so a
+    // late font swap can't change the height; 1 px tolerance for sub-pixel rounding (it once failed by a fraction of a pixel).
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    await expect(page.locator("header").filter({ visible: true })).toHaveCount(1);
+    expect((await bar.boundingBox())!.height).toBeLessThan(64 + 1); // one line (two lines were about 88 px)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await expect(page.getByRole("link", { name: "Explore programs" })).toBeVisible();
     await expect(page.getByRole("link", { name: "See an example comparison" })).toBeVisible();
@@ -26,12 +30,12 @@ test("three steps and the line under them, with is/isn't folded away until opene
   await page.goto("/");
   await expect(page.locator("details")).toHaveCount(1); // the shell briefly renders the page twice while it hydrates
   for (const step of ["Know what it pays.", "See where it leads.", "Make your own choice."]) {
-    await expect(page.getByText(step, { exact: true })).toBeVisible();
+    await expect(page.getByText(step, { exact: true }).filter({ visible: true })).toBeVisible();
   }
-  await expect(page.getByText("No rankings. No pressure. You decide.", { exact: true })).toBeVisible();
-  const isnt = page.getByText("Not a job board. You can't apply here.");
+  await expect(page.getByText("No rankings. No pressure. You decide.", { exact: true }).filter({ visible: true })).toBeVisible();
+  const isnt = page.getByText("Not a job board. You can't apply here.").filter({ visible: true });
   await expect(isnt).toBeHidden();
-  await page.getByText("What Reroute is, and isn't").click();
+  await page.getByText("What Reroute is, and isn't").filter({ visible: true }).click();
   await expect(isnt).toBeVisible();
 });
 
