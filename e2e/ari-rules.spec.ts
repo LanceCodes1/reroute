@@ -2,7 +2,8 @@ import { expect, test } from "@playwright/test";
 
 // U33c: code owns the rules. Each program in the answer shows "Program rule: …" word for word; no rule, no line.
 // Signed out, the answer is the quick summary (no model call).
-const DEMO = "/compare?ids=prog-cashout-crew,prog-night-aide,prog-peer-support";
+// U39 (Lance approved): Ask Ari moved to its own page.
+const DEMO = "/ari?ids=prog-cashout-crew,prog-night-aide,prog-peer-support";
 
 test("each program in the answer shows its rule word for word", async ({ page }) => {
   await page.goto(DEMO);

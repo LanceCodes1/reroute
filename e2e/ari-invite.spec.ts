@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-// U5: signed out on /compare, a clear invite to Ari's full take. No Ari call (signed out gets the quick summary).
+// U5: signed out on /ari (moved from /compare in U39, Lance approved), a clear invite to Ari's full take. No Ari call (signed out gets the quick summary).
 // Text matches are visible-only (Next keeps a hidden copy of earlier pages).
-const TRIO = "/compare?ids=prog-cashout-crew,prog-night-aide,prog-peer-support";
+const TRIO = "/ari?ids=prog-cashout-crew,prog-night-aide,prog-peer-support";
 const LINE = "Sign in to get Ari's take: your answers explained in plain words.";
 const LINK = "Sign in for Ari's full take";
 
@@ -16,7 +16,7 @@ test("signed out: the invite line and a primary sign-in link that returns to thi
   const href = (await signIn.getAttribute("href"))!;
   expect(href.startsWith("/sign-in?redirect_url=")).toBe(true);
   expect(new URL(href, "http://x").searchParams.get("redirect_url")).toBe(
-    "/compare?ids=prog-cashout-crew%2Cprog-night-aide%2Cprog-peer-support",
+    "/ari?ids=prog-cashout-crew%2Cprog-night-aide%2Cprog-peer-support",
   );
   // Lance's tweak (Dec 6): signed out, the invite is the only primary (amber) button; "Ask Ari" is the outline style.
   await expect(signIn).toHaveClass(/\bbg-action\b/);
@@ -25,7 +25,7 @@ test("signed out: the invite line and a primary sign-in link that returns to thi
   await expect(ask).toHaveClass(/\bbg-card\b/);
 
   await signIn.click();
-  await expect(page).toHaveURL(/\/sign-in\?redirect_url=%2Fcompare%3Fids%3Dprog-cashout-crew/);
+  await expect(page).toHaveURL(/\/sign-in\?redirect_url=%2Fari%3Fids%3Dprog-cashout-crew/);
 });
 
 test("signed out: after the quick summary there is one sign-in link, and the invite comes back after Clear", async ({ page }) => {
