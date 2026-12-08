@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 // SMOKE_REQUIRE_ARI applies to ari-signed-in.spec.ts; signed-out asks never reach Ari.
 const QUICK = "Quick summary";
 
-test("landing → browse → compare trio → Ask Ari", async ({ page }) => {
+test("landing → browse → compare trio → Ask Ari about these → Ask Ari", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("See where paid programs actually lead.");
   await page.getByRole("link", { name: "Explore programs" }).click();
@@ -27,6 +27,10 @@ test("landing → browse → compare trio → Ask Ari", async ({ page }) => {
     await expect(outcomes).toContainText(`${count} got a job`);
   }
 
+  // U39 (Lance approved): Ask Ari has its own page; the button carries the same three programs.
+  await page.getByRole("link", { name: "Ask Ari about these" }).filter({ visible: true }).click();
+  await expect(page).toHaveURL(/\/ari\?ids=prog-cashout-crew,prog-gold-coast-solar,prog-big-rig-academy$/);
+
   // Ari's three tap questions show first; tapping one shapes the (template) answer with summary-row wording.
   for (const q of [
     "Do you need money coming in this month?",
@@ -43,9 +47,9 @@ test("landing → browse → compare trio → Ask Ari", async ({ page }) => {
   const heading = page.getByRole("heading", { level: 3, name: QUICK, exact: true });
   await expect(heading).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText(/^You said you need money coming in this month — Most today: /).filter({ visible: true })).toBeVisible();
-  // The sign-in link returns to this same comparison.
+  // The sign-in link returns to this same Ask Ari page, with its ids.
   const signIn = page.getByRole("link", { name: "Sign in for Ari's full take" });
-  await expect(signIn).toHaveAttribute("href", /^\/sign-in\?redirect_url=%2Fcompare%3Fids%3D/);
+  await expect(signIn).toHaveAttribute("href", /^\/sign-in\?redirect_url=%2Fari%3Fids%3D/);
 
   await page.getByRole("button", { name: "Clear" }).click();
   await expect(heading).toHaveCount(0);

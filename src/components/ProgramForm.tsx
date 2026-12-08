@@ -8,6 +8,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { ProgramFormState } from "@/app/navigator/actions";
 import type { RawProgramInput } from "@/lib/validateProgramInput";
+import { formDataToRaw } from "@/lib/programFormValues";
+import { keepOnFailure, offlineMessage } from "@/lib/keepOnFailure";
 
 type Props = {
   action: (prev: ProgramFormState, formData: FormData) => Promise<ProgramFormState>;
@@ -28,7 +30,11 @@ export function ProgramForm({ action, initialValues = {}, submitLabel }: Props) 
   const [attempt, setAttempt] = useState(0);
   const [state, formAction, pending] = useActionState<ProgramFormState, FormData>(
     async (prev, formData) => {
-      const next = await action(prev, formData);
+      // U42: a request that never arrives keeps the form and everything typed, with a message.
+      const next = await keepOnFailure(
+        () => action(prev, formData),
+        () => ({ errors: {}, values: formDataToRaw(formData), message: offlineMessage(submitLabel, "the program list") }),
+      );
       setAttempt((n) => n + 1);
       return next;
     },
