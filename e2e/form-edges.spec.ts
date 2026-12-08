@@ -4,7 +4,7 @@ import { expect, test, type Page, type Route } from "@playwright/test";
 // so nothing reaches the server and no row is written. (Add Program needs a navigator; it's covered in Vitest.)
 const PROGRAM = "/programs/prog-cashout-crew";
 const TRIO = "/compare?ids=prog-cashout-crew,prog-gold-coast-solar,prog-big-rig-academy";
-const OFFLINE = "Couldn't reach Reroute, so nothing was saved. Check your connection, then press Send report again.";
+const OFFLINE = "Couldn't reach Reroute, so this may not have been saved. Check your connection, then press Send report again.";
 const ARI_TOO_LONG = "Ari is taking too long. Your comparison is still here. Try asking again.";
 const NOTE = "Jean-Luc's café shift — O'Neil said “nights” ☕🚌 Peña";
 

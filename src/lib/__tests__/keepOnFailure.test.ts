@@ -27,12 +27,24 @@ describe("keepOnFailure", () => {
     ).rejects.toMatchObject({ digest: expect.stringContaining("NEXT_REDIRECT") });
   });
 
-  it("the message says nothing was saved and what to press next", () => {
-    expect(offlineMessage("Add program")).toBe(
-      "Couldn't reach Reroute, so nothing was saved. Check your connection, then press Add program again.",
-    );
+  it("a server error is not a network failure: it still goes to the error page", async () => {
+    await expect(
+      keepOnFailure(
+        async () => {
+          throw Object.assign(new Error("An error occurred in the Server Components render."), { digest: "123" });
+        },
+        () => "failed",
+      ),
+    ).rejects.toThrow("Server Components");
+  });
+
+  it("the message never claims nothing was saved, and says what to do next", () => {
     expect(offlineMessage("Send report")).toBe(
-      "Couldn't reach Reroute, so nothing was saved. Check your connection, then press Send report again.",
+      "Couldn't reach Reroute, so this may not have been saved. Check your connection, then press Send report again.",
+    );
+    // A program save can't be deduplicated, so a navigator checks the list before pressing again.
+    expect(offlineMessage("Add program", "the program list")).toBe(
+      "Couldn't reach Reroute, so this may not have been saved. Check your connection and the program list, then press Add program again if it isn't there.",
     );
   });
 });

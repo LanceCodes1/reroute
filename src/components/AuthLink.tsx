@@ -31,9 +31,13 @@ export function AuthLink({ className }: { className: string }) {
       </SignOutButton>
     );
   }
+  // Middle-click and Copy link don't fire onClick, so they re-read the address too.
+  const refresh = (e: React.MouseEvent<HTMLAnchorElement>) => e.currentTarget.setAttribute("href", currentSignInHref());
   return (
     <Link
       ref={link}
+      onAuxClick={refresh}
+      onContextMenu={refresh}
       href={currentSignInHref()}
       className={className}
       onClick={(e) => {

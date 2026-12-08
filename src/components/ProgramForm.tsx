@@ -33,7 +33,7 @@ export function ProgramForm({ action, initialValues = {}, submitLabel }: Props) 
       // U42: a request that never arrives keeps the form and everything typed, with a message.
       const next = await keepOnFailure(
         () => action(prev, formData),
-        () => ({ errors: {}, values: formDataToRaw(formData), message: offlineMessage(submitLabel) }),
+        () => ({ errors: {}, values: formDataToRaw(formData), message: offlineMessage(submitLabel, "the program list") }),
       );
       setAttempt((n) => n + 1);
       return next;
