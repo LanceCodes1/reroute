@@ -203,6 +203,41 @@ describe("remote MCP guards", () => {
   });
 });
 
+describe("review fixes (security reviewer, Dec 7)", () => {
+  it("HIGH: a JSON-RPC batch (an array of messages) is refused before any database read", async () => {
+    const source = { ...seedSource, listActive: vi.fn(seedSource.listActive) };
+    const batch = JSON.stringify(
+      Array.from({ length: 100 }, (_, i) => ({ jsonrpc: "2.0", id: i, method: "tools/call", params: { name: "list_programs", arguments: {} } })),
+    );
+    const res = await handler({ source })(post(batch));
+    expect(res.status).toBe(400);
+    expect((await res.json()).error.message).toBe("Send one request at a time.");
+    expect(source.listActive).not.toHaveBeenCalled();
+  });
+
+  it("the timeout covers reading the body too (a trickling sender can't hold the call)", async () => {
+    vi.useFakeTimers();
+    try {
+      const stream = new ReadableStream({ start() {} }); // never sends a byte, never ends
+      const pending = handler({ timeoutMs: 50 })(
+        new Request(URL_, { method: "POST", body: stream, duplex: "half", headers: { "content-type": "application/json" } } as RequestInit),
+      );
+      await vi.advanceTimersByTimeAsync(60);
+      expect((await pending).status).toBe(504);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("an error answer from the SDK itself is replaced with our fixed words", async () => {
+    // A request the SDK rejects (no Accept header for JSON and event streams): its own text must not reach the caller.
+    const res = await handler()(new Request(URL_, { method: "POST", body: RPC, headers: { "content-type": "application/json", accept: "text/html" } }));
+    expect(res.status).toBeGreaterThanOrEqual(400);
+    const body = await res.json();
+    expect(body).toEqual({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "Invalid request." } });
+  });
+});
+
 describe("callerKey", () => {
   it("is not the address itself (only a salted hash is kept in memory)", () => {
     const k = callerKey(new Request(URL_, { headers: { "x-forwarded-for": "203.0.113.9, 10.0.0.1" } }));
@@ -214,6 +249,17 @@ describe("callerKey", () => {
     expect(a("203.0.113.9")).toBe(a("203.0.113.9"));
     expect(a("203.0.113.9")).not.toBe(a("203.0.113.10"));
   });
+  it("prefers Vercel's own x-vercel-forwarded-for header", () => {
+    const a = (h: Record<string, string>) => callerKey(new Request(URL_, { headers: h }));
+    expect(a({ "x-vercel-forwarded-for": "203.0.113.9", "x-forwarded-for": "198.51.100.1" })).toBe(a({ "x-forwarded-for": "203.0.113.9" }));
+  });
+
+  it("keys an IPv6 caller by its /64, so rotating addresses inside one network doesn't get around the limit", () => {
+    const a = (ip: string) => callerKey(new Request(URL_, { headers: { "x-forwarded-for": ip } }));
+    expect(a("2001:db8:1:2:aaaa::1")).toBe(a("2001:db8:1:2:bbbb::9"));
+    expect(a("2001:db8:1:2::1")).not.toBe(a("2001:db8:1:3::1"));
+  });
+
   it("uses the first address Vercel lists, and a fixed key when there is none", () => {
     const a = (h: Record<string, string>) => callerKey(new Request(URL_, { headers: h }));
     expect(a({ "x-forwarded-for": "203.0.113.9, 10.0.0.1" })).toBe(a({ "x-forwarded-for": "203.0.113.9" }));

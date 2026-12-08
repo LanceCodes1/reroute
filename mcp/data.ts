@@ -1,5 +1,7 @@
-import { prisma } from "@/lib/prisma";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "@/generated/prisma/client";
 import { PUBLIC_PROGRAM_WHERE } from "@/lib/programVisibility";
+import { MCP_POOL } from "./pool";
 import { APPROVED_REPORTS } from "./queries";
 import type { ProgramWithReports } from "./tools";
 
@@ -11,10 +13,21 @@ export interface ProgramSource {
   getActiveMany(ids: string[]): Promise<ProgramWithReports[]>;
 }
 
+// Its own client and pool, separate from the site's (src/lib/prisma.ts), created on first use.
+let client: PrismaClient | undefined;
+function db(): PrismaClient {
+  if (!client) {
+    const connectionString = process.env.DATABASE_URL;
+    if (!connectionString) throw new Error("DATABASE_URL is not set.");
+    client = new PrismaClient({ adapter: new PrismaPg({ connectionString, ...MCP_POOL }) });
+  }
+  return client;
+}
+
 export const prismaSource: ProgramSource = {
   listActive: () =>
-    prisma.program.findMany({ where: PUBLIC_PROGRAM_WHERE, orderBy: { name: "asc" }, include: { reports: APPROVED_REPORTS } }),
-  getActive: (id) => prisma.program.findFirst({ where: { id, ...PUBLIC_PROGRAM_WHERE }, include: { reports: APPROVED_REPORTS } }),
+    db().program.findMany({ where: PUBLIC_PROGRAM_WHERE, orderBy: { name: "asc" }, include: { reports: APPROVED_REPORTS } }),
+  getActive: (id) => db().program.findFirst({ where: { id, ...PUBLIC_PROGRAM_WHERE }, include: { reports: APPROVED_REPORTS } }),
   getActiveMany: (ids) =>
-    prisma.program.findMany({ where: { id: { in: ids }, ...PUBLIC_PROGRAM_WHERE }, include: { reports: APPROVED_REPORTS } }),
+    db().program.findMany({ where: { id: { in: ids }, ...PUBLIC_PROGRAM_WHERE }, include: { reports: APPROVED_REPORTS } }),
 };

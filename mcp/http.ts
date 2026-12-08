@@ -25,10 +25,20 @@ export interface McpHandlerDeps {
 const SALT = randomBytes(16);
 
 // Who is calling, for the rate limit only: a salted hash of the first address Vercel lists. Never logged or stored.
+// Prefers Vercel's own header; an IPv6 caller is keyed by its /64, so rotating addresses inside one network counts as one.
 export function callerKey(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  const address = forwarded || request.headers.get("x-real-ip")?.trim() || "unknown";
-  return createHash("sha256").update(SALT).update(address).digest("hex").slice(0, 16);
+  const first = (name: string) => request.headers.get(name)?.split(",")[0]?.trim();
+  const address = first("x-vercel-forwarded-for") || first("x-forwarded-for") || request.headers.get("x-real-ip")?.trim() || "unknown";
+  return createHash("sha256").update(SALT).update(networkOf(address)).digest("hex").slice(0, 16);
+}
+
+function networkOf(address: string): string {
+  if (!address.includes(":")) return address;
+  const [head, tail = ""] = address.toLowerCase().split("::");
+  const left = head ? head.split(":") : [];
+  const right = address.includes("::") && tail ? tail.split(":") : [];
+  const groups = address.includes("::") ? [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill("0"), ...right] : left;
+  return groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, "")).join(":") + "::/64";
 }
 
 const rpcError = (status: number, code: number, message: string, headers: Record<string, string> = {}) =>
@@ -79,7 +89,11 @@ export function createMcpHandler(deps: McpHandlerDeps) {
     let timer: ReturnType<typeof setTimeout> | undefined;
     let server: McpServer | undefined;
     let transport: WebStandardStreamableHTTPServerTransport | undefined;
-    try {
+    // One timeout for the whole request, reading the body included.
+    const timedOut = new Promise<Response>((resolve) => {
+      timer = setTimeout(() => resolve(rpcError(504, -32001, "Reroute took too long to answer. Try again.")), timeoutMs);
+    });
+    const work = async (): Promise<Response> => {
       const text = await readCapped(request);
       if (text === null) return TOO_BIG();
       let parsedBody: unknown;
@@ -88,14 +102,19 @@ export function createMcpHandler(deps: McpHandlerDeps) {
       } catch {
         return rpcError(400, -32700, "Parse error.");
       }
+      // One message per request: a JSON-RPC batch could run up to 100 tool calls on one rate-limit count.
+      if (Array.isArray(parsedBody)) return rpcError(400, -32600, "Send one request at a time.");
 
       server = createServer(deps.source, deps.now);
       transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
       await server.connect(transport);
-      const timedOut = new Promise<Response>((resolve) => {
-        timer = setTimeout(() => resolve(rpcError(504, -32001, "Reroute took too long to answer. Try again.")), timeoutMs);
-      });
-      return await Promise.race([transport.handleRequest(request, { parsedBody }), timedOut]);
+      const response = await transport.handleRequest(request, { parsedBody });
+      // The SDK's own error answers can carry its text; send fixed words instead.
+      if (response.status >= 400) return rpcError(response.status, -32600, "Invalid request.");
+      return response;
+    };
+    try {
+      return await Promise.race([work(), timedOut]);
     } catch {
       return rpcError(500, -32603, "Something went wrong. Try again.");
     } finally {
