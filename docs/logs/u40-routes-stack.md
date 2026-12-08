@@ -49,3 +49,4 @@
 - Build my stack: "Plan my first year", "Stack two programs", "My money, month by month".
 
 **Screenshots (outside the repo):** `/Users/lancegonzalez/Projects/reroute-u40-screenshots/` has Routes (first screen and full) and Build my stack (empty, and the example's full result) at 390×844 and 1280×800.
+- Smoke on preview (SMOKE_REQUIRE_ARI=1, PR #63, 2 workers): 147 passed, 1 skipped (N6), 0 failed. Not merged: waiting for Lance.
