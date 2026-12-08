@@ -103,6 +103,7 @@ Earlier entries moved unchanged to [docs/logs/](logs/):
 - Fresh reviewer: no high or medium flags. Lows: (1) stale "10 s" comment in anthropicClient.ts, fixed; (2) a retry ending in the backup logs two lines (retry + backup answer), kept on purpose; (3) a skipped retry for lack of time logs only the backup line; (4) Vercel's function time limit isn't set in the repo (no `maxDuration`), confirm on the preview; (5) the new system-prompt line goes to every ask.
 - Merged origin/main (#44, #45): the prompt-log split rebuilt from main's log plus the U28 production line, 0 lines lost.
 - Smoke on preview (SMOKE_REQUIRE_ARI=1, PR #46): signed-in Ari's take passed (10.2 s); 61 passed, 1 failed, 1 skipped (N6). The failure was the known `landing.spec.ts` sub-pixel top-bar flake; rerun alone on the preview 3 of 3 passed.
+- Smoke on production (SMOKE_REQUIRE_ARI=1, https://reroutenav.com): 62 passed, 1 skipped (N6); signed-in Ari's take (9.4 s), merge 6e19e14.
 
 **Verified (Lance):**
 

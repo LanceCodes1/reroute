@@ -46,18 +46,24 @@ function rejectDetail(reason: string, raw: string): string {
 }
 
 // Ari's words, the server's facts: an answer the check rejects gets one retry with a short correction note
-// (U31); anything else, or a second rejection, becomes the template backup. Both tries share one time budget.
-export async function askAri(input: AriInput, note: string, client: AriClient | null): Promise<AriResult> {
+// (U31); anything else, or a second rejection, becomes the template backup. Both tries share one time budget:
+// 20 s, or less when the action has less time left (U31c).
+export async function askAri(
+  input: AriInput,
+  note: string,
+  client: AriClient | null,
+  budgetMs: number = ARI_TIMEOUT_MS,
+): Promise<AriResult> {
   if (!client) return backup(input, "no_client");
 
   const controller = new AbortController();
-  const deadline = Date.now() + ARI_TIMEOUT_MS;
+  const deadline = Date.now() + budgetMs;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
     timer = setTimeout(() => {
       controller.abort();
       reject(new AriTimeout());
-    }, ARI_TIMEOUT_MS);
+    }, budgetMs);
   });
   const situation = cleanNote(note);
   const ask = (correction?: string) =>

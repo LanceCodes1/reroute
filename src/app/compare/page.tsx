@@ -5,6 +5,9 @@ import { loadComparison } from "@/lib/loadComparison";
 import { ROUTES_HREF } from "@/lib/siteLinks";
 import { CompareEmpty, CompareUnavailable, CompareView } from "@/components/CompareView";
 
+// Vercel time limit for this page and its Server Actions (Ask Ari: up to 20 s for the model, plus DB calls).
+export const maxDuration = 30;
+
 // Request-time: searchParams and the database are read per visit, inside Suspense (cacheComponents is on).
 async function CompareLoader({ searchParams }: Pick<PageProps<"/compare">, "searchParams">) {
   await connection();
