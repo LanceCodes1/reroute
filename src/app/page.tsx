@@ -96,6 +96,10 @@ export default function LandingPage() {
           About Reroute
         </Link>{" "}
         ·{" "}
+        <Link href="/whats-next" className="underline underline-offset-4 hover:text-foreground">
+          What&apos;s next
+        </Link>{" "}
+        ·{" "}
         <Link href="/navigator" className="underline underline-offset-4 hover:text-foreground">
           Admin · Navigator sign-in
         </Link>

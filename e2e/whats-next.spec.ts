@@ -42,7 +42,7 @@ for (const s of SCREENS) {
     expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     // Nothing clipped sideways: every heading, tag and paragraph in main sits inside the window.
-    const clipped = await page.locator("main").evaluate((m) =>
+    const clipped = await page.locator("main").filter({ has: h1(page) }).evaluate((m) =>
       [...m.querySelectorAll("h1, h2, h3, p, a")]
         .filter((e) => (e as HTMLElement).checkVisibility())
         .filter((e) => {
