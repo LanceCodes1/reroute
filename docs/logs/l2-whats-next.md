@@ -73,3 +73,13 @@
 - Fix in `src/app/page.tsx`: all three footer links have `inline-flex min-h-11 items-center align-middle`. The text, color and underline are unchanged. Screenshot: `references/l2/footer-360.png`.
 - Checks: tsc and lint clean, build OK, Vitest 1,392 passed.
 - Local Playwright: 97 passed, 1 skipped, 1 failed. The failure is the local Ari daily limit, the same as before; it passed on the preview.
+
+**Ship attempt (Dec 7), stopped.**
+- Tag `demo-safe-2026-12-07f` appeared on origin at 458fa1f (merge of #57, U34). I merged origin/main into `l2-whats-next` with no conflicts.
+- Checks on the merged code: tsc and lint clean, build OK, Vitest 1,422 passed.
+- Local Playwright (production build): **96 passed, 1 skipped, 2 failed**. Per Lance's rule, I didn't rerun and stopped before pushing.
+  - `e2e/ari-signed-in.spec.ts:13`: "smoke user over today's limit", the same local daily-limit failure as before. It passed on the PR #55 preview.
+  - `e2e/routes.spec.ts:70`: `TypeError: Cannot read properties of null (reading 'x')` at line 77 (`tab.boundingBox()` returned null). This is an older test this PR doesn't touch.
+    - It looks like the hydration double-copy flake: one copy of each tab is hidden, so it has no box.
+    - Lane C's test; no change made here.
+- Not done: push, preview smoke, merge of #55, production smoke, tag `g`.
