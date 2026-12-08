@@ -34,7 +34,8 @@ export type AriRejectReason =
   | "unknown_pair"
   | "misplaced_amount"
   | "banned_word"
-  | "hidden_outcome";
+  | "hidden_outcome"
+  | "says_fits";
 
 export type AriCheck = { ok: true; answer: AriAnswer } | { ok: false; reason: AriRejectReason };
 
@@ -581,6 +582,9 @@ export function checkAriAnswer(raw: string, input: AriInput): AriCheck {
   if (hasMisplacedAmount(cleaned, input)) return { ok: false, reason: "misplaced_amount" };
 
   if (texts.some((t) => BANNED.some((re) => re.test(t)))) return { ok: false, reason: "banned_word" };
+
+  // U33 (stricter only): saying a path "fits" them is choosing; "doesn't fit" and "may not fit" stay allowed.
+  if (texts.some((t) => /\bfits\b/i.test(t))) return { ok: false, reason: "says_fits" };
 
   return { ok: true, answer };
 }

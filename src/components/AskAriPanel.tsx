@@ -205,17 +205,30 @@ export function AskAriPanel({ programs, returnTo }: { programs: { id: string; na
               {state.result.answer.paths.map((p) => (
                 <li key={p.id} className="flex flex-col gap-1 rounded-[16px] border bg-card px-4 py-3 text-foreground">
                   <h4 className="font-medium">{names.get(p.id) ?? p.id}</h4>
+                  {/* Code owns the count (U33): the server's line, the same on every kind of answer. */}
+                  {state.outcomes[p.id] && (
+                    <p className="text-sm">
+                      <span className="text-muted-foreground">Where it led: </span>
+                      {state.outcomes[p.id]}
+                    </p>
+                  )}
                   <p>{p.longView}</p>
-                  <p className="text-sm">
-                    <span className="text-muted-foreground">Where people stopped: </span>
-                    {p.stops}
-                  </p>
-                  <p className="text-sm">{p.effort}</p>
+                  {/* U33: the server's stop and effort lines, folded so Ari's words for this person come first. */}
+                  <details className="text-sm">
+                    <summary className="flex min-h-11 cursor-pointer items-center font-medium text-primary underline underline-offset-4">
+                      See the numbers
+                    </summary>
+                    <p>
+                      <span className="text-muted-foreground">Where people stopped: </span>
+                      {p.stops}
+                    </p>
+                    <p>{p.effort}</p>
+                  </details>
                 </li>
               ))}
             </ul>
             <div className="flex flex-col gap-1">
-              <h4 className="text-sm font-semibold text-muted-foreground">What fits your answers</h4>
+              <h4 className="text-sm font-semibold text-muted-foreground">What to weigh</h4>
               <p className="text-foreground">{state.result.answer.tradeoff}</p>
             </div>
             <div className="flex flex-col gap-1">

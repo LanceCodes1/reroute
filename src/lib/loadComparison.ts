@@ -3,6 +3,7 @@ import { PUBLIC_PROGRAM_WHERE } from "@/lib/programVisibility";
 import { comparePrograms, type Comparison } from "@/lib/comparePrograms";
 import { matchSelection } from "@/lib/matchSelection";
 import { parseCompareIds } from "@/lib/parseCompareIds";
+import { toProgramDetails, type ProgramDetails } from "@/lib/ari/programDetails";
 import { projectPath } from "@/lib/projection/projectPath";
 import { summarizePaths } from "@/lib/projection/summarizePaths";
 import type { PathProjection, PathSummary } from "@/lib/projection/types";
@@ -12,7 +13,14 @@ import type { PathProjection, PathSummary } from "@/lib/projection/types";
 export type PathBuilderData = { paths: PathProjection[]; summary: PathSummary; pathTypes: Record<string, string | null> };
 
 export type LoadedComparison =
-  | { kind: "ok"; comparison: Comparison; projection: PathBuilderData | null; missingCount: number; extraCount: number }
+  | {
+      kind: "ok";
+      comparison: Comparison;
+      projection: PathBuilderData | null;
+      details: Record<string, ProgramDetails>; // U33: for Ari only (requirements, format, what you do, rules)
+      missingCount: number;
+      extraCount: number;
+    }
   | { kind: "empty"; missingCount: number; extraCount: number }
   | { kind: "unavailable" };
 
@@ -47,5 +55,6 @@ export async function loadComparison(raw: string | string[] | undefined): Promis
   } catch {
     projection = null;
   }
-  return { kind: "ok", comparison, projection, missingCount, extraCount };
+  const details = Object.fromEntries(ordered.map((row) => [row.id, toProgramDetails(row)]));
+  return { kind: "ok", comparison, projection, details, missingCount, extraCount };
 }
