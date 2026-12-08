@@ -22,7 +22,7 @@ describe("fallbackAnswer", () => {
   it("1. gives the demo trio exact template strings", () => {
     expect(fallbackAnswer(plain(TRIO_IDS))).toEqual({
       summary:
-        "This is a plain readout of the numbers above for CashOut Crew, Gold Coast Solar Fellowship, and Big Rig Academy. Ari is unavailable right now, so nothing here is a pick.",
+        "This is a plain readout of the numbers for CashOut Crew, Gold Coast Solar Fellowship, and Big Rig Academy. Ari is unavailable right now, so nothing here is a pick.",
       paths: [
         {
           id: "prog-cashout-crew",
@@ -52,7 +52,7 @@ describe("fallbackAnswer", () => {
   it("2. says 'Not enough reports yet' for a hidden program and joins two names with 'and'", () => {
     const answer = fallbackAnswer(plain(HIDDEN_PAIR_IDS));
     expect(answer.summary).toBe(
-      "This is a plain readout of the numbers above for Next Level Tech Fellowship and Gold Coast Solar Fellowship. Ari is unavailable right now, so nothing here is a pick.",
+      "This is a plain readout of the numbers for Next Level Tech Fellowship and Gold Coast Solar Fellowship. Ari is unavailable right now, so nothing here is a pick.",
     );
     expect(answer.paths[0].id).toBe("prog-next-level-tech");
     expect(answer.paths[0].longView).toMatch(/^Next Level Tech Fellowship: .+; Not enough reports yet\.$/);
@@ -85,7 +85,7 @@ describe("fallbackAnswer", () => {
     const quick = fallbackAnswer(input, "quick");
     const backup = fallbackAnswer(input);
     expect(quick.summary).toBe(
-      "This is a plain readout of the numbers above for CashOut Crew, Gold Coast Solar Fellowship, and Big Rig Academy. Nothing here is a pick.",
+      "This is a plain readout of the numbers for CashOut Crew, Gold Coast Solar Fellowship, and Big Rig Academy. Nothing here is a pick.",
     );
     expect(quick.summary).not.toMatch(/unavailable/i);
     expect(quick.paths).toEqual(backup.paths);

@@ -91,3 +91,12 @@ Left (LOW, flagged):
 - Changing that test isn't in the approved list, so I stopped and am asking.
   - Suggested change: the same guard, but with `"/ari"` added to the expected list. It still checks no redirect or rewrite, and that the matcher has no "/".
 - Not pushed. No PR and no preview smoke yet. The local Playwright 135/1/0 was before the merge.
+
+**Lance approved (Dec 8):**
+1. `homeAndFirstStop.test.ts:32`: `"/ari"` is added to the expected matcher list. The rest of the guard is kept.
+2. `src/lib/ari/fallbackAnswer.ts`: "the numbers above" became "the numbers" (wording only). Its 3 pinned lines in `fallbackAnswer.test.ts` were updated to match.
+3. The 36 px pill inside a 44 px tap area is fine.
+
+**Checks after the main merge:**
+- tsc and lint clean, build OK, Vitest 1,531 passed.
+- Local Playwright (production build): 151 passed, 1 skipped, 0 failed.
