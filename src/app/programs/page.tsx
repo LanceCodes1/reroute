@@ -29,7 +29,7 @@ async function ProgramList() {
 
   // Picks live in client state around the list; the page itself stays a server component.
   return (
-    <CompareSelection>
+    <CompareSelection activeIds={cards.map((card) => card.id)}>
       <ul className="grid gap-4 md:grid-cols-2">
         {cards.map((card) => (
           <li key={card.id}>

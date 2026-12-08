@@ -27,7 +27,7 @@ export function CompareBar() {
           <button
             type="button"
             onClick={clear}
-            className="text-sm text-primary underline-offset-4 hover:underline focus-visible:underline"
+            className="inline-flex min-h-11 items-center px-1 text-sm text-primary underline-offset-4 hover:underline focus-visible:underline"
           >
             Clear
           </button>
