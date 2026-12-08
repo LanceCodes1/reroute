@@ -169,13 +169,15 @@ export function PathChart({ paths, pathTypes }: { paths: PathProjection[]; pathT
                 const wide = x1 - x0 > 124;
                 const cx = (x0 + x1) / 2;
                 const cy = VALUES_H * 0.5 + (i - (paths.length - 1) / 2) * 24;
+                // Rotated label x: offset per path, but never left of x=9, so it can't cover the money labels.
+                const lx = Math.max(9, cx + (i - (paths.length - 1) / 2) * 18);
                 return (
                   <g key={`${path.programId}-${gap.startMonth}`} aria-hidden="true">
                     <rect x={x0} y={0} width={x1 - x0} height={VALUES_H} fill={`url(#${uid}-hatch-${i})`} />
                     <text
-                      x={wide ? cx : cx + (i - (paths.length - 1) / 2) * 18}
+                      x={wide ? cx : lx}
                       y={wide ? cy : VALUES_H / 2}
-                      transform={wide ? undefined : `rotate(-90 ${cx + (i - (paths.length - 1) / 2) * 18} ${VALUES_H / 2})`}
+                      transform={wide ? undefined : `rotate(-90 ${lx} ${VALUES_H / 2})`}
                       textAnchor="middle"
                       fontSize={FS_SMALL}
                       fill="var(--foreground)"

@@ -18,6 +18,7 @@ Tokens, type, components and rules live in [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md).
 - [x] **U21: Sample routes redesign** (#38, live). Pin rules below.
 - [x] **L3: "what could go wrong on stage"** (#42, live): plain-words states with a next step, a 404 page, keyboard and Reduce Motion sweeps (now e2e specs).
 - [x] **C5: Ask another AI on /compare** (#43, merged; its production smoke isn't in the log yet): copy-and-open buttons for Claude and ChatGPT, no model call from us.
+- [ ] **U32: Compare demo-ready on a projector** (Dec 7, Lane B, PR open, not merged): chart labels 13 to 14 px on screen at 390 and 1280 (12 px+ for small labels), one header row with "Jump to Ari", chips on one row, Path Builder title plus 209 px of chart on the 1280×800 first screen. Log: `docs/logs/u32-compare-demo.md`; screenshots in `references/u32/`.
 - [ ] **Final pass** (Fri Dec 12 to Sat Dec 13): 390 px and 1280 px walk-through of every page, keyboard walk-through, contrast re-run, Reduce Motion check.
 - [ ] **Hard stop Sun Dec 13.** Freeze Mon Dec 14.
 

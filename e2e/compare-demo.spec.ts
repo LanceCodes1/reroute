@@ -127,6 +127,8 @@ for (const viewport of VIEWPORTS) {
     await page.goto(TRIO);
     await tabTo(page, "Jump to Ari");
     await page.keyboard.press("Enter");
+    // The script handled it (no #ask-ari in the URL), not a plain fragment jump before the page was interactive.
+    expect(await page.evaluate(() => location.hash)).toBe("");
     const heading = page.getByRole("heading", { level: 2, name: "Ask Ari", exact: true });
     await expect(heading).toBeFocused();
     await expect.poll(async () => {
@@ -143,6 +145,7 @@ test("Jump to Ari with Reduce Motion: no smooth scroll, the heading is in view a
   await tabTo(page, "Jump to Ari");
   await page.keyboard.press("Enter");
   const h = await headingTop(page); // read right away: a smooth scroll would still be far from the panel
+  expect(await page.evaluate(() => location.hash), "handled by the script, not a plain fragment jump").toBe("");
   expect(h.top).toBeGreaterThanOrEqual(0);
   expect(h.bottom).toBeLessThanOrEqual(h.visibleBottom);
   await expect(page.getByRole("heading", { level: 2, name: "Ask Ari", exact: true })).toBeFocused();
