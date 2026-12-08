@@ -1,17 +1,18 @@
 import Link from "next/link";
-import { X } from "lucide-react";
-import { AskAriPanel } from "@/components/AskAriPanel";
+import { Sparkles, X } from "lucide-react";
 import { AskOutside } from "@/components/AskOutside";
-import { JumpToAri } from "@/components/JumpToAri";
+import { buttonVariants } from "@/components/ui/button";
 import { PrimaryLink, SecondaryLink, StateMessage } from "@/components/StateMessage";
 import { PathBuilder } from "@/components/PathBuilder";
 import type { PathBuilderData } from "@/lib/loadComparison";
 import { toAriInput } from "@/lib/ari/ariInput";
+import { ariHref } from "@/lib/ariPage";
 import { buildOutsideQuestion } from "@/lib/askOutside";
 import { formatPacificDate } from "@/lib/formatPacificDate";
 import { formatSourceLine } from "@/lib/formatSourceLine";
 import type { Comparison, ComparisonRow } from "@/lib/comparePrograms";
 import type { OutcomeSummary } from "@/lib/programOutcomes";
+import { cn } from "@/lib/utils";
 
 const ROW_LABELS: Record<ComparisonRow["key"], string> = {
   pay: "Pay",
@@ -61,7 +62,8 @@ function Cell({ row, index }: { row: ComparisonRow; index: number }) {
   }
 }
 
-function notes(missingCount: number, extraCount: number, anyHidden: boolean): string[] {
+// Shared with /ari (U39), so both pages say the same thing about removed or extra programs.
+export function comparisonNotes(missingCount: number, extraCount: number, anyHidden: boolean): string[] {
   const list: string[] = [];
   if (missingCount === 1) list.push("1 program couldn't be found and was removed.");
   if (missingCount > 1) list.push(`${missingCount} programs couldn't be found and were removed.`);
@@ -72,7 +74,7 @@ function notes(missingCount: number, extraCount: number, anyHidden: boolean): st
   return list;
 }
 
-function NotesBox({ notes: list }: { notes: string[] }) {
+export function NotesBox({ notes: list }: { notes: string[] }) {
   if (list.length === 0) return null;
   return (
     <div className="flex flex-col gap-1 rounded-[16px] border bg-card px-4 py-3 text-sm text-foreground">
@@ -88,13 +90,11 @@ export function CompareView({
   projection,
   missingCount,
   extraCount,
-  returnTo,
 }: {
   comparison: Comparison;
   projection: PathBuilderData | null;
   missingCount: number;
   extraCount: number;
-  returnTo: string;
 }) {
   const columns = GRID_COLUMNS[comparison.programs.length];
   // C5: the "Ask another AI" question is built here on the server from the same computed facts Ari gets.
@@ -109,9 +109,9 @@ export function CompareView({
     // U35: 20 px between sections (was 24), so the chart starts on the projector's first screen.
     <div className="flex flex-col gap-5">
       {/* Compact chips: name links to the detail page; Remove rebuilds ?ids without that id. */}
-      <section aria-labelledby="comparing-title" className="flex flex-col gap-2">
-        {/* U32: one row for the back link, the count and the jump to Ari. The links' 44 px tap area overflows the row
-            (-my-3) so the row stays one text line tall on the projector's first screen. */}
+      <section aria-labelledby="comparing-title" className="flex flex-col gap-2 sm:gap-3">
+        {/* U32: one row for the back link, the count and (U39) Ask Ari about these. The back link's 44 px tap area
+            overflows the row (-my-3), and so does the button's (sm:gap-3 keeps the pill clear of the chips). */}
         <div className="flex flex-wrap items-center gap-x-6 gap-y-6">
           <Link href="/programs" className={`-my-3 inline-flex min-h-11 items-center text-sm ${linkClass}`}>
             ← All programs
@@ -119,9 +119,20 @@ export function CompareView({
           <p id="comparing-title" className="text-sm text-muted-foreground">
             Comparing {comparison.programs.length} programs
           </p>
-          <JumpToAri className="-my-3 min-h-11 sm:ml-auto" />
+          {/* U39: Ari has its own page; this carries the same programs there. The link is the 44 px tap area; the amber
+              pill inside is 36 px, and on wider screens it overflows the row like the back link, so the chart keeps its
+              place on the projector's first screen. */}
+          <Link
+            href={ariHref(comparison.programs.map((p) => p.id))}
+            className="group/ask inline-flex min-h-11 w-full items-center rounded-[16px] sm:-my-3 sm:ml-auto sm:w-auto"
+          >
+            <span className={cn(buttonVariants({ size: "action" }), "h-9 w-full sm:w-auto")}>
+              <Sparkles aria-hidden="true" />
+              Ask Ari about these
+            </span>
+          </Link>
         </div>
-        <NotesBox notes={notes(missingCount, extraCount, comparison.anyHidden)} />
+        <NotesBox notes={comparisonNotes(missingCount, extraCount, comparison.anyHidden)} />
         {/* Chips share one row when there is room (about 3 × 16rem); each name wraps inside its chip, never cut. */}
         <ul className="flex flex-wrap gap-2">
           {comparison.programs.map((program) => {
@@ -184,8 +195,6 @@ export function CompareView({
         ← Change programs
       </Link>
 
-      <AskAriPanel programs={comparison.programs.map((p) => ({ id: p.id, name: p.name }))} returnTo={returnTo} />
-
       {outsideQuestion && <AskOutside question={outsideQuestion} />}
     </div>
   );
@@ -195,7 +204,7 @@ export function CompareView({
 export function CompareEmpty({ missingCount, extraCount }: { missingCount: number; extraCount: number }) {
   return (
     <div className="flex flex-col gap-4">
-      <NotesBox notes={notes(missingCount, extraCount, false)} />
+      <NotesBox notes={comparisonNotes(missingCount, extraCount, false)} />
       <StateMessage
         title="Pick 2 or 3 programs to compare."
         headingLevel={2}

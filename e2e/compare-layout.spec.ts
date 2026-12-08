@@ -23,6 +23,8 @@ test("compare: summary labels, the AI-explainer label, and the note folded by de
   }
   await expect(page.getByText("Overnight Resident Aide (if hired)").filter({ visible: true }).first()).toBeVisible();
 
+  // U39 (Lance approved): the Ask Ari panel moved to its own page, with the same programs.
+  await page.goto(TRIO.replace("/compare", "/ari"));
   await expect(page.getByText("Ari is an AI explainer, not a case manager.").filter({ visible: true })).toBeVisible();
   // Privacy line (Lance, Dec 6; "When you're signed in" added so it matches the code: signed out, the note isn't sent).
   await expect(
