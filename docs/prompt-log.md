@@ -65,8 +65,10 @@ Earlier entries moved unchanged to [docs/logs/](logs/):
   - "share form keeps answers after an error" (6.0 s): the button was still "Sending…", the same slow server action Lance accepted as a flake on C5 (ticketed).
 - After Lance's tweak and #44 (C-smoke) merged: merged origin/main (prompt-log conflict, all entries kept, U5 last). vitest 1227 tests across 73 files; tsc and lint clean; build OK. Smoke local (signed-in Ari skipped): 61 passed, 2 skipped.
   - Smoke on preview after the merge (SMOKE_REQUIRE_ARI=1, +smoke-c, PR #45, 2 workers): passed, 62 passed, 1 skipped, including both ari-invite specs and Ari's take (8.9 s)
+- Smoke on production (SMOKE_REQUIRE_ARI=1, +smoke-c, https://reroutenav.com, 2 workers), merge 70620d3 (PR #45): 61 passed, 1 skipped, **1 failed**: the signed-in Ari check showed "Backup answer (Ari is unavailable right now)" after 13.7 s. Every other spec passed, including both ari-invite specs. **Known flake** (Lance: Ari fallbacks are being fixed in U31). The Vercel reason code isn't visible here (no Vercel CLI); Lance to add it from the Vercel log: `[ari] backup answer: <reason>`. Not rerun.
 
 **Verified (Lance):**
+- Dec 6, approved with the one-primary-button tweak
 
 **Known limitations:**
 - The invite appears once Clerk has loaded in the browser, so it shows a moment after the page.

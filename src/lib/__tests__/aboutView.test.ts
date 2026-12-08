@@ -104,4 +104,12 @@ describe("AboutView", () => {
   it("the closing link is at least 48 px tall", () => {
     expect(section("ari")).toMatch(/<a[^>]*min-h-12/);
   });
+
+  // U19 (Lance, Dec 6): a quiet text link at the bottom of About to the creator page. Added test; nothing above changed.
+  it("ends with a quiet 'Meet the creator →' link to /about/creator, after the last section", () => {
+    expect(html).toMatch(/<a[^>]*href="\/about\/creator"[^>]*>Meet the creator →<\/a>/);
+    expect(html.indexOf('href="/about/creator"')).toBeGreaterThan(html.indexOf("Stuck between programs?"));
+    const tag = html.match(/<a[^>]*href="\/about\/creator"[^>]*>/)?.[0] ?? "";
+    expect(tag).toContain("text-muted-foreground");
+  });
 });
