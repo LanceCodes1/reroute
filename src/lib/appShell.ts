@@ -10,6 +10,10 @@ export function showShell(pathname: string): boolean {
   return pathname !== "/";
 }
 
+// U37 (Lance approved): Home, drawn first in the sidebar and first in the phone's More sheet. Its own item, so the
+// existing lists (and their tests) are unchanged.
+export const HOME_ITEM: NavItem = { key: "home", label: "Home", href: "/" };
+
 // Admin is shown only to admins. This is display only: /navigator re-checks the role on the server.
 export function navItems(isAdmin: boolean): NavItem[] {
   const items: NavItem[] = [
