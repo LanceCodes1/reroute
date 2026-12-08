@@ -2,10 +2,12 @@ import { prisma } from "@/lib/prisma";
 import { PUBLIC_PROGRAM_WHERE } from "@/lib/programVisibility";
 import { formatEffort } from "@/lib/pathChart/effortText";
 import { ifHiredNote } from "@/lib/pathChart/pathTypeNote";
+import { programLengthMonths, type ProgramLength } from "@/lib/projection/programLength";
 import { projectPath } from "@/lib/projection/projectPath";
 import type { PathProjection } from "@/lib/projection/types";
 
-export type StackOption = { id: string; name: string; ifHired: boolean; effort: string; projection: PathProjection };
+// U46: `length` (the shared program-length rule) lets Build my stack add overlapping program pay.
+export type StackOption = { id: string; name: string; ifHired: boolean; effort: string; projection: PathProjection; length: ProgramLength };
 export type LoadedStackOptions = { kind: "ok"; options: StackOption[] } | { kind: "unavailable" };
 
 // Build my stack: every active program with its Path Builder projection, computed on the server (read-only).
@@ -25,6 +27,7 @@ export async function loadStackOptions(now: Date = new Date()): Promise<LoadedSt
         ifHired: ifHiredNote(row.pathType) !== null,
         effort: formatEffort(projection.effort, row.pathType),
         projection,
+        length: programLengthMonths(row),
       };
     });
     return { kind: "ok", options };
