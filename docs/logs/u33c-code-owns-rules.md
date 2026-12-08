@@ -74,3 +74,10 @@
   - The action tests barely tell the three answer types apart (`rules` is computed before the branch). The e2e checks only the quick summary's rendering.
   - The "no rule text reaches Ari" test covers only the demo trio's rules.
   - The e2e depends on a signed-out run and the seed rule text in the database.
+
+**PR #58** opened. Tag `demo-safe-2026-12-07g` appeared on origin at 9:56 PM PT (Lane B #55). origin/main (e52f37b) was merged in with no conflicts; reran checks: vitest 1435 (101 files) · tsc · lint · build clean. Pushed as cc58598.
+**Preview smoke** (SMOKE_REQUIRE_ARI=1, cc58598, after Vercel succeeded): **98 passed, 1 skipped, 1 failed** (1.6 min). Not rerun; stopped per Lance.
+- Failed: `e2e/ari-signed-in.spec.ts` (smoke trio, taps "this month" and "20 to 30") showed "Backup answer (Ari is unavailable right now)" after 19.6 s, instead of Ari's take.
+- The skip is navigator CRUD (`E2E_NAVIGATOR` not set).
+- The backup reason is unknown here (no Vercel log access from this session). The preview's log line `[ari] backup answer: …` would name it; U34's codes now make it specific.
+- Not done: the 1280 px screenshot (the task said to stop on a smoke failure).
