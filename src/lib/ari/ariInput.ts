@@ -4,6 +4,7 @@ import type { OutcomeSummary, VerificationCounts } from "@/lib/programOutcomes";
 import type { PathBuilderData } from "@/lib/loadComparison";
 import { toLongView, type LongView } from "@/lib/ari/longViewInput";
 import { answerNumbers, answerPhrases, type TapAnswers } from "@/lib/ari/tapAnswers";
+import type { ProgramDetails } from "@/lib/ari/programDetails";
 
 export interface AriProgram {
   id: string;
@@ -14,6 +15,7 @@ export interface AriProgram {
   verification: VerificationCounts | null;
   duration: string;
   area: string;
+  details: ProgramDetails | null; // U33: requirements, format, what you do, rules (null when not loaded)
 }
 
 export interface AriInput {
@@ -48,6 +50,7 @@ export function toAriInput(
   comparison: Comparison,
   projection: PathBuilderData | null = null,
   answers: TapAnswers | null = null,
+  details: Record<string, ProgramDetails> | null = null,
 ): AriInput {
   const pay = cells(comparison, "pay");
   const outcome = cells(comparison, "outcome");
@@ -76,6 +79,7 @@ export function toAriInput(
         verification: hidden ? null : verification[i],
         duration: duration[i],
         area: area[i],
+        details: details?.[p.id] ?? null,
       };
     }),
   };

@@ -205,6 +205,13 @@ export function AskAriPanel({ programs, returnTo }: { programs: { id: string; na
               {state.result.answer.paths.map((p) => (
                 <li key={p.id} className="flex flex-col gap-1 rounded-[16px] border bg-card px-4 py-3 text-foreground">
                   <h4 className="font-medium">{names.get(p.id) ?? p.id}</h4>
+                  {/* Code owns the count (U33): the server's line, the same on every kind of answer. */}
+                  {state.outcomes[p.id] && (
+                    <p className="text-sm">
+                      <span className="text-muted-foreground">Where it led: </span>
+                      {state.outcomes[p.id]}
+                    </p>
+                  )}
                   <p>{p.longView}</p>
                   <p className="text-sm">
                     <span className="text-muted-foreground">Where people stopped: </span>
