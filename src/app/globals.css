@@ -347,6 +347,12 @@
     box-shadow: var(--shadow-lift);
   }
 }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  /* Mouse press: back to rest, slightly smaller (DESIGN-SYSTEM 3). */
+  .lift:active {
+    transform: scale(0.98);
+  }
+}
 @media (hover: hover) and (prefers-reduced-motion: reduce) {
   .lift:hover {
     box-shadow: var(--shadow-lift);

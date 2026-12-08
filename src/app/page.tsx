@@ -55,18 +55,12 @@ export default function LandingPage() {
   const preview = landingPreview(SEED_PROGRAMS, SEED_REPORTS, PREVIEW_AS_OF);
   return (
     <div className="dark landing-story relative flex flex-1 flex-col overflow-x-clip bg-background text-foreground">
-      {/* Small static glows (no loops): violet near the top, coral by the comparison. */}
+      {/* Small static glows (no loops): violet near the top; the coral one sits behind the comparison (its scene backdrop). */}
       <div
         data-glow="violet"
         aria-hidden="true"
         className="pointer-events-none absolute -top-40 -right-48 size-[640px] max-w-none"
         style={{ backgroundImage: glowGradient(GLOWS[0].color, GLOWS[0].alpha) }}
-      />
-      <div
-        data-glow="coral"
-        aria-hidden="true"
-        className="pointer-events-none absolute top-[290svh] -left-56 size-[600px] max-w-none"
-        style={{ backgroundImage: glowGradient(GLOWS[1].color, GLOWS[1].alpha) }}
       />
 
       <main className="relative isolate flex flex-1 flex-col">
@@ -168,7 +162,19 @@ export default function LandingPage() {
           </div>
         </StoryScene>
 
-        <StoryScene name="preview" labelledBy="story-preview" contentClassName="max-w-5xl">
+        <StoryScene
+          name="preview"
+          labelledBy="story-preview"
+          contentClassName="max-w-5xl"
+          backdrop={
+            <div
+              data-glow="coral"
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 -left-56 -z-10 size-[600px] max-w-none -translate-y-1/2"
+              style={{ backgroundImage: glowGradient(GLOWS[1].color, GLOWS[1].alpha) }}
+            />
+          }
+        >
           <div className={`${COPY} max-w-5xl gap-4`}>
             <p className="w-fit rounded-full border px-3 py-1 text-sm text-muted-foreground">
               Sample data, not real opportunities.

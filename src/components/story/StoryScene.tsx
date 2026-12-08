@@ -49,7 +49,8 @@ export function StoryScene({
       className={`story-scene relative isolate flex ${fill === "screen" ? "min-h-svh" : "min-h-[calc(100svh-4rem)]"} flex-col justify-center px-4 py-16 sm:px-6 ${className}`}
     >
       {backdrop}
-      <motion.div data-scene-content style={animate ? { opacity, y } : undefined} className={`mx-auto w-full ${contentClassName}`}>
+      {/* While animating, its own layer: moving it never repaints the words or the blurred scrim (cheap phones). */}
+      <motion.div data-scene-content style={animate ? { opacity, y } : undefined} className={`mx-auto w-full ${animate ? "will-change-[transform,opacity]" : ""} ${contentClassName}`}>
         {children}
       </motion.div>
     </section>
