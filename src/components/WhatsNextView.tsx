@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 // L2 "What's next": what works today and what comes next. No dates, numbers or partner names. The three "Coming next"
@@ -25,16 +26,16 @@ const COMING_NEXT = [
 
 function Item({ title, body, soon }: { title: string; body: string; soon?: boolean }) {
   return (
-    <li className="flex flex-col gap-2 rounded-[20px] border bg-card p-5 text-card-foreground md:p-6">
+    <Card as="li" className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <h3 className="font-heading text-lg leading-6 font-bold">{title}</h3>
+        <h3 className="font-heading text-lg leading-6 font-bold md:text-xl md:leading-7">{title}</h3>
         {/* A word, not a color: the tag reads "Coming soon". */}
         {soon && (
-          <span className="rounded-full border border-edge bg-muted px-3 py-0.5 text-sm font-semibold text-foreground">Coming soon</span>
+          <span className="rounded-full border bg-muted px-3 py-0.5 text-sm font-semibold text-foreground">Coming soon</span>
         )}
       </div>
       <p className={BODY}>{body}</p>
-    </li>
+    </Card>
   );
 }
 

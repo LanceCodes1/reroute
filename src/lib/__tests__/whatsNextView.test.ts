@@ -35,6 +35,15 @@ describe("WhatsNextView", () => {
     const titles = [...section("live").matchAll(/<h3[^>]*>([^<]+)<\/h3>/g)].map((m) => plain(m[1]));
     expect(titles).toEqual(["Compare programs", "Path Builder", "Ask Ari", "Navigator approval", "Reroute in Claude"]);
     expect(section("live")).not.toContain("Coming soon");
+    // Each line was checked against the code (L2); pinned so a rewrite can't drift into something untrue.
+    const sentences = [
+      "Put two or three paid programs side by side, with pay first and where each one led.",
+      "See what each path could earn month by month, and where people tended to stop.",
+      "Ari explains the numbers and the trade-offs. You make the decision.",
+      "Reports from people who went through a program count only after a navigator approves them.",
+      "Add Reroute to Claude to look up programs, pay and outcomes. It only reads and can't change anything.",
+    ];
+    live.forEach((item, i) => expect(item).toContain(sentences[i]));
   });
 
   it("lists Reroute Inside, Flyer Drop and Route sharing in that order, each tagged Coming soon, in Lance's words", () => {
