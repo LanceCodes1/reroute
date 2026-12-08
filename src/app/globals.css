@@ -369,8 +369,8 @@
   }
 }
 
-/* The words sit on a near-solid midnight scrim (SCRIM_ALPHA in src/lib/story/landingTheme.ts), so the route line and
-   glows passing behind never lower their contrast. Same color as the page, so it only shows where something is behind. */
+/* The words sit on a near-solid midnight scrim (SCRIM_ALPHA in src/lib/story/landingTheme.ts), so lines and glows
+   passing behind never lower their contrast. Same color as the page, so it only shows where something is behind. */
 .story-copy {
   background: rgb(16 24 32 / 0.88);
   /* Feathered edges: the same scrim spreads out and fades, so it never shows as a box. Static, so cheap. */

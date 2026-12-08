@@ -28,7 +28,7 @@ const MAIN = `${buttonVariants({ size: "action-lg" })} glow w-full sm:w-auto`;
 const SECOND = `${buttonVariants({ variant: "outline", size: "action" })} lift w-full sm:w-auto`;
 const H2 = "font-heading text-[28px] leading-[1.15] font-extrabold tracking-tight text-balance sm:text-[44px]";
 const LEAD = "max-w-prose text-lg text-pretty text-foreground/85";
-// The words sit on a near-solid scrim (.story-copy), so the route line and glows never lower their contrast.
+// The words sit on a near-solid scrim (.story-copy), so lines and glows behind them never lower their contrast.
 const COPY = "story-copy flex max-w-3xl flex-col gap-5 rounded-[24px] p-1 sm:p-6";
 
 // Footer links: same text and look, with a 44 px tall tap area (DESIGN-SYSTEM 3).

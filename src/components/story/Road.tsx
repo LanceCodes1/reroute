@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
-import { useRef, useSyncExternalStore } from "react";
+import { useCallback, useRef, useSyncExternalStore } from "react";
 import { useHydrated } from "@/components/story/StoryScene";
 import { PHONE_ROAD, ROAD_STOPS, WIDE_ROAD, litCount, roadDrawn, type Road as RoadShape } from "@/lib/story/roadGeometry";
 
 const AMBER = "#FFBF47";
-const WIDE_QUERY = "(min-width: 768px)"; // md: the winding road; below it, the straight line down the left
+const WIDE_QUERY = "(min-width: 48rem)"; // Tailwind md (rem, so it follows the browser font size): the winding road
 
 function subscribeWide(notify: () => void) {
   const m = window.matchMedia(WIDE_QUERY);
@@ -18,8 +18,9 @@ function subscribeWide(notify: () => void) {
 // How many stops are lit, re-rendering only when that number changes (not every scroll frame).
 function useLit(drawn: MotionValue<number>, road: RoadShape, animate: boolean): number {
   const all = ROAD_STOPS.length;
+  const subscribe = useCallback((notify: () => void) => drawn.on("change", notify), [drawn]);
   return useSyncExternalStore(
-    (notify) => drawn.on("change", notify),
+    subscribe,
     () => (animate ? litCount(drawn.get(), road) : all),
     () => all,
   );
@@ -52,7 +53,8 @@ function RoadSvg({ road, drawn, animate, lit, className }: { road: RoadShape; dr
 // Grid placement on wide screens: stops alternate left and right of the middle column, one per row.
 const WIDE_PLACE = ["md:col-start-1 md:row-start-1 md:justify-end md:pr-6", "md:col-start-3 md:row-start-2 md:pl-6", "md:col-start-1 md:row-start-3 md:justify-end md:pr-6", "md:col-start-3 md:row-start-4 md:pl-6"];
 
-// U41 item 1: THE ROAD. One thick amber line through four stops, drawn as you scroll (scrolling up pulls it back);
+// Rows are a minimum height (they grow with larger text instead of overlapping); the line's fixed viewBox matches the
+// default row heights. U41 item 1: THE ROAD. One thick amber line through four stops, drawn as you scroll (scrolling up pulls it back);
 // each stop lights when the line arrives. Every stop is a working link from the start, lit or not. The first HTML has
 // the whole line drawn and every stop lit (no JavaScript, Reduce Motion); fixed viewBoxes, nothing measured.
 export function Road() {
@@ -71,11 +73,11 @@ export function Road() {
     <div data-road="" ref={ref} className="relative">
       <RoadSvg road={PHONE_ROAD} drawn={drawn} animate={animate} lit={lit} className="left-0 md:hidden" />
       <RoadSvg road={WIDE_ROAD} drawn={drawn} animate={animate} lit={lit} className="left-1/2 hidden -translate-x-1/2 md:block" />
-      <ol className="relative flex flex-col md:grid md:grid-cols-[minmax(0,1fr)_200px_minmax(0,1fr)] md:grid-rows-[repeat(4,130px)]">
+      <ol className="relative flex flex-col md:grid md:grid-cols-[minmax(0,1fr)_200px_minmax(0,1fr)] md:grid-rows-[repeat(4,minmax(130px,auto))]">
         {ROAD_STOPS.map((stop, i) => {
           const on = i < lit;
           return (
-            <li key={stop.key} className={`flex h-[112px] items-center pl-14 md:h-auto md:pl-0 ${WIDE_PLACE[i]}`}>
+            <li key={stop.key} className={`flex min-h-[112px] items-center pl-14 md:min-h-0 md:pl-0 ${WIDE_PLACE[i]}`}>
               <Link
                 href={stop.href}
                 data-lit={String(on)}
@@ -94,7 +96,7 @@ export function Road() {
                   </span>
                 </span>
                 <span className="flex min-w-0 flex-col">
-                  <span className="font-heading text-lg leading-6 font-bold text-primary">{stop.label}</span>
+                  <span className="font-heading text-lg leading-6 font-bold text-primary">{stop.label}</span>{" "}
                   <span className="text-foreground/85">{stop.text}</span>
                 </span>
               </Link>
