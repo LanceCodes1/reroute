@@ -76,3 +76,9 @@ Left (LOW):
   - The test's pattern `/…|top|left/i` matches "borderTopColor" and "borderLeftColor" by name, so a color change counts as movement. Nothing changed position or size.
   - U36 doesn't touch /compare. It may come from the merged main (#58), or it may be a one-off.
 - Per Lance's rule I didn't rerun. Not done: merge of #60, production smoke, tag `j`.
+
+**Test change (Lance approved, Dec 8): `e2e/keyboard-motion.spec.ts` Reduce Motion css check.**
+- Reason: property names like `borderTopColor` and `borderLeftColor` matched "top" and "left", so a color transition counted as movement. Only the css check changed: names ending in "color" are ignored. Everything else still fails.
+- Proof (temporary code, then removed): a real CSS transition on /about. `border-top-color` passed; `transform`, `top` and `border-top-width` each failed.
+- That spec 5 times on a local production build: 18 passed each run.
+- Checks: tsc and lint clean, build OK, Vitest 1,463 passed, local Playwright 122 passed, 1 skipped, 0 failed (the Ari limit had reset).
