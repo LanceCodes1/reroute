@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { loadComparison } from "@/lib/loadComparison";
 import { PUBLIC_PROGRAM_WHERE } from "@/lib/programVisibility";
-import { ariReturnTo, compareHref } from "@/lib/ariPage";
+import { ARI_INTRO_LINE, ariReturnTo, compareHref } from "@/lib/ariPage";
 import { DEMO_TRIO } from "@/data/seedData";
 import { AskAriPanel } from "@/components/AskAriPanel";
 import { NotesBox, comparisonNotes } from "@/components/CompareView";
@@ -44,21 +44,22 @@ async function AriFor({ raw, example }: { raw: string | string[]; example: boole
   return (
     <>
       <NotesBox notes={comparisonNotes(loaded.missingCount, loaded.extraCount, false)} />
-      <section aria-labelledby="ari-programs-title" className="flex flex-col gap-3 rounded-[16px] border bg-card p-4 text-card-foreground">
+      {/* U44: the program names, kept small and centered under the intro. */}
+      <section aria-labelledby="ari-programs-title" className="flex flex-col items-center gap-2 text-center">
         {example && (
-          <p className="font-semibold text-foreground">Example: you haven&apos;t picked programs yet, so Ari will talk about these three.</p>
+          <p className="text-sm font-semibold text-foreground">Example: you haven&apos;t picked programs yet, so Ari will talk about these three.</p>
         )}
         <h2 id="ari-programs-title" className="text-sm text-muted-foreground">
           Asking about {programs.length} programs
         </h2>
-        <ul className="flex flex-wrap gap-2">
+        <ul className="flex flex-wrap justify-center gap-2">
           {programs.map((p) => (
-            <li key={p.id} className="rounded-[12px] border border-edge bg-background px-3 py-2 font-heading font-bold">
+            <li key={p.id} className="rounded-full border border-edge bg-card px-3 py-1 text-sm font-semibold text-foreground">
               {p.name}
             </li>
           ))}
         </ul>
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
           <Link href={compareHref(ids)} className={linkClass}>
             Back to this comparison
           </Link>
@@ -92,9 +93,11 @@ async function AriLoader({ searchParams }: Pick<PageProps<"/ari">, "searchParams
 
 export default function AriPage({ searchParams }: PageProps<"/ari">) {
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 bg-background px-4 pt-6 pb-8">
+    // U44: a centered, narrower column so the page reads top to bottom: heading, one line, programs, then the box.
+    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 bg-background px-4 pt-6 pb-8">
       <p className="rounded-lg border bg-card px-4 py-2 text-sm text-muted-foreground">Sample data, not real opportunities.</p>
-      <h1 className="font-heading text-3xl font-semibold text-primary">Ask Ari</h1>
+      <h1 className="text-center font-heading text-3xl font-semibold text-primary">Ask Ari</h1>
+      <p className="text-center text-base text-foreground">{ARI_INTRO_LINE}</p>
       <Suspense fallback={<p className="text-muted-foreground">Loading…</p>}>
         <AriLoader searchParams={searchParams} />
       </Suspense>

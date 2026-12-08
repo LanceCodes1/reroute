@@ -117,10 +117,14 @@ function payoutByMonth(earned: number[], firstPayMonth: number): (month: number)
   };
 }
 
-function effortLevel(hours: number | null): EffortLevel | null {
+// Effort cutoffs in hours a week (U44: shared with the key under the chart, so the words always match the code).
+export const EFFORT_MEDIUM_FROM = 20;
+export const EFFORT_HEAVY_FROM = 35;
+
+export function effortLevel(hours: number | null): EffortLevel | null {
   if (hours === null) return null;
-  if (hours < 20) return "Light";
-  if (hours < 35) return "Medium";
+  if (hours < EFFORT_MEDIUM_FROM) return "Light";
+  if (hours < EFFORT_HEAVY_FROM) return "Medium";
   return "Heavy";
 }
 
