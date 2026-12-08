@@ -8,6 +8,9 @@ import { toProgramDetail } from "@/lib/toProgramDetail";
 import { ProgramDetail } from "@/components/ProgramDetail";
 import { PageShell } from "@/components/PageShell";
 import { ShareReport } from "@/components/ShareReport";
+import { AddToCompare } from "@/components/AddToCompare";
+import { CompareBar } from "@/components/CompareBar";
+import { CompareSelection } from "@/components/CompareSelection";
 
 // Request-time: params and the database are read per visit, inside Suspense (cacheComponents is on).
 async function ProgramDetailLoader({ params }: { params: Promise<{ id: string }> }) {
@@ -25,11 +28,16 @@ async function ProgramDetailLoader({ params }: { params: Promise<{ id: string }>
   const now = new Date();
   // Pacific year for the report form's year list (late Dec 31 Pacific is still that year).
   const currentYear = Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", year: "numeric" }).format(now));
+  // U36: the same compare picks and bar as the Programs page.
   return (
-    <>
-      <ProgramDetail detail={toProgramDetail(program, program.reports, now)} />
-      <ShareReport programId={program.id} currentYear={currentYear} />
-    </>
+    <CompareSelection>
+      <div className="flex flex-col gap-6">
+        <ProgramDetail detail={toProgramDetail(program, program.reports, now)} />
+        <AddToCompare id={program.id} />
+        <ShareReport programId={program.id} currentYear={currentYear} />
+      </div>
+      <CompareBar />
+    </CompareSelection>
   );
 }
 

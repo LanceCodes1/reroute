@@ -62,7 +62,7 @@ export function ShareReport({ programId, currentYear }: { programId: string; cur
         </div>
       ) : !open ? (
         <div>
-          <Button type="button" variant="outline" size="lg" onClick={() => setOpen(true)} aria-expanded={false}>
+          <Button type="button" variant="outline" size="action" onClick={() => setOpen(true)} aria-expanded={false}>
             Share what happened
           </Button>
         </div>

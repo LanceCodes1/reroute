@@ -6,6 +6,7 @@ import type { StackOption } from "@/lib/loadStackOptions";
 import { formatMoneyCents } from "@/lib/pathChart/formatMoney";
 import { combineStack, firstPaidLabel } from "@/lib/stack/combineStack";
 import { STACK_STORAGE_KEY, clearStack, readStack, writeStack, type SavedStack } from "@/lib/stack/stackStorage";
+import { stackExample } from "@/lib/stack/stackExample";
 
 type Form = { aId: string; aStart: number; bId: string; bStart: number };
 const EMPTY: Form = { aId: "", aStart: 1, bId: "", bStart: 4 };
@@ -88,6 +89,10 @@ export function StackBuilder({ options }: { options: StackOption[] }) {
     window.dispatchEvent(new Event(STACK_EVENT));
   }
 
+  // U36: offered only while nothing is picked, and only if both example programs are available.
+  const example = stackExample(ids);
+  const empty = !form.aId && !form.bId;
+
   const nameOf = (o: StackOption) => (o.ifHired ? `${o.name} (if hired)` : o.name);
   const top = result?.ok ? Math.max(0, ...result.months.map((m) => m.mid ?? 0)) : 0;
 
@@ -141,7 +146,12 @@ export function StackBuilder({ options }: { options: StackOption[] }) {
 
       <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
         <p>Saved on this device only.</p>
-        <Button type="button" variant="outline" onClick={clear}>
+        {empty && example && (
+          <Button type="button" variant="outline" size="action" onClick={() => update(toForm(example))}>
+            Try an example
+          </Button>
+        )}
+        <Button type="button" variant="outline" size="action" onClick={clear}>
           Clear
         </Button>
       </div>
