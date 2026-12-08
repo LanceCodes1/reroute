@@ -1,0 +1,8 @@
+# c-test-hardening (Mon Dec 7, 2026)
+
+**Decision (Lance, Dec 7): Reroute stays on the Clerk Development instance for Demo Day; we reduce test flakiness instead of switching to a Production instance.**
+
+Test changes (Lance approved each; reasons):
+1. **Visible-only text matches.** Next keeps a hidden copy of earlier pages in the DOM (`<Activity>`), so a page-wide text or label match can find two elements (the U28 preview run: `states.spec.ts` "removed programs" matched twice). Every page-wide `getByText` / `getByLabel` in `navigator.spec`, `states.spec`, `about.spec`, `landing.spec`, `smoke.spec`, `ari-signed-in.spec` and `navigator-crud.spec` (plus N6's pending-report row) now keeps only visible elements. Matches scoped inside a role locator (tabs, groups, navs, cards found by their link) already skip hidden copies and were left as they are. Same text, same assertions.
+2. **Clerk rate-limit retry.** Clerk Development sometimes answers a page load with its own `too_many_requests` JSON instead of our page (L3 production run, C-smoke preview run). A shared helper (`e2e/helpers/clerkRetry.ts`, logic in `src/lib/clerkRateLimit.ts` with tests) waits for Clerk's Retry-After (or 10 s, at most 30 s) and tries once more. Used by the sign-in keyboard test (all keyboard pages go through it) and the signed-in Ari test (page load, Clerk's sign-in helper, reload); both tests get a 120 s timeout to make room for one wait.
+3. **Landing top-bar check.** It once failed by a fraction of a pixel. It now measures after hydration (the Sign in link shows), after fonts have loaded and when only one header is visible, with a 1 px tolerance (under 65 px instead of under 64).

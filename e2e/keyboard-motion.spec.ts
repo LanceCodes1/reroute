@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { gotoWithClerkRetry } from "./helpers/clerkRetry";
 
 // L3 keyboard pass and Reduce Motion pass over every public page. No Ari, no database writes.
 const PAGES = [
@@ -14,7 +15,7 @@ const PAGES = [
 ];
 
 async function ready(page: Page, path: string) {
-  await page.goto(path);
+  await gotoWithClerkRetry(page, path); // /sign-in loads Clerk, which can answer with its rate-limit JSON instead of the page
   await page.locator("h1").first().waitFor();
   await page.waitForTimeout(600); // let the page finish hydrating, so Tab goes to the real controls
 }
@@ -24,6 +25,7 @@ test.describe("keyboard", () => {
 
   for (const path of PAGES) {
     test(`Tab through ${path}: every stop shows a visible focus ring, and focus is never trapped`, async ({ page }) => {
+      test.setTimeout(120_000); // room for one Clerk rate-limit wait (up to 30 s)
       await ready(page, path);
       const hidden: string[] = [];
       let left = false;

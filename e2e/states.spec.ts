@@ -18,14 +18,14 @@ test("a page that doesn't exist: the 404 page, with a way to the programs and th
 test("an unknown program: 'Program not found', and a button back to all programs", async ({ page }) => {
   await page.goto("/programs/no-such-program");
   await expect(page.getByRole("heading", { name: "Program not found" })).toBeVisible();
-  await expect(page.getByText("It may have been retired, or the link may be old.")).toBeVisible();
+  await expect(page.getByText("It may have been retired, or the link may be old.").filter({ visible: true })).toBeVisible();
   await page.getByRole("link", { name: "See all programs" }).click();
   await expect(page).toHaveURL(/\/programs$/);
 });
 
 test("compare with no programs: asks for 2 or 3 and offers Choose programs", async ({ page }) => {
   await page.goto("/compare");
-  await expect(page.getByText("Pick 2 or 3 programs to compare.")).toBeVisible();
+  await expect(page.getByText("Pick 2 or 3 programs to compare.").filter({ visible: true })).toBeVisible();
   expect(await fits(page)).toBe(true); // the long example button wraps instead of widening the page
   const example = page.getByRole("link", { name: "See an example: CashOut vs Gold Coast vs Big Rig" });
   await expect(example).toBeVisible();
@@ -37,15 +37,15 @@ test("compare with no programs: asks for 2 or 3 and offers Choose programs", asy
 
 test("compare with bad ids and one real program: says what was removed and asks for more", async ({ page }) => {
   await page.goto("/compare?ids=prog-cashout-crew,not-real-one,not-real-two");
-  await expect(page.getByText("2 programs couldn't be found and were removed.")).toBeVisible();
-  await expect(page.getByText("Pick 2 or 3 programs to compare.")).toBeVisible();
+  await expect(page.getByText("2 programs couldn't be found and were removed.").filter({ visible: true })).toBeVisible();
+  await expect(page.getByText("Pick 2 or 3 programs to compare.").filter({ visible: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Choose programs" })).toBeVisible();
   expect(await fits(page)).toBe(true);
 });
 
 test("compare with only one program: asks for another", async ({ page }) => {
   await page.goto("/compare?ids=prog-cashout-crew");
-  await expect(page.getByText("Pick 2 or 3 programs to compare.")).toBeVisible();
+  await expect(page.getByText("Pick 2 or 3 programs to compare.").filter({ visible: true })).toBeVisible();
 });
 
 test("build my stack with nothing picked: says what to do", async ({ page }) => {
