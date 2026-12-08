@@ -34,6 +34,7 @@ test.describe("1280 px", () => {
       expect(style.radius, path).toBe("0px");
       expect(style.bg, path).toBe("rgba(0, 0, 0, 0)");
       await expect(page.getByRole("banner").getByRole("button"), path).toHaveCount(0);
+      expect(header.height, path).toBe(56); // matches the sidebar's 100dvh - 3.5rem, so no 1 px page scroll
     }
   });
 
@@ -54,6 +55,20 @@ test.describe("1280 px", () => {
     await expect(nav.getByRole("link", { name: "What's next" })).toHaveAttribute("aria-current", "page");
     await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
   });
+
+  for (const width of [768, 1024]) {
+    test(`at ${width}: the label never overlaps the logo or Sign in`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      for (const path of ["/programs", "/about/creator"]) {
+        await page.goto(path);
+        const l = (await label(page).boundingBox())!;
+        const logo = (await page.getByRole("link", { name: "Reroute home" }).filter({ visible: true }).boundingBox())!;
+        const auth = (await page.getByRole("banner").getByRole("link", { name: /Sign (in|out)/ }).boundingBox())!;
+        expect(l.x, path).toBeGreaterThan(logo.x + logo.width + 8);
+        expect(l.x + l.width, path).toBeLessThan(auth.x - 8);
+      }
+    });
+  }
 
   test("About keeps its own links to Meet the creator and What's next", async ({ page }) => {
     await page.goto("/about");

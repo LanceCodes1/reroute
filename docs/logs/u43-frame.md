@@ -51,8 +51,16 @@ Branch `a-u43-frame`, from origin/main bcad410 (after #63 shipped as demo-safe-2
 
 ## Checks
 - tsc and lint clean. vitest: 1694 passed (119 files). Build OK.
-- Full local e2e (built app on port 3100): 179 passed, 1 skipped (navigator CRUD), 0 failed.
+- Full local e2e (built app on port 3100): 181 passed, 1 skipped (navigator CRUD), 0 failed (after the review fix).
 - Screenshots checked at 390 and 1280 (Programs, Meet the creator, the More sheet).
+
+## Fresh reviewer: no high
+- **Medium, fixed:** the header grew to 57 px from md up because the border moved to the outer element. The sidebar's `100dvh - 3.5rem` then made every desktop page scroll by 1 px.
+  - The border now sits on the logo row, and the phone strip has its own bottom border.
+  - e2e now checks that the header is exactly 56 px at 1280.
+- **Low, checked:** the label is centered on the window, not the content area. A new e2e check at 768 and 1024 proves it never overlaps the logo or Sign in.
+- **Low, already covered:** the More sheet's divider and its two links are checked by the 390 e2e test.
+- **Low, no change:** Compare's "ask another AI" copy text (`askOutside.ts`) starts with the same words on purpose. It's text you copy, not an on-screen label.
 
 ## Light/dark switch plan (not built)
 1. **Tokens:** dark values already exist in DESIGN-SYSTEM §1.3. Apply them under `html[data-theme="dark"]`. Light is the default. The landing page stays dark (locked decision).

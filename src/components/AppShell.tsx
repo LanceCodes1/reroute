@@ -173,15 +173,16 @@ export function ShellFrame({ pathname, children }: { pathname: string | null; ch
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="relative shrink-0 border-b bg-background">
-        <div className="flex h-14 items-center gap-3 px-4">
+      {/* The row carries the border, so from md up the header is exactly 3.5rem, matching the sidebar's height calc. */}
+      <header className="relative shrink-0 bg-background">
+        <div className="flex h-14 items-center gap-3 border-b px-4">
           <HomeLogo className="mr-auto" />
           <AuthLink className="cursor-pointer rounded-sm px-1 py-3 text-sm text-foreground underline-offset-4 hover:underline" />
         </div>
         {/* U43: the one Sample data label for every app page. Plain bold words, never a box and never dismissible.
             Phones: a slim strip under the logo row. From md up: centered in the header row itself.
             A div, not a p, so page tests that read a page header's own line ("header p") never pick it up. */}
-        <div className="border-t bg-muted px-4 py-1.5 text-center text-sm leading-5 font-bold text-foreground md:pointer-events-none md:absolute md:top-0 md:left-1/2 md:flex md:h-14 md:-translate-x-1/2 md:items-center md:border-0 md:bg-transparent md:px-0 md:py-0 md:whitespace-nowrap">
+        <div className="border-b bg-muted px-4 py-1.5 text-center text-sm leading-5 font-bold text-foreground md:pointer-events-none md:absolute md:top-0 md:left-1/2 md:flex md:h-14 md:-translate-x-1/2 md:items-center md:border-0 md:bg-transparent md:px-0 md:py-0 md:whitespace-nowrap">
           {SAMPLE_DATA_LABEL}
         </div>
       </header>
