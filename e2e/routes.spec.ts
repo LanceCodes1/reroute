@@ -31,6 +31,8 @@ test("routes: tabs show one road at a time, with its totals and three key moment
   await expect(moments.nth(2)).toContainText("Month 7");
 
   // The month list is folded until asked for.
+  // Changed Dec 8, 2026 (U47, forced by the new cards, same strength): the turning-point cards are <details> too, so the
+  // month list is found by its own "See it month by month" text.
   const monthList = panel.locator("details").filter({ hasText: "See it month by month" });
   await expect(monthList).not.toHaveAttribute("open", "");
   await panel.getByText("See it month by month").click();
@@ -42,7 +44,9 @@ test("routes: tabs show one road at a time, with its totals and three key moment
     await expect(tabs.nth(2)).toHaveAttribute("aria-selected", "true", { timeout: 500 });
   }).toPass();
   await expect(page.getByRole("tabpanel").getByRole("heading", { name: "Combined pathway" })).toBeVisible();
-  await expect(page.getByRole("tabpanel").getByRole("region", { name: "Turning points" })).toContainText("Month 8"); // What came next
+  const combined = page.getByRole("tabpanel").getByRole("region", { name: "Turning points" }).locator("details").nth(2);
+  await expect(combined).toContainText("What came next");
+  await expect(combined).toContainText("Month 8");
 });
 
 test("routes: arrow keys move between tabs, and a strip item switches the tab", async ({ page }) => {

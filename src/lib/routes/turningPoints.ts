@@ -9,7 +9,7 @@ export const TURNING_POINTS: Record<string, Pick[]> = {
   "stipend-chaser": [
     { month: 3, label: "Got stuck", short: "Between programs, with rent due." },
     { month: 4, label: "Pivoted", short: "Moved to a program that paid more." },
-    { month: 7, label: "What came next", short: "Stepped away from programs." },
+    { month: 7, label: "What came next", short: "Stepped away from the program." },
   ],
   "slow-and-steady": [
     { month: 1, label: "Money was tight", short: "Lower pay while she trained." },

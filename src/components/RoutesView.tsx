@@ -108,6 +108,7 @@ function RoadPanel({
         {/* U47: three turning points that open on tap (native <details>: keyboard and no-JavaScript friendly, no
             animation). The first starts open. Closed: number, label, month and a short line. Open: that month's amount
             and its note, word for word from the route data, and its programs (linked when the app has them). */}
+        {points.length > 0 && (
         <section data-turning-points aria-labelledby={`turning-points-${route.id}`} className="flex flex-col gap-2">
           <h3 id={`turning-points-${route.id}`} className="font-heading text-lg font-bold">
             Turning points
@@ -148,6 +149,7 @@ function RoadPanel({
           </ol>
           {yearEnd && <p className="text-sm font-medium">{yearEnd}</p>}
         </section>
+        )}
       </div>
 
       <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
