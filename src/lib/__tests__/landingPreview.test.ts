@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEMO_TRIO, SEED_PROGRAMS, SEED_REPORTS } from "@/data/seedData";
-import { landingPreview } from "@/lib/landingPreview";
+import { PREVIEW_AS_OF, landingPreview } from "@/lib/landingPreview";
 import { toProgramCard } from "@/lib/toProgramCard";
 
 // U37: the landing's compare preview shows the demo trio's existing sample numbers. Code owns the facts:
@@ -39,5 +39,12 @@ describe("landingPreview", () => {
     expect(landingPreview(without, SEED_REPORTS, now).map((c) => c.id)).toEqual(["prog-cashout-crew", "prog-peer-support"]);
     const retired = SEED_PROGRAMS.map((p) => (p.id === "prog-peer-support" ? { ...p, status: "retired" as const } : p));
     expect(landingPreview(retired, SEED_REPORTS, now).map((c) => c.id)).toEqual(["prog-cashout-crew", "prog-night-aide"]);
+  });
+
+  it("the static page's fixed date gives the same counts as any later date (no exits recent enough to still be maturing)", () => {
+    const fixed = landingPreview(SEED_PROGRAMS, SEED_REPORTS, PREVIEW_AS_OF);
+    for (const later of ["2026-12-14", "2027-06-01", "2030-01-01"]) {
+      expect(landingPreview(SEED_PROGRAMS, SEED_REPORTS, new Date(later)), later).toEqual(fixed);
+    }
   });
 });
