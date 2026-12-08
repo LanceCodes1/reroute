@@ -10,6 +10,26 @@ const VIEWPORTS = [
   { width: 1280, height: 800 },
 ];
 
+// U32 follow-up (Lance, Dec 7): projector zoom. 1164×727 = 1280×800 at 110%; 1024×640 = 125%, with the sidebar collapsed.
+type Screen = { width: number; height: number; sidebar?: "closed" };
+const SIZE_SCREENS: Screen[] = [
+  { width: 390, height: 844 },
+  { width: 1024, height: 640, sidebar: "closed" },
+  { width: 1164, height: 727 },
+  { width: 1280, height: 800 },
+];
+const PROJECTOR_SCREENS = SIZE_SCREENS.filter((s) => s.width >= 1024);
+const screenName = (s: Screen) => `${s.width}×${s.height}${s.sidebar ? " (sidebar collapsed)" : ""}`;
+
+async function openAt(page: Page, screen: Screen, url: string) {
+  if (screen.sidebar) {
+    const state = screen.sidebar;
+    await page.addInitScript((v) => window.localStorage.setItem("reroute.sidebar", v), state); // AppShell's stored state
+  }
+  await page.setViewportSize({ width: screen.width, height: screen.height });
+  await page.goto(url);
+}
+
 type ChartText = { text: string; kind: "axis" | "name" | "other"; px: number };
 type ChartCheck = { texts: ChartText[]; overlaps: string[]; outside: string[]; badgeOverflow: string[]; pageScrollsSideways: boolean };
 
@@ -55,11 +75,12 @@ async function measureChart(page: Page): Promise<ChartCheck> {
   });
 }
 
-for (const viewport of VIEWPORTS) {
-  for (const [label, url] of [["demo trio", TRIO], ["longest names", LONGEST]] as const) {
-    test(`chart labels display at 12 px+ (axis numbers and path names 13 px+), no overlap or clipping: ${label} at ${viewport.width}`, async ({ page }) => {
-      await page.setViewportSize(viewport);
-      await page.goto(url);
+const SETS = [["demo trio", TRIO], ["longest names", LONGEST]] as const;
+
+for (const screen of SIZE_SCREENS) {
+  for (const [label, url] of SETS) {
+    test(`chart labels display at 12 px+ (axis numbers and path names 13 px+, none over 16 px), no overlap or clipping: ${label} at ${screenName(screen)}`, async ({ page }) => {
+      await openAt(page, screen, url);
       const m = await measureChart(page);
       const names = m.texts.filter((t) => t.kind === "name");
       const axis = m.texts.filter((t) => t.kind === "axis");
@@ -67,12 +88,37 @@ for (const viewport of VIEWPORTS) {
       expect(axis.length, "money and month labels").toBeGreaterThan(10);
       const tooSmall = m.texts.filter((t) => t.px < (t.kind === "other" ? 12 : 13)).map((t) => `${t.text} (${t.px.toFixed(1)} px)`);
       expect(tooSmall).toEqual([]);
+      // Lance approved chart labels above 14 px on wide screens, up to 16 px (DESIGN-SYSTEM 2).
+      const tooBig = m.texts.filter((t) => t.px > 16).map((t) => `${t.text} (${t.px.toFixed(1)} px)`);
+      expect(tooBig).toEqual([]);
       expect(m.overlaps).toEqual([]);
       expect(m.outside).toEqual([]);
       expect(m.badgeOverflow).toEqual([]);
       expect(m.pageScrollsSideways).toBe(false);
       // Names are never cut short with an ellipsis.
       expect(names.filter((t) => t.text.includes("…"))).toEqual([]);
+    });
+  }
+}
+
+for (const screen of PROJECTOR_SCREENS) {
+  for (const [label, url] of SETS) {
+    test(`no sideways scroll inside the chart, path names fully in view: ${label} at ${screenName(screen)}`, async ({ page }) => {
+      await openAt(page, screen, url);
+      const region = page.getByRole("region", { name: /Earnings projection chart/ }).filter({ visible: true });
+      await expect(region).toHaveCount(1);
+      const r = await region.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        const names = [...el.querySelectorAll("svg text")].filter((t) => t.querySelector("tspan"));
+        const hidden = names
+          .map((t) => ({ t: (t.textContent ?? "").trim(), b: t.getBoundingClientRect() }))
+          .filter(({ b }) => b.left < box.left - 0.5 || b.right > box.right + 0.5)
+          .map(({ t }) => t);
+        return { scrolls: el.scrollWidth > el.clientWidth + 1, scrollWidth: el.scrollWidth, clientWidth: el.clientWidth, names: names.length, hidden };
+      });
+      expect(r.scrolls, `chart box ${r.clientWidth} px, chart ${r.scrollWidth} px`).toBe(false);
+      expect(r.names).toBe(3);
+      expect(r.hidden).toEqual([]);
     });
   }
 }
