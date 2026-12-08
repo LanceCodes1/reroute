@@ -30,4 +30,4 @@
 - Low: `lib/motion.ts` still has its own `chart: 0.5`, not tied to `revealTiming`. Accepted (both inside 400 to 600 ms).
 - Low: `motion.md` still described the old chart timing. **Fixed.** PROGRESS.md now has a U35 line, and the screenshots are committed.
 - After the fixes: vitest 1427 · tsc · lint · build clean; `demo-polish.spec.ts` and `routes.spec.ts` 13/13 on the local production build.
-- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending.
+- Smoke on preview (SMOKE_REQUIRE_ARI=1, PR #59, 2 workers): 108 passed, 1 skipped (N6), 0 failed; signed-in Ari gave Ari's take.
