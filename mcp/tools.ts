@@ -7,6 +7,12 @@ import { toProgramDetail, type ProgramDetail } from "@/lib/toProgramDetail";
 
 export const SAMPLE_LABEL = "Sample data, not real opportunities.";
 
+// Lance's note for other AIs (Dec 7). It goes in the server instructions, the compare_programs description and every
+// compare_programs result (as a second text block after the data, because some apps ignore server instructions).
+// Words only: no fact or number changes, and the data JSON itself is unchanged.
+export const GUIDANCE =
+  "Lay out the trade-offs neutrally. Don't rank, recommend, or pick a program; the person decides. Keep the Sample data label. Don't say a program leads to a job or certification unless the data says so.";
+
 // A program row with all of its reports; programOutcomes keeps only approved ones.
 export type ProgramWithReports = ProgramCardInput & { reports: ProgramCardReport[] };
 
