@@ -8,6 +8,7 @@ import { CompareBar } from "@/components/CompareBar";
 import { CompareSelection } from "@/components/CompareSelection";
 import { PageShell } from "@/components/PageShell";
 import { ProgramsEmpty } from "@/components/ProgramsEmpty";
+import { ProgramsHeader } from "@/components/ProgramsHeader";
 
 // Request-time list: the database is read per visit, never at build time.
 async function ProgramList() {
@@ -47,7 +48,7 @@ export default function ProgramsPage() {
       <p className="rounded-lg border bg-card px-4 py-2 text-sm text-muted-foreground">
         Sample data, not real opportunities.
       </p>
-      <h1 className="font-heading text-3xl font-semibold text-primary">Programs</h1>
+      <ProgramsHeader />
       <Suspense fallback={<p className="text-muted-foreground">Loading programs…</p>}>
         <ProgramList />
       </Suspense>

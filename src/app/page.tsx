@@ -23,7 +23,7 @@ export default function LandingPage() {
   return (
     <div className="dark flex flex-1 flex-col bg-background text-foreground">
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-10 px-4 pt-8 pb-12 sm:px-6 sm:pt-12">
-        <p className="w-fit rounded-full border px-3 py-1 text-xs text-muted-foreground">
+        <p className="w-fit rounded-full border px-3 py-1 text-sm text-muted-foreground">
           Sample data, not real opportunities.
         </p>
 
