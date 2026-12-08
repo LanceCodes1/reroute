@@ -29,8 +29,9 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
       await ready(page);
       const boxes = await contentBoxes(page);
       expect(boxes.map((b) => b.name)).toEqual(ORDER);
-      const hero = boxes[0].height;
-      expect(hero / viewport.height).toBeGreaterThan(0.78);
+      // The pinned bar plus the hero fill about 85% of the screen.
+      const hero = boxes[0].height + (await bar(page).boundingBox())!.height;
+      expect(hero / viewport.height).toBeGreaterThan(0.8);
       expect(hero / viewport.height).toBeLessThanOrEqual(0.9);
       for (let i = 1; i < boxes.length; i++) {
         // From the end of one section's content to the start of the next one's (the hero's content is centred, so skip it).

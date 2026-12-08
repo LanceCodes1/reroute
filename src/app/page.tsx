@@ -39,6 +39,7 @@ const FOOTER_LINK = "inline-flex min-h-11 items-center align-middle underline un
 // Meet Ari's sample situation: one answer to each of Ari's own tap questions (fictional, labelled as a sample).
 const SAMPLE_SITUATION: Record<string, string> = { money: "this_month", zeroPay: "short", hours: "under_20" };
 
+// The hero plus the 4rem top bar fill about 85% of the screen, so the flyers peek in, even on small phones.
 // U41 landing: hero → two flyers → the road → Meet Ari → final call to action. No blank gaps: only the hero is near
 // full-screen (85%, so the flyers peek in); sections never fade out. Things slide in and settle with a small spring as they
 // enter, after hydration only (Reveal, Flyers). Static: every word is in the first HTML. The .dark wrapper scopes the
@@ -56,9 +57,11 @@ export default function LandingPage() {
       />
 
       <main className="relative isolate flex flex-1 flex-col">
-        <section data-scene="hero" aria-labelledby="story-hero" className="relative isolate flex min-h-[85svh] flex-col justify-center px-4 py-12 sm:px-6">
+        <section data-scene="hero" aria-labelledby="story-hero" className="relative isolate flex min-h-[calc(85svh-4rem)] flex-col justify-center px-4 py-12 sm:px-6">
           <HeroBackdrop />
-          <div data-scene-content className="mx-auto flex w-full max-w-3xl flex-col gap-5">
+          {/* The words sit on the near-solid scrim (.story-copy), so the hero art, or a photo or video in its place, never
+              lowers their contrast. */}
+          <div data-scene-content className="story-copy mx-auto flex w-full max-w-3xl flex-col gap-5 rounded-[24px] p-1 sm:p-6">
             <p className="w-fit rounded-full border px-3 py-1 text-sm text-muted-foreground">
               Sample data, not real opportunities.
             </p>
@@ -160,7 +163,7 @@ export default function LandingPage() {
                 <h2 id="story-ari" className={H2}>
                   Meet Ari, your AI guide.
                 </h2>
-                <p className={LEAD}>Ari explains the trade-offs between the programs you compare, in plain words. You make the choice.</p>
+                <p className={LEAD}>Ari explains the trade-offs between the programs you compare, in plain words, and leaves the choice to you.</p>
                 <div className="grid gap-5 md:grid-cols-2">
                   <div className="flex flex-col gap-2 rounded-[20px] border bg-background/70 p-4">
                     <h3 className="font-heading text-lg font-bold">Sample situation</h3>

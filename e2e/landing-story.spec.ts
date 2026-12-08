@@ -33,8 +33,14 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
         const main = s.locator("a.bg-action");
         await expect(main).toHaveCount(1);
         await expect(main).toHaveText(MAIN[i]);
+        // Changed Dec 8, 2026 (U41 rework, Lance approved: full-screen scenes): sections can be taller than a screen now, so
+        // scroll the button into view (as a reader or the keyboard would), then require it fully on screen and below the
+        // pinned top bar, never under it.
         await main.scrollIntoViewIfNeeded();
-        await expect(main).toBeInViewport();
+        await page.waitForTimeout(700);
+        await expect(main).toBeInViewport({ ratio: 1 });
+        const barBottom = (await page.locator("header").filter({ visible: true }).first().boundingBox())!.height;
+        expect((await main.boundingBox())!.y, `${name} button under the top bar`).toBeGreaterThanOrEqual(barBottom);
         expect((await main.boundingBox())!.height).toBeGreaterThanOrEqual(52 - 0.5);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `sideways scroll at ${name}`).toBe(true);
       }
@@ -44,9 +50,19 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
     test("sections never fade out or disappear: wherever you are, every section is fully shown and in place", async ({ page }) => {
       await page.goto("/");
       await page.waitForTimeout(800); // hydrated
-      for (const at of SCENES) {
+      for (const [i, at] of SCENES.entries()) {
         await scrollToScene(page, at);
         for (const other of SCENES) expect(await look(page, other), `${other} while at ${at}`).toEqual({ opacity: 1, transform: "none" });
+        // Every entrance (stops, flyers, cards) in the sections already passed is in and stays in.
+        for (const reached of SCENES.slice(0, i)) {
+          // A spring may still be settling (rising toward 1); it must get there, never fade back.
+          await expect
+            .poll(() => scene(page, reached).evaluate((s) => Math.min(1, ...[...s.querySelectorAll("[data-reveal], [data-flyer-part]")].map((e) => parseFloat(getComputedStyle(e).opacity)))), {
+              message: `${reached} items while at ${at}`,
+              timeout: 3000,
+            })
+            .toBe(1);
+        }
       }
     });
 

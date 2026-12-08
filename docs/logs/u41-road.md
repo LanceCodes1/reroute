@@ -75,3 +75,81 @@
   - `e2e/landing-road.spec.ts:135` (new, no blocking wheel/touch listeners): the preview had 4 non-passive listeners (touchstart, wheel). A one-off read-only check traced them to Vercel's preview-only feedback toolbar, `/_next-live/feedback/feedback.js`, which production doesn't load; none came from our code. The fix would be for the test to ignore that toolbar too, as `keyboard-motion.spec.ts` already does. Not changed yet.
   - `e2e/about.spec.ts:4` (existing, not changed): after clicking the landing footer's "About Reroute", the URL was still `/` (it expected `/about` within 5 s). It passed in both full local runs. The cause isn't known; the run was slow (8 minutes). Not investigated further, per the stop rule.
   - Signed-in Ari gave Ari's take (the Ari gate passed).
+
+## Rework (Lance, Dec 8): no blank gaps, a pinned bar, flyers, Meet Ari, more movement
+
+Item 2 (words light up) was cancelled; item 3 (two flyers) is in. No preview smoke and no merge this round.
+
+**Built:**
+- **Order:** hero (`min-h-[calc(85svh-4rem)]`: with the 4rem bar, about 85% of the screen, so the flyers peek in, even on small phones) → two flyers → the road → Meet Ari → final call to action.
+  - Every other section is as tall as its content, with 48 px above and below it (96 px between sections).
+  - The StoryScene fade and slide wrapper is no longer used on the landing, so sections never fade out. "The problem" scene and the three-card preview are gone.
+- **"Time is currency":**
+  - Lance's sentences now open the flyers section: "Time is currency." and "Most of us need money right out the gate…".
+  - "See where the road goes before you spend yours." leads into the Compare button.
+  - The is/isn't dropdown stays in How it works.
+- **Top bar (`SiteHeader`, the landing's own bar):**
+  - Sticky, solid `bg-background`, `z-50`, at least 64 px tall; it can wrap and grow with larger text.
+  - `html:has(.landing-story) { scroll-padding-top: 5rem }` and a 16 px `scroll-margin-block` on landing links and controls keep keyboard focus (ring included) and `#anchor` jumps fully below the bar and on screen.
+- **Two flyers** (`components/story/Flyers.tsx`, `lib/story/flyers.ts`):
+  - CashOut Crew and Peer Support Specialist Scholarship side by side, under "Which one would you take?".
+  - Numbers come from `landingPreview` → `flyerCards`, never typed in. The Sample data label and the counts note are there.
+  - Both get the same parts and classes (tested); the amber pay tag reads "No cash — Tuition covered" as a plain fact.
+  - No green or red, no percentages, no winner.
+  - On entering, the flyers spring in, then both pay tags pop at once, then where each one led (one Motion sequence, so the timing is the same).
+  - They drift ±14 px with scroll through `useSpring`.
+  - Each flyer is a link (`.lift`). The section ends with one Compare button: `/compare?ids=prog-cashout-crew,prog-peer-support`.
+- **Meet Ari:**
+  - A glowing teal and violet card: "Meet Ari, your AI guide.", plus one sentence: "Ari explains the trade-offs between the programs you compare, in plain words, and leaves the choice to you."
+  - A "Sample situation" built from Ari's own three tap questions and answer labels (`TAP_QUESTIONS`, read only).
+  - "What Ari helps with": three plain lines.
+  - No AI answer is shown. One button, Ask Ari, goes to the example comparison's `#ask-ari` (`/ari` is still not on main; recheck before merge).
+- **Movement:**
+  - `Reveal` gives the stops and cards a spring entrance (slide 28 px and settle).
+  - It runs only after hydration and only for items that start below the fold, so there's no flash. It reacts to IntersectionObserver, never to wheel or touch.
+  - Once in, an item stays in. Under keyboard focus it is always shown.
+  - Transform and opacity only.
+
+**Smoothness (390 px, 4× CPU slowdown), after the review fixes:** 272 frames. p50 16.7 ms, p95 16.8 ms, p99 16.8 ms, worst 33.3 ms, 0 over 33 ms.
+
+**Tests:**
+- Changed with Lance's approval (each reason is also a comment at the change):
+  - `landingStory.test.ts`:
+    - The order is now hero, flyers, how, ari, start.
+    - The scene height check: only the hero is `min-h-[85svh]`; the others have no min height.
+    - The main buttons are now Explore programs, Compare these two, Why we built Reroute, Ask Ari and Find a paid program, with their hrefs.
+    - The three-card preview tests now cover the two flyers, with the same promises (Sample data label, numbers from code, no percentages or ranking, one link per program that lifts).
+  - `e2e/landing-story.spec.ts`:
+    - The order and buttons are updated. The section-height check was dropped: the old version said "at least one full screen", which the new design forbids.
+    - "Like slides, the one before fades out" is now "sections never fade out or disappear", checked at every position.
+    - The hover and press cards are now flyers.
+  - `e2e/landing-road.spec.ts:135`: it also ignores Vercel's preview toolbar (`/_next-live/feedback/`), and nothing else.
+  - `landingRoad.test.ts` (new in this PR): it ends the how section at the new next section.
+- New:
+  - `landingFlow.test.ts` (19): flyer ids and numbers from code; the intro sentences; the note; identical flyer parts; no green, red, percent or winner. Meet Ari: heading, sentence, sample situation from the tap answers, the three questions, no invented answer, one button. Also: no StoryScene; section padding 48 px or less; the bar is sticky, solid and h-16; scroll padding; nothing hidden in the first HTML.
+  - `e2e/landing-flow.spec.ts` (16):
+    - At 390 and 1440: hero about 85%; gaps of 96 px or less; the bar pinned and solid at 4 scroll positions; focus and `#meet-ari` below the bar; spring entrance that stays in; both pay tags within 50 ms of each other, then outcomes; spring drift with the scroll position unchanged; no sideways scroll.
+    - Also Reduce Motion and no JavaScript.
+    - Red against the old landing (production, read-only): 16/16 failed.
+- Results:
+  - vitest: 1630 passing · tsc · lint · build clean.
+  - Local e2e on the production build: 164 passed, 1 skipped, 3 failed. One was the accepted local Ari daily limit. The other two were my "never fade out" check reading flyers that were still springing in (0.94 and rising); it now waits up to 3 s for them to reach full opacity.
+  - After that fix, the landing specs and `demo-polish.spec.ts` passed 90/90 over 2 repeats. The Compare chart reveal measured 658 ms once in a loaded run, then passed.
+
+**Reviewer (fresh, task text verbatim):** no high.
+- **Fixed:**
+  - Medium: the hero words had lost the scrim, so a future hero photo or video could lower their contrast. They sit on `.story-copy` again.
+  - Medium: the scroll padding was in px while the bar is in rem. It is now `5rem`.
+  - Medium: the bar's fixed height could let wrapped links spill at large text sizes. The bar is now `min-h-16`, centered, and wraps.
+  - Medium: with the bar, too little of the next section peeked in (nothing at 375×667). The hero plus the bar now make 85%.
+  - Medium: one e2e check could no longer fail (`scrollIntoViewIfNeeded`). Each main button now has to be fully on screen and below the pinned bar.
+  - Low: the "never fade out" check only read section wrappers. It now also checks every entrance item in the sections already passed.
+  - Low: a focused flyer could show empty pay and outcome slots. They are now shown under keyboard focus too.
+  - Low: Meet Ari had two sentences. It is now one.
+- **Lance's call (not fixed; the fix is in forbidden files):** without JavaScript, the visible bar is the app shell's loading frame (from `layout.tsx` and `AppShell.tsx`), which isn't pinned. With JavaScript, the landing's pinned bar replaces it.
+- **Noted, not changed:**
+  - The ids `flyers` and `meet-ari` appear twice in the static HTML (the existing Suspense copy).
+  - Drift can step up to 14 px once if the flyers are already on screen when the page wakes up.
+  - Scroll padding and margin are checked in Chromium only, not Safari.
+
+**Screenshots (outside the repo):** `/Users/lancegonzalez/Projects/reroute-u41-screenshots/rework/` has each section and the full page at 390×844 and 1440×900.

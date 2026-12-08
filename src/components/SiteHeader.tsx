@@ -12,10 +12,10 @@ export function SiteHeader() {
   return (
     // U41: pinned and solid at all times (sticky, opaque, above the page). The landing's scroll-padding keeps focused
     // links and #anchors out from under it.
-    <header className="dark sticky top-0 z-50 h-16 border-b bg-background text-foreground">
+    <header className="dark sticky top-0 z-50 flex min-h-16 items-center border-b bg-background text-foreground">
       <nav
         aria-label="Main"
-        className="mx-auto flex h-full w-full max-w-6xl items-center gap-x-4 px-4"
+        className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-4 px-4 py-1"
       >
         <HomeLogo className="mr-auto" />
         <Link href="/programs" className={LINK}>

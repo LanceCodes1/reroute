@@ -95,7 +95,7 @@ describe("Meet Ari", () => {
   it("stands out with its own heading and one plain sentence, labelled as an AI guide", () => {
     const words = clean(a());
     expect(a()).toMatch(/<h2[^>]*>Meet Ari, your AI guide\.<\/h2>/);
-    expect(words).toContain("Ari explains the trade-offs between the programs you compare, in plain words. You make the choice.");
+    expect(words).toContain("Ari explains the trade-offs between the programs you compare, in plain words, and leaves the choice to you.");
   });
 
   it("shows a sample situation built from Ari's own tap answers, labelled as a sample", () => {
@@ -148,15 +148,16 @@ describe("the top bar stays pinned and solid", () => {
 
   it("is sticky at the top, above the page, with a solid background", () => {
     const header = /<header[^>]*className="([^"]*)"/.exec(bar)![1].split(" ");
-    for (const c of ["sticky", "top-0", "h-16", "bg-background"]) expect(header).toContain(c);
+    for (const c of ["sticky", "top-0", "min-h-16", "bg-background"]) expect(header).toContain(c);
     expect(header.some((c) => /^z-\d+$/.test(c))).toBe(true);
     expect(header.some((c) => /^bg-background\/\d+/.test(c) || c.includes("backdrop"))).toBe(false);
   });
 
-  it("is a fixed height, and the landing keeps everything (keyboard focus, #anchors) out from under it", () => {
-    const pad = /html:has\(\.landing-story\)\s*\{[^}]*scroll-padding-top:\s*(\d+)px/.exec(css);
+  it("is at least 4rem tall, and the landing keeps everything (keyboard focus, #anchors) out from under it", () => {
+    // In rem, like the bar, so both grow together with a larger browser font.
+    const pad = /html:has\(\.landing-story\)\s*\{[^}]*scroll-padding-top:\s*([\d.]+)rem/.exec(css);
     expect(pad).not.toBeNull();
-    expect(Number(pad![1])).toBeGreaterThanOrEqual(64 + 8);
+    expect(Number(pad![1])).toBeGreaterThanOrEqual(4.5);
   });
 });
 

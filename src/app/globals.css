@@ -385,14 +385,15 @@
 
 /* U41: the landing's top bar is pinned (64 px). Keyboard focus and #anchor jumps stop below it, never under it. */
 html:has(.landing-story) {
-  scroll-padding-top: 80px;
+  scroll-padding-top: 5rem; /* the 4rem bar plus 1rem, in rem so it grows with the browser's font size like the bar */
 }
 /* A focused link or control stops 16 px clear of the screen edges, so the item and its focus ring are fully visible. */
 .landing-story :is(a, summary, button) {
   scroll-margin-block: 16px;
 }
 /* An item waiting for its entrance is always fully shown while it has keyboard focus. */
-[data-reveal]:has(:focus-visible) {
+[data-reveal]:has(:focus-visible),
+[data-reveal]:has(:focus-visible) [data-flyer-part] {
   opacity: 1 !important;
   transform: none !important;
 }

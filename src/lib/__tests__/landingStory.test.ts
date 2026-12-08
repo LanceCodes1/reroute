@@ -42,7 +42,7 @@ describe("landing story: five sections", () => {
       const tag = html.slice(html.lastIndexOf("<section", html.indexOf(`data-scene="${n}"`)), html.indexOf(open) + open.length);
       expect(tag, n).toMatch(/^<section/);
       expect(tag, n).toMatch(/aria-labelledby="[^"]+"/);
-      if (n === "hero") expect(tag).toMatch(/min-h-\[85svh\]/);
+      if (n === "hero") expect(tag).toMatch(/min-h-\[calc\(85svh-4rem\)\]/); // with the 4rem bar: about 85% of the screen
       else expect(tag, n).not.toMatch(/min-h-/);
     }
   });
