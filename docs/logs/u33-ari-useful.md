@@ -112,3 +112,4 @@ Rerun once with a fresh grader. Continue if the average is 7+, with 0 backups an
 3. If a program isn't hidden but has no latest exit date, the panel says "Not enough reports yet" while its card shows a count. This was already true before the branch; nothing leaks.
 4. Navigator-written rules and bullets now reach Ari's prompt. The output checks still guard numbers, pairs, hidden outcomes and banned words.
 5. "Leads to a certification" and "open to them" are prompt rules only; the checker doesn't enforce them.
+- Smoke on production (SMOKE_REQUIRE_ARI=1, merge 0788cbf, after the Vercel deploy succeeded): **88 passed, 1 skipped (navigator CRUD), 0 failed** (1.4 min). Ari's take took 8.3 s. Tagged `demo-safe-2026-12-07e` on 0788cbf; only the tag was pushed.

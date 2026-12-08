@@ -212,6 +212,13 @@ export function AskAriPanel({ programs, returnTo }: { programs: { id: string; na
                       {state.outcomes[p.id]}
                     </p>
                   )}
+                  {/* U33c: code owns the rules; Ari never sees them. No rule, no line. */}
+                  {state.rules?.[p.id] && (
+                    <p className="text-sm">
+                      <span className="text-muted-foreground">Program rule: </span>
+                      {state.rules[p.id]}
+                    </p>
+                  )}
                   <p>{p.longView}</p>
                   {/* U33: the server's stop and effort lines, folded so Ari's words for this person come first. */}
                   <details className="text-sm">

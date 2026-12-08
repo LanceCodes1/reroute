@@ -68,7 +68,8 @@ describe("sentenceOverrun: which field ran long, never the text", () => {
     // U34 (Lance approved Dec 7): summary limit 2 → 3, so 4 sentences.
     expect(sentenceOverrun(raw((a) => (a.summary = "One thing. Two things. Three things. Four things.")))).toBe("summary: 4 > 3");
     expect(sentenceOverrun(raw((a) => (a.paths[1].effort = "It is heavy. It is long.")))).toBe("paths[1].effort: 2 > 1");
-    expect(sentenceOverrun(raw((a) => (a.paths[2].longView = "One thing. Two things. Three things.")))).toBe("paths[2].longView: 3 > 2");
+    // U33c (Lance approved Dec 7): longView limit 2 → 3, so 4 sentences.
+    expect(sentenceOverrun(raw((a) => (a.paths[2].longView = "One thing. Two things. Three things. Four things.")))).toBe("paths[2].longView: 4 > 3");
     // U28 (Lance approved Dec 6): tradeoff limit 2 → 3, so 4 sentences.
     expect(sentenceOverrun(raw((a) => (a.tradeoff = "One thing. Two things. Three things. Four things.")))).toBe("tradeoff: 4 > 3");
   });
@@ -95,10 +96,11 @@ describe("askAri: the backup log carries the field and counts", () => {
   it("8. too_many_sentences logs '(field: count > max)' and no answer text", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     // U33 (Lance OK): Ari no longer writes effort (the server fills it), so the overrun is in Ari's longView instead.
-    const reply = raw((a) => (a.paths[1].longView = "Zebrafish swim daily. Octopus hide nightly. Crabs walk sideways."));
+    // PR #58 (Lance OK): 1–2 over is now kept as a safe draft, so this uses 3 over (6 > 3) to still reach the backup.
+    const reply = raw((a) => (a.paths[1].longView = "Zebrafish swim daily. Octopus hide nightly. Crabs walk sideways. Eels glide. Seals bark. Gulls cry."));
     const r = await askAri(trio, "", clientReturning(reply));
     expect(r.source).toBe("backup");
-    expect(warn).toHaveBeenCalledWith("[ari] backup answer: too_many_sentences (paths[1].longView: 3 > 2)");
+    expect(warn).toHaveBeenCalledWith("[ari] backup answer: too_many_sentences (paths[1].longView: 6 > 3)");
     for (const call of warn.mock.calls) expect(String(call[0]).toLowerCase()).not.toMatch(/zebrafish|octopus/);
   });
 

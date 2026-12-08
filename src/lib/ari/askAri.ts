@@ -1,4 +1,4 @@
-import { checkAriAnswer, sentenceOverrun, shapeProblem, type AriAnswer } from "@/lib/ari/checkAriAnswer";
+import { checkAriAnswer, safeLongDraft, sentenceOverrun, shapeProblem, type AriAnswer } from "@/lib/ari/checkAriAnswer";
 import { correctionNote } from "@/lib/ari/correctionNote";
 import { fallbackAnswer } from "@/lib/ari/fallbackAnswer";
 import type { AriInput } from "@/lib/ari/ariInput";
@@ -85,12 +85,25 @@ export async function askAri(
     const first = checkAriAnswer(raw, input);
     if (first.ok) return { source: "ari", answer: first.answer };
     const firstReason = rejectDetail(first.reason, raw);
-    if (deadline - Date.now() < ARI_RETRY_MIN_MS) return backup(input, `${firstReason}; no time to retry`);
+    // PR #58: only too long (≤2 over in any field) and clean on every other check; shown if the retry fails.
+    const kept = safeLongDraft(raw, input);
+    const keep = (why: string): AriResult => {
+      console.warn(`[ari] retry: ${firstReason} → kept_long_draft: ${why}`);
+      return { source: "ari", answer: kept! };
+    };
+    if (deadline - Date.now() < ARI_RETRY_MIN_MS) {
+      if (kept) {
+        console.warn(`[ari] kept_long_draft: ${firstReason}; no time to retry`);
+        return { source: "ari", answer: kept };
+      }
+      return backup(input, `${firstReason}; no time to retry`);
+    }
 
     let retryRaw: string;
     try {
       retryRaw = await ask(correctionNote(first.reason, raw, input));
     } catch (error) {
+      if (kept) return keep(failure(error));
       console.warn(`[ari] retry: ${firstReason} → backup: ${failure(error)}`);
       return backup(input, failure(error));
     }
@@ -100,6 +113,7 @@ export async function askAri(
       return { source: "ari", answer: second.answer };
     }
     const secondReason = rejectDetail(second.reason, retryRaw);
+    if (kept) return keep(secondReason);
     console.warn(`[ari] retry: ${firstReason} → backup: ${secondReason}`);
     return backup(input, secondReason);
   } finally {

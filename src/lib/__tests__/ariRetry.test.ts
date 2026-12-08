@@ -88,9 +88,9 @@ describe("correctionNote: names only the rule that failed", () => {
     );
     const summary = withChange((a) => (a.summary = "One. Two. Three. Four.")); // U34: summary limit 3
     expect(correctionNote("too_many_sentences", summary, trio)).toBe("Your summary had 4 sentences; the limit is 3.");
-    const longView = withChange((a) => (a.paths[0].longView = "One. Two. Three."));
+    const longView = withChange((a) => (a.paths[0].longView = "One. Two. Three. Four.")); // U33c: longView limit 3
     expect(correctionNote("too_many_sentences", longView, trio)).toBe(
-      "Your long view for CashOut Crew had 3 sentences; the limit is 2.",
+      "Your long view for CashOut Crew had 4 sentences; the limit is 3.",
     );
   });
 

@@ -38,8 +38,8 @@ describe("U34 change 1: summary up to 3 sentences; nothing else moves", () => {
     expect(checkAriAnswer(raw((a) => (a.summary = FOUR)), demo)).toEqual(tooLong);
     expect(sentenceOverrun(raw((a) => (a.summary = FOUR)))).toBe("summary: 4 > 3");
   });
-  it("other limits are unchanged: longView 2, tradeoff 3, stops 1, effort 1", () => {
-    expect(checkAriAnswer(raw((a) => (a.paths[0].longView = THREE)), demo)).toEqual(tooLong);
+  it("other limits are unchanged: longView 3 (U33c), tradeoff 3, stops 1, effort 1", () => {
+    expect(checkAriAnswer(raw((a) => (a.paths[0].longView = FOUR)), demo)).toEqual(tooLong);
     expect(checkAriAnswer(raw((a) => (a.tradeoff = FOUR)), demo)).toEqual(tooLong);
     expect(checkAriAnswer(raw((a) => (a.paths[0].stops = "Some left. Some stayed.")), demo)).toEqual(tooLong);
     expect(checkAriAnswer(raw((a) => (a.paths[0].effort = "It is heavy. It is long.")), demo)).toEqual(tooLong);

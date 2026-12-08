@@ -12,7 +12,7 @@ import {
 
 export interface AriPathAnswer {
   id: string;
-  longView: string; // today → over Year 1 → Year 5 (≤2 sentences)
+  longView: string; // today → over Year 1 → Year 5 (≤3 sentences (U33c; the prompt asks for one, two at most))
   stops: string; // where people tended to stop (1 sentence)
   effort: string; // hours, length, level (1 sentence)
 }
@@ -40,7 +40,7 @@ export type AriRejectReason =
 export type AriCheck = { ok: true; answer: AriAnswer } | { ok: false; reason: AriRejectReason };
 
 const MAX_SUMMARY_SENTENCES = 3; // U34 (Dec 7, Lance approved): production backup began with "summary: 3 > 2"
-const MAX_LONG_VIEW_SENTENCES = 2;
+const MAX_LONG_VIEW_SENTENCES = 3; // U33c (Dec 7, Lance approved): the prompt still asks for one, two at most
 const MAX_TRADEOFF_SENTENCES = 3; // U28 (Dec 6, Lance approved): production fallbacks were all "tradeoff: 3 > 2"
 const MAX_LINE_SENTENCES = 1; // stops, effort
 const MIN_QUESTIONS = 2;
@@ -498,7 +498,18 @@ function hasMisplacedAmount(answer: AriAnswer, input: AriInput): boolean {
 }
 
 // Code owns the facts: reject anything Ari writes that isn't backed by the server's input.
-export function checkAriAnswer(raw: string, input: AriInput): AriCheck {
+// PR #58: a draft whose only problem is length, at most 2 sentences over in any field, passing every other
+// check in full. askAri keeps it in case the retry fails. The strict check is unchanged.
+const LONG_DRAFT_SLACK = 2;
+export function safeLongDraft(raw: string, input: AriInput): AriAnswer | null {
+  const strict = checkAriAnswer(raw, input);
+  if (strict.ok || strict.reason !== "too_many_sentences") return null;
+  const loose = checkAriAnswer(raw, input, LONG_DRAFT_SLACK);
+  return loose.ok ? loose.answer : null;
+}
+
+// `sentenceSlack` is only for safeLongDraft; every caller that decides what to show uses the default 0.
+export function checkAriAnswer(raw: string, input: AriInput, sentenceSlack = 0): AriCheck {
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
@@ -560,7 +571,7 @@ export function checkAriAnswer(raw: string, input: AriInput): AriCheck {
     }
   }
 
-  const over = (t: string, max: number) => countSentences(t) > max;
+  const over = (t: string, max: number) => countSentences(t) > max + sentenceSlack;
   if (
     over(answer.summary, MAX_SUMMARY_SENTENCES) ||
     over(answer.tradeoff, MAX_TRADEOFF_SENTENCES) ||
