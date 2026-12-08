@@ -14,7 +14,8 @@ const ENDING_LABEL: Record<RouteEnding, string> = {
   in_training: "Still in training",
 };
 
-const BAR_AREA_PX = 128;
+const BAR_AREA_PX = 120; // U35: 120 (was 128) so the bars fit the first screen at 1024×640; one shared scale still
+const PIN_ROOM_PX = 44; // pin 24 + two 4 px gaps + the month number 12
 
 function dollars(cents: number): string {
   return `$${(cents / 100).toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
@@ -28,8 +29,9 @@ function RoadPanel({ route, maxCents, programNames }: { route: Route; maxCents: 
   const pinAt = new Map(moments.map((k, i) => [k.month, i + 1]));
 
   return (
-    <Card as="article" className="flex flex-col gap-5">
-      <header className="flex flex-col gap-1">
+    <Card as="article" className="flex flex-col gap-4">
+      {/* U35: name and tagline share a line when there is room. */}
+      <header className="flex flex-col gap-1 md:flex-row md:flex-wrap md:items-baseline md:gap-x-4">
         <h2 className="font-heading text-[22px] leading-tight font-bold md:text-[26px]">{routeDisplayName(route)}</h2>
         <p className="text-sm text-muted-foreground">
           {route.personName} (fictional). {route.tagline}
@@ -53,7 +55,7 @@ function RoadPanel({ route, maxCents, programNames }: { route: Route; maxCents: 
 
       <figure className="flex flex-col gap-2">
         {/* One neutral color on one scale shared by all three roads; dashed = no income. Pins are numbered; the list below says what each one is. */}
-        <div aria-hidden="true" className="flex items-end gap-1" style={{ height: BAR_AREA_PX + 52 }}>
+        <div aria-hidden="true" className="flex items-end gap-1" style={{ height: BAR_AREA_PX + PIN_ROOM_PX }}>
           {months.map((m) => {
             const height = maxCents > 0 ? Math.round((m.incomeCents / maxCents) * BAR_AREA_PX) : 0;
             const pin = pinAt.get(m.month);
@@ -140,7 +142,7 @@ export function RoutesView({ routes, programNames }: { routes: Route[]; programN
   if (!current) return null;
 
   return (
-    <div className="flex min-w-0 flex-col gap-6">
+    <div className="flex min-w-0 flex-col gap-4">
       {/* The tabs wrap onto a second line on narrow phones, so all three are always in view (U24). */}
       <div>
         <div role="tablist" aria-label="Roads" className="flex flex-wrap gap-2" onKeyDown={onKeyDown}>

@@ -78,3 +78,34 @@ for (const screen of [{ width: 390, height: 844 }, { width: 1024, height: 640, s
     }
   });
 }
+
+// U35 item 5: each road's month bars on the first screen: all of them at 1280×800, at least the top half at 1024×640.
+// Before U35 both already held, but at 1024×640 the bars themselves sat in the bottom half (the top half is the shared
+// scale's headroom and the pins), below the fold; so 1024×640 is held to the whole bars area too.
+const ROUTE_GOALS: [Screen, "all" | "top half"][] = [
+  [{ width: 1280, height: 800 }, "all"],
+  [{ width: 1024, height: 640, sidebar: "closed" }, "top half"],
+  [{ width: 1024, height: 640, sidebar: "closed" }, "all"],
+];
+for (const [screen, goal] of ROUTE_GOALS) {
+  test(`Routes: ${goal} of the month bars on the first screen for all 3 roads at ${name(screen)}, tabs 44 px+`, async ({ page }) => {
+    await openAt(page, screen, "/routes");
+    const tabs = page.getByRole("tab").filter({ visible: true });
+    await expect(tabs).toHaveCount(3);
+    for (let i = 0; i < 3; i++) {
+      await expect(async () => {
+        await tabs.nth(i).click();
+        await expect(tabs.nth(i)).toHaveAttribute("aria-selected", "true", { timeout: 500 });
+      }).toPass();
+      expect((await tabs.nth(i).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      const bars = page.getByRole("tabpanel").filter({ visible: true }).locator("figure > div[aria-hidden=true]");
+      const b = await bars.evaluate((e) => {
+        const r = e.getBoundingClientRect();
+        return { top: r.top, bottom: r.bottom };
+      });
+      expect(b.top, "bars start on screen").toBeGreaterThanOrEqual(0);
+      const mustShow = goal === "all" ? b.bottom : b.top + (b.bottom - b.top) / 2;
+      expect(mustShow, `bars ${Math.round(b.top)}–${Math.round(b.bottom)}`).toBeLessThanOrEqual(screen.height);
+    }
+  });
+}
