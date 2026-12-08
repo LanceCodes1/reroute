@@ -67,6 +67,6 @@
 **Fresh reviewer:** no HIGH flags. Left for Lance:
 - MEDIUM: the key's wording ("20 to under 35", plus the under-a-week sentence) differs from Lance's draft "20–34". This is the flag above.
 - MEDIUM: an effort line could look off next to the key in rare cases. Hours round for display, so 34.6 hrs/week shows "35 hrs/week · Medium", and a program under a week shows "Hours not specified · … · Heavy". No sample program does this today. A fix would change how effort hours display (and its tests), so it isn't done here.
-- LOW: a long question makes a long link. The demo trio's link is about 2.6 KB. The 4,000-character cap could reach roughly 6–12 KB encoded, which a site might refuse. The copy backup covers that.
+- LOW: a long question makes a long link. Measured on the local build, the demo trio's Claude links are 1,616, 1,634 and 1,693 characters (the three choices). The 4,000-character cap could reach roughly 6–12 KB encoded, which a site might refuse. The copy backup covers that.
 - LOW: the two fold-open toggles ("Answer 3 quick questions" and "See the question") use the browser's focus ring. This was already true before.
 - LOW: the 90-days ask says "the facts given here" (meets "use only the facts given").
