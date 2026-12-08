@@ -31,3 +31,8 @@
 - Report rows are fetched with all columns (see the low flag above).
 
 **Test change (Lance approved, Dec 7):** `e2e/landing.spec.ts:23`, the landing button-height check, gets a 0.5 px tolerance (at least 51.5 px instead of 52). Reason: it measured 51.999969 px on the PR #52 preview, a sub-pixel rounding flake on a page this PR doesn't touch. That line only.
+
+**Shipped (Mon Dec 7):** after the landing tolerance change, `landing.spec.ts` on the preview: 3 passed. Main hadn't moved; PR #52 merged with a merge commit, **0507429**.
+- Smoke on production (SMOKE_REQUIRE_ARI=1, https://reroutenav.com, 2 workers): 87 tests, 86 passed, 1 skipped (N6), 0 failed; signed-in Ari's take 12.1 s.
+- MCP SDK client (Streamable HTTP) at https://reroutenav.com/api/mcp: all 3 tools, read-only, every answer labeled "Sample data, not real opportunities."; 25 programs (22 shown, 3 hidden below 3); the demo trio's pay and outcome match the site's program pages (CashOut Crew 2 of 11, Overnight Resident Aide 6 of 7, Peer Support Specialist Scholarship 7 of 8).
+- 0 failed, so the merge commit is tagged **demo-safe-2026-12-07c** (tag pushed; main not pushed).
