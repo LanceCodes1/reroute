@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { useAuth } from "@clerk/nextjs";
-import { useActionState, useState } from "react";
+import { useRef, useState } from "react";
 import { askAriAction, type AskAriState } from "@/app/compare/actions";
 import { AriStatusNote } from "@/components/AriStatusNote";
 import { AriSignInInvite } from "@/components/AriSignInInvite";
 import { Button } from "@/components/ui/button";
 import { ariSignInHref, askAriButtonVariant, showAriInvite } from "@/lib/ariInvite";
+import { askWithTimeout } from "@/lib/ari/askWithTimeout";
 import { TAP_QUESTIONS, type TapAnswers } from "@/lib/ari/tapAnswers";
 
 const MAX_NOTE = 300;
@@ -59,7 +60,20 @@ const HEADINGS = {
 } as const;
 
 export function AskAriPanel({ programs, returnTo }: { programs: { id: string; name: string }[]; returnTo: string }) {
-  const [actionState, formAction, pending] = useActionState<AskAriState, FormData>(askAriAction, null);
+  // U31c: plain state, not a form action. Next runs a Server Action inside a transition that a hung request keeps
+  // open, so a transition-based result couldn't show until Vercel ends the request. A thrown or hung action ends in
+  // the panel within 28 s; the newest ask owns the panel; no form reset, so the note and taps stay.
+  const [actionState, setActionState] = useState<AskAriState>(null);
+  const [pending, setPending] = useState(false);
+  const latestAsk = useRef(0);
+  async function ask(formData: FormData) {
+    const askNo = ++latestAsk.current;
+    setPending(true);
+    const next = await askWithTimeout(() => askAriAction(null, formData)); // the previous answer isn't sent back
+    if (askNo !== latestAsk.current) return;
+    setActionState(next);
+    setPending(false);
+  }
   // Clear hides the current result; each new ask returns a fresh object, so it shows again.
   const [dismissed, setDismissed] = useState<AskAriState>(null);
   const state = actionState === dismissed ? null : actionState;
@@ -85,7 +99,15 @@ export function AskAriPanel({ programs, returnTo }: { programs: { id: string; na
 
       {invite && <AriSignInInvite href={ariSignInHref(returnTo)} />}
 
-      <form action={formAction} className="flex flex-col gap-3">
+      {/* method="post" keeps the note out of the URL if someone submits before the page is interactive. */}
+      <form
+        method="post"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!pending) void ask(new FormData(e.currentTarget));
+        }}
+        className="flex flex-col gap-3"
+      >
         <input type="hidden" name="ids" value={programs.map((p) => p.id).join(",")} />
         <p className="text-sm text-muted-foreground">Three quick questions (optional). Skipping one is the same as &quot;Not sure.&quot;</p>
         {TAP_QUESTIONS.map((q) => (
