@@ -114,7 +114,10 @@ describe("askAri: one retry before the backup", () => {
   it("5. rejected, then a good retry → Ari's answer, two calls, log '→ ok'", async () => {
     const warn = warnings();
     const { client, calls } = scripted(TOO_LONG, GOOD);
-    expect(await askAri(trio, "", client)).toEqual({ source: "ari", answer: valid() });
+    // U33 (Lance OK): stops and effort now come from the server, so they're compared to the backup's lines.
+    const own = fallbackAnswer(trio).paths;
+    const expected = { ...valid(), paths: valid().paths.map((p, i) => ({ ...p, stops: own[i].stops, effort: own[i].effort })) };
+    expect(await askAri(trio, "", client)).toEqual({ source: "ari", answer: expected });
     expect(calls).toHaveLength(2);
     expect(logged(warn)).toEqual(["[ari] retry: too_many_sentences (tradeoff: 4 > 3) → ok"]);
   });

@@ -6,6 +6,7 @@ import { ARI_TIMEOUT_MS, askAri, backup, quickAnswer, type AriResult } from "@/l
 import { ACTION_DEADLINE_MS, ActionDeadline, beforeDeadline } from "@/lib/ari/actionDeadline";
 import { createAriClient } from "@/lib/ari/anthropicClient";
 import { toAriInput, type AriInput } from "@/lib/ari/ariInput";
+import { outcomeLines } from "@/lib/ari/outcomeLines";
 import { ARI_DAILY_LIMIT, ariDailyLimit } from "@/lib/ari/ariDailyLimit";
 import { canAskAri, type AriAccess } from "@/lib/ari/canAskAri";
 import { parseTapAnswers } from "@/lib/ari/tapAnswers";
@@ -15,7 +16,7 @@ import { startOfPacificDay } from "@/lib/startOfPacificDay";
 
 export type AskAriState =
   | null
-  | { ok: true; result: AriResult; access: AriAccess; dailyLimit: number }
+  | { ok: true; result: AriResult; access: AriAccess; dailyLimit: number; outcomes: Record<string, string> }
   | { ok: false; message: string };
 
 const LOAD_FAILED = "Ari couldn't load this comparison. Refresh the page and try again.";
@@ -50,15 +51,18 @@ export async function askAriAction(_prev: AskAriState, formData: FormData): Prom
   // One input for Ari, the guard and the fallback: server-computed facts plus the tap answers (fixed values only).
   let input: AriInput;
   try {
-    input = toAriInput(loaded.comparison, loaded.projection, parseTapAnswers(formData));
+    input = toAriInput(loaded.comparison, loaded.projection, parseTapAnswers(formData), loaded.details);
   } catch {
     return { ok: false, message: LOAD_FAILED };
   }
+  // Every answer (Ari, backup, quick) carries the server's outcome line per program (U33): code owns the count.
+  const outcomes = outcomeLines(input);
   const reply = (result: AriResult, access: AriAccess, dailyLimit = ARI_DAILY_LIMIT): AskAriState => ({
     ok: true,
     result,
     access,
     dailyLimit,
+    outcomes,
   });
 
   let askId: string | undefined;

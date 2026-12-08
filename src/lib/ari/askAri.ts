@@ -3,6 +3,7 @@ import { correctionNote } from "@/lib/ari/correctionNote";
 import { fallbackAnswer } from "@/lib/ari/fallbackAnswer";
 import type { AriInput } from "@/lib/ari/ariInput";
 import { ARI_SYSTEM_PROMPT, buildUserMessage, cleanNote } from "@/lib/ari/prompt";
+import { withServerLines } from "@/lib/ari/serverLines";
 
 // One budget for both tries (U31: 20 s, Lance OK); a retry starts only with at least 7 s left.
 export const ARI_TIMEOUT_MS = 20_000;
@@ -66,11 +67,12 @@ export async function askAri(
     }, budgetMs);
   });
   const situation = cleanNote(note);
+  // Ari writes summary, longView, tradeoff and questions; code fills stops and effort before the check (U33).
   const ask = (correction?: string) =>
     Promise.race([
       client.complete({ system: ARI_SYSTEM_PROMPT, user: buildUserMessage(input, situation, correction), signal: controller.signal }),
       timeout,
-    ]);
+    ]).then((raw) => withServerLines(raw, input));
   const failure = (error: unknown) => (error instanceof AriTimeout ? "timeout" : `error:${(error as Error)?.name ?? "unknown"}`);
 
   try {

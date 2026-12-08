@@ -44,7 +44,8 @@ afterEach(() => {
 describe("askAri", () => {
   it("1. returns Ari's answer when it passes the check", async () => {
     const { client } = fakeClient(JSON.stringify(validAnswer()));
-    expect(await askAri(trio, "", client)).toEqual({ source: "ari", answer: validAnswer() });
+    // U33 (Lance OK): stops and effort now come from the server, so they're compared to the backup's lines.
+    expect(await askAri(trio, "", client)).toEqual({ source: "ari", answer: withServerPaths(validAnswer()) });
   });
 
   it("2. falls back when Ari invents a number", async () => {
@@ -133,3 +134,9 @@ describe("askAri: long view", () => {
     expect(result.answer.tradeoff).toContain("Most today: CashOut Crew, $3,802/month");
   });
 });
+
+// U33: the answer Ari wrote, with each path's stops and effort replaced by the server's (the backup's) lines.
+function withServerPaths(a: ReturnType<typeof validAnswer>) {
+  const own = fallbackAnswer(trio).paths;
+  return { ...a, paths: a.paths.map((p, i) => ({ ...p, stops: own[i].stops, effort: own[i].effort })) };
+}

@@ -548,7 +548,9 @@ describe("checkAriAnswer: M2, a $0 phrase must match the path it describes", () 
   it.each([
     "CashOut Crew drops to $523/month at Year 5 while Peer Support Specialist Scholarship reaches $4,806/month after 6 months at $0.",
     "CashOut Crew and Overnight Resident Aide pay from Month 1, and Peer Support Specialist Scholarship has 6 months at $0.",
-    "Peer Support fits your hours, but it has 6 months at $0.",
+    // U33 (Lance OK, Dec 7): reworded from "Peer Support fits your hours, …" — the checker now rejects "fits";
+    // this case still tests a multi-path sentence with a $0 count.
+    "Peer Support's hours are closer to yours, but it has 6 months at $0.",
   ])("68. accepts true sentences that name several paths (live-ask wording): %s", (tradeoff) => {
     expect(checkAriAnswer(demoWith((a) => (a.tradeoff = tradeoff)), demo).ok).toBe(true);
   });
