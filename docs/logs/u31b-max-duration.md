@@ -19,3 +19,7 @@
 - vitest: 1268 tests across 77 files, all pass
 - `npx tsc --noEmit`: clean · `npm run lint`: clean · `npm run build`: passes, `/compare` still ◐
 - `.next/server/functions-config-manifest.json` now lists `"/compare": { "maxDuration": 30 }`
+- Smoke local: not run (one-line page config; covered by the preview run below)
+- Smoke on preview (SMOKE_REQUIRE_ARI=1, PR #49): **65 passed, 1 skipped, 0 failed** (49.9 s). The skip is `navigator-crud.spec.ts` (`E2E_NAVIGATOR` not set, as in earlier runs). `ari-signed-in.spec.ts` can't skip under SMOKE_REQUIRE_ARI=1, so it passed. Rerun alone: Ari's take in 10.6 s, not the backup.
+
+**Not verified:** the full 20 s timeout path under the new limit (it would need a slow model reply on purpose). The build manifest entry is the evidence that Vercel gets the 30 s limit.
