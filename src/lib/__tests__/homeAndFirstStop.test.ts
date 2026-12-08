@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import manifest from "@/app/manifest";
 import { HOME_ITEM, activeKey, mobileNav, navItems } from "@/lib/appShell";
 import { ariSignInHref } from "@/lib/ariInvite";
+import { ADMIN_SIGN_IN_HREF } from "@/lib/signInReturn";
 
 // U37 add-on (Lance approved the small app-menu change): a Home item, and the landing page as everyone's first stop.
 describe("Home item", () => {
@@ -48,7 +49,10 @@ describe("first stop: a fresh visit shows the landing page", () => {
     expect(new URLSearchParams(ariSignInHref(ids).split("?")[1]).get("redirect_url")).toBe(ids);
   });
 
-  it("signing in from Admin (no return address) comes back to Admin", () => {
-    expect(read("src/app/sign-in/[[...sign-in]]/page.tsx")).toMatch(/fallbackRedirectUrl="\/navigator"/);
+  // U42 (Lance OK, Dec 8): Admin now passes its own return address; a bare /sign-in lands on /.
+  it("signing in from Admin comes back to Admin", () => {
+    expect(ADMIN_SIGN_IN_HREF).toBe("/sign-in?redirect_url=%2Fnavigator");
+    expect(read("src/app/navigator/page.tsx")).toMatch(/href=\{ADMIN_SIGN_IN_HREF\}/);
+    expect(read("src/app/sign-in/[[...sign-in]]/page.tsx")).toMatch(/fallbackRedirectUrl="\/" signUpFallbackRedirectUrl="\/"/);
   });
 });
