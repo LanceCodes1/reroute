@@ -35,7 +35,7 @@ describe("checkAriAnswer accepts CashOut Crew's rule quoted word for word (no ch
   it("copying the night aide's rule with its digits is still rejected", () => {
     const night = details["prog-night-aide"].rules!;
     expect(night).toMatch(/\d/);
-    expect(checkAriAnswer(withText("tradeoff", `Night Aide's rule: "${night}"`), demo).ok).toBe(false);
+    expect(checkAriAnswer(withText("tradeoff", `Night Aide's rule: "${night}"`), demo)).toEqual({ ok: false, reason: "unknown_number" });
   });
 });
 
