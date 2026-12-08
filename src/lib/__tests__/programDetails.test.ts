@@ -37,7 +37,7 @@ describe("Ari's input carries the details", () => {
     expect(demoInput().programs[1].details?.rules).toBe("5 overnight shifts a week, 10 p.m. to 6 a.m.");
     expect(toAriInput(seedComparison(DEMO_IDS)).programs[0].details).toBeNull();
   });
-  it("the message gives Ari requirements, format, whatYouDo and rules; an empty one says 'not listed'", () => {
+  it("the message gives Ari requirements, format and whatYouDo; an empty one says 'not listed'", () => {
     const input = demoInput();
     input.programs[0].details = { requirements: [], format: null, whatYouDo: [], rules: null };
     const msg = JSON.parse(buildUserMessage(input, null));
@@ -45,20 +45,18 @@ describe("Ari's input carries the details", () => {
       requirements: NOT_LISTED_DETAIL,
       format: NOT_LISTED_DETAIL,
       whatYouDo: NOT_LISTED_DETAIL,
-      rules: NOT_LISTED_DETAIL,
     });
     expect(msg.comparison.programs[1]).toMatchObject({
       requirements: ["Nights and weekends", "Background check", "TB test"],
       format: "In person",
-      rules: "5 overnight shifts a week, 10 p.m. to 6 a.m.",
     });
   });
   it("no details given at all: every detail says 'not listed'", () => {
     const msg = JSON.parse(buildUserMessage(toAriInput(seedComparison(DEMO_IDS)), null));
-    expect(msg.comparison.programs[2]).toMatchObject({ requirements: NOT_LISTED_DETAIL, rules: NOT_LISTED_DETAIL });
+    expect(msg.comparison.programs[2]).toMatchObject({ requirements: NOT_LISTED_DETAIL });
   });
   it("the prompt tells Ari to connect details to the person, keep their numbers out, and treat 'not listed' as unknown", () => {
-    expect(ARI_SYSTEM_PROMPT).toMatch(/"requirements", "format", "whatYouDo" and "rules"/);
+    expect(ARI_SYSTEM_PROMPT).toMatch(/"requirements", "format" and "whatYouDo"/);
     expect(ARI_SYSTEM_PROMPT).toMatch(/never copy a number from them/);
     expect(ARI_SYSTEM_PROMPT).toMatch(/"not listed" means unknown/);
   });

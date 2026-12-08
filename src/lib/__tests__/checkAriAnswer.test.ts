@@ -294,9 +294,9 @@ describe("checkAriAnswer: long view", () => {
   });
 
   // U28 (Lance approved Dec 6): tradeoff limit 2 → 3, so the tradeoff case uses 4 sentences.
-  it("32. sentence limits: longView ≤2, effort 1, tradeoff ≤3", () => {
+  it("32. sentence limits: longView ≤3 (U33c), effort 1, tradeoff ≤3", () => {
     const three = "One thing. Two things. Three things.";
-    expect(checkAriAnswer(demoWith((a) => (a.paths[0].longView = three)), demo)).toEqual({ ok: false, reason: "too_many_sentences" });
+    expect(checkAriAnswer(demoWith((a) => (a.paths[0].longView = `${three} Four things.`)), demo)).toEqual({ ok: false, reason: "too_many_sentences" });
     expect(checkAriAnswer(demoWith((a) => (a.paths[0].effort = "It is heavy. It is long.")), demo)).toEqual({ ok: false, reason: "too_many_sentences" });
     expect(checkAriAnswer(demoWith((a) => (a.tradeoff = `${three} Four things.`)), demo)).toEqual({ ok: false, reason: "too_many_sentences" });
   });
