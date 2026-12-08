@@ -1,4 +1,5 @@
 import { programOutcomes } from "@/lib/programOutcomes";
+import { DAYS_PER_MONTH, programLengthMonths } from "@/lib/projection/programLength";
 import {
   HIDDEN_REASON,
   PROJECTION_LABEL,
@@ -13,8 +14,7 @@ import {
   type StopType,
 } from "@/lib/projection/types";
 
-// One month length everywhere, so a $600/week stipend and a $600/week job show the same monthly pay.
-const DAYS_PER_MONTH = 365 / 12;
+// DAYS_PER_MONTH and the program-length rule live in programLength.ts (U46: shared with Build my stack).
 const WEEKS_PER_MONTH = 365 / 84;
 const NINETY_DAYS_MS = 90 * 24 * 60 * 60 * 1000;
 const EPSILON = 1e-9; // guards ceil() against float noise (365 days must be exactly 12 months)
@@ -196,11 +196,8 @@ export function projectPath(input: ProjectionProgram, reports: ProjectionReport[
   const hidden = outcome.hidden || outcome.knownCount === null || outcome.knownCount === 0;
   const hireRate = hidden ? null : outcome.jobCount! / outcome.knownCount!;
 
-  const programMonths = isJob
-    ? 0
-    : program.durationDays === null
-      ? null
-      : Math.ceil(program.durationDays / DAYS_PER_MONTH - EPSILON);
+  const length = programLengthMonths(program); // the shared rule (same result as before: a job has no program months)
+  const programMonths = length === "job" ? 0 : length;
   const stops = hidden ? [] : stopsOf(reports, programMonths, now);
   const hiddenPart = hidden ? { hidden: true, hiddenReason: HIDDEN_REASON.fewKnown } : { hidden: false };
 
