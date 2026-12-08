@@ -1,6 +1,6 @@
 # Prompt Log — Reroute
 
-Milestone entries: what was asked, what was done, and what was verified. New entries go at the bottom of this file.
+Milestone entries: what was asked, what was done, and what was verified. **From Dec 7, 2026, new entries go in [docs/logs/](logs/), one file per task** (for example [u19-meet-the-creator.md](logs/u19-meet-the-creator.md)); this file is no longer added to.
 
 Earlier entries moved unchanged to [docs/logs/](logs/):
 - S1 through C1 (Weeks 10–12; 35 entries, 1,037 lines): [prompt-log-2026-w10-w12.md](logs/prompt-log-2026-w10-w12.md)
