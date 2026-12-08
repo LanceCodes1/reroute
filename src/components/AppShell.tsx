@@ -4,11 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useUser } from "@clerk/nextjs";
-import { Compass, Ellipsis, GitCompare, Info, Layers, PanelLeftClose, PanelLeftOpen, Route, ShieldCheck, Sparkles, X } from "lucide-react";
+import { Compass, Ellipsis, GitCompare, House, Info, Layers, PanelLeftClose, PanelLeftOpen, Route, ShieldCheck, Sparkles, X } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { AuthLink } from "@/components/AuthLink";
+import { HomeLogo } from "@/components/HomeLogo";
 import { isNavigator } from "@/lib/isNavigator";
 import {
+  HOME_ITEM,
   activeKey,
   mobileNav,
   moreActive,
@@ -21,6 +23,7 @@ import {
 } from "@/lib/appShell";
 
 const ICONS: Record<string, LucideIcon> = {
+  home: House,
   browse: Compass,
   compare: GitCompare,
   stack: Layers,
@@ -164,9 +167,7 @@ export function ShellFrame({ pathname, children }: { pathname: string | null; ch
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <header className="flex h-14 shrink-0 items-center gap-3 border-b bg-background px-4">
-        <Link href="/" className="mr-auto rounded-sm font-heading text-xl font-semibold text-primary">
-          Reroute
-        </Link>
+        <HomeLogo className="mr-auto" />
         <AuthLink className="cursor-pointer rounded-sm px-1 py-3 text-sm text-foreground underline-offset-4 hover:underline" />
       </header>
 
@@ -176,7 +177,7 @@ export function ShellFrame({ pathname, children }: { pathname: string | null; ch
           className={`hidden shrink-0 flex-col gap-3 overflow-y-auto border-r bg-background p-2 md:sticky md:top-0 md:flex md:h-[calc(100dvh-3.5rem)] md:self-start ${collapsed ? "w-16" : "w-56"}`}
         >
           <nav aria-label="Main">
-            <NavList items={items} active={active} collapsed={collapsed} />
+            <NavList items={[HOME_ITEM, ...items]} active={active} collapsed={collapsed} />
           </nav>
           <button
             type="button"
@@ -254,7 +255,7 @@ export function ShellFrame({ pathname, children }: { pathname: string | null; ch
               </button>
             </div>
             <nav aria-label="More">
-              <NavList items={phone.more} active={active} collapsed={false} onNavigate={() => setOpenAt(null)} rowClass="h-12" />
+              <NavList items={[HOME_ITEM, ...phone.more]} active={active} collapsed={false} onNavigate={() => setOpenAt(null)} rowClass="h-12" />
             </nav>
           </div>
         </div>

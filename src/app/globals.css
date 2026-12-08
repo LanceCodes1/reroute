@@ -118,6 +118,8 @@
   --shadow-button: 0 2px 0 rgb(16 24 32 / 0.18), 0 4px 8px -2px rgb(16 24 32 / 0.16);
   --shadow-button-hover: 0 4px 0 rgb(16 24 32 / 0.16), 0 8px 12px -4px rgb(16 24 32 / 0.18);
   --shadow-button-pressed: 0 1px 0 rgb(16 24 32 / 0.2);
+  /* U37 hover lift: a deeper shadow plus a soft amber glow (.lift and .glow). */
+  --shadow-lift: 0 8px 18px -8px rgb(16 24 32 / 0.28), 0 0 0 1px rgb(153 80 0 / 0.2), 0 0 22px -6px rgb(255 191 71 / 0.55);
   --shadow-x: 0px;
   --shadow-y: 1px;
   --shadow-blur: 4px;
@@ -180,6 +182,7 @@
   --shadow-button: 0 2px 0 rgb(0 0 0 / 0.45), 0 4px 8px -2px rgb(0 0 0 / 0.4);
   --shadow-button-hover: 0 4px 0 rgb(0 0 0 / 0.4), 0 8px 12px -4px rgb(0 0 0 / 0.45);
   --shadow-button-pressed: 0 1px 0 rgb(0 0 0 / 0.5);
+  --shadow-lift: 0 12px 26px -10px rgb(0 0 0 / 0.65), 0 0 0 1px rgb(255 191 71 / 0.4), 0 0 30px -6px rgb(255 191 71 / 0.45);
   --shadow-x: 0px;
   --shadow-y: 1px;
   --shadow-blur: 4px;
@@ -328,4 +331,70 @@
   .pb-pending {
     opacity: 0;
   }
+}
+
+/* U37 reusable hover: clickable cards and secondary buttons lift about 2 px with a shadow and soft glow on devices that
+   hover; phones get a press instead. Transform and shadow only, 140 ms (DESIGN-SYSTEM 3 and 7). Never put .lift on
+   something that isn't a link or a button. The amber buttons already lift and press, so they take .glow (glow only). */
+.lift {
+  transition-property: transform, box-shadow;
+  transition-duration: 140ms;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .lift:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lift);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  /* Mouse press: back to rest, slightly smaller (DESIGN-SYSTEM 3). */
+  .lift:active {
+    transform: scale(0.98);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: reduce) {
+  .lift:hover {
+    box-shadow: var(--shadow-lift);
+  }
+}
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+  .lift:active {
+    transform: scale(0.98);
+  }
+}
+@media (hover: hover) {
+  .glow:hover {
+    box-shadow: var(--shadow-lift);
+  }
+}
+
+/* U37 landing story: a gentle snap (proximity, never mandatory) to each scene's top; the footer's end is a snap point too,
+   so the bottom of the page is never pulled away. Reduce Motion: no snap. */
+html:has(.landing-story) {
+  scroll-snap-type: y proximity;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.landing-story) {
+    scroll-snap-type: none;
+  }
+}
+.story-scene {
+  scroll-snap-align: start;
+}
+.landing-story footer {
+  scroll-snap-align: end;
+}
+/* The words sit on a near-solid midnight scrim (SCRIM_ALPHA in src/lib/story/landingTheme.ts), so the route line and
+   glows passing behind never lower their contrast. Same color as the page, so it only shows where something is behind. */
+.story-copy {
+  background: rgb(16 24 32 / 0.88);
+  /* Feathered edges: the same scrim spreads out and fades, so it never shows as a box. Static, so cheap. */
+  box-shadow: 0 0 40px 28px rgb(16 24 32 / 0.88);
+}
+/* A scene being used by keyboard is always fully shown, whatever the scroll position. Keyboard focus only
+   (:focus-visible): a mouse press must not move the scene between press and release, or the click misses. */
+[data-scene-content]:has(:focus-visible) {
+  opacity: 1 !important;
+  transform: none !important;
 }
