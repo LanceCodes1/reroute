@@ -64,4 +64,4 @@
 
 **Screenshots:** `docs/design/references/l2/` (360, 1024, 1280).
 
-**Preview smoke:** see below.
+**Preview smoke** (SMOKE_REQUIRE_ARI=1, PR #55, 6bfb68b): **96 passed, 1 skipped, 0 failed** (1.5 min). The skip is navigator CRUD. The signed-in Ari test passed on the preview, so the local daily-limit failure was specific to the local run. Not merged: waiting for Lance.
