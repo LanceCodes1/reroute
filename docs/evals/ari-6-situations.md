@@ -37,3 +37,25 @@ Times in round 3: 4.2–9.7 s. All 18 asks returned Ari's take.
 - **Case 6:** the trade-off repeats the three outcome lines the app already shows, instead of linking the note to CashOut being another short program.
 - **An assumption:** case 3 says "while training", which the tap didn't say.
 - **A data issue:** Peer Support's outcome is "7 of 8", but its stops are out of 9.
+
+## U33 part 2 (Dec 7): Ari writes only the summary, the per-path "what this means for you" line, the trade-off and the questions; code fills stops and effort
+One fresh grader scored the original 6 answers and the new 6 together, shuffled and unlabeled, on the same 0–2 scale. The no-taps case leaves out "uses the situation" and is scaled to 10.
+
+| # | Situation | Before (original answers) | After (part 2, round 1, current model) | Time | Retry |
+|---|---|---|---|---|---|
+| 1 | No taps, no note | 5.0 | 8.8 | 5.2 s | – |
+| 2 | Money this month | 6 | 9 | 3.7 s | – |
+| 3 | Money can wait | 3 | 5 | 8.5 s | longView 3>2 → ok |
+| 4 | 20–30 h, bus | 5 | 9 | 9.2 s | longView 3>2 → ok |
+| 5 | Curfew | 5 | 9 | 8.2 s | longView 3>2 → ok |
+| 6 | Two short programs | 4 | 9 | 4.0 s | – |
+| | **Average** | **4.7** | **8.3** | max 9.2 s | 3 |
+
+- Results: 0 backups; no ask over 15 s.
+- **Goal missed: an answer chose for the person.** Case 3's per-path line says: "Peer Support Specialist Scholarship has 6 months at $0, which fits what you said about going a few months without pay." No round 2 was run: Lance's rule calls for an Opus round only when the average is under 7.
+- Other grader flags on the new answers:
+  - Trade-offs lean by structure: Peer Support ends on a plus, the others on a cost (cases 2, 4, 5, 6).
+  - A soft steer in case 1: "Look closer if you want street and lot cleanup".
+  - A value phrase in case 6: "it led few places".
+  - Unsupported claims: "leads toward a certification" (case 5); "you need a referral and a GED" (case 6; the grader read the file as GED only, but the referral is in the file); "All three paths are open to you" (case 3); "what is listed about getting there" (case 4).
+  - The app's fixed heading "What fits your answers" is itself "fits" wording.

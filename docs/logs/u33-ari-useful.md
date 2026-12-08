@@ -41,3 +41,39 @@ Regrade the 6 situations with a fresh reviewer (baseline 5, 6, 3, 6, 8, 4). Goal
 - vitest: 1328 tests across 87 files, all pass · `tsc`: clean · lint: clean · build: passes
 - Smoke local (signed-in Ari off, so no AriAsk rows): 85 passed, 2 skipped, 1 failed. The failure was `ari-outcomes` (the selector bug). Rerun alone after the fix: passed.
 - Not done (stopped): the fresh code reviewer, the push, the PR, and the preview smoke.
+
+## Part 2 (Dec 7): change who writes what — STOPPED again (an answer chose for the person)
+**Prompt (Lance):**
+- Ari no longer writes stops or effort. Code fills them from the backup's lines before the check, and the panel folds them under "See the numbers".
+- longView becomes 1–2 sentences on what the program means for this person, with no pay recap.
+- The trade-off gives each path it names a real upside and cost, and never leans.
+- Backup and quick answers keep their words.
+- Existing tests may change only where they require Ari to write stops or effort.
+- Grade with one blind grader (the original 6 and the new 6, shuffled). Run an Opus round only if the average is under 7. At most 12 asks. Push only at 7+ with 0 backups and no choosing.
+
+**Built:**
+- `src/lib/ari/serverLines.ts`: `withServerLines(raw, input)`.
+  - It fills each known path's `stops` and `effort` with `fallbackAnswer(input)`'s lines and replaces anything Ari wrote there.
+  - Text that isn't an answer, and unknown ids, are left for the check to reject.
+- `askAri`: each reply goes through `withServerLines` before `checkAriAnswer`, so the check still covers every field. The check itself is unchanged.
+- `ARI_ANSWER_SCHEMA`: a path is now `{id, longView}` only.
+- The prompt:
+  - the longView rule (about this person, no pay recap, "what kind of person should look closer … and what to ask" when there are no answers)
+  - the trade-off upside-and-cost rule
+  - the "where people stopped" rule now applies only if Ari mentions it
+  - The phrase `"longView": at most 2 sentences` is kept, so U28's test is unchanged.
+- `AskAriPanel`: each program shows "Where it led", Ari's line, then a closed "See the numbers" fold with the stops and effort.
+
+**Existing tests changed (Lance OK: they required Ari to write stops or effort):**
+- `askAri.test.ts` test 1 and `ariRetry.test.ts` test 5 compared Ari's whole answer, including the stops and effort it wrote. They now expect the server's lines in those two fields.
+- `ariSentences.test.ts` test 8 sent a 2-sentence effort line through askAri. That line is now replaced by code, so the overrun moved to Ari's longView (3 > 2). The log format it checks is unchanged.
+- `ariPromptU33.test.ts` (this branch's own U33 test) listed `"stops": 1 sentence` in the format. It now checks that line is absent.
+- No fact-check, hidden-outcome or choosing test changed.
+
+**New tests (red, then green):**
+- `ariServerLines.test.ts` (12): filling, replacing, non-answers left alone, an unknown id, askAri with server lines, a hidden path's stops, a hidden count in longView still rejected, the schema, and the prompt rules.
+- `e2e/ari-outcomes.spec.ts`: "See the numbers" × 3, closed at first, opens to the stops and effort. Red on reroutenav.com (0 folds).
+
+**Verified:** vitest 1338 tests, all pass · `tsc` clean · lint clean on the panel. Not run, because I stopped: the full local suite after part 2, build, smoke, the fresh code reviewer, push, PR, preview smoke.
+
+**Eval:** see `docs/evals/ari-6-situations.md`: before 4.7 → after 8.3; 0 backups; 3 retries; max 9.2 s; one answer chose (case 3, "fits"). Stopped without pushing.
