@@ -24,11 +24,18 @@ export function createAriClient(): AriClient | null {
         // askAri owns the 20 s budget shared by both tries; no SDK retries so a slow model can't stretch it.
         { signal, maxRetries: 0 },
       );
-      // Anything but a finished answer (max_tokens, refusal) goes to the backup.
-      if (response.stop_reason !== "end_turn") throw new Error(`stop_reason ${response.stop_reason}`);
+      // Anything but a finished answer (max_tokens, refusal) goes to the backup. U34: the error's name is the log
+      // code ("error:stop_max_tokens"), so a cut-off reply is told apart from a network error.
+      if (response.stop_reason !== "end_turn") throw named(`stop_${response.stop_reason}`);
       const text = response.content.find((block) => block.type === "text");
-      if (!text || text.type !== "text") throw new Error("no text block");
+      if (!text || text.type !== "text") throw named("no_text");
       return text.text;
     },
   };
+}
+
+function named(code: string): Error {
+  const error = new Error(code);
+  error.name = code;
+  return error;
 }

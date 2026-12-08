@@ -1,4 +1,4 @@
-import { sentenceOverrun, type AriRejectReason } from "@/lib/ari/checkAriAnswer";
+import { sentenceOverrun, shapeProblem, type AriRejectReason } from "@/lib/ari/checkAriAnswer";
 import type { AriInput } from "@/lib/ari/ariInput";
 
 // U31: the note sent with Ari's one retry. Fixed text per rule, plus at most a field name, a path name from the
@@ -24,6 +24,7 @@ const TOO_LONG_GENERAL = "One of your fields had too many sentences. Keep each f
 const LINE_LABEL: Record<string, string> = { longView: "long view", stops: "stops line", effort: "effort line" };
 
 export function correctionNote(reason: AriRejectReason, raw: string, input: AriInput): string {
+  if (reason === "bad_shape") return shapeNote(raw);
   if (reason !== "too_many_sentences") return NOTES[reason];
   // sentenceOverrun gives only "field: n > max" (e.g. "paths[1].effort: 2 > 1"), never text.
   const m = sentenceOverrun(raw)?.match(/^(summary|tradeoff|paths\[(\d+)\]\.(longView|stops|effort)): (\d+) > (\d+)$/);
@@ -36,4 +37,14 @@ export function correctionNote(reason: AriRejectReason, raw: string, input: AriI
     label = `${LINE_LABEL[line]} for ${name}`;
   }
   return `Your ${label} had ${n} sentences; the limit is ${max}.`;
+}
+
+// U34: the structured-output schema can't limit the question count, and a path with an unknown id is never
+// filled with its server lines; say which, with counts only. Anything else keeps the general note.
+function shapeNote(raw: string): string {
+  const problem = shapeProblem(raw);
+  const count = problem?.match(/^questions: (\d+) [<>] \d+$/);
+  if (count) return `Your last reply had ${count[1]} question${count[1] === "1" ? "" : "s"}; write 2 or 3.`;
+  if (problem && /^paths\[\d+\]: missing /.test(problem)) return NOTES.program_ids;
+  return NOTES.bad_shape;
 }
