@@ -18,7 +18,6 @@ async function StackLoader() {
 export default function StackPage() {
   return (
     <PageShell width="wide">
-      <p className="rounded-lg border bg-card px-4 py-2 text-sm text-muted-foreground">Sample data, not real opportunities.</p>
       <header className="flex flex-col gap-2">
         <h1 className="font-heading text-3xl font-semibold text-primary">Build my stack</h1>
         <p className="text-lg">Pick two programs, see your money month by month.</p>

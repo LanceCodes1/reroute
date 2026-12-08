@@ -18,10 +18,6 @@ const STEPS = [
 export function AboutView() {
   return (
     <div className="flex flex-col gap-8">
-      <p className="w-fit rounded-lg border bg-card px-4 py-2 text-sm text-muted-foreground">
-        Sample data, not real opportunities.
-      </p>
-
       <header className="flex flex-col gap-3">
         <h1 className="font-heading text-[28px] leading-9 font-extrabold text-primary md:text-[36px] md:leading-10">Why Reroute</h1>
         <p className="text-lg">Time is currency. See where the road goes before you spend yours.</p>

@@ -7,7 +7,10 @@ const visibleText = (page: import("@playwright/test").Page, text: string | RegEx
 
 test("routes: tabs show one road at a time, with its totals and three key moments", async ({ page }) => {
   await page.goto("/routes");
-  await expect(visibleText(page, "Sample data, not real opportunities. Fictional routes.")).toBeVisible();
+  // Changed Dec 8, 2026 (U43, Lance approved label-location changes): the label is in the app header; "Fictional" stays on
+  // the page in its footer line.
+  await expect(page.getByRole("banner").getByText("Sample data, not real opportunities.", { exact: true })).toBeVisible();
+  await expect(visibleText(page, "Fictional routes built from sample data. Not a promise.")).toBeVisible();
 
   const tabs = page.getByRole("tab");
   await expect(tabs).toHaveText(["Short-term income", "Steady training", "Combined pathway"]);

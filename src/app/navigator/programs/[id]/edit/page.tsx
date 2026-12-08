@@ -28,9 +28,6 @@ async function Gate({ params }: { params: Promise<{ id: string }> }) {
 export default function EditProgramPage({ params }: { params: Promise<{ id: string }> }) {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 bg-background px-4 py-8">
-      <p className="rounded-lg border bg-card px-4 py-2 text-sm text-muted-foreground">
-        Sample data, not real opportunities.
-      </p>
       <Link href="/navigator" className="text-sm text-primary underline-offset-4 hover:underline">← Back to programs</Link>
       <h1 className="font-heading text-3xl font-semibold text-primary">Edit program</h1>
       <Suspense fallback={<p className="text-muted-foreground">Loading…</p>}>

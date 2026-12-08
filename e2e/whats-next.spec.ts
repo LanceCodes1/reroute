@@ -16,11 +16,16 @@ test("landing footer → What's next", async ({ page }) => {
   await expect(h1(page)).toBeVisible();
 });
 
-test("About → What's next; not in the main sidebar or bottom nav", async ({ page }) => {
+// Changed Dec 8, 2026 (U43, Lance approved nav-list changes): What's next now sits in the sidebar after a divider, and is
+// highlighted there. The About link still works. It stays out of the phone's bottom bar (it lives in More).
+test("About → What's next; in the sidebar after the divider (highlighted), not in the phone bottom bar", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/about");
   await page.getByRole("link", { name: "What's next →" }).click();
   await expect(page).toHaveURL(/\/whats-next$/);
   await expect(h1(page)).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: /What.s next/ })).toHaveAttribute("aria-current", "page");
+  await page.setViewportSize({ width: 390, height: 800 });
   await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: /What.s next/ })).toHaveCount(0);
 });
 

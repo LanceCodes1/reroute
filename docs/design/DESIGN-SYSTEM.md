@@ -154,7 +154,9 @@ One global rule: `:focus-visible { outline: 3px solid var(--focus); outline-offs
 ## 6. Navigation
 
 - **Desktop:** compact left sidebar (today's). Active item = amber cushion with a dark icon and label.
-- **Mobile:** a persistent **bottom nav** with five items (Lance, Dec 6): Explore, Compare, Routes, Ask Ari, **More**. More opens a sheet with Build my stack, About, and Admin (authorized users only). Active = amber cushion, dark icon + label (the label is always shown, never icon-only); More is active on those three pages. It replaces the "Menu" slide-over. Items are 48 px tall. The desktop sidebar keeps its own labels (Browse, Compare, Build my stack, Ask Ari, Sample routes, About).
+- **Mobile:** a persistent **bottom nav** with five items (Lance, Dec 6): Explore, Compare, Routes, Ask Ari, **More**. More opens a sheet with Build my stack, About, and Admin (authorized users only). Active = amber cushion, dark icon + label (the label is always shown, never icon-only); More is active on those pages. It replaces the "Menu" slide-over. Items are 48 px tall. The desktop sidebar keeps its own labels (Browse, Compare, Ask Ari, Build my stack, Sample routes, About; U43 moved Ask Ari right under Compare).
+- **After a divider (U43, Lance, Dec 8):** What's next and Meet the creator come last in both the sidebar and More, after Admin for admins. Each is highlighted on its own page, and More is active there too. About keeps its own links to both.
+- **Sample data label (U43, Lance, Dec 8):** "Sample data, not real opportunities." lives once in the app header on every app page, never on the page itself. It is bold plain text, centered in the header from md up, and on phones a slim full-width strip (`--muted`) under the logo row. It is never a box and never dismissible. The landing page keeps its own labels.
 - **Admin** is separate and shown only to authorized users (display only; the server re-checks the role).
 - Landing keeps its own header and stays dark.
 - The sidebar and bottom nav are both `<nav aria-label="Main">`, one visible at a time (`hidden md:flex` / `md:hidden`), so a role query for "Main" finds exactly one.

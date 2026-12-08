@@ -42,8 +42,6 @@ function Item({ title, body, soon }: { title: string; body: string; soon?: boole
 export function WhatsNextView() {
   return (
     <div className="flex flex-col gap-8">
-      <p className="w-fit rounded-lg border bg-card px-4 py-2 text-sm text-muted-foreground">Sample data, not real opportunities.</p>
-
       <header className="flex flex-col gap-3">
         <h1 className="font-heading text-[28px] leading-9 font-extrabold text-primary md:text-[36px] md:leading-10">What&apos;s next</h1>
         <p className="text-lg">What Reroute does today, and what comes next.</p>
