@@ -81,3 +81,35 @@
 - The skip is navigator CRUD (`E2E_NAVIGATOR` not set).
 - The backup reason is unknown here (no Vercel log access from this session). The preview's log line `[ari] backup answer: …` would name it; U34's codes now make it specific.
 - Not done: the 1280 px screenshot (the task said to stop on a smoke failure).
+
+## Round 4: keep a safe long draft (Dec 7, 2026, Lance approved)
+**Why:** Vercel showed the preview smoke's cause: "retry: too_many_sentences (tradeoff: 4 > 3) → backup: says_fits".
+- **The rule:** a draft whose only problem is length, at most 2 sentences over in any field, is kept. Ari still retries once. If the retry passes, it is shown. If the retry fails for any reason (a check, a timeout, an error), the kept draft is shown as Ari's take.
+- My choice: also when there's no time left to retry.
+- **How it works:**
+  - `safeLongDraft(raw, input)` in `checkAriAnswer.ts`. The strict check must fail with too_many_sentences, which means bad JSON, shape, ids, empty text and hidden outcome already passed. Then the full check runs again with only the sentence limits raised by 2, so numbers, pairs, misplaced amounts, banned words and "fits" all run in full.
+  - The default `checkAriAnswer` is unchanged.
+  - Logs: `[ari] retry: <reason> → kept_long_draft: <retry reason>` and `[ari] kept_long_draft: <reason>; no time to retry`. No answer text.
+- **Tests:** `ariKeptDraft.test.ts` (17). Red: 12 failed (the function was missing), then green. 1452 pass.
+- **Existing test changed (Lance OK, asked first):** `ariSentences.test.ts` test 8 now uses a 6-sentence longView (6 > 3), so it still reaches the backup and checks the same log format. 4 > 3 is now a kept draft.
+
+**Live** (askAri directly; drafts in the scratchpad):
+
+| Set | Runs | Backups | Retries | Reasons | Seconds |
+|---|---|---|---|---|---|
+| Smoke trio + taps | 15 | 0 | 2 | says_fits → ok ×2 | 4.0–9.3 |
+| Demo trio | 5 | 0 | 0 | – | 3.7–4.5 |
+| Curfew | 3 | 0 | 1 | says_fits → ok | 3.9–8.6 |
+
+- **Passed:** 0 backups, no picking, no misread rules. Ari wrote no program rules; the only "rule" words were "rule out" (background checks) and Gold Coast's "license and diploma rules" (its requirements). All 3 curfew answers flag the overnight work.
+- No live run needed a kept draft (every retry recovered); the tests cover that path. All 3 "fits" drafts were questions ("ask how that fits your curfew").
+
+**Tag `demo-safe-2026-12-07h`** was already on origin. Merged origin/main (acde24c, #59) with no conflicts; vitest 1457 (103 files) · tsc · lint · build clean.
+**Fresh reviewer: no high, no medium.** It confirmed nothing but length can be kept, the kept draft is the server-filled one, and the timer is cleared on every return. Lows, not changed:
+- A kept draft is stored as source `ari`.
+- The two kept-draft log lines use different formats.
+- `safeLongDraft` re-runs the strict check.
+- The exported `sentenceSlack` parameter could be misused by a later caller.
+- The "too long AND X" tests assert `null`, not which check caught the draft.
+- No test pins that hidden_outcome, empty_text, ids and shape run before length.
+- The retry-throws test covers only a TypeError, and no test uses a small budget.
