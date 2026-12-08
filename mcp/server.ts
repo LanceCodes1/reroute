@@ -39,7 +39,7 @@ export function createRerouteServer(source: ProgramSource, now: () => Date = () 
     {
       title: "Get program",
       description: "Details for one active program by id: pay, conditions, outcome evidence with verification counts.",
-      inputSchema: { id: z.string().min(1).describe("Program id, e.g. prog-cashout-crew") },
+      inputSchema: { id: z.string().min(1).max(64).describe("Program id, e.g. prog-cashout-crew") },
       annotations: READ_ONLY,
     },
     async ({ id }) => safely(async () => getProgramResult(await source.getActive(id.trim()), now())),
@@ -51,7 +51,7 @@ export function createRerouteServer(source: ProgramSource, now: () => Date = () 
       title: "Compare programs",
       description:
         "Put 2–3 active programs side by side. Pay is always the first row. There is no score or 'best program'.",
-      inputSchema: { ids: z.array(z.string()).describe("2 or 3 program ids, in the order to show them") },
+      inputSchema: { ids: z.array(z.string().max(64)).max(10).describe("2 or 3 program ids, in the order to show them") },
       annotations: READ_ONLY,
     },
     async ({ ids }) =>
