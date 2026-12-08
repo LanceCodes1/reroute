@@ -66,4 +66,4 @@ Left (LOW):
 - `stack-empty-{390,1024,1280}.png`
 - `stack-example-{390,1024,1280}.png`
 
-**Preview smoke:** see below.
+**Preview smoke** (SMOKE_REQUIRE_ARI=1, PR #60, 226b8d0, run once): **121 passed, 1 skipped, 0 failed** (1.9 min). The skip is navigator CRUD. The signed-in Ari test got Ari's take. Not merged: waiting for Lance.
