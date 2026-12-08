@@ -15,7 +15,7 @@ const ENDING_LABEL: Record<RouteEnding, string> = {
 };
 
 const BAR_AREA_PX = 120; // U35: 120 (was 128) so the bars fit the first screen at 1024×640; one shared scale still
-const PIN_ROOM_PX = 44; // pin 24 + two 4 px gaps + the month number 12
+const PIN_ROOM_PX = 44; // pin 24 + two 4 px gaps + the month number 12; a min height, so a larger font grows the area, never spills
 
 function dollars(cents: number): string {
   return `$${(cents / 100).toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
@@ -55,7 +55,7 @@ function RoadPanel({ route, maxCents, programNames }: { route: Route; maxCents: 
 
       <figure className="flex flex-col gap-2">
         {/* One neutral color on one scale shared by all three roads; dashed = no income. Pins are numbered; the list below says what each one is. */}
-        <div aria-hidden="true" className="flex items-end gap-1" style={{ height: BAR_AREA_PX + PIN_ROOM_PX }}>
+        <div aria-hidden="true" className="flex items-end gap-1" style={{ minHeight: BAR_AREA_PX + PIN_ROOM_PX }}>
           {months.map((m) => {
             const height = maxCents > 0 ? Math.round((m.incomeCents / maxCents) * BAR_AREA_PX) : 0;
             const pin = pinAt.get(m.month);
