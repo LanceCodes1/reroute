@@ -15,6 +15,7 @@ import { splitByStatus } from "@/lib/lifecycleConfirm";
 import { JOB_ANSWER_LABEL } from "@/lib/reports/reportLabels";
 import { PendingReportRow } from "@/components/PendingReportRow";
 import { PageShell } from "@/components/PageShell";
+import { ADMIN_SIGN_IN_HREF } from "@/lib/signInReturn";
 
 export const metadata: Metadata = { title: "Admin · Navigator | Reroute" };
 
@@ -73,7 +74,7 @@ async function NavigatorGate({ searchParams }: { searchParams: Promise<{ saved?:
     return (
       <section className="flex flex-col items-start gap-4">
         <p>Sign in to use Admin · Navigator tools.</p>
-        <Link href="/sign-in" className={buttonVariants()}>
+        <Link href={ADMIN_SIGN_IN_HREF} className={buttonVariants()}>
           Sign in
         </Link>
       </section>
