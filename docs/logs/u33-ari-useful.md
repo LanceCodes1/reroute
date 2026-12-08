@@ -104,7 +104,7 @@ Rerun once with a fresh grader. Continue if the average is 7+, with 0 backups an
 **Verified (automated, after merging origin/main #52):**
 - vitest: 1385 tests across 93 files, all pass · `tsc`: clean · lint: clean · build: passes, `/compare` ◐
 - Smoke local (signed-in Ari off): 87 passed, 2 skipped (navigator CRUD and signed-in Ari)
-- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+- Smoke on preview (SMOKE_REQUIRE_ARI=1, PR #53, 0b92685): **88 passed, 1 skipped (navigator CRUD), 0 failed** (1.4 min). Ari's take took 8.6 s. The new `ari-outcomes` specs passed.
 
 **Fresh code reviewer (no high or medium flags). Low, not changed:**
 1. The backup's stop and effort lines now pass through the check. If a program's free-text duration had a period mid-sentence (e.g. "12 wks. paid"), every Ari answer for that comparison would become the backup. Not seen with the seed data. A test that the backup's lines pass the check for every seed comparison would close it.
