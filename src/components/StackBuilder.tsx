@@ -1,11 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
 import type { StackOption } from "@/lib/loadStackOptions";
 import { formatMoneyCents } from "@/lib/pathChart/formatMoney";
 import { combineStack, firstPaidLabel } from "@/lib/stack/combineStack";
 import { STACK_STORAGE_KEY, clearStack, readStack, writeStack, type SavedStack } from "@/lib/stack/stackStorage";
+import { payerSpans } from "@/lib/stack/payerSpans";
 import { stackExample } from "@/lib/stack/stackExample";
 
 type Form = { aId: string; aStart: number; bId: string; bStart: number };
@@ -46,6 +48,20 @@ const REASON_TEXT = {
   bad_start: "Pick a start month from 1 to 12.",
   unknown_program: "Pick two programs.",
 } as const;
+
+// U40: a program's name links to its page (every option is an active program); "(if hired)" stays outside the link.
+function ProgramName({ option }: { option: StackOption }) {
+  return (
+    <>
+      <Link href={`/programs/${encodeURIComponent(option.id)}`} className="text-primary underline underline-offset-4">
+        {option.name}
+      </Link>
+      {option.ifHired && " (if hired)"}
+    </>
+  );
+}
+
+const monthsLabel = (from: number, to: number) => (from === to ? `Month ${from}` : `Months ${from}–${to}`);
 
 export function StackBuilder({ options }: { options: StackOption[] }) {
   const ids = options.map((o) => o.id);
@@ -152,6 +168,7 @@ export function StackBuilder({ options }: { options: StackOption[] }) {
             type="button"
             variant="outline"
             size="action"
+            className="lift"
             onClick={() => {
               update(toForm(example));
               // This button goes away once the stack is filled: keep keyboard focus on the first program instead.
@@ -161,7 +178,7 @@ export function StackBuilder({ options }: { options: StackOption[] }) {
             Try an example
           </Button>
         )}
-        <Button type="button" variant="outline" size="action" onClick={clear}>
+        <Button type="button" variant="outline" size="action" className="lift" onClick={clear}>
           Clear
         </Button>
       </div>
@@ -172,15 +189,32 @@ export function StackBuilder({ options }: { options: StackOption[] }) {
       {result?.ok && a && b && (
         <article aria-labelledby="stack-result" className="flex flex-col gap-5 rounded-[20px] border bg-card p-5 shadow-[var(--shadow-card)] md:p-6">
           <h2 id="stack-result" className="font-heading text-[22px] leading-tight font-bold md:text-[26px]">
-            Your first year: {nameOf(a)}, then {nameOf(b)}
+            Your first year: <ProgramName option={a} />, then <ProgramName option={b} />
           </h2>
           <p>
             {nameOf(b)} takes over from Month {result.handOffMonth}.
             {form.aStart > 1 && ` Before Month ${form.aStart}, neither program has started ($0).`}
           </p>
 
+          {/* U40: the three big figures first, so the result reads at a glance. */}
+          {/* Big, tabular figures; one per row on phones so each stays readable. */}
+          <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="flex flex-col">
+              <dt className="text-sm text-muted-foreground">Over Year 1</dt>
+              <dd className="num text-[28px] leading-tight font-bold md:text-[32px]">{formatMoneyCents(result.year1Total)}</dd>
+            </div>
+            <div className="flex flex-col">
+              <dt className="text-sm text-muted-foreground">Months at $0</dt>
+              <dd className="num text-[28px] leading-tight font-bold md:text-[32px]">{result.zeroPayMonths ?? "Not enough info"}</dd>
+            </div>
+            <div className="flex flex-col">
+              <dt className="text-sm text-muted-foreground">First paid month</dt>
+              <dd className="text-[28px] leading-tight font-bold md:text-[32px]">{firstPaidLabel(result.firstPaidMonth)}</dd>
+            </div>
+          </dl>
+
           {/* One neutral color on one scale; dashed = $0, hatched = not enough info. No color judgment. */}
-          <div aria-hidden="true" className="flex items-end gap-1" style={{ height: BAR_AREA_PX + 20 }}>
+          <div data-stack-bars aria-hidden="true" className="flex items-end gap-1" style={{ height: BAR_AREA_PX + 20 }}>
             {result.months.map((m) => {
               const height = m.mid !== null && top > 0 ? Math.round((m.mid / top) * BAR_AREA_PX) : 0;
               return (
@@ -203,32 +237,27 @@ export function StackBuilder({ options }: { options: StackOption[] }) {
               );
             })}
           </div>
-          <p className="-mt-2 text-sm text-muted-foreground">
+          {/* U40: who pays which months, in words under the bars (never color alone). Side by side, sized by months, from sm. */}
+          <ul data-payer-band className="-mt-3 flex flex-col gap-1 text-sm sm:flex-row sm:gap-1">
+            {payerSpans(result.months).map((span) => (
+              <li key={span.from} className="min-w-0 border-t-2 border-foreground/40 pt-1" style={{ flexGrow: span.count, flexBasis: 0 }}>
+                <span className="num font-semibold">{monthsLabel(span.from, span.to)}</span>
+                {": "}
+                {span.source === "none" ? "Not started yet" : <ProgramName option={span.source === a.id ? a : b} />}
+              </li>
+            ))}
+          </ul>
+          <p className="text-sm text-muted-foreground">
             Month since coming home. Dashed = $0. Hatched = not enough info. The line marks where the second program takes over.
           </p>
 
-          {/* Big, tabular figures; one per row on phones so each stays readable. */}
-          <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="flex flex-col">
-              <dt className="text-sm text-muted-foreground">Over Year 1</dt>
-              <dd className="num text-[28px] leading-tight font-bold md:text-[32px]">{formatMoneyCents(result.year1Total)}</dd>
-            </div>
-            <div className="flex flex-col">
-              <dt className="text-sm text-muted-foreground">Months at $0</dt>
-              <dd className="num text-[28px] leading-tight font-bold md:text-[32px]">{result.zeroPayMonths ?? "Not enough info"}</dd>
-            </div>
-            <div className="flex flex-col">
-              <dt className="text-sm text-muted-foreground">First paid month</dt>
-              <dd className="text-[28px] leading-tight font-bold md:text-[32px]">{firstPaidLabel(result.firstPaidMonth)}</dd>
-            </div>
-          </dl>
 
           <ul className="flex flex-col gap-1 text-sm">
             <li>
-              Effort, {nameOf(a)}: {a.effort}
+              Effort, <ProgramName option={a} />: {a.effort}
             </li>
             <li>
-              Effort, {nameOf(b)}: {b.effort}
+              Effort, <ProgramName option={b} />: {b.effort}
             </li>
           </ul>
 
