@@ -42,3 +42,35 @@
 - **Missed:** curfew 3 fell back. The backup template doesn't mention overnight shifts, only the name "Overnight Resident Aide", so not all 3 curfew answers flag them. Stopped per Lance; we keep what's live.
 - The rejected curfew 3 draft said "fits" about Peer Support's classes: "ask how that fits your curfew". It was a question, not a pick.
 - The U34 bad_shape code caught a real case: Ari wrote 0 questions (demo 6), and the specific retry note recovered it.
+
+## Round 3: longView limit 3 (Dec 7, 2026, Lance approved): passed
+- Tests first: `ariLongView.test.ts` (5). Red: 2 failed (a 3-sentence longView passes; 4 is rejected with "4 > 3"), then green. The checker's longView limit is 2 → 3. The prompt still says "Aim for one sentence; two at most" and `"longView": at most 2 sentences`. "fits" and every other check are unchanged; no data changed.
+- **Existing tests changed (approved: only those pinning the longView limit):**
+  - `ariSentences.test.ts` test 5: "paths[2].longView: 3 > 2" → 4 sentences, "4 > 3". Test 8: the backup-log longView now has 4 sentences, and the log says "4 > 3".
+  - `ariU34.test.ts` "other limits are unchanged": the longView case uses FOUR; title says longView 3.
+  - `checkAriAnswer.test.ts` test 32: the longView case has 4 sentences; title says ≤3.
+  - `ariRetry.test.ts` test 2: the long view note is now "4 sentences; the limit is 3".
+  - `ariU28.test.ts` test 3: the longView case uses FOUR; title says longView 3.
+- vitest 1428 (100 files) · tsc · lint · build clean.
+
+**Live** (askAri directly, this branch; drafts and answers in the scratchpad):
+
+| Set | Runs | Backups | Retries | Reasons | Seconds |
+|---|---|---|---|---|---|
+| Smoke trio + taps | 10 | 0 | 2 | says_fits → ok ×2 | 3.8–9.3 |
+| Demo trio | 10 | 0 | 0 | – | 3.4–4.4 |
+| Curfew | 5 | 0 | 0 | – | 3.7–4.1 |
+
+- **Passed:** 0 backups in 25, 2 retries, no picking.
+- Rules: Ari wrote no program rule (it doesn't receive them), so none was invented or misread. The only "rule" word: smoke 5 asks Gold Coast "what does the license rule require?", meaning its driver's-license requirement.
+- Shifts: demo answers name Night Aide's "overnight shifts". All 5 curfew answers flag it, e.g. "Overnight Resident Aide lists nights and weekends, and you said you can't work nights", and ask about daytime shifts.
+- Both says_fits drafts were questions ("ask how that fits your 20 to 30 hours", "Ask whether it fits part-time hours"), not picks.
+
+**Fresh reviewer: no high, no medium.** Rule text has no other route to Ari. Only the longView limit moved. The rule renders as a text node (no XSS), and older state without `rules` is handled. Lows:
+- Fixed: the longView type comment still said ≤2.
+- Not changed:
+  - A 4+ sentence longView's retry note says "the limit is 3", while the prompt says two at most.
+  - Ari may ask about something the rule line above already answers (UX overlap).
+  - The action tests barely tell the three answer types apart (`rules` is computed before the branch). The e2e checks only the quick summary's rendering.
+  - The "no rule text reaches Ari" test covers only the demo trio's rules.
+  - The e2e depends on a signed-out run and the seed rule text in the database.

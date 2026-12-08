@@ -12,7 +12,7 @@ import {
 
 export interface AriPathAnswer {
   id: string;
-  longView: string; // today → over Year 1 → Year 5 (≤2 sentences)
+  longView: string; // today → over Year 1 → Year 5 (≤3 sentences (U33c; the prompt asks for one, two at most))
   stops: string; // where people tended to stop (1 sentence)
   effort: string; // hours, length, level (1 sentence)
 }
