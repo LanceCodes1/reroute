@@ -18,7 +18,7 @@ export interface AriPathAnswer {
 }
 
 export interface AriAnswer {
-  summary: string; // ≤2 sentences
+  summary: string; // ≤3 sentences (U34; the prompt still asks for 2)
   paths: AriPathAnswer[];
   tradeoff: string; // what fits the answers and the trade-off, never a pick (≤3 sentences, U28)
   questions: string[];
@@ -39,7 +39,7 @@ export type AriRejectReason =
 
 export type AriCheck = { ok: true; answer: AriAnswer } | { ok: false; reason: AriRejectReason };
 
-const MAX_SUMMARY_SENTENCES = 2;
+const MAX_SUMMARY_SENTENCES = 3; // U34 (Dec 7, Lance approved): production backup began with "summary: 3 > 2"
 const MAX_LONG_VIEW_SENTENCES = 2;
 const MAX_TRADEOFF_SENTENCES = 3; // U28 (Dec 6, Lance approved): production fallbacks were all "tradeoff: 3 > 2"
 const MAX_LINE_SENTENCES = 1; // stops, effort
@@ -249,6 +249,41 @@ const namesAny = (text: string, aliases: string[]) => {
 };
 
 // Which field ran over its sentence limit, as "field: count > max". Never includes the text (logs only).
+// U34: why a reply isn't a usable answer, as a field name and counts only (never answer text or key names).
+// Non-null exactly when the JSON parses but isAnswerShape rejects it.
+export function shapeProblem(raw: string): string | null {
+  let v: unknown;
+  try {
+    v = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (isAnswerShape(v)) return null;
+  if (!isPlainObject(v)) return "not_object";
+  const top = ["summary", "paths", "tradeoff", "questions"];
+  const missing = top.filter((k) => !(k in v)).sort();
+  if (missing.length) return `missing: ${missing.join(", ")}`;
+  const extra = Object.keys(v).filter((k) => !top.includes(k)).length;
+  if (extra) return `extra keys: ${extra}`;
+  for (const k of ["summary", "tradeoff"]) if (typeof v[k] !== "string") return `type: ${k}`;
+  if (!Array.isArray(v.paths)) return "type: paths";
+  for (const [i, p] of v.paths.entries()) {
+    if (!isPlainObject(p)) return `paths[${i}]: not_object`;
+    const gone = PATH_KEYS.filter((k) => !(k in p)).sort();
+    // A path the server couldn't match to a program never gets its stops and effort lines (withServerLines).
+    if (gone.length) return `paths[${i}]: missing ${gone.join(", ")}`;
+    const more = Object.keys(p).filter((k) => !(PATH_KEYS as readonly string[]).includes(k)).length;
+    if (more) return `paths[${i}]: extra keys ${more}`;
+    const wrong = PATH_KEYS.find((k) => typeof p[k] !== "string");
+    if (wrong) return `paths[${i}]: type ${wrong}`;
+  }
+  if (!Array.isArray(v.questions)) return "type: questions";
+  const n = v.questions.length;
+  if (n < MIN_QUESTIONS) return `questions: ${n} < ${MIN_QUESTIONS}`;
+  if (n > MAX_QUESTIONS) return `questions: ${n} > ${MAX_QUESTIONS}`;
+  return "type: questions";
+}
+
 export function sentenceOverrun(raw: string): string | null {
   let v: unknown;
   try {

@@ -129,8 +129,8 @@ describe("checkAriAnswer: text rules", () => {
     });
   });
 
-  it("14. rejects a 3-sentence summary", () => {
-    const summary = "CashOut Crew pays hourly. Gold Coast Solar Fellowship pays hourly. Big Rig Academy pays no cash.";
+  it("14. rejects a 4-sentence summary (U34: limit 3)", () => {
+    const summary = "CashOut Crew pays hourly. Gold Coast Solar Fellowship pays hourly. Big Rig Academy pays no cash. Ask each one.";
     expect(checkAriAnswer(raw({ ...trioAnswer(), summary }), trio)).toEqual({ ok: false, reason: "too_many_sentences" });
   });
 
