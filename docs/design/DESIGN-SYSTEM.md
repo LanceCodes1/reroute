@@ -119,7 +119,7 @@ Money, pay figures and counts use **tabular numerals** (the `.num` utility) (`fo
 | Supporting | 14 | 1.45 | Atkinson 400 |
 | Chart labels | 12 to 14 (Path Builder: up to 16, see below) | 1.3 | Atkinson 500, tabular |
 
-**Exception (Lance, Dec 7, U32):** the Path Builder chart may show labels above 14 px on wide screens, up to 16 px, so its minimum width can stay at 780 px and path names stay in view at 110% and 125% projector zoom. Measured: axis numbers and path names are 13.1 px at 390 and 15.8 px at 1280; other chart labels are 12.2 to 14.7 px.
+**Exception (Lance, Dec 7, U32):** the Path Builder chart may show labels above 14 px on wide screens, up to 16 px, so its minimum width can stay at 780 px and path names stay in view at 110% and 125% projector zoom. Measured: axis numbers and path names are 13.1 px at 390 and 15.8 px at 1280; other chart labels are 12.2 to 14.7 px. The chart is capped at 950 px wide, so labels stay at 16 px or less.
 
 Rules: never below 12 px, and 12 only in charts (today two places use `text-[10px]`, in the sample routes bars and the stack builder; they move to 12 in the lane that owns them). No all-caps body text. Sentence case everywhere. Plain words: no tech terms on screen.
 

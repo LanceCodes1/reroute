@@ -28,6 +28,8 @@ async function openAt(page: Page, screen: Screen, url: string) {
   }
   await page.setViewportSize({ width: screen.width, height: screen.height });
   await page.goto(url);
+  // The sidebar renders open on the server and collapses after hydration: wait for that before measuring.
+  if (screen.sidebar) await expect(page.getByRole("button", { name: "Sidebar" })).toHaveAttribute("aria-expanded", "false");
 }
 
 type ChartText = { text: string; kind: "axis" | "name" | "other"; px: number };

@@ -17,10 +17,11 @@ import type { PathProjection } from "@/lib/projection/types";
 // All drawing numbers come from the pure helpers in lib/pathChart; the server computed every dollar.
 const VBW = 960;
 const VBH = 364;
-// U32: the chart never draws narrower than MIN_W px (on phones it scrolls sideways inside its box), so its scale is
-// 780/960 to 942/960 (the widest the page allows). These sizes then show at 13.1 to 15.9 px (FS_MAIN) and 12.2 to
-// 14.7 px (FS_SMALL): 13 px+ and 12 px+ everywhere, never over 16 px (Lance's approved exception, DESIGN-SYSTEM 2).
+// U32: the chart draws between MIN_W and MAX_W px (on phones it scrolls sideways inside its box), so its scale is
+// 780/960 to 950/960. These sizes then show at 13.1 to 15.98 px (FS_MAIN) and 12.2 to 14.8 px (FS_SMALL): 13 px+ and
+// 12 px+ everywhere, never over 16 px (Lance's approved exception, DESIGN-SYSTEM 2), even at a larger browser text size.
 const MIN_W = 780;
+const MAX_W = 950;
 const FS_MAIN = 16.15; // money and month labels, path names
 const FS_SMALL = 15; // captions, axis titles, notes, effort badges, "Not enough info"
 const NAME_LINE = 20;
@@ -123,7 +124,7 @@ export function PathChart({ paths, pathTypes }: { paths: PathProjection[]; pathT
 
   return (
     <div className="overflow-x-auto" role="region" aria-label="Earnings projection chart. Scrolls sideways on small screens." tabIndex={0}>
-      <div ref={boxRef} className="relative" style={{ minWidth: MIN_W }}>
+      <div ref={boxRef} className="relative" style={{ minWidth: MIN_W, maxWidth: MAX_W }}>
         <svg viewBox={`0 0 ${VBW} ${VBH}`} className="block h-auto w-full" role="group" aria-label="Projected earnings per month for each path. The table after the chart has the same numbers.">
           <defs>
             {paths.map((_, i) => (

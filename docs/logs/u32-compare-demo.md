@@ -64,3 +64,47 @@ No existing test was changed.
 **Screenshots:** `docs/design/references/u32/`: before and after first screens at 390 and 1280 (trio and longest names), plus close-ups of the after chart at 1280.
 
 **Preview smoke** (SMOKE_REQUIRE_ARI=1, PR #50, 5110f6b, reroute-git-u32-compare-demo preview): **76 passed, 1 skipped, 0 failed** (1.3 min). The skip is navigator CRUD (`E2E_NAVIGATOR` not set). The signed-in Ari test got Ari's take (9.8 s). All 8 new `compare-demo` specs passed on the preview. Not merged: waiting for Lance.
+
+## Follow-up (Dec 7, Lance): chart min width back to 780, bigger text
+
+**Prompt:** put the chart's minimum width back to 780 px and raise the text instead. Lance approved chart labels above 14 px on wide screens, up to 16 px, and asked for that exception in DESIGN-SYSTEM.md. Why: he may zoom to 125% on a projector, and the path names must not scroll out of view. Update only the U32 spec, red then green.
+
+**Spec first:**
+- New checks:
+  - no scroll inside the chart, and path names fully in view, at 1280×800, 1164×727 (110%) and 1024×640 (125%, sidebar collapsed)
+  - label sizes at 390, 1024, 1164 and 1280
+  - a 16 px upper limit
+- Red result: the 4 zoomed cases failed (the chart box was 858 and 878 px against a 900 px chart).
+
+**What changed in `PathChart.tsx`:**
+- The chart's minimum width is 780 again, plus a 950 px maximum so labels can't pass 16 px, even at a larger browser text size (reviewer flag).
+- ViewBox fonts are 16.15 (money and month labels, path names) and 15 (everything else).
+- Margins and spacing grew to match: left 108, right 222, top 34, plot 268, name line height 20 and badge height 22. The chart is a little taller as a result.
+- The top of the chart doesn't move, so the first screen is unchanged.
+
+**Other changes:**
+- `DESIGN-SYSTEM.md` section 2: the exception, with the measured sizes.
+- Spec: the 1024 tests wait for the sidebar to collapse after hydration (reviewer flag).
+
+**Measured on screen (production build):**
+
+| screen | chart | inside scroll | small labels | axis numbers / names |
+|---|---|---|---|---|
+| 390×844 | 780 px | yes (phone, by design) | 12.2 px | 13.1 px |
+| 1024×640, sidebar collapsed | 878 px | no | 13.7 px | 14.8 px |
+| 1164×727 | 858 px | no | 13.4 px | 14.4 px |
+| 1280×800 | 942 px | no | 14.7 px | 15.8 px |
+
+- On the 1280×800 first screen, the demo trio still shows the Path Builder title plus 209 px of chart.
+- With the sidebar open at 1024, the chart box is 718 px, so the chart scrolls inside it. That is not a case Lance asked for.
+
+**Checks:**
+- tsc and lint clean, build OK, Vitest 1,297 passed.
+- Playwright on the local production build: 86 passed, 1 skipped (navigator CRUD). This includes 18 compare-demo tests.
+
+**Fresh reviewer:** no HIGH or MEDIUM flags. Fixed: the px width cap, the sidebar hydration wait, and the rounding in the comment. Open LOW flags:
+- The worst case (three 3-line names, each with "if hired") fits with 0 spare room.
+- Narrow "Not enough info" labels from two paths in neighbouring months can overlap. This was already the case before U32, and no sample data does it.
+- An all-caps 19-character name line would be within about 6 units of the chart edge.
+
+**Screenshots:** `references/u32/after-*`: first screens at 390, 1024, 1164 and 1280, and chart close-ups at 1024, 1164 and 1280, for the trio and the longest names.
