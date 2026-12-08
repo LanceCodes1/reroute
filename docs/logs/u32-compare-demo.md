@@ -117,3 +117,10 @@ No existing test was changed.
 - All 18 compare-demo specs passed on the preview.
 - This follow-up didn't touch Ari code.
 - Not merged: waiting for Lance.
+
+**Shipped (Lance, "ship it", Dec 7):**
+- PR #50 merged with a merge commit (503477d).
+- PR #51's branch was updated from main on GitHub; Vercel was green. #51 merged (c6ff2c7). Neither PR conflicted.
+- Production smoke on reroutenav.com after c6ff2c7 deployed (SMOKE_REQUIRE_ARI=1, from b-log-u32): **86 passed, 1 skipped, 0 failed** (1.4 min). The skip is navigator CRUD. Ari's take took 14.8 s.
+- Tagged `demo-safe-2026-12-07b` on c6ff2c7; only the tag was pushed.
+- Lance accepted the one Ari backup answer in the U32 follow-up preview smoke and the listed flags.

@@ -17,7 +17,17 @@ Lets Claude Desktop (or any MCP client) look up Reroute programs with the same n
 - Only approved outcome reports count.
 - Numbers come from the site's own code (`formatPay`, `programOutcomes`, `comparePrograms`), so they match the website exactly.
 
-## Connect it to Claude Desktop
+## Use the hosted server (no setup)
+
+Reroute also runs this server at `https://reroutenav.com/api/mcp` (Streamable HTTP, read-only, no sign-in, the same 3 tools and numbers).
+
+1. In Claude, open Settings → Connectors → Add custom connector.
+2. Name it Reroute and paste `https://reroutenav.com/api/mcp`. Choose no sign-in.
+3. Ask Claude to list Reroute's programs or compare two or three of them.
+
+Limits: 120 requests a minute per caller, 600 a minute in total, one message per request, 16 KB per request. The site's owner can switch it off (`MCP_REMOTE_DISABLED=1`), and then the address answers 404.
+
+## Run it yourself in Claude Desktop (local copy)
 
 1. Clone the repo and run `npm install`. This also generates the Prisma client.
 2. Open Claude Desktop → Settings → Developer → Edit Config. That opens `claude_desktop_config.json`.
