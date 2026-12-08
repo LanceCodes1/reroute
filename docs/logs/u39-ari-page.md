@@ -100,3 +100,14 @@ Left (LOW, flagged):
 **Checks after the main merge:**
 - tsc and lint clean, build OK, Vitest 1,531 passed.
 - Local Playwright (production build): 151 passed, 1 skipped, 0 failed.
+
+**PR #65 opened** (preview https://reroute-git-b-u39-ari-page-lance-codes-1.vercel.app/ari).
+
+**Ship attempt (Dec 8), stopped.**
+- Tag `demo-safe-2026-12-08c` appeared after about 34 min (0823cd4, #64). I merged origin/main with no conflicts.
+- Lance-approved move: the two "Ari's note" tests in `e2e/form-edges.spec.ts` now open `/ari?ids=` with the same programs and the same checks.
+- tsc and lint clean, Vitest 1,653 passed, build OK.
+- Local Playwright (production build): **164 passed, 1 skipped, 1 failed**.
+  - The failure: `e2e/u36-stack-detail.spec.ts:47`, "Add to compare shares the Programs page's picks and bar, both ways". After clicking "← All programs", the Programs page was still showing its "Loading programs…" fallback, so the checkbox "Compare Gold Coast Solar Fellowship" wasn't found within the 5 s wait.
+  - Neither U39 nor the merged #64 changes the Programs page or that flow. It looks like a slow local load, but I can't prove that without a rerun.
+- Per the rule I didn't rerun. Not pushed. No preview smoke, no merge, no tag `08d`. U44 not started.
