@@ -498,7 +498,18 @@ function hasMisplacedAmount(answer: AriAnswer, input: AriInput): boolean {
 }
 
 // Code owns the facts: reject anything Ari writes that isn't backed by the server's input.
-export function checkAriAnswer(raw: string, input: AriInput): AriCheck {
+// PR #58: a draft whose only problem is length, at most 2 sentences over in any field, passing every other
+// check in full. askAri keeps it in case the retry fails. The strict check is unchanged.
+const LONG_DRAFT_SLACK = 2;
+export function safeLongDraft(raw: string, input: AriInput): AriAnswer | null {
+  const strict = checkAriAnswer(raw, input);
+  if (strict.ok || strict.reason !== "too_many_sentences") return null;
+  const loose = checkAriAnswer(raw, input, LONG_DRAFT_SLACK);
+  return loose.ok ? loose.answer : null;
+}
+
+// `sentenceSlack` is only for safeLongDraft; every caller that decides what to show uses the default 0.
+export function checkAriAnswer(raw: string, input: AriInput, sentenceSlack = 0): AriCheck {
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
@@ -560,7 +571,7 @@ export function checkAriAnswer(raw: string, input: AriInput): AriCheck {
     }
   }
 
-  const over = (t: string, max: number) => countSentences(t) > max;
+  const over = (t: string, max: number) => countSentences(t) > max + sentenceSlack;
   if (
     over(answer.summary, MAX_SUMMARY_SENTENCES) ||
     over(answer.tradeoff, MAX_TRADEOFF_SENTENCES) ||
