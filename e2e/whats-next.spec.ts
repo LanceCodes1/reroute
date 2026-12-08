@@ -1,0 +1,96 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// L2 "What's next" page. No Ari, no database writes. Visible-only matches: the app keeps hidden copies of earlier pages.
+const SCREENS = [
+  { name: "360", width: 360, height: 780 },
+  { name: "1280", width: 1280, height: 800 },
+  { name: "125% zoom (1024×640)", width: 1024, height: 640 },
+];
+
+const h1 = (page: Page) => page.getByRole("heading", { level: 1, name: "What's next" });
+
+test("landing footer → What's next", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("footer").getByRole("link", { name: "What's next" }).click();
+  await expect(page).toHaveURL(/\/whats-next$/);
+  await expect(h1(page)).toBeVisible();
+});
+
+test("About → What's next; not in the main sidebar or bottom nav", async ({ page }) => {
+  await page.goto("/about");
+  await page.getByRole("link", { name: "What's next →" }).click();
+  await expect(page).toHaveURL(/\/whats-next$/);
+  await expect(h1(page)).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: /What.s next/ })).toHaveCount(0);
+});
+
+for (const s of SCREENS) {
+  test(`at ${s.name}: both sections, the Coming soon tags, the honest line and the button; no sideways scroll`, async ({ page }) => {
+    await page.setViewportSize({ width: s.width, height: s.height });
+    await page.goto("/whats-next");
+    await expect(h1(page)).toBeVisible();
+    await expect(page.getByText("Sample data, not real opportunities.").filter({ visible: true })).toBeVisible();
+    for (const name of ["Live today", "Coming next"]) {
+      await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
+    }
+    await expect(page.getByText("Coming soon", { exact: true }).filter({ visible: true })).toHaveCount(3);
+    await expect(
+      page.getByText("Today's programs are sample data. Real programs come after testing with navigators and partners.").filter({ visible: true }),
+    ).toBeVisible();
+    const button = page.getByRole("link", { name: "Explore programs" });
+    await expect(button).toBeVisible();
+    expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    // Nothing clipped sideways: every heading, tag and paragraph in main sits inside the window.
+    const clipped = await page.locator("main").evaluate((m) =>
+      [...m.querySelectorAll("h1, h2, h3, p, a")]
+        .filter((e) => (e as HTMLElement).checkVisibility())
+        .filter((e) => {
+          const r = e.getBoundingClientRect();
+          return r.left < -0.5 || r.right > window.innerWidth + 0.5;
+        })
+        .map((e) => e.textContent?.trim().slice(0, 30)),
+    );
+    expect(clipped).toEqual([]);
+  });
+}
+
+test("Explore programs goes to /programs", async ({ page }) => {
+  await page.goto("/whats-next");
+  await expect(h1(page)).toBeVisible(); // the 404 page has its own "Explore programs" link
+  await page.getByRole("link", { name: "Explore programs" }).click();
+  await expect(page).toHaveURL(/\/programs$/);
+});
+
+test("keyboard: Tab reaches Explore programs with a visible 3 px focus ring", async ({ page }) => {
+  await page.goto("/whats-next");
+  await expect(h1(page)).toBeVisible();
+  await page.waitForTimeout(600); // let the page hydrate, so Tab goes to the real controls
+  for (let i = 0; i < 40; i++) {
+    await page.keyboard.press("Tab");
+    const r = await page.evaluate(() => {
+      const a = document.activeElement as HTMLElement | null;
+      if (!a || a.textContent?.trim() !== "Explore programs") return null;
+      const c = getComputedStyle(a);
+      return { style: c.outlineStyle, width: parseFloat(c.outlineWidth) };
+    });
+    if (r) {
+      expect(r.style).toBe("solid");
+      expect(r.width).toBeGreaterThanOrEqual(3);
+      return;
+    }
+  }
+  throw new Error("Tab never reached Explore programs");
+});
+
+test.describe("Reduce Motion", () => {
+  test.use({ reducedMotion: "reduce" });
+  test("the page shows with no movement (fade only)", async ({ page }) => {
+    await page.goto("/whats-next");
+    await expect(h1(page)).toBeVisible();
+    const anim = await page.locator("main").filter({ has: h1(page) }).evaluate((m) => getComputedStyle(m).animationName);
+    expect(anim).not.toBe("page-enter"); // page-enter slides; under Reduce Motion only the fade runs
+    const moved = await page.locator("main").filter({ has: h1(page) }).evaluate((m) => getComputedStyle(m).transform);
+    expect(moved === "none" || moved === "matrix(1, 0, 0, 1, 0, 0)").toBe(true);
+  });
+});

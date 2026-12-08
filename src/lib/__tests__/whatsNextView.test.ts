@@ -1,0 +1,81 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { WhatsNextView } from "@/components/WhatsNextView";
+import { AboutView } from "@/components/AboutView";
+
+// L2 "What's next": calm, short, honest. Text with tags removed and entities decoded, so copy matches word for word.
+const html = renderToStaticMarkup(createElement(WhatsNextView));
+const plain = (s: string) =>
+  s
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&#x27;/g, "'")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/\s+/g, " ")
+    .trim();
+const text = plain(html);
+const section = (key: string) => {
+  const start = html.indexOf(`data-section="${key}"`);
+  const end = html.indexOf("</section>", start);
+  return html.slice(start, end);
+};
+const items = (key: string) => [...section(key).matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((m) => plain(m[1]));
+
+describe("WhatsNextView", () => {
+  it("carries the Sample data label and one h1, 'What's next'", () => {
+    expect(text).toContain("Sample data, not real opportunities.");
+    expect((html.match(/<h1[ >]/g) ?? []).length).toBe(1);
+    expect(html).toMatch(/<h1[^>]*>What&#x27;s next<\/h1>/);
+  });
+
+  it("lists the five live features in order", () => {
+    const live = items("live");
+    expect(live).toHaveLength(5);
+    const titles = [...section("live").matchAll(/<h3[^>]*>([^<]+)<\/h3>/g)].map((m) => plain(m[1]));
+    expect(titles).toEqual(["Compare programs", "Path Builder", "Ask Ari", "Navigator approval", "Reroute in Claude"]);
+    expect(section("live")).not.toContain("Coming soon");
+  });
+
+  it("lists Reroute Inside, Flyer Drop and Route sharing in that order, each tagged Coming soon, in Lance's words", () => {
+    const next = items("next");
+    expect(next).toHaveLength(3);
+    const titles = [...section("next").matchAll(/<h3[^>]*>([^<]+)<\/h3>/g)].map((m) => plain(m[1]));
+    expect(titles).toEqual(["Reroute Inside", "Flyer Drop", "Route sharing"]);
+    const sentences = [
+      "Plan your route before release, with lessons learned from people already home.",
+      "Snap a photo of a program flyer, and Reroute turns it into a listing for a navigator to approve.",
+      "Share your route to help the next person coming home. No names, and a navigator approves it first.",
+    ];
+    next.forEach((item, i) => {
+      expect(item).toContain("Coming soon");
+      expect(item).toContain(sentences[i]);
+    });
+  });
+
+  it("says plainly that today's programs are sample data", () => {
+    expect(text).toContain(
+      "Today's programs are sample data. Real programs come after testing with navigators and partners.",
+    );
+  });
+
+  it("has one button, Explore programs, going to /programs", () => {
+    const links = [...html.matchAll(/<a [^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => [m[1], plain(m[2])]);
+    expect(links).toEqual([["/programs", "Explore programs"]]);
+    expect(html).not.toContain("<button");
+  });
+
+  it("makes no dates, numbers or partner names", () => {
+    expect(text).not.toMatch(/\d/);
+    expect(text).not.toMatch(/%|\b(19|20)\d\d\b|January|February|March|April|May|June|July|August|September|October|November|December|Q[1-4]|spring|summer|fall|winter/i);
+    expect(text).not.toMatch(/Edovo|CDCR|partnered with|in partnership/i);
+    expect(text).not.toMatch(/\b(will|guarantee|promise)\b/i);
+  });
+});
+
+describe("About links to What's next", () => {
+  it("has a quiet link to /whats-next", () => {
+    const about = renderToStaticMarkup(createElement(AboutView));
+    expect(about).toMatch(/<a [^>]*href="\/whats-next"[^>]*>What(&#x27;|')s next →<\/a>/);
+  });
+});
