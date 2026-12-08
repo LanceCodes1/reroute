@@ -13,10 +13,13 @@ function pngSize(buf: Buffer) {
 }
 
 describe("site icons", () => {
-  it("has a Reroute SVG icon in the brand colors, readable at 16 px (a solid tile, a bold mark, no text or tiny detail)", () => {
+  // Lance picked option 3 (Dec 7): an "R" drawn as one thick road, Midnight on an amber tile.
+  it("has the Road R icon in the brand colors, readable at 16 px (a solid tile, one thick road stroke, no text or tiny detail)", () => {
     const svg = readFileSync("src/app/icon.svg", "utf8");
     expect(svg).toContain('fill="#FFBF47"'); // Signal Amber tile
-    expect(svg).toContain('fill="#101820"'); // Midnight Asphalt mark
+    expect(svg).toContain('stroke="#101820"'); // Midnight Asphalt road
+    expect(svg).toContain('stroke-linecap="round"');
+    expect(Number(svg.match(/stroke-width="([\d.]+)"/)?.[1])).toBeGreaterThanOrEqual(4); // thick at 16 px
     expect(svg).not.toMatch(/<text|font-family|<image/);
     expect(svg).toMatch(/viewBox="0 0 32 32"/);
   });
