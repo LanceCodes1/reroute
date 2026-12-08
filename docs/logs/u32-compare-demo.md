@@ -63,4 +63,4 @@ No existing test was changed.
 
 **Screenshots:** `docs/design/references/u32/`: before and after first screens at 390 and 1280 (trio and longest names), plus close-ups of the after chart at 1280.
 
-**Preview smoke:** see below.
+**Preview smoke** (SMOKE_REQUIRE_ARI=1, PR #50, 5110f6b, reroute-git-u32-compare-demo preview): **76 passed, 1 skipped, 0 failed** (1.3 min). The skip is navigator CRUD (`E2E_NAVIGATOR` not set). The signed-in Ari test got Ari's take (9.8 s). All 8 new `compare-demo` specs passed on the preview. Not merged: waiting for Lance.
