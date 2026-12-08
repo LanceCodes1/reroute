@@ -52,8 +52,8 @@ describe("checkAriAnswer: sentence limits use the new count; real overruns still
     expect(r.ok).toBe(true);
   });
 
-  it("3. a real 3-sentence summary is still rejected", () => {
-    const r = checkAriAnswer(raw((a) => (a.summary = "CashOut Crew pays the most per hour. Big Rig Academy pays no cash. Look at both.")), trio);
+  it("3. a real 4-sentence summary is still rejected (U34: limit 3)", () => {
+    const r = checkAriAnswer(raw((a) => (a.summary = "CashOut Crew pays the most per hour. Big Rig Academy pays no cash. Look at both. Ask each one.")), trio);
     expect(r).toEqual({ ok: false, reason: "too_many_sentences" });
   });
 
@@ -65,7 +65,8 @@ describe("checkAriAnswer: sentence limits use the new count; real overruns still
 
 describe("sentenceOverrun: which field ran long, never the text", () => {
   it("5. names the first field over its limit with the counts", () => {
-    expect(sentenceOverrun(raw((a) => (a.summary = "One thing. Two things. Three things.")))).toBe("summary: 3 > 2");
+    // U34 (Lance approved Dec 7): summary limit 2 → 3, so 4 sentences.
+    expect(sentenceOverrun(raw((a) => (a.summary = "One thing. Two things. Three things. Four things.")))).toBe("summary: 4 > 3");
     expect(sentenceOverrun(raw((a) => (a.paths[1].effort = "It is heavy. It is long.")))).toBe("paths[1].effort: 2 > 1");
     expect(sentenceOverrun(raw((a) => (a.paths[2].longView = "One thing. Two things. Three things.")))).toBe("paths[2].longView: 3 > 2");
     // U28 (Lance approved Dec 6): tradeoff limit 2 → 3, so 4 sentences.
@@ -80,8 +81,8 @@ describe("sentenceOverrun: which field ran long, never the text", () => {
   });
 
   it("7. never includes any of the answer's words", () => {
-    const out = sentenceOverrun(raw((a) => (a.summary = "Zebrafish swim. Octopus hide. Narwhals sing.")));
-    expect(out).toBe("summary: 3 > 2");
+    const out = sentenceOverrun(raw((a) => (a.summary = "Zebrafish swim. Octopus hide. Narwhals sing. Crabs walk.")));
+    expect(out).toBe("summary: 4 > 3");
     expect(out!.toLowerCase()).not.toMatch(/zebrafish|octopus|narwhal/);
   });
 });

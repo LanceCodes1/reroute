@@ -38,9 +38,9 @@ describe("U28 change 1: tradeoff up to 3 sentences; nothing else moves", () => {
     expect(checkAriAnswer(raw((a) => (a.tradeoff = FOUR)), demo)).toEqual({ ok: false, reason: "too_many_sentences" });
   });
 
-  it("3. every other limit is unchanged: summary 2, longView 2, stops 1, effort 1", () => {
+  it("3. every other limit is unchanged: summary 3 (U34), longView 2, stops 1, effort 1", () => {
     const tooLong = { ok: false, reason: "too_many_sentences" };
-    expect(checkAriAnswer(raw((a) => (a.summary = THREE)), demo)).toEqual(tooLong);
+    expect(checkAriAnswer(raw((a) => (a.summary = FOUR)), demo)).toEqual(tooLong); // U34: summary limit 3
     expect(checkAriAnswer(raw((a) => (a.paths[0].longView = THREE)), demo)).toEqual(tooLong);
     expect(checkAriAnswer(raw((a) => (a.paths[0].stops = "Some left. Some stayed.")), demo)).toEqual(tooLong);
     expect(checkAriAnswer(raw((a) => (a.paths[0].effort = "It is heavy. It is long.")), demo)).toEqual(tooLong);

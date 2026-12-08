@@ -1,7 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import type { ProgramSource } from "./data";
-import { SAMPLE_LABEL, compareIdsToLoad, compareProgramsResult, getProgramResult, listProgramsResult } from "./tools";
+import { GUIDANCE, SAMPLE_LABEL, compareIdsToLoad, compareProgramsResult, getProgramResult, listProgramsResult } from "./tools";
 
 // Every tool is read-only: no writes, no auth, nothing outside this source.
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const;
@@ -21,7 +21,12 @@ async function safely(run: () => Promise<object>) {
 }
 
 export function createRerouteServer(source: ProgramSource, now: () => Date = () => new Date()): McpServer {
-  const server = new McpServer({ name: "reroute", version: "0.1.0" });
+  const server = new McpServer(
+    { name: "reroute", version: "0.1.0" },
+    {
+      instructions: `Reroute: paid learn-and-earn programs for people coming home from prison. ${SAMPLE_LABEL} Every number comes from Reroute's own code. ${GUIDANCE}`,
+    },
+  );
 
   server.registerTool(
     "list_programs",
@@ -50,16 +55,19 @@ export function createRerouteServer(source: ProgramSource, now: () => Date = () 
     {
       title: "Compare programs",
       description:
-        "Put 2–3 active programs side by side. Pay is always the first row. There is no score or 'best program'.",
+        `Put 2–3 active programs side by side. Pay is always the first row. There is no score or 'best program'. ${GUIDANCE}`,
       inputSchema: { ids: z.array(z.string().max(64)).max(10).describe("2 or 3 program ids, in the order to show them") },
       annotations: READ_ONLY,
     },
-    async ({ ids }) =>
-      safely(async () => {
+    async ({ ids }) => {
+      const result = await safely(async () => {
         const toLoad = compareIdsToLoad(ids);
         const rows = toLoad.length > 0 ? await source.getActiveMany(toLoad) : [];
         return compareProgramsResult(ids, rows, now());
-      }),
+      });
+      // The note travels with every compare result, after the data, for apps that ignore server instructions.
+      return { ...result, content: [...result.content, { type: "text" as const, text: GUIDANCE }] };
+    },
   );
 
   return server;
