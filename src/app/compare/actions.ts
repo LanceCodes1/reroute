@@ -6,6 +6,7 @@ import { ARI_TIMEOUT_MS, askAri, backup, quickAnswer, type AriResult } from "@/l
 import { ACTION_DEADLINE_MS, ActionDeadline, beforeDeadline } from "@/lib/ari/actionDeadline";
 import { createAriClient } from "@/lib/ari/anthropicClient";
 import { toAriInput, type AriInput } from "@/lib/ari/ariInput";
+import { ruleLines } from "@/lib/ari/ruleLines";
 import { outcomeLines } from "@/lib/ari/outcomeLines";
 import { ARI_DAILY_LIMIT, ariDailyLimit } from "@/lib/ari/ariDailyLimit";
 import { canAskAri, type AriAccess } from "@/lib/ari/canAskAri";
@@ -16,7 +17,7 @@ import { startOfPacificDay } from "@/lib/startOfPacificDay";
 
 export type AskAriState =
   | null
-  | { ok: true; result: AriResult; access: AriAccess; dailyLimit: number; outcomes: Record<string, string> }
+  | { ok: true; result: AriResult; access: AriAccess; dailyLimit: number; outcomes: Record<string, string>; rules: Record<string, string> }
   | { ok: false; message: string };
 
 const LOAD_FAILED = "Ari couldn't load this comparison. Refresh the page and try again.";
@@ -57,12 +58,14 @@ export async function askAriAction(_prev: AskAriState, formData: FormData): Prom
   }
   // Every answer (Ari, backup, quick) carries the server's outcome line per program (U33): code owns the count.
   const outcomes = outcomeLines(input);
+  const rules = ruleLines(input); // U33c: code owns the rules, word for word
   const reply = (result: AriResult, access: AriAccess, dailyLimit = ARI_DAILY_LIMIT): AskAriState => ({
     ok: true,
     result,
     access,
     dailyLimit,
     outcomes,
+    rules,
   });
 
   let askId: string | undefined;
