@@ -2,8 +2,10 @@
 
 import { useRef, useState } from "react";
 import { Card } from "@/components/ui/card";
+import Link from "next/link";
 import { routeDisplayName } from "@/lib/routes/displayNames";
 import { keyMoments } from "@/lib/routes/keyMoments";
+import { programLinks } from "@/lib/routes/programLinks";
 import { routeSummary } from "@/lib/routes/routeSummary";
 import { nextTabIndex } from "@/lib/routes/tabKeys";
 import type { Route, RouteEnding } from "@/lib/routes/types";
@@ -21,12 +23,43 @@ function dollars(cents: number): string {
   return `$${(cents / 100).toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
 }
 
+// U40: program names link to their pages when the app has them (plain text otherwise). 44 px tall tap area.
+function ProgramNames({ ids, names, linkable }: { ids: string[]; names: Record<string, string>; linkable?: ReadonlySet<string> }) {
+  return (
+    <>
+      {programLinks(ids, names, linkable).map((p, i) => (
+        <span key={p.id}>
+          {i > 0 && " + "}
+          {p.href ? (
+            <Link href={p.href} className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4">
+              {p.name}
+            </Link>
+          ) : (
+            p.name
+          )}
+        </span>
+      ))}
+    </>
+  );
+}
+
 // One road: big totals, the month bars with three numbered pins, the pin list in words, and the folded month list.
-function RoadPanel({ route, maxCents, programNames }: { route: Route; maxCents: number; programNames: Record<string, string> }) {
+function RoadPanel({
+  route,
+  maxCents,
+  programNames,
+  linkable,
+}: {
+  route: Route;
+  maxCents: number;
+  programNames: Record<string, string>;
+  linkable?: ReadonlySet<string>;
+}) {
   const summary = routeSummary(route);
   const months = [...route.months].sort((a, b) => a.month - b.month);
   const moments = keyMoments(route);
   const pinAt = new Map(moments.map((k, i) => [k.month, i + 1]));
+  const monthAt = new Map(months.map((m) => [m.month, m]));
 
   return (
     <Card as="article" className="flex flex-col gap-4">
@@ -37,6 +70,65 @@ function RoadPanel({ route, maxCents, programNames }: { route: Route; maxCents: 
           {route.personName} (fictional). {route.tagline}
         </p>
       </header>
+
+
+      {/* U40: the road and its key moments are the star: side by side on wide screens, before the totals. */}
+      <div data-road-star className="grid gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
+        <figure className="flex flex-col gap-2">
+          {/* One neutral color on one scale shared by all three roads; dashed = no income. Pins are numbered; the list below says what each one is. */}
+          <div aria-hidden="true" className="flex items-end gap-1" style={{ minHeight: BAR_AREA_PX + PIN_ROOM_PX }}>
+            {months.map((m) => {
+              const height = maxCents > 0 ? Math.round((m.incomeCents / maxCents) * BAR_AREA_PX) : 0;
+              const pin = pinAt.get(m.month);
+              return (
+                <div key={m.month} className="flex min-w-0 flex-1 flex-col items-center justify-end gap-1">
+                  {pin && (
+                    <span className="num flex size-6 shrink-0 items-center justify-center rounded-full bg-action text-xs font-bold text-action-foreground ring-2 ring-foreground">
+                      {pin}
+                    </span>
+                  )}
+                  {m.incomeCents > 0 ? (
+                    <div className="w-full rounded-sm bg-teal-text" style={{ height: Math.max(height, 2) }} />
+                  ) : (
+                    <div className="h-3 w-full rounded-sm border border-dashed border-muted-foreground" />
+                  )}
+                  <span className="num text-xs leading-none text-muted-foreground">{m.month}</span>
+                </div>
+              );
+            })}
+          </div>
+          <figcaption className="text-sm text-muted-foreground">Month since coming home. Dashed = no income.</figcaption>
+        </figure>
+
+        <section aria-label="Key moments" className="flex flex-col gap-2">
+          <h3 className="font-heading text-lg font-bold">Key moments</h3>
+          <ol className="flex flex-col gap-3">
+            {moments.map((k, i) => (
+              <li key={k.month} className="flex gap-3">
+                <span
+                  aria-hidden="true"
+                  className="num flex size-6 shrink-0 items-center justify-center rounded-full bg-action text-xs font-bold text-action-foreground ring-2 ring-foreground"
+                >
+                  {i + 1}
+                </span>
+                <div className="flex min-w-0 flex-col">
+                  <span className="font-semibold">
+                    Month {k.month}: {k.label}
+                  </span>
+                  <span className="text-sm text-muted-foreground">
+                    <span className="num">{dollars(k.incomeCents)}</span> that month. {k.note}
+                  </span>
+                  {(monthAt.get(k.month)?.programIds.length ?? 0) > 0 && (
+                    <span className="text-sm">
+                      <ProgramNames ids={monthAt.get(k.month)!.programIds} names={programNames} linkable={linkable} />
+                    </span>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
 
       <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="flex flex-col gap-1">
@@ -53,64 +145,14 @@ function RoadPanel({ route, maxCents, programNames }: { route: Route; maxCents: 
         </div>
       </dl>
 
-      <figure className="flex flex-col gap-2">
-        {/* One neutral color on one scale shared by all three roads; dashed = no income. Pins are numbered; the list below says what each one is. */}
-        <div aria-hidden="true" className="flex items-end gap-1" style={{ minHeight: BAR_AREA_PX + PIN_ROOM_PX }}>
-          {months.map((m) => {
-            const height = maxCents > 0 ? Math.round((m.incomeCents / maxCents) * BAR_AREA_PX) : 0;
-            const pin = pinAt.get(m.month);
-            return (
-              <div key={m.month} className="flex min-w-0 flex-1 flex-col items-center justify-end gap-1">
-                {pin && (
-                  <span className="num flex size-6 shrink-0 items-center justify-center rounded-full bg-action text-xs font-bold text-action-foreground ring-2 ring-foreground">
-                    {pin}
-                  </span>
-                )}
-                {m.incomeCents > 0 ? (
-                  <div className="w-full rounded-sm bg-teal-text" style={{ height: Math.max(height, 2) }} />
-                ) : (
-                  <div className="h-3 w-full rounded-sm border border-dashed border-muted-foreground" />
-                )}
-                <span className="num text-xs leading-none text-muted-foreground">{m.month}</span>
-              </div>
-            );
-          })}
-        </div>
-        <figcaption className="text-sm text-muted-foreground">Month since coming home. Dashed = no income.</figcaption>
-      </figure>
-
-      <section aria-label="Key moments" className="flex flex-col gap-2">
-        <h3 className="font-heading text-lg font-bold">Key moments</h3>
-        <ol className="flex flex-col gap-3">
-          {moments.map((k, i) => (
-            <li key={k.month} className="flex gap-3">
-              <span
-                aria-hidden="true"
-                className="num flex size-6 shrink-0 items-center justify-center rounded-full bg-action text-xs font-bold text-action-foreground ring-2 ring-foreground"
-              >
-                {i + 1}
-              </span>
-              <div className="flex min-w-0 flex-col">
-                <span className="font-semibold">
-                  Month {k.month}: {k.label}
-                </span>
-                <span className="text-sm text-muted-foreground">
-                  <span className="num">{dollars(k.incomeCents)}</span> that month. {k.note}
-                </span>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
-
       <details className="rounded-[16px] border">
         <summary className="flex min-h-12 cursor-pointer items-center px-4 font-semibold text-primary underline underline-offset-4">
           See it month by month
         </summary>
         <ol className="flex flex-col gap-2 border-t px-4 py-3 text-sm">
           {months.map((m) => {
-            const names = m.programIds.map((id) => programNames[id] ?? id);
-            const where = names.length > 0 ? names.join(" + ") : m.kind === "job" ? "Job" : "No program";
+            const where =
+              m.programIds.length > 0 ? <ProgramNames ids={m.programIds} names={programNames} linkable={linkable} /> : m.kind === "job" ? "Job" : "No program";
             return (
               <li key={m.month}>
                 <span className="font-semibold">Month {m.month}:</span> <span className="num">{dollars(m.incomeCents)}</span>, {where}.{" "}
@@ -125,7 +167,16 @@ function RoadPanel({ route, maxCents, programNames }: { route: Route; maxCents: 
 }
 
 // Option A (Lance, Dec 6): one road at a time behind tabs, plus a strip comparing all three. No ranking, no "best".
-export function RoutesView({ routes, programNames }: { routes: Route[]; programNames: Record<string, string> }) {
+export function RoutesView({
+  routes,
+  programNames,
+  linkableIds,
+}: {
+  routes: Route[];
+  programNames: Record<string, string>;
+  linkableIds?: string[]; // U40: ids whose program page exists; default: every named program
+}) {
+  const linkable = linkableIds ? new Set(linkableIds) : undefined;
   const [selected, setSelected] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const maxCents = Math.max(0, ...routes.flatMap((r) => r.months.map((m) => m.incomeCents)));
@@ -161,8 +212,8 @@ export function RoutesView({ routes, programNames }: { routes: Route[]; programN
                 aria-controls={`road-panel-${r.id}`}
                 tabIndex={isSelected ? 0 : -1}
                 onClick={() => setSelected(i)}
-                className={`flex h-12 items-center rounded-[16px] px-4 text-base font-semibold whitespace-nowrap transition-colors ${
-                  isSelected ? "bg-action text-action-foreground" : "border border-edge bg-card text-foreground hover:bg-muted"
+                className={`flex h-12 items-center rounded-[16px] px-4 text-base font-semibold whitespace-nowrap ${
+                  isSelected ? "bg-action text-action-foreground" : "lift border border-edge bg-card text-foreground hover:bg-muted"
                 }`}
               >
                 {routeDisplayName(r)}
@@ -173,7 +224,7 @@ export function RoutesView({ routes, programNames }: { routes: Route[]; programN
       </div>
 
       <div role="tabpanel" id={`road-panel-${current.id}`} aria-labelledby={`road-tab-${current.id}`}>
-        <RoadPanel route={current} maxCents={maxCents} programNames={programNames} />
+        <RoadPanel route={current} maxCents={maxCents} programNames={programNames} linkable={linkable} />
       </div>
 
       <section aria-labelledby="all-three" className="flex flex-col gap-3">
@@ -190,7 +241,7 @@ export function RoutesView({ routes, programNames }: { routes: Route[]; programN
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => setSelected(i)}
-                  className={`flex w-full flex-col gap-1 rounded-[16px] border bg-card p-4 text-left transition-colors hover:bg-muted ${
+                  className={`lift flex w-full flex-col gap-1 rounded-[16px] border bg-card p-4 text-left hover:bg-muted ${
                     isSelected ? "border-2 border-foreground" : "border-edge"
                   }`}
                 >
