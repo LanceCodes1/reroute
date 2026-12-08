@@ -61,6 +61,7 @@
 - Smoke local (`npm start`, port 3000): 68 passed, 1 skipped (navigator CRUD, `E2E_NAVIGATOR` not set)
 - Smoke on preview (SMOKE_REQUIRE_ARI=1, PR #49, 4c52015): **68 passed, 1 skipped, 0 failed** (1.3 min). The skip is navigator CRUD (`E2E_NAVIGATOR` not set). Ari's take took 10.6 s. The 3 `ari-deadline` specs passed, the hung one in 36.4 s.
 - `ari-signed-in.spec.ts` on preview, 5 runs one at a time (5:10–5:11 PM PT): **5/5 passed, Ari's take every time.** Times: 11.3, 8.8, 9.4, 8.2, 14.3 s.
+- Smoke on production (SMOKE_REQUIRE_ARI=1, merge 5696abe, after the Vercel deploy succeeded): **68 passed, 1 skipped, 0 failed** (1.2 min). The skip is navigator CRUD (`E2E_NAVIGATOR` not set). Ari's take took 13.6 s. The 3 `ari-deadline` specs passed on reroutenav.com (the hung one in 36.5 s); all 3 had failed there before this change. Tagged `demo-safe-2026-12-07` on 5696abe; only the tag was pushed.
 
 **Fresh reviewer (no high flags):**
 - Medium: Next queues a second ask behind a hung one. It is measured and reported above; the panel comment now says so too (it had said "the newest ask owns the panel"). The behavior itself isn't changed (a config change; Lance decides).
