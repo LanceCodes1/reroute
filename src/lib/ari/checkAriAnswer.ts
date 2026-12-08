@@ -40,7 +40,7 @@ export type AriRejectReason =
 export type AriCheck = { ok: true; answer: AriAnswer } | { ok: false; reason: AriRejectReason };
 
 const MAX_SUMMARY_SENTENCES = 3; // U34 (Dec 7, Lance approved): production backup began with "summary: 3 > 2"
-const MAX_LONG_VIEW_SENTENCES = 2;
+const MAX_LONG_VIEW_SENTENCES = 3; // U33c (Dec 7, Lance approved): the prompt still asks for one, two at most
 const MAX_TRADEOFF_SENTENCES = 3; // U28 (Dec 6, Lance approved): production fallbacks were all "tradeoff: 3 > 2"
 const MAX_LINE_SENTENCES = 1; // stops, effort
 const MIN_QUESTIONS = 2;
