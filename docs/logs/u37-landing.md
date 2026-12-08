@@ -74,3 +74,4 @@
 - After the fixes: vitest 1512 · tsc · lint · build clean; local e2e 124 passed, 1 skipped, 1 failed (the known local Ari limit).
 
 **Screenshots (outside the repo):** `/Users/lancegonzalez/Projects/reroute-u37-screenshots/` holds each scene at 390×844 and 1440×900, plus /routes with the Home logo.
+- Smoke on preview (SMOKE_REQUIRE_ARI=1, PR #61, 2 workers): 125 passed, 1 skipped (N6), 0 failed. Not merged: waiting for Lance.
