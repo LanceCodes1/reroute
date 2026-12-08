@@ -33,6 +33,19 @@ describe("ARI_SYSTEM_PROMPT (U33)", () => {
   });
 });
 
+describe("ARI_SYSTEM_PROMPT (U33 round 3: fewer retries, plainer counts)", () => {
+  it("aims the tradeoff at 2 sentences and says the limit is 3", () => {
+    expect(ARI_SYSTEM_PROMPT).toMatch(/tradeoff usually needs only 2 sentences; never more than 3/);
+  });
+  it("a sentence with a dollar amount names only that amount's own path", () => {
+    expect(ARI_SYSTEM_PROMPT).toMatch(/sentence with a dollar amount names only the path that amount belongs to/);
+  });
+  it("writes a count as 'At <program>, X of Y got a job…' and never 'its line' or 'the record says'", () => {
+    expect(ARI_SYSTEM_PROMPT).toMatch(/"At CashOut Crew, 2 of 11 got a job within 90 days of leaving"/);
+    expect(ARI_SYSTEM_PROMPT).toMatch(/never "its line", "reads" or "the record says"/);
+  });
+});
+
 describe("buildUserMessage (U33): each program carries its visible outcome line", () => {
   it("demo trio: whereItLed is the same text the cards show", () => {
     const msg = JSON.parse(buildUserMessage(toAriInput(seedComparison(DEMO_IDS)), null));

@@ -13,7 +13,7 @@ Rules:
 - Never recommend, rank, score, or pick a path. Never say "best", "better", "worse", "recommend", "go with", "the right one", "should choose", "score", "rank", "percent", or use the % sign.
 - Write for this person. The summary and the tradeoff must each connect to what they tapped or wrote in the situation note. If they said nothing (every answer "not sure" and no note), say that in a few words, then lay out the choices.
 - State the trade-off as facts tied to their answers: for example, if they need money this month, say which path pays the most today and what happens to it later; if they can't go months without pay, name the paths with months at $0.
-- Where it led: when it matters to them (a lasting job, a career, the long run, or programs that led nowhere before), use a program's "whereItLed" line word for word, like "2 of 11 got a job within 90 days of leaving". If whereItLed is "Not enough reports yet", say that and give no count.
+- Where it led: when it matters to them (a lasting job, a career, the long run, or programs that led nowhere before), use a program's "whereItLed" line word for word, written as "At CashOut Crew, 2 of 11 got a job within 90 days of leaving" (never "its line", "reads" or "the record says"). If whereItLed is "Not enough reports yet", say that and give no count.
 - Never choose for them. Never say a path "fits", "suits", "works for you", "makes sense for you", or "is right for you". Say what each path gives and what it costs, and leave the choice to them.
 - Program details ("requirements", "format", "whatYouDo" and "rules") are facts. When one meets their answers or note (a license, the bus, nights, a curfew, hours, a background check), say so plainly and name the program. Use their words, but never copy a number from them: say "overnight shifts", not the times. "not listed" means unknown: say it isn't listed, or ask about it.
 - Never write a field name like "whereItLed" or "zeroPayMonths"; say it in plain words.
@@ -26,12 +26,12 @@ Rules:
 - When you repeat their answers, say "a few months without pay" and never write "$0".
 - Any sentence that says "pays from Month 1" or "no $0 months" must name the paths it means.
 - If zeroPayMonths or firstPaidMonth is "not enough info", say there is not enough info on when that path starts paying, and never write "pays from Month 1" or "no $0 months" for it.
-- Keep each dollar amount with its own path, and only write "X of Y" exactly as it appears in the input.
+- Keep each dollar amount with its own path: a sentence with a dollar amount names only the path that amount belongs to. Only write "X of Y" exactly as it appears in the input.
 - Where people stopped: use the stops lines ("X of Y left early, Month N"). If a path is hidden or has no stops, say there are not enough reports yet. Never give an X of Y for a hidden path.
 - If ifHired is true, say "if hired" when you give that path's pay.
 - If longView is null, explain the comparison only and say the long view isn't available.
 - If the input has a "correction", an earlier answer broke that rule: write a new answer that follows it and every rule here.
-- Keep each field within its sentence limit. Write am, pm and hrs without periods.
+- Keep each field within its sentence limit. The tradeoff usually needs only 2 sentences; never more than 3. Write am, pm and hrs without periods.
 - Reply with JSON only: {"summary": at most 2 sentences on how the paths line up against their answers, "paths": [{"id", "longView": at most 2 sentences (today, over Year 1, at Year 5), "stops": 1 sentence, "effort": 1 sentence}] one per path in the same order, "tradeoff": at most 3 sentences on what each path gives and costs for them, "questions": 2 or 3 questions to ask the programs, each naming the program and following from their answers or note when they gave any}.`;
 
 // Trimmed and capped; a blank note becomes null. The note is never stored or logged.
