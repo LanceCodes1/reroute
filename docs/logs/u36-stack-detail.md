@@ -67,3 +67,12 @@ Left (LOW):
 - `stack-example-{390,1024,1280}.png`
 
 **Preview smoke** (SMOKE_REQUIRE_ARI=1, PR #60, 226b8d0, run once): **121 passed, 1 skipped, 0 failed** (1.9 min). The skip is navigator CRUD. The signed-in Ari test got Ari's take. Not merged: waiting for Lance.
+
+**Ship attempt (Dec 7), stopped.**
+- Tag `demo-safe-2026-12-07i` appeared (996ca1a, merge of #58). I merged origin/main into `u36-stack-detail` with no conflicts.
+- Local checks: tsc and lint clean, build OK, Vitest 1,463 passed. Local Playwright: 121 passed, 1 skipped, 1 failed (the local Ari daily limit Lance accepted).
+- Pushed 579a7b5. Preview smoke (SMOKE_REQUIRE_ARI=1, run once): **121 passed, 1 skipped, 1 failed** (1.9 min). The signed-in Ari test passed.
+- The failure: `e2e/keyboard-motion.spec.ts:73`, "Reduce Motion › /compare?ids=…demo trio: nothing moves". It expected no moving CSS animations and got `css: ["borderLeftColor", "borderTopColor"]`, a border-color transition.
+  - The test's pattern `/…|top|left/i` matches "borderTopColor" and "borderLeftColor" by name, so a color change counts as movement. Nothing changed position or size.
+  - U36 doesn't touch /compare. It may come from the merged main (#58), or it may be a one-off.
+- Per Lance's rule I didn't rerun. Not done: merge of #60, production smoke, tag `j`.
