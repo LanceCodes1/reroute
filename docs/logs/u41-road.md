@@ -153,3 +153,69 @@ Item 2 (words light up) was cancelled; item 3 (two flyers) is in. No preview smo
   - Scroll padding and margin are checked in Chromium only, not Safari.
 
 **Screenshots (outside the repo):** `/Users/lancegonzalez/Projects/reroute-u41-screenshots/rework/` has each section and the full page at 390×844 and 1440×900.
+
+## Hero art (Lance, Dec 8): the approved "Four Roads" pictures
+
+U46 was finished first (PR #67, pushed). Then this work went on `c-u41-road`, with origin/main merged in (no conflicts).
+
+**Files:**
+- `~/Downloads/reroute-hero-desktop.png` (1672×941, wide) and `reroute-hero-mobile.png` (941×1672, tall) were both opened and checked. Neither has words or logos, and they aren't swapped.
+- Copied to `public/hero/` (2.03 MB and 1.96 MB PNG); the originals were left where they were.
+
+**Built:**
+- `HeroArt` (`components/story/HeroArt.tsx`) goes into HeroBackdrop's existing media slot, so the slot can still be swapped for a video later.
+  - A `<picture>` (Next's `getImageProps` art direction) uses the desktop source from 768 px and the mobile picture as the `<img>` below that, so a phone never downloads the desktop picture.
+  - Next makes WebP copies at web sizes. Loading is eager with high fetch priority, alt text is empty, and it fills the hero's fixed box, so nothing jumps.
+  - The art is used as it is: only cropping (`object-cover`, plus a position per size). No redraw, recolor or filter.
+- The hero's dark box (`.story-copy`) is replaced by a soft fade (`.hero-fade`).
+  - Phones: dark at the top, over the calm sky where the words are; clear lower down, where the roads are.
+  - 768 px and up: dark on the left, clear to the right.
+  - Both fade into the page at the bottom. No other section used the box.
+- The words and buttons are unchanged.
+  - Phones: they sit at the top.
+  - 768 px and up: they sit left; 768–1023 px gets a narrower column and a crop of the picture's calm left side.
+  - The Sample data pill has a solid background, so its small text doesn't depend on the picture.
+  - The old drawn road (`night-road`) no longer shows in the hero.
+- Every landing Ask Ari link now goes to `/ari` (live on main). The road's stop and Meet Ari share `ASK_ARI_HREF = ARI_PAGE_HREF`.
+
+**What a device downloads (local production build):**
+
+| Device | Picture | Size |
+|---|---|---|
+| Phone 390 @3x | mobile, 1200 px WebP | 121 KB |
+| Phone 390 @2x | mobile, 828 px WebP | 99 KB |
+| 768 @2x | desktop WebP | 132 KB |
+| 1440 @1x | desktop WebP | 132 KB |
+| 1440 @2x | desktop WebP | 132 KB (Next doesn't upscale past the 1672 px original) |
+
+**Contrast over the real picture** (lowest pixel behind each line of words, words hidden for the shot):
+
+| Size | Sample data label | Headline | Lead | Explore programs | See an example comparison |
+|---|---|---|---|---|---|
+| 390×844 | 6.21 | 16.51 | 11.32 | 10.90 | 12.88 |
+| 768×1024 | 6.21 | 14.03 | 12.12 | 10.90 | 12.88 |
+| 1280×800 | 6.21 | 14.15 | 12.12 | 10.90 | 12.88 |
+| 1440×900 | 6.21 | 15.96 | 11.45 | 10.90 | 12.88 |
+
+**Lowest: 6.21** (the Sample data label). AA needs 4.5 for normal text and 3 for the large headline.
+
+**Tests:**
+- New: `e2e/landing-hero-art.spec.ts` (13). At 390×844, 768×1024, 1280×800 and 1440×900:
+  - only the right picture downloads (the other never does), eager with high priority and empty alt;
+  - it fills the hero, with layout shift under 0.02, no sideways scroll, and the next section peeking in;
+  - AA over the real picture at the brightest spot behind each line of words and each button.
+  - Also Reduce Motion: nothing in the hero moves.
+- Watched it fail first: 13/13 on the build without the art.
+- Fixes to my own new test while building:
+  - The text color came back as `oklab(…)`, so it is now read through a canvas.
+  - It measures behind each line of words, not the empty part of the element box.
+  - Button color transitions are turned off while measuring.
+- **Changed existing tests** (each reason is also a comment at the change):
+  - `landingView.test.ts:81` required the drawn road (`night-road`); it now requires the real road picture, both versions. Lance approved hero art checks in his first message for this task. His latest message approves only "a test that requires the old dark box", so **this one is flagged for his OK.**
+  - The Ask Ari link checks (`roadGeometry.test.ts`, `e2e/landing-road.spec.ts`) now expect `/ari`. Main removed `JumpToAri`, so the `#ask-ari` anchor is gone. This follows his "point this page's Ask Ari links to /ari".
+  - No test required the old dark box, so none changed for that reason.
+- **Results:**
+  - tsc · lint · build clean; vitest 1696 passing.
+  - Landing specs (`landing`, `landing-story`, `landing-road`, `landing-flow`, `landing-hero-art`): 60 passed. No full smoke, per the task.
+
+**Screenshots (outside the repo):** `/Users/lancegonzalez/Projects/reroute-hero-screenshots/` has the hero at 390×844, 768×1024, 1280×800 and 1440×900.

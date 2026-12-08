@@ -77,8 +77,12 @@ describe("landing page", () => {
 
   // Changed Dec 8, 2026 (U41 item 1, Lance approved): the public "Admin · Navigator sign-in" footer link is removed, so the
   // footer now must NOT link to /navigator (Admin stays reachable at /navigator and in the app menu for admins).
+  // Changed Dec 8, 2026 (hero art, Lance's earlier OK for hero art checks; flagged for his OK again): the drawn road
+  // ("night-road") is replaced by his approved road picture. Same promise, stronger: the hero shows the real road
+  // art, mobile and desktop versions. Readability over it is checked in e2e/landing-hero-art.spec.ts.
   it("keeps the road image and the footer links, with no public Admin link", () => {
-    expect(html).toContain("night-road");
+    expect(html).toMatch(/<source[^>]*media="\(min-width: 768px\)"[^>]*reroute-hero-desktop/);
+    expect(html).toMatch(/<img[^>]*reroute-hero-mobile/);
     expect(html).toContain('href="/about"');
     expect(html).not.toContain('href="/navigator"');
     expect(text).toContain("Built by Lance Gonzalez");

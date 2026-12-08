@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronDown, Sparkles } from "lucide-react";
 import { Flyers } from "@/components/story/Flyers";
+import { HeroArt } from "@/components/story/HeroArt";
 import { HeroBackdrop } from "@/components/story/HeroBackdrop";
 import { Reveal } from "@/components/story/Reveal";
 import { Road } from "@/components/story/Road";
@@ -57,12 +58,14 @@ export default function LandingPage() {
       />
 
       <main className="relative isolate flex flex-1 flex-col">
-        <section data-scene="hero" aria-labelledby="story-hero" className="relative isolate flex min-h-[calc(85svh-4rem)] flex-col justify-center px-4 py-12 sm:px-6">
-          <HeroBackdrop />
-          {/* The words sit on the near-solid scrim (.story-copy), so the hero art, or a photo or video in its place, never
-              lowers their contrast. */}
-          <div data-scene-content className="story-copy mx-auto flex w-full max-w-3xl flex-col gap-5 rounded-[24px] p-1 sm:p-6">
-            <p className="w-fit rounded-full border px-3 py-1 text-sm text-muted-foreground">
+        <section data-scene="hero" aria-labelledby="story-hero" className="relative isolate flex min-h-[calc(85svh-4rem)] flex-col justify-start px-4 py-12 sm:px-6 md:justify-center">
+          <HeroBackdrop media={<HeroArt />} />
+          {/* The hero art shows: no dark box here, only the soft fade (HeroBackdrop). On wide screens the words sit over
+              the picture's calm, dark left side; on phones, over the calm sky at the top. AA is measured against the
+              real picture (e2e/landing-hero-art.spec.ts). The label keeps a solid pill so its small text stays readable. */}
+          <div data-scene-content className="mx-auto flex w-full max-w-6xl flex-col gap-5">
+            <div className="flex max-w-xl flex-col gap-5 md:max-w-md lg:max-w-xl">
+            <p className="w-fit rounded-full border bg-background px-3 py-1 text-sm text-muted-foreground">
               Sample data, not real opportunities.
             </p>
             <h1 id="story-hero" className="text-[36px] leading-[1.15] font-extrabold tracking-tight text-balance sm:text-[60px]">
@@ -79,6 +82,7 @@ export default function LandingPage() {
               <Link href={EXAMPLE_COMPARE_HREF} className={SECOND}>
                 See an example comparison
               </Link>
+            </div>
             </div>
           </div>
         </section>

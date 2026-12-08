@@ -406,3 +406,20 @@ html:has(.landing-story) {
     #18233a;
   box-shadow: 0 0 40px -12px rgb(31 181 167 / 0.45);
 }
+
+/* Hero art: a soft fade behind the hero's words instead of a dark box, so the roads show. Phones: dark at the top (over
+   the calm sky, where the words are), clear lower down where the roads are. Wide: dark on the left (the words), clear to
+   the right. Both fade into the page at the bottom so the next section joins smoothly. Measured for AA against the real
+   picture in e2e/landing-hero-art.spec.ts. */
+.hero-fade {
+  background:
+    linear-gradient(to bottom, transparent 70%, var(--background) 100%),
+    linear-gradient(to bottom, rgb(16 24 32 / 0.82) 0%, rgb(16 24 32 / 0.72) 55%, rgb(16 24 32 / 0) 80%);
+}
+@media (min-width: 768px) {
+  .hero-fade {
+    background:
+      linear-gradient(to bottom, transparent 75%, var(--background) 100%),
+      linear-gradient(to right, rgb(16 24 32 / 0.86) 0%, rgb(16 24 32 / 0.7) 38%, rgb(16 24 32 / 0) 62%);
+  }
+}
