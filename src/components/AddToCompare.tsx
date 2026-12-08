@@ -5,8 +5,8 @@ import { useComparePicks } from "@/components/CompareSelection";
 import { Button } from "@/components/ui/button";
 import { MAX_PICKS } from "@/lib/comparePick";
 
-// U36: the program page's compare control. Same picks and bar as the Programs page. A toggle button (aria-pressed);
-// picked = a check and the words "Remove from compare", never color alone. Full = off, with the reason beside it.
+// U36: the program page's compare control. Same picks and bar as the Programs page. The label carries the state
+// (no aria-pressed, so it never says two things): picked = a check and "Remove from compare". Full = off, reason beside.
 export function AddToCompare({ id }: { id: string }) {
   const { picks, toggle } = useComparePicks();
   const picked = picks.includes(id);
@@ -18,7 +18,6 @@ export function AddToCompare({ id }: { id: string }) {
         type="button"
         variant="outline"
         size="action"
-        aria-pressed={picked}
         aria-describedby={full ? "add-to-compare-full" : undefined}
         disabled={full}
         onClick={() => toggle(id)}

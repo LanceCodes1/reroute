@@ -113,6 +113,7 @@ export function StackBuilder({ options }: { options: StackOption[] }) {
               <label className="flex flex-col gap-1 text-sm">
                 Program
                 <select
+                  id={`stack-${slot}-program`}
                   className="h-11 w-full min-w-0 rounded-md border bg-background px-3 text-base"
                   value={form[idKey]}
                   onChange={(e) => update({ ...form, [idKey]: e.target.value })}
@@ -147,7 +148,16 @@ export function StackBuilder({ options }: { options: StackOption[] }) {
       <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
         <p>Saved on this device only.</p>
         {empty && example && (
-          <Button type="button" variant="outline" size="action" onClick={() => update(toForm(example))}>
+          <Button
+            type="button"
+            variant="outline"
+            size="action"
+            onClick={() => {
+              update(toForm(example));
+              // This button goes away once the stack is filled: keep keyboard focus on the first program instead.
+              requestAnimationFrame(() => document.getElementById("stack-a-program")?.focus());
+            }}
+          >
             Try an example
           </Button>
         )}

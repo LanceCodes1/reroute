@@ -48,7 +48,7 @@ test("Add to compare shares the Programs page's picks and bar, both ways", async
   await page.goto(DETAIL);
   await hydrated(page);
   await v(page, "button", "Add to compare").click();
-  await expect(v(page, "button", "Remove from compare")).toHaveAttribute("aria-pressed", "true");
+  await expect(v(page, "button", "Remove from compare")).toBeVisible();
   await expect(page.getByText("1 picked — pick 1 or 2 more").filter({ visible: true })).toBeVisible();
 
   // The Programs page shows the same pick, checked, with the same bar.
@@ -66,11 +66,20 @@ test("removing on the program page removes it from the bar; Clear in the bar emp
   await hydrated(page);
   await v(page, "button", "Add to compare").click();
   await v(page, "button", "Remove from compare").click();
-  await expect(v(page, "button", "Add to compare")).toHaveAttribute("aria-pressed", "false");
+  await expect(v(page, "button", "Add to compare")).toBeVisible();
   await expect(page.getByText(/picked/).filter({ visible: true })).toHaveCount(0);
   await v(page, "button", "Add to compare").click();
   await v(page, "button", "Clear").click();
   await expect(v(page, "button", "Add to compare")).toBeVisible();
+});
+
+test("a saved pick for a program that no longer exists doesn't count", async ({ page }) => {
+  await page.goto("/programs");
+  await page.evaluate(() => sessionStorage.setItem("reroute.comparePicks.v1", JSON.stringify(["gone-1", "gone-2", "gone-3"])));
+  await page.goto(DETAIL);
+  await hydrated(page);
+  await expect(v(page, "button", "Add to compare")).toBeEnabled();
+  await expect(page.getByText(/picked/).filter({ visible: true })).toHaveCount(0);
 });
 
 test("with 3 already picked, Add to compare is off and says why", async ({ page }) => {
@@ -120,6 +129,8 @@ test("Try an example fills two real programs and start months, never called best
   await expect(page.getByText("Community Health Worker Fellowship takes over from Month 4.").filter({ visible: true })).toBeVisible();
   await expect(page.locator("main").filter({ visible: true })).not.toContainText(/\bbest\b/i);
   await expect(v(page, "button", "Try an example")).toHaveCount(0); // only offered while the stack is empty
+  // Keyboard focus isn't lost when the button goes away: it lands on the first program.
+  await expect(first.getByLabel("Program")).toBeFocused();
 
   // Still theirs to change.
   await second.getByLabel(/Start month/).selectOption({ label: "Month 5" });

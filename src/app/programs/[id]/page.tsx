@@ -25,12 +25,14 @@ async function ProgramDetailLoader({ params }: { params: Promise<{ id: string }>
   // Renders the not-found UI but still returns HTTP 200: the shell has already streamed (known limitation).
   if (!program) notFound();
 
+  // Active ids only (no other columns), so shared compare picks of retired programs don't count here either.
+  const activeIds = (await prisma.program.findMany({ where: PUBLIC_PROGRAM_WHERE, select: { id: true } })).map((p) => p.id);
   const now = new Date();
   // Pacific year for the report form's year list (late Dec 31 Pacific is still that year).
   const currentYear = Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", year: "numeric" }).format(now));
   // U36: the same compare picks and bar as the Programs page.
   return (
-    <CompareSelection>
+    <CompareSelection activeIds={activeIds}>
       <div className="flex flex-col gap-6">
         <ProgramDetail detail={toProgramDetail(program, program.reports, now)} />
         <AddToCompare id={program.id} />

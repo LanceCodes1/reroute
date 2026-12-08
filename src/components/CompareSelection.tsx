@@ -27,8 +27,10 @@ function session(): Storage | null {
     return null;
   }
 }
-let memory: string | null = null; // used when storage is blocked, so picking still works on this page
+let memory: string | null = null; // used when storage is blocked or won't save, so picking still works on this page
+let useMemory = false;
 function rawPicks(): string | null {
+  if (useMemory) return memory;
   try {
     const store = session();
     return store ? store.getItem(PICKS_STORAGE_KEY) : memory;
@@ -49,17 +51,19 @@ function save(ids: string[]) {
   try {
     session()?.setItem(PICKS_STORAGE_KEY, serializePicks(ids));
   } catch {
-    // storage blocked: picks can't be kept; nothing else breaks
+    useMemory = true; // storage won't save: keep picks for this page only
   }
   window.dispatchEvent(new Event(PICKS_EVENT));
 }
 
-// Holds the picks (client state only) and keeps the page's last item clear of the fixed bar.
-export function CompareSelection({ children }: { children: ReactNode }) {
-  const picks = parsePicks(useSyncExternalStore(subscribe, rawPicks, () => null));
+// Holds the picks (client state only) and keeps the page's last item clear of the fixed bar. `activeIds` (from the
+// server) drops picks for programs that were retired or no longer exist, so they can't fill the 3 slots.
+export function CompareSelection({ activeIds, children }: { activeIds: string[]; children: ReactNode }) {
+  const current = (raw: string | null) => parsePicks(raw).filter((id) => activeIds.includes(id));
+  const picks = current(useSyncExternalStore(subscribe, rawPicks, () => null));
 
   return (
-    <PicksContext.Provider value={{ picks, toggle: (id) => save(togglePick(parsePicks(rawPicks()), id)), clear: () => save([]) }}>
+    <PicksContext.Provider value={{ picks, toggle: (id) => save(togglePick(current(rawPicks()), id)), clear: () => save([]) }}>
       <div className={picks.length > 0 ? "pb-28" : undefined}>{children}</div>
     </PicksContext.Provider>
   );
