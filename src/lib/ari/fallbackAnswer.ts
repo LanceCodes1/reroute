@@ -62,8 +62,8 @@ export function fallbackAnswer(input: AriInput, kind: FallbackKind = "backup"): 
   return {
     summary:
       kind === "quick"
-        ? `This is a plain readout of the numbers above for ${names}. Nothing here is a pick.`
-        : `This is a plain readout of the numbers above for ${names}. Ari is unavailable right now, so nothing here is a pick.`,
+        ? `This is a plain readout of the numbers for ${names}. Nothing here is a pick.`
+        : `This is a plain readout of the numbers for ${names}. Ari is unavailable right now, so nothing here is a pick.`,
     paths: input.programs.map((p) => pathLines(p, input.longView?.paths.find((x) => x.id === p.id))),
     tradeoff: tradeoffLine(input),
     questions: [...QUESTIONS],

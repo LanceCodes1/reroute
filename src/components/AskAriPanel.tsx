@@ -8,7 +8,7 @@ import { askAriAction, type AskAriState } from "@/app/compare/actions";
 import { AriStatusNote } from "@/components/AriStatusNote";
 import { AriSignInInvite } from "@/components/AriSignInInvite";
 import { Button } from "@/components/ui/button";
-import { ASK_ARI_HEADING_ID } from "@/components/JumpToAri";
+import { ARI_ACCESS_LINE } from "@/lib/ariPage";
 import { ariSignInHref, askAriButtonVariant, showAriInvite } from "@/lib/ariInvite";
 import { askWithTimeout } from "@/lib/ari/askWithTimeout";
 import { TAP_QUESTIONS, type TapAnswers } from "@/lib/ari/tapAnswers";
@@ -93,21 +93,24 @@ export function AskAriPanel({ programs, returnTo }: { programs: { id: string; na
 
   return (
     <section
-      aria-labelledby={ASK_ARI_HEADING_ID}
+      aria-labelledby="ari-panel-title"
       className="flex flex-col gap-4 rounded-[20px] border bg-card p-5 text-card-foreground shadow-[var(--shadow-card)] md:p-6"
     >
       <div className="flex flex-col gap-2">
-        {/* Target of "Jump to Ari": focusable by script only; scroll-mt keeps the heading clear of the window edge. */}
-        <h2 id={ASK_ARI_HEADING_ID} tabIndex={-1} className="scroll-mt-6 font-heading text-[22px] leading-tight font-bold md:text-[26px]">
-          Ask Ari
+        {/* U39: the page's h1 is "Ask Ari", so the panel's own heading names what you do here. */}
+        <h2 id="ari-panel-title" className="font-heading text-[22px] leading-tight font-bold md:text-[26px]">
+          Your questions
         </h2>
         <p className="w-fit rounded-[12px] border border-edge bg-muted px-3 py-2 text-sm font-semibold text-foreground">
           Ari is an AI explainer, not a case manager.
         </p>
         <p className="text-sm text-muted-foreground">
-          Ari explains the numbers above, including the long view, and the trade-offs. You make the decision.
+          Ari explains how these programs compare, including the long view, and the trade-offs. You make the decision.
         </p>
       </div>
+
+      {/* U39 (Lance's words): who gets what, above the form. The server still decides. */}
+      <p className="text-sm font-semibold text-foreground">{ARI_ACCESS_LINE}</p>
 
       {invite && <AriSignInInvite href={ariSignInHref(returnTo)} />}
 
