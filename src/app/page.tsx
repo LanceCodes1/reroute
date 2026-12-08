@@ -2,10 +2,9 @@ import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { PayLine } from "@/components/PayLine";
 import { HeroBackdrop } from "@/components/story/HeroBackdrop";
-import { RouteLine } from "@/components/story/RouteLine";
+import { Road } from "@/components/story/Road";
 import { StoryScene } from "@/components/story/StoryScene";
 import { buttonVariants } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { SEED_PROGRAMS, SEED_REPORTS } from "@/data/seedData";
 import { PREVIEW_AS_OF, landingPreview } from "@/lib/landingPreview";
 import { ABOUT_HREF, EXAMPLE_COMPARE_HREF, ROUTES_HREF } from "@/lib/siteLinks";
@@ -23,8 +22,6 @@ const ISNT = [
   "Not a ranking. No scores, no \"best program.\"",
   "Ari explains the numbers but doesn't pick for you.",
 ];
-
-const STEPS = ["Know what it pays.", "See where it leads.", "Make your own choice."];
 
 // One main (amber) button per scene; it already lifts and presses, .glow adds the soft glow. Secondary actions lift.
 const MAIN = `${buttonVariants({ size: "action-lg" })} glow w-full sm:w-auto`;
@@ -49,8 +46,8 @@ function Outcome({ outcome }: { outcome: ProgramCardOutcome }) {
   return <p className="font-medium text-foreground">{outcome.kind === "hidden" ? "Not enough reports yet" : "Outcome data unavailable"}</p>;
 }
 
-// U37 cinematic landing: five full-screen scenes that fade and slide like slides, a route line drawn as you scroll, and a
-// gentle scroll snap (CSS). Static: every word is in the first HTML. The .dark wrapper scopes the midnight tokens to this page.
+// U37 cinematic landing: five full-screen scenes that fade and slide like slides; U41: "How it works" is the road (one amber
+// line through four stop links, drawn as you scroll). No scroll snap. Static: every word is in the first HTML. The .dark wrapper scopes the midnight tokens to this page.
 export default function LandingPage() {
   const preview = landingPreview(SEED_PROGRAMS, SEED_REPORTS, PREVIEW_AS_OF);
   return (
@@ -64,8 +61,6 @@ export default function LandingPage() {
       />
 
       <main className="relative isolate flex flex-1 flex-col">
-        <RouteLine />
-
         <StoryScene
           name="hero"
           labelledBy="story-hero"
@@ -118,20 +113,8 @@ export default function LandingPage() {
             <h2 id="story-how" className={H2}>
               How it works
             </h2>
-            {/* Not clickable, so the steps never lift. */}
-            <ol className="grid gap-3 sm:grid-cols-3">
-              {STEPS.map((step, i) => (
-                <Card as="li" key={step} className="flex flex-col gap-3 md:p-5">
-                  <span
-                    aria-hidden
-                    className="flex size-10 items-center justify-center rounded-full bg-action font-heading text-base font-semibold text-action-foreground"
-                  >
-                    {i + 1}
-                  </span>
-                  <span className="font-heading text-lg leading-6 font-semibold">{step}</span>
-                </Card>
-              ))}
-            </ol>
+            {/* U41: the road. Four stops on one amber line that draws as you scroll; every stop is a link. */}
+            <Road />
             <p className="text-lg font-medium text-foreground">No rankings. No pressure. You decide.</p>
             <details className="group rounded-[20px] border bg-card text-card-foreground">
               <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-[20px] px-5 py-3 font-heading text-lg font-semibold [&::-webkit-details-marker]:hidden">
@@ -227,10 +210,6 @@ export default function LandingPage() {
         ·{" "}
         <Link href="/whats-next" className={FOOTER_LINK}>
           What&apos;s next
-        </Link>{" "}
-        ·{" "}
-        <Link href="/navigator" className={FOOTER_LINK}>
-          Admin · Navigator sign-in
         </Link>
       </footer>
     </div>

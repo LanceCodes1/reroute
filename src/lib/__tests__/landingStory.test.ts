@@ -65,6 +65,7 @@ describe("landing story: five full-screen scenes", () => {
     expect(href("Find a paid program")).toBe("/programs");
   });
 
+  // Changed Dec 8, 2026 (U41 item 1, Lance approved): the three steps' words became the road's four stops' words.
   it("reuses approved copy, short and plain", () => {
     for (const line of [
       "See where paid programs actually lead.",
@@ -72,9 +73,10 @@ describe("landing story: five full-screen scenes", () => {
       "Time is currency.",
       "Most of us need money right out the gate, and it's easy to bounce from one stipend program to the next without knowing which ones actually lead somewhere.",
       "See where the road goes before you spend yours.",
-      "Know what it pays.",
-      "See where it leads.",
-      "Make your own choice.",
+      "See what each program pays.",
+      "Put two or three side by side.",
+      "Get the trade-offs in plain words.",
+      "See your money month by month.",
       "No rankings. No pressure. You decide.",
     ]) {
       expect(text, line).toContain(line);
@@ -124,10 +126,14 @@ describe("landing story: compare preview", () => {
 });
 
 describe("landing story: hover lift only on things you can click", () => {
-  it("the steps are not clickable, so they never lift", () => {
+  // Changed Dec 8, 2026 (U41 item 1, Lance approved): the three non-clickable steps became the road's four stops, which are
+  // links. Same promise, both ways: the clickable stops lift, and the words that aren't clickable never do.
+  it("the road's stops are links and lift; the 'No rankings' line isn't clickable and never lifts", () => {
     const steps = html.slice(html.indexOf("<ol"), html.indexOf("</ol>"));
-    expect(steps).not.toMatch(/\blift\b/);
-    expect(steps).not.toMatch(/<a[ >]/);
+    const links = [...steps.matchAll(/<a[^>]*>/g)];
+    expect(links).toHaveLength(4);
+    for (const m of links) expect(m[0]).toMatch(/\blift\b/);
+    expect(html).toMatch(/<p(?![^>]*\blift\b)[^>]*>No rankings\. No pressure\. You decide\.<\/p>/);
   });
 
   it("every element with the lift class is a link or a button", () => {

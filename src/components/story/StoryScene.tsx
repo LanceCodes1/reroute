@@ -12,8 +12,7 @@ export function useHydrated(): boolean {
 }
 
 // Reusable full-screen scene (U37). As you scroll, it fades and slides in, then out as the next one comes in, like slides.
-// Transform and opacity only. Reduce Motion or no JavaScript: always fully shown, still. The scroll snap lives in CSS
-// (.story-scene, globals.css).
+// Transform and opacity only. Reduce Motion or no JavaScript: always fully shown, still. No scroll snap (removed in U41).
 export function StoryScene({
   name,
   labelledBy,

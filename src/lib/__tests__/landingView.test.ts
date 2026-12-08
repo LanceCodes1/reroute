@@ -35,11 +35,19 @@ describe("landing page", () => {
     expect(html).toMatch(/<a[^>]*border-edge[^>]*>\s*See an example comparison/);
   });
 
-  it("shows three steps in order, then the 'No rankings' line", () => {
-    const order = ["Know what it pays.", "See where it leads.", "Make your own choice.", "No rankings. No pressure. You decide."].map(at);
+  // Changed Dec 8, 2026 (U41 item 1, Lance approved): the three steps became the road's four stops. Same promise: the
+  // steps are in order in one ordered list, then the "No rankings" line.
+  it("shows the road's four stops in order, then the 'No rankings' line", () => {
+    const order = [
+      "See what each program pays.",
+      "Put two or three side by side.",
+      "Get the trade-offs in plain words.",
+      "See your money month by month.",
+      "No rankings. No pressure. You decide.",
+    ].map(at);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     const steps = html.slice(html.indexOf("<ol"), html.indexOf("</ol>"));
-    expect((steps.match(/<li[ >]/g) ?? []).length).toBe(3);
+    expect((steps.match(/<li[ >]/g) ?? []).length).toBe(4);
   });
 
   it("drops the old point cards", () => {
@@ -67,10 +75,12 @@ describe("landing page", () => {
     }
   });
 
-  it("keeps the road image and the footer links", () => {
+  // Changed Dec 8, 2026 (U41 item 1, Lance approved): the public "Admin · Navigator sign-in" footer link is removed, so the
+  // footer now must NOT link to /navigator (Admin stays reachable at /navigator and in the app menu for admins).
+  it("keeps the road image and the footer links, with no public Admin link", () => {
     expect(html).toContain("night-road");
     expect(html).toContain('href="/about"');
-    expect(html).toContain('href="/navigator"');
+    expect(html).not.toContain('href="/navigator"');
     expect(text).toContain("Built by Lance Gonzalez");
   });
 

@@ -47,20 +47,25 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
       expect((await look(page, "preview")).opacity, "the next scene has not come in yet").toBeLessThan(0.95);
     });
 
-    test("the route line draws as you scroll", async ({ page }) => {
+    // Changed Dec 8, 2026 (U41 item 1, Lance approved): the decorative route line is replaced by the road's line
+    // (landing-road.spec.ts covers it in detail). Same promise: a line draws as you scroll.
+    test("the road's line draws as you scroll", async ({ page }) => {
       await page.goto("/");
-      const path = page.locator("[data-route-line] path[data-draw]").filter({ visible: true }).first();
+      await page.waitForTimeout(800);
+      // Through the visible SVG: the phone line is perfectly straight, so the path itself has a zero-width box.
+      const path = page.locator("[data-road] svg").filter({ visible: true }).locator("path[data-road-line]");
       await expect(path).toHaveCount(1);
-      const drawn = () => path.evaluate((p) => parseFloat(getComputedStyle(p).strokeDasharray.split(/[ ,]+/)[0] || "1"));
+      const drawn = () => path.evaluate((p) => (getComputedStyle(p).strokeDasharray === "none" ? 1 : parseFloat(getComputedStyle(p).strokeDasharray.split(/[ ,]+/)[0])));
       const top = await drawn();
-      await scrollToScene(page, "preview");
+      await scrollToScene(page, "start");
       expect(await drawn()).toBeGreaterThan(top);
     });
 
-    test("scroll snap is gentle (proximity) and the footer is reachable at the very bottom", async ({ page }) => {
+    // Changed Dec 8, 2026 (U41 item 1, Lance approved): the scroll snap is removed. Same promise, stronger: never mandatory
+    // (now none at all), and the footer is reachable at the very bottom.
+    test("no scroll snap, and the footer is reachable at the very bottom", async ({ page }) => {
       await page.goto("/");
-      // Chrome reports "y proximity" as just "y" (proximity is the default strength); mandatory would show.
-      expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType)).toMatch(/^y( proximity)?$/);
+      expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType)).toBe("none");
       await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
       await page.waitForTimeout(600);
       await expect(page.getByRole("link", { name: "About Reroute", exact: true })).toBeInViewport();
@@ -71,7 +76,8 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
 test.describe("Reduce Motion", () => {
   test.use({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
 
-  test("every scene is fully shown and still at every point, no snap, and the route line is drawn whole", async ({ page }) => {
+  // Changed Dec 8, 2026 (U41 item 1, Lance approved): the road's line replaces the route line; same promise (drawn whole).
+  test("every scene is fully shown and still at every point, no snap, and the road's line is drawn whole", async ({ page }) => {
     await page.goto("/");
     await page.waitForTimeout(800);
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType)).toMatch(/none/);
@@ -79,7 +85,7 @@ test.describe("Reduce Motion", () => {
       await scrollToScene(page, name);
       for (const other of SCENES) expect(await look(page, other), `${other} while at ${name}`).toEqual({ opacity: 1, transform: "none" });
     }
-    const path = page.locator("[data-route-line] path[data-draw]").filter({ visible: true }).first();
+    const path = page.locator("[data-road] svg").filter({ visible: true }).locator("path[data-road-line]");
     await expect(path).toHaveCount(1);
     expect(await path.evaluate((p) => getComputedStyle(p).strokeDasharray)).toMatch(/^(none|1(px)?[ ,]+0(px)?)$/);
   });
@@ -97,7 +103,8 @@ test.describe("without JavaScript", () => {
       expect(await look(page, name), name).toEqual({ opacity: 1, transform: "none" });
       await expect(s.locator("a.bg-action")).toHaveCount(1);
     }
-    for (const line of ["Time is currency.", "Know what it pays.", "Sample data, not real opportunities.", "2 of 11 got a job within 90 days of leaving"]) {
+    // Changed Dec 8, 2026 (U41 item 1, Lance approved): "Know what it pays." became the road's first stop's words.
+    for (const line of ["Time is currency.", "See what each program pays.", "Sample data, not real opportunities.", "2 of 11 got a job within 90 days of leaving"]) {
       await expect(page.getByText(line).filter({ visible: true }).first()).toBeVisible();
     }
   });
@@ -118,11 +125,13 @@ test.describe("hover and press", () => {
     expect(after.t).toMatch(/matrix\(1, 0, 0, 1, 0, -2\)/);
     expect(after.s).not.toBe("none");
 
+    // Changed Dec 8, 2026 (U41 item 1, Lance approved): the steps became links (the road's stops). The "doesn't move"
+    // promise now uses the words under the road, which aren't clickable.
     await scrollToScene(page, "how");
-    const step = page.locator('[data-scene="how"] ol > li').filter({ visible: true }).first();
-    await step.hover();
+    const words = page.locator('[data-scene="how"]').getByText("No rankings. No pressure. You decide.").filter({ visible: true });
+    await words.hover();
     await page.waitForTimeout(250);
-    expect(await step.evaluate((e) => getComputedStyle(e).transform)).toBe("none");
+    expect(await words.evaluate((e) => getComputedStyle(e).transform)).toBe("none");
   });
 });
 
