@@ -8,9 +8,10 @@ const email = process.env.E2E_CLERK_USER_EMAIL;
 const ARI = "Ari's take";
 const BACKUP = "Backup answer (Ari is unavailable right now)";
 const QUICK = "Quick summary";
-const TRIO = "/compare?ids=prog-cashout-crew,prog-gold-coast-solar,prog-big-rig-academy";
+// U39 (Lance approved): Ask Ari moved to its own page; this also proves Clerk runs on /ari.
+const TRIO = "/ari?ids=prog-cashout-crew,prog-gold-coast-solar,prog-big-rig-academy";
 
-test("signed in → compare trio → Ask Ari gives Ari's take", async ({ page }) => {
+test("signed in → /ari trio → Ask Ari gives Ari's take", async ({ page }) => {
   if (!email) {
     // A required-Ari run must not pass silently without the signed-in check.
     expect(requireAri, "SMOKE_REQUIRE_ARI=1 but E2E_CLERK_USER_EMAIL is not set").toBe(false);

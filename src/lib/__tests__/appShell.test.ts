@@ -40,11 +40,11 @@ describe("navItems", () => {
     expect(labels(false)).not.toContain("Admin");
   });
 
-  it("points Compare and Ask Ari at the example comparison, Browse at /programs, Admin at /navigator", () => {
+  it("points Compare at the example comparison, Ask Ari at /ari, Browse at /programs, Admin at /navigator", () => {
     const by = Object.fromEntries(navItems(true).map((i) => [i.key, i.href]));
     expect(by.browse).toBe("/programs");
     expect(by.compare).toBe(EXAMPLE_COMPARE_HREF);
-    expect(by.ask).toBe(EXAMPLE_COMPARE_HREF);
+    expect(by.ask).toBe("/ari"); // U39 (Lance approved): Ask Ari has its own page
     expect(by.admin).toBe("/navigator");
     expect(by.stack).toBe("/stack");
   });
@@ -159,7 +159,7 @@ describe("mobileNav (phone bottom nav)", () => {
     const by = Object.fromEntries([...mobileNav(true).primary, ...mobileNav(true).more].map((i) => [i.key, i.href]));
     expect(by.browse).toBe("/programs");
     expect(by.compare).toBe(EXAMPLE_COMPARE_HREF);
-    expect(by.ask).toBe(EXAMPLE_COMPARE_HREF);
+    expect(by.ask).toBe("/ari"); // U39 (Lance approved): Ask Ari has its own page
     expect(by.routes).toBe(ROUTES_HREF);
     expect(by.stack).toBe("/stack");
     expect(by.about).toBe(ABOUT_HREF);

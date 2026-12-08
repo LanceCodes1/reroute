@@ -1,3 +1,4 @@
+import { ARI_PAGE_HREF } from "@/lib/ariPage";
 import { ABOUT_HREF, EXAMPLE_COMPARE_HREF, ROUTES_HREF } from "@/lib/siteLinks";
 
 export type NavItem = { key: string; label: string; href: string; admin?: boolean };
@@ -20,7 +21,7 @@ export function navItems(isAdmin: boolean): NavItem[] {
     { key: "browse", label: "Browse", href: "/programs" },
     { key: "compare", label: "Compare", href: EXAMPLE_COMPARE_HREF },
     { key: "stack", label: "Build my stack", href: "/stack" },
-    { key: "ask", label: "Ask Ari", href: EXAMPLE_COMPARE_HREF }, // Ari lives inside Compare
+    { key: "ask", label: "Ask Ari", href: ARI_PAGE_HREF }, // U39: Ari has its own page
     { key: "routes", label: "Sample routes", href: ROUTES_HREF },
     { key: "about", label: "About", href: ABOUT_HREF },
   ];
@@ -35,7 +36,7 @@ export function mobileNav(isAdmin: boolean): { primary: NavItem[]; more: NavItem
     { key: "browse", label: "Explore", href: "/programs" },
     { key: "compare", label: "Compare", href: EXAMPLE_COMPARE_HREF },
     { key: "routes", label: "Routes", href: ROUTES_HREF },
-    { key: "ask", label: "Ask Ari", href: EXAMPLE_COMPARE_HREF }, // Ari lives inside Compare
+    { key: "ask", label: "Ask Ari", href: ARI_PAGE_HREF }, // U39: Ari has its own page
   ];
   const more: NavItem[] = [
     { key: "stack", label: "Build my stack", href: "/stack" },
@@ -48,6 +49,7 @@ export function mobileNav(isAdmin: boolean): { primary: NavItem[]; more: NavItem
 const SECTIONS: [prefix: string, key: string][] = [
   ["/programs", "browse"],
   ["/compare", "compare"],
+  ["/ari", "ask"],
   ["/stack", "stack"],
   ["/routes", "routes"],
   ["/about", "about"],

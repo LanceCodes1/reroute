@@ -2,7 +2,8 @@ import { expect, test, type Page, type Route } from "@playwright/test";
 
 // U31c: a hung or failed Ask Ari ends in the panel, never the error page; the note and tap answers stay.
 // The action's POST is intercepted in the browser, so no server change or sign-in is needed.
-const TRIO = "/compare?ids=prog-cashout-crew,prog-gold-coast-solar,prog-big-rig-academy";
+// U39 (Lance approved): Ask Ari moved from Compare to its own page, so these run on /ari.
+const TRIO = "/ari?ids=prog-cashout-crew,prog-gold-coast-solar,prog-big-rig-academy";
 const TOO_LONG = "Ari is taking too long. Your comparison is still here. Try asking again.";
 const NOTE = "I need income soon.";
 
@@ -16,8 +17,10 @@ async function fillAndAsk(page: Page) {
 }
 
 async function expectPageKept(page: Page) {
-  await expect(page.getByRole("heading", { level: 1, name: "Compare programs" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Ask Ari" })).toBeVisible();
   await expect(page.getByText("We couldn't load this comparison.").filter({ visible: true })).toHaveCount(0);
+  // /ari has no error page of its own, so the root one is what a failure would show (reviewer, U39).
+  await expect(page.getByText("Something went wrong on our side.").filter({ visible: true })).toHaveCount(0);
   await expect(page.getByRole("textbox", { name: "Your situation (optional)" })).toHaveValue(NOTE);
   await expect(page.getByRole("radio", { name: "Yes, this month" })).toBeChecked();
   await expect(page.getByRole("button", { name: "Ask Ari" })).toBeEnabled();
@@ -26,7 +29,7 @@ async function expectPageKept(page: Page) {
 test("a hung Ask Ari ends at 28 s in the panel; a late answer doesn't replace the message", async ({ page }) => {
   test.setTimeout(90_000);
   let held: Route | undefined;
-  await page.route(/\/compare/, (route) => (isAction(route) ? void (held = route) : route.continue()));
+  await page.route(/\/ari/, (route) => (isAction(route) ? void (held = route) : route.continue()));
   await page.goto(TRIO);
 
   await fillAndAsk(page);
@@ -44,7 +47,7 @@ test("a hung Ask Ari ends at 28 s in the panel; a late answer doesn't replace th
 });
 
 test("a failed Ask Ari (Vercel's 504) shows the message in the panel, not the error page", async ({ page }) => {
-  await page.route(/\/compare/, (route) =>
+  await page.route(/\/ari/, (route) =>
     isAction(route)
       ? route.fulfill({ status: 504, contentType: "text/plain", body: "FUNCTION_INVOCATION_TIMEOUT" })
       : route.continue(),

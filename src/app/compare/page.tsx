@@ -5,7 +5,7 @@ import { loadComparison } from "@/lib/loadComparison";
 import { ROUTES_HREF } from "@/lib/siteLinks";
 import { CompareEmpty, CompareUnavailable, CompareView } from "@/components/CompareView";
 
-// Vercel time limit for this page and its Server Actions (Ask Ari: up to 20 s for the model, plus DB calls).
+// Vercel time limit for this page and its Server Actions (kept from when Ask Ari lived here; U39 moved it to /ari).
 export const maxDuration = 30;
 
 // Request-time: searchParams and the database are read per visit, inside Suspense (cacheComponents is on).
@@ -19,17 +19,12 @@ async function CompareLoader({ searchParams }: Pick<PageProps<"/compare">, "sear
   }
   if (loaded.kind === "unavailable") return <CompareUnavailable />;
 
-  // Sign-in from Ask Ari comes back to this exact comparison URL.
-  const idsParam = Array.isArray(raw) ? raw.join(",") : (raw ?? "");
-  const returnTo = `/compare?${new URLSearchParams({ ids: idsParam })}`;
-
   return (
     <CompareView
       comparison={loaded.comparison}
       projection={loaded.projection}
       missingCount={loaded.missingCount}
       extraCount={loaded.extraCount}
-      returnTo={returnTo}
     />
   );
 }

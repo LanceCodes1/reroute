@@ -161,40 +161,36 @@ async function tabTo(page: Page, name: string) {
   throw new Error(`Tab never reached "${name}"`);
 }
 
-const headingTop = (page: Page) =>
-  page.getByRole("heading", { level: 2, name: "Ask Ari", exact: true }).evaluate((e) => {
+// U39 (Lance approved): "Jump to Ari" became "Ask Ari about these", a link to /ari with the same programs. The checks
+// that it is reachable by keyboard, works with Reduce Motion, and lands with Ask Ari in view still hold.
+const ARI_TRIO = "/ari?ids=prog-cashout-crew,prog-night-aide,prog-peer-support";
+const askAriHeadingInView = (page: Page) =>
+  page.getByRole("heading", { level: 1, name: "Ask Ari", exact: true }).filter({ visible: true }).evaluate((e) => {
     const r = e.getBoundingClientRect();
     const nav = [...document.querySelectorAll("nav")].find((n) => getComputedStyle(n).position === "fixed" && n.checkVisibility());
     const bottom = nav ? nav.getBoundingClientRect().top : window.innerHeight;
-    return { top: r.top, bottom: r.bottom, visibleBottom: bottom };
+    return r.top >= 0 && r.bottom <= bottom;
   });
 
 for (const viewport of VIEWPORTS) {
-  test(`Jump to Ari by keyboard moves focus to the Ask Ari heading, in view (${viewport.width})`, async ({ page }) => {
+  test(`Ask Ari about these by keyboard opens Ask Ari for the same programs, heading in view (${viewport.width})`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto(TRIO);
-    await tabTo(page, "Jump to Ari");
+    await tabTo(page, "Ask Ari about these");
     await page.keyboard.press("Enter");
-    // The script handled it (no #ask-ari in the URL), not a plain fragment jump before the page was interactive.
-    expect(await page.evaluate(() => location.hash)).toBe("");
-    const heading = page.getByRole("heading", { level: 2, name: "Ask Ari", exact: true });
-    await expect(heading).toBeFocused();
-    await expect.poll(async () => {
-      const h = await headingTop(page);
-      return h.top >= 0 && h.bottom <= h.visibleBottom;
-    }).toBe(true);
+    await expect(page).toHaveURL(new RegExp(`${ARI_TRIO.replace("?", "\\?")}$`));
+    await expect.poll(() => askAriHeadingInView(page)).toBe(true);
   });
 }
 
-test("Jump to Ari with Reduce Motion: no smooth scroll, the heading is in view at once", async ({ page }) => {
+test("Ask Ari about these with Reduce Motion: on the first screen, and Ask Ari is in view at once", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto(TRIO);
-  await tabTo(page, "Jump to Ari");
+  await tabTo(page, "Ask Ari about these");
+  await expect(page.getByRole("link", { name: "Ask Ari about these" }).filter({ visible: true })).toBeInViewport({ ratio: 1 });
   await page.keyboard.press("Enter");
-  const h = await headingTop(page); // read right away: a smooth scroll would still be far from the panel
-  expect(await page.evaluate(() => location.hash), "handled by the script, not a plain fragment jump").toBe("");
-  expect(h.top).toBeGreaterThanOrEqual(0);
-  expect(h.bottom).toBeLessThanOrEqual(h.visibleBottom);
-  await expect(page.getByRole("heading", { level: 2, name: "Ask Ari", exact: true })).toBeFocused();
+  await expect(page).toHaveURL(new RegExp(`${ARI_TRIO.replace("?", "\\?")}$`));
+  await page.getByRole("heading", { level: 1, name: "Ask Ari", exact: true }).filter({ visible: true }).waitFor();
+  expect(await askAriHeadingInView(page)).toBe(true);
 });
