@@ -5,6 +5,12 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { shareReportAction, type ShareReportState } from "@/app/programs/[id]/actions";
 import { JOB_ANSWER_LABEL } from "@/lib/reports/reportLabels";
+import { keepOnFailure, offlineMessage } from "@/lib/keepOnFailure";
+
+const text = (formData: FormData, key: string) => {
+  const v = formData.get(key);
+  return typeof v === "string" ? v : "";
+};
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const FIRST_YEAR = 2000;
@@ -27,7 +33,15 @@ export function ShareReport({ programId, currentYear }: { programId: string; cur
   const [year, setYear] = useState("");
   const [job, setJob] = useState("");
   const [state, formAction, pending] = useActionState<ShareReportState, FormData>(async (prev, formData) => {
-    const next = await shareReportAction(prev, formData);
+    // U42: a request that never arrives keeps the answers, with a message.
+    const next = await keepOnFailure<ShareReportState>(
+      () => shareReportAction(prev, formData),
+      () => ({
+        kind: "message",
+        message: offlineMessage("Send report"),
+        values: { month: text(formData, "month"), year: text(formData, "year"), job: text(formData, "jobWithin90Days") },
+      }),
+    );
     if (next && next.kind !== "saved") {
       setMonth(next.values.month);
       setYear(next.values.year);
