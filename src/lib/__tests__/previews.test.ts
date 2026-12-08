@@ -79,6 +79,7 @@ describe("Flyer Drop preview", () => {
     const card = flyer.slice(flyer.indexOf("data-sample-flyer"), flyer.indexOf("data-draft-fields"));
     expect(plain(card)).toMatch(/Sample data/);
     expect(plain(card)).toContain(SAMPLE_FLYER.title);
+    for (const line of SAMPLE_FLYER.text.split("\n")) expect(plain(card), line).toContain(line); // nothing on the flyer is hidden
   });
 
   it("the draft fields are the real Add Program fields, with the form's own labels", () => {
@@ -96,7 +97,8 @@ describe("Flyer Drop preview", () => {
   });
 
   it("every filled value is in the flyer word for word (nothing guessed)", () => {
-    for (const r of draftRows(SAMPLE_DRAFT)) if (r.value !== null && r.key !== "conditionsStatus") expect(SAMPLE_FLYER.text, r.key).toContain(r.value);
+    const flyerWords = `${SAMPLE_FLYER.title}\n${SAMPLE_FLYER.text}`;
+    for (const r of draftRows(SAMPLE_DRAFT)) if (r.value !== null) expect(flyerWords, r.key).toContain(r.value);
   });
 
   it("the example draft passes the real Add Program check, and says it was typed in for the preview, not made by AI", () => {
@@ -107,15 +109,17 @@ describe("Flyer Drop preview", () => {
   });
 
   it("says a navigator checks it, and a new program starts with no outcomes", () => {
-    expect(text).toContain("Not enough reports yet.");
+    expect(text).toContain("Not enough reports yet"); // the app's own words (CompareView, program cards)
+    expect(text).toContain("A navigator checks every draft before anyone sees it.");
   });
 });
 
 describe("My Route preview", () => {
   const text = plain(myRoute);
 
-  it("says the plain line", () => {
+  it("says the plain line, and that the routes are examples, not saved by you", () => {
     expect(text).toContain(MY_ROUTE_LINE);
+    expect(text).toContain("Nothing here was saved by you.");
   });
 
   it("one saved comparison and one saved stack, using real active sample programs", () => {
@@ -153,7 +157,8 @@ describe("My Route preview", () => {
   it("a missing or retired program is left out, never invented", () => {
     const fake = { kind: "stack" as const, title: "x", ids: ["prog-cashout-crew", "prog-nope"] };
     expect(savedRouteView(fake, SEED_PROGRAMS).programs.map((p) => p.id)).toEqual(["prog-cashout-crew"]);
-    const retired = SEED_PROGRAMS.find((p) => p.status !== "active");
-    if (retired) expect(savedRouteView({ ...fake, ids: [retired.id] }, SEED_PROGRAMS).programs).toEqual([]);
+    const retired = { ...SEED_PROGRAMS.find((p) => p.id === "prog-cashout-crew")!, status: "retired" as const };
+    const others = SEED_PROGRAMS.filter((p) => p.id !== "prog-cashout-crew");
+    expect(savedRouteView({ ...fake, ids: ["prog-cashout-crew"] }, [retired, ...others]).programs).toEqual([]);
   });
 });

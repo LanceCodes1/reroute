@@ -27,7 +27,6 @@ export const DRAFT_FIELDS = [
 export const SAMPLE_FLYER = {
   title: "Pier Nine Kitchen Crew",
   text: [
-    "Pier Nine Kitchen Crew",
     "Pier Nine Community Kitchen",
     "Learn commercial kitchen skills alongside a working crew.",
     "Open to adults coming home from incarceration.",

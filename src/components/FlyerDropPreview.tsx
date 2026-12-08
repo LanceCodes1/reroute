@@ -22,7 +22,7 @@ export function FlyerDropPreview({ flyer, rows }: { flyer: { title: string; text
               Sample data: a made-up flyer
             </span>
             <p className="font-heading text-xl font-bold">{flyer.title}</p>
-            <p className="whitespace-pre-line break-words text-foreground/85">{flyer.text.split("\n").slice(1).join("\n")}</p>
+            <p className="whitespace-pre-line break-words text-foreground/85">{flyer.text}</p>
           </Card>
           <OffButton>Draft the listing</OffButton>
         </section>
@@ -46,7 +46,7 @@ export function FlyerDropPreview({ flyer, rows }: { flyer: { title: string; text
           <OffButton>Send to a navigator</OffButton>
           <p className="text-sm text-muted-foreground">
             A navigator checks every draft before anyone sees it. A new program has no reports, so it shows &ldquo;Not
-            enough reports yet.&rdquo;
+            enough reports yet&rdquo; until people report back.
           </p>
         </section>
       </div>

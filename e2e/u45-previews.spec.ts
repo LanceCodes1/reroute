@@ -43,7 +43,9 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 800 
       await expect(m.getByText("Saved stack", { exact: true })).toBeVisible();
       for (const b of await m.getByRole("button", { name: "Delete" }).all()) await expect(b).toBeDisabled();
       await expect(m.getByRole("button", { name: "Delete" })).toHaveCount(2);
-      await expect(m.getByRole("button", { name: "View" })).toBeDisabled();
+      const stack = m.getByRole("listitem").filter({ hasText: "Saved stack" });
+      await expect(stack.getByRole("button", { name: "View" })).toBeDisabled();
+      await expect(m.getByRole("listitem").filter({ hasText: "Saved comparison" }).getByRole("button", { name: "View" })).toHaveCount(0);
       await expect(m).not.toContainText("%");
       await expect(m).not.toContainText("got a job");
       expect(await noSideways(page)).toBe(true);

@@ -16,6 +16,7 @@ export function MyRoutePreview({ routes }: { routes: SavedRouteView[] }) {
       <header className="flex flex-col gap-2">
         <h1 className={PREVIEW_H1}>My Route</h1>
         <p className="text-lg">{MY_ROUTE_LINE}</p>
+        <p className="text-sm text-muted-foreground">Two example routes, built from today&apos;s sample programs. Nothing here was saved by you.</p>
       </header>
 
       <ul className="flex flex-col gap-4">

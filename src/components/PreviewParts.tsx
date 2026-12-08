@@ -3,14 +3,15 @@ import { useId } from "react";
 import { Eye } from "lucide-react";
 import { PREVIEW_BANNER } from "@/lib/previews";
 
-// U45: shared pieces for preview pages. The banner sits at the top; buttons that don't work yet are visibly off and
+// U45: shared pieces for preview pages. The banner sits at the top in a neutral strip (amber is for actions, so it
+// never reads as a button); buttons that don't work yet are visibly off and
 // say why in words (not by fading alone).
 export function PreviewBanner() {
   return (
     <div
       role="note"
       data-preview-banner
-      className="flex items-start gap-3 rounded-[16px] border-2 border-foreground bg-action px-4 py-3 text-base leading-6 font-bold text-action-foreground"
+      className="flex items-start gap-3 border-y-2 border-foreground bg-muted px-4 py-3 text-base leading-6 font-bold text-foreground"
     >
       <Eye aria-hidden className="mt-0.5 size-5 shrink-0" />
       <span>{PREVIEW_BANNER}</span>
