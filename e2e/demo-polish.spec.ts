@@ -49,3 +49,32 @@ test("Path Builder with Reduce Motion: instant, no animation frames", async ({ p
   const times = await chartTimes(page);
   expect(times.length === 0 || times.at(-1)! - times[0] <= 50, `changes over ${times.length ? times.at(-1)! - times[0] : 0} ms`).toBe(true);
 });
+
+// U35 item 4: chip org names wrap (up to 2 lines) instead of being cut off with "…".
+for (const screen of [{ width: 390, height: 844 }, { width: 1024, height: 640, sidebar: "closed" as const }, { width: 1280, height: 800 }]) {
+  test(`Compare chips: org names are never cut off, at most 2 lines, at ${name(screen)}`, async ({ page }) => {
+    await openAt(page, screen, TRIO);
+    const chips = page.locator("section[aria-labelledby=comparing-title] li").filter({ visible: true });
+    await expect(chips).toHaveCount(3);
+    const orgs = await chips.evaluateAll((els) =>
+      els.map((li) => {
+        const o = li.querySelector("h2 + p") as HTMLElement;
+        const lh = parseFloat(getComputedStyle(o).lineHeight);
+        return {
+          text: o.textContent,
+          cut: o.scrollWidth > o.clientWidth + 1 || o.scrollHeight > o.clientHeight + 1 || getComputedStyle(o).textOverflow === "ellipsis",
+          lines: Math.round(o.getBoundingClientRect().height / lh),
+        };
+      }),
+    );
+    expect(orgs.map((o) => o.text)).toEqual(["Westbrook Community Partners", "Hollow Oak Supportive Housing", "Riverbend Recovery Institute"]);
+    for (const o of orgs) {
+      expect(o.cut, `${o.text} is cut off`).toBe(false);
+      expect(o.lines, `${o.text} lines`).toBeLessThanOrEqual(2);
+    }
+    for (const n of ["CashOut Crew", "Overnight Resident Aide", "Peer Support Specialist Scholarship"]) {
+      const r = (await page.getByRole("link", { name: `Remove ${n}` }).filter({ visible: true }).boundingBox())!;
+      expect(r.height).toBeGreaterThanOrEqual(44);
+    }
+  });
+}

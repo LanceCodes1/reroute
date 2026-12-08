@@ -139,7 +139,8 @@ export function CompareView({
                       {program.name}
                     </Link>
                   </h2>
-                  <p className="truncate text-sm text-muted-foreground">{program.orgName}</p>
+                  {/* U35: the org name wraps (2 lines at most for these names), never cut off with "…". */}
+                  <p className="text-sm leading-snug text-muted-foreground">{program.orgName}</p>
                 </div>
                 <Link
                   href={`/compare?ids=${remaining}`}
