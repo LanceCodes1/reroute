@@ -88,7 +88,8 @@ test.describe("Reduce Motion", () => {
           const running = document.getAnimations().flatMap((a) => {
             const kf = (a.effect as KeyframeEffect | null)?.getKeyframes?.() ?? [];
             const props = [...new Set(kf.flatMap((f) => Object.keys(f)))];
-            return props.filter((p) => /transform|translate|scale|rotate|width|height|inset|top|left/i.test(p));
+            // A color change (e.g. borderTopColor) isn't movement, though its name contains "top" or "left" (Lance, Dec 8).
+            return props.filter((p) => !/color$/i.test(p) && /transform|translate|scale|rotate|width|height|inset|top|left/i.test(p));
           });
           return { css: running, js: (window as unknown as { __moving: string[] }).__moving };
         });

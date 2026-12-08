@@ -11,3 +11,27 @@ export function togglePick(selected: string[], id: string, max: number = MAX_PIC
 export function buildCompareHref(ids: string[]): string {
   return `/compare?ids=${ids.map(encodeURIComponent).join(",")}`;
 }
+
+// Shared picks (U36): the Programs page and a program page keep the same picks in this browser tab only.
+export const PICKS_STORAGE_KEY = "reroute.comparePicks.v1";
+
+export function serializePicks(ids: string[]): string {
+  return JSON.stringify(ids);
+}
+
+// Pure: anything unexpected means no picks; keeps non-empty strings in order, no repeats, at most MAX_PICKS.
+export function parsePicks(raw: string | null): string[] {
+  if (!raw) return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const out: string[] = [];
+    for (const v of parsed) {
+      if (typeof v === "string" && v !== "" && !out.includes(v)) out.push(v);
+      if (out.length === MAX_PICKS) break;
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}

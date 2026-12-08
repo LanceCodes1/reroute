@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AuthLink } from "@/components/AuthLink";
+import { HomeLogo } from "@/components/HomeLogo";
 import { EXAMPLE_COMPARE_HREF, ROUTES_HREF } from "@/lib/siteLinks";
 
 const LINK =
@@ -14,9 +15,7 @@ export function SiteHeader() {
         aria-label="Main"
         className="mx-auto flex w-full max-w-6xl items-center gap-x-4 px-4 py-2"
       >
-        <Link href="/" className="mr-auto font-heading text-xl font-semibold text-primary">
-          Reroute
-        </Link>
+        <HomeLogo className="mr-auto" />
         <Link href="/programs" className={LINK}>
           Programs
         </Link>
