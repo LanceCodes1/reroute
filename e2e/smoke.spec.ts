@@ -17,7 +17,7 @@ test("landing → browse → compare trio → Ask Ari", async ({ page }) => {
   await expect(page).toHaveURL(/\/compare/);
   // Path Builder shows right away, labeled as a projection, with the same numbers in a screen-reader table.
   await expect(page.getByRole("heading", { name: "Path Builder" })).toBeVisible();
-  await expect(page.getByText("Projection from sample data — not a promise", { exact: true })).toBeVisible();
+  await expect(page.getByText("Projection from sample data — not a promise", { exact: true }).filter({ visible: true })).toBeVisible();
   // The screen-reader table covers every path: stops and whether outcomes are shown (three paths in the trio).
   await expect(page.getByRole("heading", { name: /: where people stopped$/ })).toHaveCount(3);
 
@@ -42,7 +42,7 @@ test("landing → browse → compare trio → Ask Ari", async ({ page }) => {
   await page.getByRole("button", { name: "Ask Ari" }).click();
   const heading = page.getByRole("heading", { level: 3, name: QUICK, exact: true });
   await expect(heading).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByText(/^You said you need money coming in this month — Most today: /)).toBeVisible();
+  await expect(page.getByText(/^You said you need money coming in this month — Most today: /).filter({ visible: true })).toBeVisible();
   // The sign-in link returns to this same comparison.
   const signIn = page.getByRole("link", { name: "Sign in for Ari's full take" });
   await expect(signIn).toHaveAttribute("href", /^\/sign-in\?redirect_url=%2Fcompare%3Fids%3D/);
@@ -56,7 +56,7 @@ test("landing → browse → compare trio → Ask Ari", async ({ page }) => {
 test("program page offers Share what happened", async ({ page }) => {
   await page.goto("/programs/prog-cashout-crew");
   await page.getByRole("button", { name: "Share what happened" }).click();
-  await expect(page.getByText("When did you leave the program?")).toBeVisible();
+  await expect(page.getByText("When did you leave the program?").filter({ visible: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Send report" })).toBeVisible();
 });
 
@@ -67,18 +67,18 @@ test("share form keeps answers after an error", async ({ page }) => {
   await page.getByRole("button", { name: "Share what happened" }).click();
 
   // 1) Month + year chosen, no answer → error; month and year stay.
-  await page.getByLabel("Month").selectOption("03");
-  await page.getByLabel("Year").selectOption("2026");
+  await page.getByLabel("Month").filter({ visible: true }).selectOption("03");
+  await page.getByLabel("Year").filter({ visible: true }).selectOption("2026");
   await page.getByRole("button", { name: "Send report" }).click();
-  await expect(page.getByText("Choose Yes, No, or Not sure.")).toBeVisible();
-  await expect(page.getByLabel("Month")).toHaveValue("03");
-  await expect(page.getByLabel("Year")).toHaveValue("2026");
+  await expect(page.getByText("Choose Yes, No, or Not sure.").filter({ visible: true })).toBeVisible();
+  await expect(page.getByLabel("Month").filter({ visible: true })).toHaveValue("03");
+  await expect(page.getByLabel("Year").filter({ visible: true })).toHaveValue("2026");
 
   // 2) Answer chosen, year cleared → error; the answer and month stay.
-  await page.getByLabel("No", { exact: true }).check();
-  await page.getByLabel("Year").selectOption("");
+  await page.getByLabel("No", { exact: true }).filter({ visible: true }).check();
+  await page.getByLabel("Year").filter({ visible: true }).selectOption("");
   await page.getByRole("button", { name: "Send report" }).click();
-  await expect(page.getByText("Choose the month and year you left.")).toBeVisible();
-  await expect(page.getByLabel("No", { exact: true })).toBeChecked();
-  await expect(page.getByLabel("Month")).toHaveValue("03");
+  await expect(page.getByText("Choose the month and year you left.").filter({ visible: true })).toBeVisible();
+  await expect(page.getByLabel("No", { exact: true }).filter({ visible: true })).toBeChecked();
+  await expect(page.getByLabel("Month").filter({ visible: true })).toHaveValue("03");
 });

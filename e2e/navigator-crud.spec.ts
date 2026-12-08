@@ -51,7 +51,7 @@ const programRow = (page: Page, name: string) =>
 
 // The Retired programs section is collapsed by default; open it (only if closed) before checking retired rows.
 const openRetired = async (page: Page) => {
-  const section = page.locator("details").filter({ hasText: "Retired programs" });
+  const section = page.locator("details").filter({ hasText: "Retired programs" }).filter({ visible: true });
   if ((await section.getAttribute("open")) === null) await section.locator("summary").click();
 };
 
@@ -155,7 +155,7 @@ test("navigator CRUD end to end: create → edit → confirm → report → reje
     await test.step("6. navigator rejects it", async () => {
       await nav.goto("/navigator");
       // A report row shows "Sent <date>" (program rows don't), and keeps it after Reject… swaps in the reason form.
-      const pending = nav.locator("li").filter({ hasText: edited }).filter({ hasText: /Sent / });
+      const pending = nav.locator("li").filter({ hasText: edited }).filter({ hasText: /Sent / }).filter({ visible: true });
       await expect(pending).toHaveCount(1);
       await pending.getByRole("button", { name: `Reject… report for ${edited}`, exact: true }).click();
       await pending.getByLabel("Reason (optional)").fill("E2E test");
@@ -210,8 +210,8 @@ test("navigator CRUD end to end: create → edit → confirm → report → reje
       await expect(pub.getByRole("heading", { name: "Program not found" })).toBeVisible({ timeout: 30_000 });
 
       await pub.goto(`/compare?ids=${state.id},prog-cashout-crew`);
-      await expect(pub.getByText("1 program couldn't be found and was removed.")).toBeVisible({ timeout: 30_000 });
-      await expect(pub.getByText("Pick 2 or 3 programs to compare.")).toBeVisible();
+      await expect(pub.getByText("1 program couldn't be found and was removed.").filter({ visible: true })).toBeVisible({ timeout: 30_000 });
+      await expect(pub.getByText("Pick 2 or 3 programs to compare.").filter({ visible: true })).toBeVisible();
 
       const list = await mcp("list_programs");
       expect((list.programs as { id: string }[]).some((p) => p.id === state.id), "MCP list_programs omits it").toBe(false);

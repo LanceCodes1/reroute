@@ -1,6 +1,6 @@
 # Prompt Log — Reroute
 
-Milestone entries: what was asked, what was done, and what was verified. New entries go at the bottom of this file.
+Milestone entries: what was asked, what was done, and what was verified. **From Dec 7, 2026, new entries go in [docs/logs/](logs/), one file per task** (for example [u19-meet-the-creator.md](logs/u19-meet-the-creator.md)); this file is no longer added to.
 
 Earlier entries moved unchanged to [docs/logs/](logs/):
 - S1 through C1 (Weeks 10–12; 35 entries, 1,037 lines): [prompt-log-2026-w10-w12.md](logs/prompt-log-2026-w10-w12.md)
@@ -23,13 +23,23 @@ Earlier entries moved unchanged to [docs/logs/](logs/):
 - Merged origin/main first (#43 C5 came in with no conflicts; #36 U28 is still open)
 - Reviewer subagent (task text verbatim): no high. 3 mediums on PROGRESS.md wording (C5 "live" not proven → softened; "all merged and live" → qualified; #36 "still open" → checked with GitHub, it is open). Lows: the 5-worker default is machine-dependent (now stated), exact-match local hosts only (others just run slower), a config-wiring test (added).
 - Smoke on preview (SMOKE_REQUIRE_ARI=1): "Running 61 tests using 2 workers" (the new setting at work); 60 passed, 1 skipped (N6); signed-in Ari's take (11.3 s); no Clerk rate-limit answers
+- Merged origin/main again before merging (#36 U28 came in; prompt-log conflict kept both entries; 0 lines lost). Rerun: vitest 1219 passing (72 files), tsc, lint, build clean. Preview smoke (SMOKE_REQUIRE_ARI=1, 2 workers) on that head: 61 tests, 2 failed: the signed-in Ari check showed the backup answer (`ari-signed-in.spec.ts:35`; the backup reason is only in the Vercel log, not read), and the `/sign-in` keyboard test got Clerk's own `too_many_requests` answer even with 2 workers (the limit counts the whole minute, and other lanes use the same Clerk instance), so 2 workers help but don't remove it. Lance decided to merge anyway: both failures are outside this PR.
+- Smoke on production (SMOKE_REQUIRE_ARI=1, https://reroutenav.com), merge 90ee310 (PR #44), 2 workers: 61 tests, 1 failed, 1 skipped (N6), 59 passed (counts from the run's failed-test record; my summary line was cut off by an output filter). The one failure was the signed-in Ari check showing the backup answer (`ari-signed-in.spec.ts:35`: "SMOKE_REQUIRE_ARI=1 but the backup answer showed"); reason not read (it is in the Vercel log), not rerun, by Lance's instruction. The landing, states and keyboard specs, including `/sign-in`, all passed on production this time, with no Clerk rate-limit answers.
 
 **Verified (Lance):**
+- Dec 6: merge #44 despite the two preview failures (Ari backup, Clerk rate limit); log, don't rerun.
 
 **Known limitations:**
 - Remote runs are slower (2 workers instead of up to 5).
 - Hosts like `0.0.0.0`, `foo.localhost` and LAN addresses count as remote and run with 2 workers.
 - The setting only reads `SMOKE_URL`; running Playwright with `--workers` on the command line still overrides it.
+- The 2-worker setting lowers the Clerk Development rate-limit risk but doesn't remove it: the `/sign-in` keyboard test still hit it on the preview.
+
+**Post-Demo-Day flake ticket (U30), added Dec 6** (the tracker isn't in this repo, so the items are kept here; earlier items on the ticket: the share-form "keeps answers after an error" flake from U27 and C5):
+- `e2e/landing.spec.ts` top-bar check ("the top bar stays on one line…"): failed once under load by a fraction of a pixel (the bar's measured height against the 64 px limit, plus the shell's own header showing while the page hydrates). Make the check wait for hydration and allow a tolerance.
+- `e2e/states.spec.ts` "compare with bad ids and one real program": its "removed programs" line matched 2 elements once (U28's preview run; it passed 6 of 6 alone). The shell briefly renders a page twice while it hydrates; wait for exactly one, or filter to the visible one.
+- `/sign-in` keyboard test (`e2e/keyboard-motion.spec.ts`): Clerk's Development rate limit returns `too_many_requests` JSON instead of the page (L3 production run, C-smoke preview run). Make the test skip or retry with a pause when it sees that answer, and/or keep Clerk-touching tests few.
+- Also seen again: the signed-in Ari check showing the backup answer (C-smoke preview and production runs); tracked with U28's follow-ups.
 
 ## U5: Ari invite for signed-out visitors (Sun Dec 6, 2026, W12)
 

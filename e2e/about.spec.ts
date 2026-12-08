@@ -6,7 +6,7 @@ test("landing footer → About, sidebar item is current", async ({ page }) => {
   await page.getByRole("link", { name: "About Reroute" }).click();
   await expect(page).toHaveURL(/\/about$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-  await expect(page.getByText("Sample data, not real opportunities.")).toBeVisible();
+  await expect(page.getByText("Sample data, not real opportunities.").filter({ visible: true })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "About" })).toHaveAttribute(
     "aria-current",
     "page",

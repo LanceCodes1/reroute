@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { clerk } from "@clerk/testing/playwright";
+import { gotoWithClerkRetry, reloadWithClerkRetry, withClerkRetry } from "./helpers/clerkRetry";
 
 // Signed in (dedicated Clerk test user): Ask Ari gives the live answer. SMOKE_REQUIRE_ARI=1 means anything else fails.
 const requireAri = process.env.SMOKE_REQUIRE_ARI === "1";
@@ -16,9 +17,10 @@ test("signed in → compare trio → Ask Ari gives Ari's take", async ({ page })
     test.skip(true, "E2E_CLERK_USER_EMAIL not set; signed-in smoke skipped");
   }
 
-  await page.goto(TRIO);
-  await clerk.signIn({ page, emailAddress: email! });
-  await page.reload();
+  test.setTimeout(120_000); // room for one Clerk rate-limit wait (up to 30 s) on top of Ari's 20 s budget
+  await gotoWithClerkRetry(page, TRIO);
+  await withClerkRetry(() => clerk.signIn({ page, emailAddress: email! }), page);
+  await reloadWithClerkRetry(page);
 
   // Answer the tap questions like a real visitor; the long view comes back with a trade-off line.
   await page.getByRole("radio", { name: "Yes, this month" }).check({ force: true });
@@ -28,7 +30,7 @@ test("signed in → compare trio → Ask Ari gives Ari's take", async ({ page })
   await expect(heading).toBeVisible({ timeout: 30_000 }); // U31: Ari has a 20 s budget for two tries
 
   // Quick summary while signed in means the daily limit was hit (or the session didn't reach the server).
-  const overLimit = page.getByText(/You've used today's \d+ Ari answers/);
+  const overLimit = page.getByText(/You've used today's \d+ Ari answers/).filter({ visible: true });
   if (await overLimit.isVisible()) throw new Error("smoke user over today's limit");
   await expect(heading, "signed in but got the quick summary (session not seen by the server)").not.toHaveText(QUICK);
   await expect(page.getByRole("link", { name: "Sign in for Ari's full take" })).toHaveCount(0);
