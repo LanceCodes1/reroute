@@ -94,3 +94,6 @@ If any step lands somewhere else, note the step and the address bar. Production 
 - tsc and lint clean.
 - vitest: 1640 passed (114 files).
 - build: route table identical to main's.
+
+## Preview smoke (once, SMOKE_REQUIRE_ARI=1)
+https://reroute-git-a-u42-sign-in-lance-codes-1.vercel.app: 152 passed, 1 skipped (navigator CRUD), 0 failed. All 8 sign-in and 5 form tests passed on the preview.
