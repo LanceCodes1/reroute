@@ -19,6 +19,8 @@ async function fillAndAsk(page: Page) {
 async function expectPageKept(page: Page) {
   await expect(page.getByRole("heading", { level: 1, name: "Ask Ari" })).toBeVisible();
   await expect(page.getByText("We couldn't load this comparison.").filter({ visible: true })).toHaveCount(0);
+  // /ari has no error page of its own, so the root one is what a failure would show (reviewer, U39).
+  await expect(page.getByText("Something went wrong on our side.").filter({ visible: true })).toHaveCount(0);
   await expect(page.getByRole("textbox", { name: "Your situation (optional)" })).toHaveValue(NOTE);
   await expect(page.getByRole("radio", { name: "Yes, this month" })).toBeChecked();
   await expect(page.getByRole("button", { name: "Ask Ari" })).toBeEnabled();

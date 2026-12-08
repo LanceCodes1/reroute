@@ -27,6 +27,6 @@ export function TabPicksGate({ activeIds, children }: { activeIds: string[]; chi
     if (target) router.replace(target);
   }, [router, target]);
 
-  if (target) return <p className="text-muted-foreground">Loading your programs…</p>;
+  if (target) return <p role="status" className="text-muted-foreground">Loading your programs…</p>;
   return <>{children}</>;
 }

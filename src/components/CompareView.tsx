@@ -124,7 +124,7 @@ export function CompareView({
               place on the projector's first screen. */}
           <Link
             href={ariHref(comparison.programs.map((p) => p.id))}
-            className="group/ask inline-flex min-h-11 w-full items-center rounded-[16px] sm:-my-3 sm:ml-auto sm:w-auto"
+            className="inline-flex min-h-11 w-full items-center rounded-[16px] sm:-my-3 sm:ml-auto sm:w-auto"
           >
             <span className={cn(buttonVariants({ size: "action" }), "h-9 w-full sm:w-auto")}>
               <Sparkles aria-hidden="true" />
