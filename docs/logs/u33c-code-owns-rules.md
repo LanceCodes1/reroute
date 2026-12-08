@@ -113,3 +113,5 @@
 - The "too long AND X" tests assert `null`, not which check caught the draft.
 - No test pins that hidden_outcome, empty_text, ids and shape run before length.
 - The retry-throws test covers only a TypeError, and no test uses a small budget.
+**Preview smoke** (SMOKE_REQUIRE_ARI=1, PR #58, 89fafd3, after Vercel succeeded): **109 passed, 1 skipped, 0 failed** (1.7 min). Ari's take took 9.2 s. The skip is navigator CRUD (`E2E_NAVIGATOR` not set).
+**Screenshot** (1280 px, signed in, demo trio on the preview): "Ari's take" with the three "Program rule:" lines word for word under each program, below "Where it led". Saved in the session scratchpad as `ari-program-rules-1280.png` (not committed).
