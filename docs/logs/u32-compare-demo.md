@@ -108,3 +108,12 @@ No existing test was changed.
 - An all-caps 19-character name line would be within about 6 units of the chart edge.
 
 **Screenshots:** `references/u32/after-*`: first screens at 390, 1024, 1164 and 1280, and chart close-ups at 1024, 1164 and 1280, for the trio and the longest names.
+
+**Follow-up preview smoke** (SMOKE_REQUIRE_ARI=1, PR #50, 6206ecc):
+- Result: **85 passed, 1 skipped, 1 failed** (1.5 min).
+  - The failure: `ari-signed-in` got the backup answer instead of Ari's take, once. The reason code isn't visible without the Vercel logs.
+  - The skip is navigator CRUD.
+- The same spec alone, run twice right after: passed both times (Ari's take in 8.7 s and 10.5 s).
+- All 18 compare-demo specs passed on the preview.
+- This follow-up didn't touch Ari code.
+- Not merged: waiting for Lance.
