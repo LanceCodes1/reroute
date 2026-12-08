@@ -21,7 +21,7 @@ Motion explains what changed. It never decorates, and it never harms people who 
 - The hero limit (800 ms) became the landing route animation (900 to 1,200 ms, once).
 - The chart reveal and Ari status ranges are new.
 - The count-up and the looping hero are no longer allowed.
-- `PathChart.tsx` still uses its own timings (up to 0.8 s plus a 0.3 s stagger per path). Lane B brings it inside 400 to 600 ms during the Compare facelift.
+- `PathChart.tsx` takes its timings from `lib/pathChart/revealTiming.ts` (U35, Dec 7): the whole reveal, every path included, ends within 600 ms (0.59 s with 3 paths); Reduce Motion is instant.
 
 ## Sources
 - WCAG 2.3.3 Animation from Interactions

@@ -19,6 +19,7 @@ Tokens, type, components and rules live in [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md).
 - [x] **L3: "what could go wrong on stage"** (#42, live): plain-words states with a next step, a 404 page, keyboard and Reduce Motion sweeps (now e2e specs).
 - [x] **C5: Ask another AI on /compare** (#43, merged; its production smoke isn't in the log yet): copy-and-open buttons for Claude and ChatGPT, no model call from us.
 - [ ] **U32: Compare demo-ready on a projector** (Dec 7, Lane B, PR open, not merged): chart labels 13.1 to 15.8 px on screen (12.2 px+ for small labels), chart min width 780 with no inside scroll at 110% and 125% zoom, one header row with "Jump to Ari", chips on one row, Path Builder title plus 209 px of chart on the 1280×800 first screen. Log: `docs/logs/u32-compare-demo.md`; screenshots in `references/u32/`.
+- [ ] **U35: demo polish** (Dec 7, PR open, not merged): About placeholders gone; demo trio chart 327 px on the 1280×800 first screen and 126 px at 1024×640 collapsed; chart reveal within 600 ms; chip org names wrap; Routes bars fully on the first screen at both sizes. Log: `docs/logs/u35-demo-polish.md`; screenshots in `references/u35/`.
 - [ ] **Final pass** (Fri Dec 12 to Sat Dec 13): 390 px and 1280 px walk-through of every page, keyboard walk-through, contrast re-run, Reduce Motion check.
 - [ ] **Hard stop Sun Dec 13.** Freeze Mon Dec 14.
 
