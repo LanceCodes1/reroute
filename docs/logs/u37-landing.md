@@ -75,3 +75,5 @@
 
 **Screenshots (outside the repo):** `/Users/lancegonzalez/Projects/reroute-u37-screenshots/` holds each scene at 390×844 and 1440×900, plus /routes with the Home logo.
 - Smoke on preview (SMOKE_REQUIRE_ARI=1, PR #61, 2 workers): 125 passed, 1 skipped (N6), 0 failed. Not merged: waiting for Lance.
+- Shipped (Lance, Dec 8: approved the 40 px slides and the preview numbers from the sample data file; the header Sign in link is left to Lane A). Tag demo-safe-2026-12-07j appeared after 13 minutes (#60 merged). Merged origin/main in with no conflicts; vitest 1518 · tsc · lint · build clean; local e2e 138 passed, 1 skipped, 0 failed.
+- Smoke on preview after the merge-in (SMOKE_REQUIRE_ARI=1, 2 workers): 138 passed, 1 skipped (N6), 0 failed.
