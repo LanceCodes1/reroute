@@ -38,7 +38,8 @@ for (const s of SCREENS) {
     for (const name of ["Live today", "Coming next"]) {
       await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
     }
-    await expect(page.getByText("Coming soon", { exact: true }).filter({ visible: true })).toHaveCount(3);
+    // Changed Dec 8, 2026 (U45, Lance approved when asked): My Route is a fourth Coming next card, so 4 tags, not 3.
+    await expect(page.getByText("Coming soon", { exact: true }).filter({ visible: true })).toHaveCount(4);
     await expect(
       page.getByText("Today's programs are sample data. Real programs come after testing with navigators and partners.").filter({ visible: true }),
     ).toBeVisible();
