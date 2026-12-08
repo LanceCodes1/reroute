@@ -1,0 +1,67 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// U45 preview pages (Lance, Dec 8). Read only: no database, sign-in or AI. Visible-only matches: the app keeps hidden
+// copies of earlier pages.
+const BANNER = "Preview: coming soon. This page doesn't save or send anything yet.";
+const main = (page: Page) => page.locator("main").filter({ visible: true }).filter({ has: page.locator("h1") });
+const noSideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+
+for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {
+  test.describe(`${viewport.width} px`, () => {
+    test.use({ viewport });
+
+    test("Flyer Drop: banner on top, flyer labeled Sample data, blank pay and length, buttons off", async ({ page }) => {
+      await page.goto("/whats-next/flyer-drop");
+      const m = main(page);
+      const banner = m.getByRole("note").filter({ hasText: BANNER });
+      await expect(banner).toBeVisible();
+      expect((await banner.boundingBox())!.y).toBeLessThan((await m.locator("h1").boundingBox())!.y);
+      await expect(m.getByText("Paste a flyer. AI drafts the listing. A navigator checks it before anyone sees it.")).toBeVisible();
+      await expect(m.getByText("Sample data: a made-up flyer")).toBeVisible();
+      await expect(m.getByText("Blank: the flyer doesn't say.")).toHaveCount(4); // length, pay, conditions, conditions note
+      for (const name of ["Draft the listing", "Send to a navigator"]) {
+        const b = m.getByRole("button", { name });
+        await expect(b).toBeDisabled();
+        await expect(b).toHaveAccessibleDescription("Not working yet");
+      }
+      await expect(m.locator("form")).toHaveCount(0);
+      expect(await noSideways(page)).toBe(true);
+      // the current page is What's next's child, so What's next is highlighted (sidebar) or More is (phone)
+      if (viewport.width >= 768) {
+        await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "What's next" })).toHaveAttribute("aria-current", "page");
+      } else {
+        await expect(page.getByRole("navigation", { name: "Main" }).getByRole("button", { name: "More" })).toHaveClass(/bg-action/);
+      }
+    });
+
+    test("My Route: banner, one saved comparison and one saved stack; View opens the comparison; Delete is off", async ({ page }) => {
+      await page.goto("/whats-next/my-route");
+      const m = main(page);
+      await expect(m.getByRole("note").filter({ hasText: BANNER })).toBeVisible();
+      await expect(m.getByText("Save the routes you're weighing and come back to them.")).toBeVisible();
+      await expect(m.getByText("Saved comparison", { exact: true })).toBeVisible();
+      await expect(m.getByText("Saved stack", { exact: true })).toBeVisible();
+      for (const b of await m.getByRole("button", { name: "Delete" }).all()) await expect(b).toBeDisabled();
+      await expect(m.getByRole("button", { name: "Delete" })).toHaveCount(2);
+      await expect(m.getByRole("button", { name: "View" })).toBeDisabled();
+      await expect(m).not.toContainText("%");
+      await expect(m).not.toContainText("got a job");
+      expect(await noSideways(page)).toBe(true);
+      await m.getByRole("link", { name: "View" }).click();
+      await expect(page).toHaveURL(/\/compare\?ids=prog-cashout-crew(,|%2C)prog-night-aide(,|%2C)prog-peer-support$/);
+    });
+  });
+}
+
+test("What's next: Flyer Drop and My Route cards link to their previews; Reroute Inside and Route sharing stay", async ({ page }) => {
+  await page.goto("/whats-next");
+  const m = main(page);
+  for (const title of ["Reroute Inside", "Flyer Drop", "Route sharing", "My Route"]) {
+    await expect(m.getByRole("heading", { level: 3, name: title })).toBeVisible();
+  }
+  await m.getByRole("link", { name: "See the Flyer Drop preview →" }).click();
+  await expect(page).toHaveURL(/\/whats-next\/flyer-drop$/);
+  await page.goBack();
+  await main(page).getByRole("link", { name: "See the My Route preview →" }).click();
+  await expect(page).toHaveURL(/\/whats-next\/my-route$/);
+});
