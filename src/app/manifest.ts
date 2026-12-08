@@ -1,0 +1,20 @@
+import type { MetadataRoute } from "next";
+
+// U37 first stop: an installed (home screen) Reroute opens on the landing page. display "browser" keeps it opening
+// like the website, so nothing else about the app changes. Icons are the existing app icons.
+export default function manifest(): MetadataRoute.Manifest {
+  return {
+    name: "Reroute",
+    short_name: "Reroute",
+    description: "Compare paid learn-and-earn programs by where people who went before actually landed.",
+    start_url: "/",
+    scope: "/",
+    display: "browser",
+    background_color: "#101820",
+    theme_color: "#101820",
+    icons: [
+      { src: "/icon.svg", sizes: "any", type: "image/svg+xml" },
+      { src: "/apple-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+  };
+}
