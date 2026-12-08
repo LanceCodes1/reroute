@@ -65,8 +65,6 @@ export function AboutView() {
                 <Card className="flex w-full flex-1 flex-col gap-2">
                   <h3 className="font-heading text-lg leading-6 font-semibold">{step.title}</h3>
                   <p className={BODY}>{step.body}</p>
-                  {/* Neutral space for a screenshot later. */}
-                  <div data-screenshot-placeholder aria-hidden className="mt-auto h-28 rounded-xl border border-dashed bg-muted/40" />
                 </Card>
               </li>
             ))}

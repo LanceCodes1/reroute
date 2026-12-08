@@ -106,9 +106,10 @@ export function CompareView({
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    // U35: 20 px between sections (was 24), so the chart starts on the projector's first screen.
+    <div className="flex flex-col gap-5">
       {/* Compact chips: name links to the detail page; Remove rebuilds ?ids without that id. */}
-      <section aria-labelledby="comparing-title" className="flex flex-col gap-3">
+      <section aria-labelledby="comparing-title" className="flex flex-col gap-2">
         {/* U32: one row for the back link, the count and the jump to Ari. The links' 44 px tap area overflows the row
             (-my-3) so the row stays one text line tall on the projector's first screen. */}
         <div className="flex flex-wrap items-center gap-x-6 gap-y-6">
@@ -139,7 +140,8 @@ export function CompareView({
                       {program.name}
                     </Link>
                   </h2>
-                  <p className="truncate text-sm text-muted-foreground">{program.orgName}</p>
+                  {/* U35: the org name wraps (2 lines at most for these names), never cut off with "…". */}
+                  <p className="text-sm leading-snug text-muted-foreground">{program.orgName}</p>
                 </div>
                 <Link
                   href={`/compare?ids=${remaining}`}

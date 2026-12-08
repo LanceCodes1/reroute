@@ -8,6 +8,7 @@ import { effortBadge } from "@/lib/pathChart/effortText";
 import { spreadLabels, wrapLabel } from "@/lib/pathChart/layout";
 import { buildRuns, gapExtent, interpolateMid, monthToX, niceMax, valueToY } from "@/lib/pathChart/scale";
 import { motionMode } from "@/lib/pathChart/motionMode";
+import { revealTiming } from "@/lib/pathChart/revealTiming";
 import { ifHiredNote } from "@/lib/pathChart/pathTypeNote";
 import { groupStops } from "@/lib/pathChart/stopLabels";
 import { placeTooltip } from "@/lib/pathChart/tooltipPlacement";
@@ -91,8 +92,7 @@ export function PathChart({ paths, pathTypes }: { paths: PathProjection[]; pathT
     LANE_Y + LANE_H - tallest,
   );
 
-  const delay = (i: number) => (animating ? i * 0.3 : 0);
-  const drawTime = animating ? 1.6 : 0;
+  const reveal = revealTiming(animating); // U35: the whole reveal ends within 600 ms
   const tooltipPath = active ? paths[active.pathIndex] : null;
   const tooltipGroup = tooltipPath ? groupStops(tooltipPath.stops).find((g) => g.month === active!.month) : null;
 
@@ -221,7 +221,7 @@ export function PathChart({ paths, pathTypes }: { paths: PathProjection[]; pathT
                         fill={pathColor(i)}
                         initial={animating ? { opacity: 0 } : false}
                         animate={{ opacity: 0.16 }}
-                        transition={{ duration: animating ? 0.8 : 0, delay: delay(i) + drawTime * 0.6 }}
+                        transition={{ duration: reveal.bandDuration, delay: reveal.bandDelay(i) }}
                       />
                       <motion.path
                         key={`line-${motionKey}`}
@@ -233,7 +233,7 @@ export function PathChart({ paths, pathTypes }: { paths: PathProjection[]; pathT
                         strokeLinecap="round"
                         initial={animating ? { pathLength: 0 } : false}
                         animate={{ pathLength: 1 }}
-                        transition={{ duration: drawTime, delay: delay(i), ease: "easeInOut" }}
+                        transition={{ duration: reveal.lineDuration, delay: reveal.lineDelay(i), ease: "easeInOut" }}
                       />
                     </g>
                   );
@@ -254,7 +254,7 @@ export function PathChart({ paths, pathTypes }: { paths: PathProjection[]; pathT
                   key={`${path.programId}-${motionKey}`}
                   initial={animating ? { opacity: 0 } : false}
                   animate={{ opacity: 1 }}
-                  transition={{ duration: animating ? 0.5 : 0, delay: delay(i) + drawTime }}
+                  transition={{ duration: reveal.labelDuration, delay: reveal.labelDelay(i) }}
                 >
                   {anchor && (
                     <line x1={anchor.x + 6} y1={anchor.y} x2={PLOT_W + 8} y2={top + 11} stroke={pathColor(i)} strokeDasharray="2 3" aria-hidden="true" />
@@ -289,7 +289,7 @@ export function PathChart({ paths, pathTypes }: { paths: PathProjection[]; pathT
                     key={`${path.programId}-${g.month}-${motionKey}`}
                     initial={animating ? { opacity: 0 } : false}
                     animate={{ opacity: 1 }}
-                    transition={{ duration: animating ? 0.4 : 0, delay: delay(i) + drawTime }}
+                    transition={{ duration: reveal.markerDuration, delay: reveal.markerDelay(i) }}
                   >
                     <g
                       tabIndex={0}
