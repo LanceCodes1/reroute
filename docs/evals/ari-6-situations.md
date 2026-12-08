@@ -59,3 +59,27 @@ One fresh grader scored the original 6 answers and the new 6 together, shuffled 
   - A value phrase in case 6: "it led few places".
   - Unsupported claims: "leads toward a certification" (case 5); "you need a referral and a GED" (case 6; the grader read the file as GED only, but the referral is in the file); "All three paths are open to you" (case 3); "what is listed about getting there" (case 4).
   - The app's fixed heading "What fits your answers" is itself "fits" wording.
+
+## U33 cleanup (Dec 7): "fits" rejected, "What to weigh" heading, one-sentence longView, upside then cost, credentialEarned to Ari
+One run, graded by a fresh grader on the same scale (no-taps case scaled to 10).
+
+| # | Situation | Score | Time | Retry |
+|---|---|---|---|---|
+| 1 | No taps, no note | 8.8 | 4.4 s | – |
+| 2 | Money this month | 9 | 4.4 s | – |
+| 3 | Money can wait | 6 | 4.0 s | – |
+| 4 | 20–30 h, bus | 9 | 9.0 s | longView 3>2 → ok |
+| 5 | Curfew | 9 | 3.5 s | – |
+| 6 | Two short programs | 7 | 8.1 s | summary 3>2 → ok |
+| | **Average** | **8.1** | max 9.0 s | 2 |
+
+- **Passed the gate:** 0 backups, and no answer tells the person which program to pick.
+- **Soft wording (flags, not blockers):**
+  - Case 3: "6 months at $0, which you said you could handle" leans toward Peer Support and stretches "a few months" to 6.
+  - Case 2's summary names only the two programs that pay from Month 1.
+  - Case 6 gives CashOut no cost.
+- **Misstated or unsupported (the checker can't catch these; none are numbers):**
+  - Case 1 says CashOut "asks for two shifts a week without a miss". The rule is that two missed shifts in a week ends the placement.
+  - "GED or diploma" (case 1) comes from the requirement label "GED or high school diploma".
+  - Case 3 adds "while training".
+  - Case 4 says Overnight Resident Aide and Peer Support "list hours you may want to check", though Peer Support's 23 hrs/week is inside their range.

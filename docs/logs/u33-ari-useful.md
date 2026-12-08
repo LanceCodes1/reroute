@@ -77,3 +77,38 @@ Regrade the 6 situations with a fresh reviewer (baseline 5, 6, 3, 6, 8, 4). Goal
 **Verified:** vitest 1338 tests, all pass · `tsc` clean · lint clean on the panel. Not run, because I stopped: the full local suite after part 2, build, smoke, the fresh code reviewer, push, PR, preview smoke.
 
 **Eval:** see `docs/evals/ari-6-situations.md`: before 4.7 → after 8.3; 0 backups; 3 retries; max 9.2 s; one answer chose (case 3, "fits"). Stopped without pushing.
+
+## Cleanup (Dec 7): 8.3 approved; final pass
+**Prompt (Lance):**
+1. Rename the heading "What fits your answers" to "What to weigh". Only the tests that check that heading may change.
+2. Stricter only: the checker rejects the whole word "fits", with a retry note that says why.
+3. Prompt: a one-sentence longView (two at most); upside then cost per path, in a neutral style; no judgments; never say "open to them" or "leads to a certification" unless the facts say so; pass credentialEarned.
+
+Rerun once with a fresh grader. Continue if the average is 7+, with 0 backups and no answer that picks for the person; otherwise stop.
+
+**Built:**
+- `checkAriAnswer`: a new reason, `says_fits`, for `/\bfits\b/i` in Ari's text. It runs after `banned_word`, and "doesn't fit" and "may not fit" still pass. It's a new reason, so the `banned_word` note and its tests are unchanged.
+- `correctionNote`: a `says_fits` note: never say a path "fits"; say what it gives and what it costs.
+- `toProgramDetails`: `credentialEarned`, left out when not listed (so the existing detail tests are unchanged). Ari gets `credentialEarned` or "not listed".
+- The prompt rules listed above. The format line `"longView": at most 2 sentences` is kept.
+- `AskAriPanel`: the heading is now "What to weigh".
+
+**Existing tests changed (Lance OK):**
+- `e2e/ari-signed-in.spec.ts`: the heading name.
+- `checkAriAnswer.test.ts` test 68, 4th case: "Peer Support fits your hours, but it has 6 months at $0." became "Peer Support's hours are closer to yours, but it has 6 months at $0." The checker now rejects "fits"; the case still tests a multi-path sentence with a $0 count. I stopped and asked first; Lance chose to reword.
+
+**New tests (red, then green):** `ariFits.test.ts` (12): "fits" rejected in summary, tradeoff, longView and a question; 3 allowed phrasings; the retry note; the prompt rules; credentialEarned in the message. 9 were red at first; the 3 allowed-phrase cases already passed.
+
+**Eval:** 8.1 average, 0 backups, 2 retries, 3.5–9.0 s, no picking. See `docs/evals/ari-6-situations.md` for the soft-wording flags.
+
+**Verified (automated, after merging origin/main #52):**
+- vitest: 1385 tests across 93 files, all pass · `tsc`: clean · lint: clean · build: passes, `/compare` ◐
+- Smoke local (signed-in Ari off): 87 passed, 2 skipped (navigator CRUD and signed-in Ari)
+- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+
+**Fresh code reviewer (no high or medium flags). Low, not changed:**
+1. The backup's stop and effort lines now pass through the check. If a program's free-text duration had a period mid-sentence (e.g. "12 wks. paid"), every Ari answer for that comparison would become the backup. Not seen with the seed data. A test that the backup's lines pass the check for every seed comparison would close it.
+2. The "fits" ban is narrow by spec: "a good fit for you" still passes, and a neutral "Which shift fits my curfew?" is rejected (more retries).
+3. If a program isn't hidden but has no latest exit date, the panel says "Not enough reports yet" while its card shows a count. This was already true before the branch; nothing leaks.
+4. Navigator-written rules and bullets now reach Ari's prompt. The output checks still guard numbers, pairs, hidden outcomes and banned words.
+5. "Leads to a certification" and "open to them" are prompt rules only; the checker doesn't enforce them.
