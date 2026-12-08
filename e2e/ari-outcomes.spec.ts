@@ -11,7 +11,7 @@ test("each program in the answer shows its server-computed outcome line", async 
   const answer = page.locator("article").filter({ has: page.getByRole("heading", { level: 3, name: "Quick summary" }) });
   await expect(answer).toBeVisible({ timeout: 20_000 });
 
-  const lines = answer.getByText(/^Where it led: /);
+  const lines = answer.locator("p").filter({ hasText: /^Where it led: / });
   await expect(lines).toHaveCount(3);
   for (const text of await lines.allTextContents()) expect(text).toMatch(LINE);
   await expect(answer.getByText("Where it led: 2 of 11 got a job within 90 days of leaving")).toBeVisible();
