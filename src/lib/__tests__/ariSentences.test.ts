@@ -93,10 +93,11 @@ describe("askAri: the backup log carries the field and counts", () => {
 
   it("8. too_many_sentences logs '(field: count > max)' and no answer text", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const reply = raw((a) => (a.paths[1].effort = "Zebrafish swim daily. Octopus hide nightly."));
+    // U33 (Lance OK): Ari no longer writes effort (the server fills it), so the overrun is in Ari's longView instead.
+    const reply = raw((a) => (a.paths[1].longView = "Zebrafish swim daily. Octopus hide nightly. Crabs walk sideways."));
     const r = await askAri(trio, "", clientReturning(reply));
     expect(r.source).toBe("backup");
-    expect(warn).toHaveBeenCalledWith("[ari] backup answer: too_many_sentences (paths[1].effort: 2 > 1)");
+    expect(warn).toHaveBeenCalledWith("[ari] backup answer: too_many_sentences (paths[1].longView: 3 > 2)");
     for (const call of warn.mock.calls) expect(String(call[0]).toLowerCase()).not.toMatch(/zebrafish|octopus/);
   });
 

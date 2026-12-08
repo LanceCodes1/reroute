@@ -213,11 +213,17 @@ export function AskAriPanel({ programs, returnTo }: { programs: { id: string; na
                     </p>
                   )}
                   <p>{p.longView}</p>
-                  <p className="text-sm">
-                    <span className="text-muted-foreground">Where people stopped: </span>
-                    {p.stops}
-                  </p>
-                  <p className="text-sm">{p.effort}</p>
+                  {/* U33: the server's stop and effort lines, folded so Ari's words for this person come first. */}
+                  <details className="text-sm">
+                    <summary className="flex min-h-11 cursor-pointer items-center font-medium text-primary underline underline-offset-4">
+                      See the numbers
+                    </summary>
+                    <p>
+                      <span className="text-muted-foreground">Where people stopped: </span>
+                      {p.stops}
+                    </p>
+                    <p>{p.effort}</p>
+                  </details>
                 </li>
               ))}
             </ul>

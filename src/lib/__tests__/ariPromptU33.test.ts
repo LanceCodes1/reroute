@@ -27,7 +27,8 @@ describe("ARI_SYSTEM_PROMPT (U33)", () => {
   it("leaves the answer format (fields and sentence limits) as it was", () => {
     expect(ARI_SYSTEM_PROMPT).toMatch(/"summary": at most 2 sentences/);
     expect(ARI_SYSTEM_PROMPT).toMatch(/"longView": at most 2 sentences/);
-    expect(ARI_SYSTEM_PROMPT).toMatch(/"stops": 1 sentence, "effort": 1 sentence/);
+    // U33 part 2 (Lance OK): Ari no longer writes stops or effort, so they're no longer in the format.
+    expect(ARI_SYSTEM_PROMPT).not.toMatch(/"stops": 1 sentence/);
     expect(ARI_SYSTEM_PROMPT).toMatch(/"tradeoff": at most 3 sentences/);
     expect(ARI_SYSTEM_PROMPT).toMatch(/"questions": 2 or 3 questions/);
   });

@@ -27,12 +27,14 @@ Rules:
 - Any sentence that says "pays from Month 1" or "no $0 months" must name the paths it means.
 - If zeroPayMonths or firstPaidMonth is "not enough info", say there is not enough info on when that path starts paying, and never write "pays from Month 1" or "no $0 months" for it.
 - Keep each dollar amount with its own path: a sentence with a dollar amount names only the path that amount belongs to. Only write "X of Y" exactly as it appears in the input.
-- Where people stopped: use the stops lines ("X of Y left early, Month N"). If a path is hidden or has no stops, say there are not enough reports yet. Never give an X of Y for a hidden path.
+- Where people stopped: if you mention it, use the stops lines ("X of Y left early, Month N"). If a path is hidden or has no stops, say there are not enough reports yet. Never give an X of Y for a hidden path.
+- Each path's "longView": 1 or 2 short sentences on what that program means for this person, using one fact that matters to their taps or note (when pay starts, hours, a requirement, a rule, what you do, or where it led). No pay recap: the app already shows today, Year 1 and Year 5. If they gave no taps or note, say what kind of person should look closer at it and what to ask.
+- The tradeoff names one real upside and one real cost for each path it mentions. Give each the same weight and never lean toward one.
 - If ifHired is true, say "if hired" when you give that path's pay.
 - If longView is null, explain the comparison only and say the long view isn't available.
 - If the input has a "correction", an earlier answer broke that rule: write a new answer that follows it and every rule here.
 - Keep each field within its sentence limit. The tradeoff usually needs only 2 sentences; never more than 3. Write am, pm and hrs without periods.
-- Reply with JSON only: {"summary": at most 2 sentences on how the paths line up against their answers, "paths": [{"id", "longView": at most 2 sentences (today, over Year 1, at Year 5), "stops": 1 sentence, "effort": 1 sentence}] one per path in the same order, "tradeoff": at most 3 sentences on what each path gives and costs for them, "questions": 2 or 3 questions to ask the programs, each naming the program and following from their answers or note when they gave any}.`;
+- Reply with JSON only: {"summary": at most 2 sentences on how the paths line up against their answers, "paths": [{"id", "longView": at most 2 sentences on what that program means for this person}] one per path in the same order (the app adds where people stopped and the effort), "tradeoff": at most 3 sentences on what each path gives and costs for them, "questions": 2 or 3 questions to ask the programs, each naming the program and following from their answers or note when they gave any}.`;
 
 // Trimmed and capped; a blank note becomes null. The note is never stored or logged.
 export function cleanNote(note: string): string | null {
@@ -85,10 +87,8 @@ export const ARI_ANSWER_SCHEMA = {
         properties: {
           id: { type: "string" },
           longView: { type: "string" },
-          stops: { type: "string" },
-          effort: { type: "string" },
         },
-        required: ["id", "longView", "stops", "effort"],
+        required: ["id", "longView"], // U33: stops and effort come from the server
         additionalProperties: false,
       },
     },
