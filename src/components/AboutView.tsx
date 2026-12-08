@@ -95,6 +95,16 @@ export function AboutView() {
           Stuck between programs? Get with Ari and reroute.
         </Link>
       </section>
+
+      {/* U19: a quiet link to the creator page, set apart from the page's own closing link. */}
+      <p className="border-t pt-6">
+        <Link
+          href="/about/creator"
+          className="inline-flex min-h-11 items-center text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+        >
+          Meet the creator →
+        </Link>
+      </p>
     </div>
   );
 }
