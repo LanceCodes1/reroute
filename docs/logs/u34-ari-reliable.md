@@ -31,3 +31,13 @@
 - The says_fits draft was a question, not a pick: "ask how that fits your hours".
 
 **Lance's decision (Dec 7, 2026):** accepted U34's 5 retries: 0 of 25 fell back, the demo trio had 0 retries, and all 5 recovered. U34 goes ahead to review, PR and smoke.
+
+**Ship prep:** origin/main hadn't moved (6cc5176), so the merge was a no-op. vitest 1415 (97 files) · tsc · lint · build clean.
+**Fresh reviewer: no high, no medium.** It traced `shapeProblem` against `isAnswerShape` branch by branch and found they match. No answer text or model-written key names reach the logs or the retry note. The timeout and abort path is unchanged. Lows, not changed:
+- A 4-sentence summary's retry note says "the limit is 3", while the prompt asks for 2.
+- Any `paths[i]: missing …` gets the program-ids note, even a known id missing its longView (unlikely under the schema).
+- The unknown-id test doesn't run `withServerLines`, so it proves the code, not the cause.
+- Untested branches: `paths[i]: not_object`, `paths[i]: extra keys N`, several missing keys, and a question count behind a bad path.
+- The no-text test doesn't assert the backup, and nothing asserts that a stop reason never retries (the code is correct).
+- A null `stop_reason` would log `stop_null` (an API value, safe).
+- `sentenceOverrun`'s header comment now sits above `shapeProblem`.
