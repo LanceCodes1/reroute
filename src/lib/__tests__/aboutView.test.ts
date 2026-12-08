@@ -59,7 +59,8 @@ describe("AboutView", () => {
     for (const h of ["Who it's for", "How it works", "What it isn't", "Ari"]) expect(text).toContain(h);
   });
 
-  it("shows three numbered road cards in order, each with a neutral placeholder area", () => {
+  // U35 (Lance approved this change, Dec 7): the dashed screenshot placeholders are gone, with no empty space left.
+  it("shows three numbered road cards in order, with no placeholder boxes", () => {
     const how = section("how");
     expect(how).toContain("<ol");
     expect((how.match(/<li[ >]/g) ?? []).length).toBe(3);
@@ -67,7 +68,9 @@ describe("AboutView", () => {
     expect(titles).toEqual(["Browse", "Compare", "Map it out"]);
     const badges = [...how.matchAll(/data-road-step="(\d)"/g)].map((m) => m[1]);
     expect(badges).toEqual(["1", "2", "3"]);
-    expect((how.match(/data-screenshot-placeholder/g) ?? []).length).toBe(3);
+    expect(how).not.toContain("data-screenshot-placeholder");
+    expect(how).not.toContain("border-dashed");
+    expect(how).not.toContain("mt-auto"); // nothing pushed down to leave a gap
   });
 
   it("puts the dashed road line in the server HTML, so it shows before any script runs", () => {
