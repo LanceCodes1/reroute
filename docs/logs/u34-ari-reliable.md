@@ -29,3 +29,5 @@
 
 - **Missed:** 5 retries, and the limit is 4. Backups 0 of 25, no picking words, no bad_shape. Stopped per Lance.
 - The says_fits draft was a question, not a pick: "ask how that fits your hours".
+
+**Lance's decision (Dec 7, 2026):** accepted U34's 5 retries: 0 of 25 fell back, the demo trio had 0 retries, and all 5 recovered. U34 goes ahead to review, PR and smoke.
