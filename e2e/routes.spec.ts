@@ -70,8 +70,12 @@ test("routes: arrow keys move between tabs, and a strip item switches the tab", 
 test("routes: no sideways page scroll on a phone, and all three tabs are fully visible", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/routes");
+  // Changed Dec 7, 2026 (L2, Lance approved): wait for exactly 3 visible tabs before measuring. While the shell hydrates
+  // the page can briefly hold a hidden second copy, whose tabs have no box (boundingBox() returned null).
+  const tabs = page.getByRole("tab").filter({ visible: true });
+  await expect(tabs).toHaveCount(3);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  for (const tab of await page.getByRole("tab").all()) {
+  for (const tab of await tabs.all()) {
     const box = (await tab.boundingBox())!;
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width).toBeLessThanOrEqual(390);

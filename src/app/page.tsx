@@ -18,6 +18,9 @@ const ISNT = [
 
 const STEPS = ["Know what it pays.", "See where it leads.", "Make your own choice."];
 
+// Footer links: same text and look, with a 44 px tall tap area (DESIGN-SYSTEM 3).
+const FOOTER_LINK = "inline-flex min-h-11 items-center align-middle underline underline-offset-4 hover:text-foreground";
+
 // Static landing page; the .dark wrapper scopes the Night drive dark tokens to this screen only.
 export default function LandingPage() {
   return (
@@ -92,11 +95,15 @@ export default function LandingPage() {
 
       <footer className="border-t px-4 py-6 text-center text-sm text-muted-foreground">
         Built by Lance Gonzalez · Next Chapter Fall &apos;26 ·{" "}
-        <Link href={ABOUT_HREF} className="underline underline-offset-4 hover:text-foreground">
+        <Link href={ABOUT_HREF} className={FOOTER_LINK}>
           About Reroute
         </Link>{" "}
         ·{" "}
-        <Link href="/navigator" className="underline underline-offset-4 hover:text-foreground">
+        <Link href="/whats-next" className={FOOTER_LINK}>
+          What&apos;s next
+        </Link>{" "}
+        ·{" "}
+        <Link href="/navigator" className={FOOTER_LINK}>
           Admin · Navigator sign-in
         </Link>
       </footer>
