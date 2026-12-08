@@ -94,3 +94,31 @@ test.describe("Reduce Motion", () => {
     expect(anim).not.toBe("page-enter"); // page-enter slides; under Reduce Motion only the fade runs
   });
 });
+
+for (const width of [360, 1280]) {
+  test(`landing footer at ${width}: every link has a 44 px tall tap area, text stays 14 px, no overlap, no sideways scroll`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    const links = page.locator("footer a").filter({ visible: true });
+    await expect(links).toHaveCount(3);
+    const boxes = await links.evaluateAll((els) =>
+      els.map((e) => {
+        const r = e.getBoundingClientRect();
+        return { name: e.textContent?.trim(), top: r.top, bottom: r.bottom, left: r.left, right: r.right, height: r.height, font: getComputedStyle(e).fontSize };
+      }),
+    );
+    for (const b of boxes) {
+      expect(b.height, `${b.name} tap height`).toBeGreaterThanOrEqual(44);
+      expect(b.font, `${b.name} text size`).toBe("14px");
+    }
+    for (let i = 0; i < boxes.length; i++) {
+      for (let j = i + 1; j < boxes.length; j++) {
+        const a = boxes[i];
+        const c = boxes[j];
+        const overlap = Math.min(a.right, c.right) - Math.max(a.left, c.left) > 0.5 && Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top) > 0.5;
+        expect(overlap, `${a.name} × ${c.name}`).toBe(false);
+      }
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+}

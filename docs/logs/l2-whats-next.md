@@ -65,3 +65,11 @@
 **Screenshots:** `docs/design/references/l2/` (360, 1024, 1280).
 
 **Preview smoke** (SMOKE_REQUIRE_ARI=1, PR #55, 6bfb68b): **96 passed, 1 skipped, 0 failed** (1.5 min). The skip is navigator CRUD. The signed-in Ari test passed on the preview, so the local daily-limit failure was specific to the local run. Not merged: waiting for Lance.
+
+**Follow-up (Lance approved the page copy, Dec 7): landing footer tap areas.**
+- Test first: a new e2e test in `whats-next.spec.ts` checks every landing footer link at 360 and 1280.
+  - What it checks: each link has a 44 px tall tap area, keeps 14 px text, and doesn't overlap another link; the page doesn't scroll sideways.
+  - Red result: "About Reroute" was too short at both widths.
+- Fix in `src/app/page.tsx`: all three footer links have `inline-flex min-h-11 items-center align-middle`. The text, color and underline are unchanged. Screenshot: `references/l2/footer-360.png`.
+- Checks: tsc and lint clean, build OK, Vitest 1,392 passed.
+- Local Playwright: 97 passed, 1 skipped, 1 failed. The failure is the local Ari daily limit, the same as before; it passed on the preview.
