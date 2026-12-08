@@ -24,10 +24,10 @@ function dollars(cents: number): string {
 }
 
 // U40: program names link to their pages when the app has them (plain text otherwise). 44 px tall tap area.
-function ProgramNames({ ids, names }: { ids: string[]; names: Record<string, string> }) {
+function ProgramNames({ ids, names, linkable }: { ids: string[]; names: Record<string, string>; linkable?: ReadonlySet<string> }) {
   return (
     <>
-      {programLinks(ids, names).map((p, i) => (
+      {programLinks(ids, names, linkable).map((p, i) => (
         <span key={p.id}>
           {i > 0 && " + "}
           {p.href ? (
@@ -44,7 +44,17 @@ function ProgramNames({ ids, names }: { ids: string[]; names: Record<string, str
 }
 
 // One road: big totals, the month bars with three numbered pins, the pin list in words, and the folded month list.
-function RoadPanel({ route, maxCents, programNames }: { route: Route; maxCents: number; programNames: Record<string, string> }) {
+function RoadPanel({
+  route,
+  maxCents,
+  programNames,
+  linkable,
+}: {
+  route: Route;
+  maxCents: number;
+  programNames: Record<string, string>;
+  linkable?: ReadonlySet<string>;
+}) {
   const summary = routeSummary(route);
   const months = [...route.months].sort((a, b) => a.month - b.month);
   const moments = keyMoments(route);
@@ -110,7 +120,7 @@ function RoadPanel({ route, maxCents, programNames }: { route: Route; maxCents: 
                   </span>
                   {(monthAt.get(k.month)?.programIds.length ?? 0) > 0 && (
                     <span className="text-sm">
-                      <ProgramNames ids={monthAt.get(k.month)!.programIds} names={programNames} />
+                      <ProgramNames ids={monthAt.get(k.month)!.programIds} names={programNames} linkable={linkable} />
                     </span>
                   )}
                 </div>
@@ -142,7 +152,7 @@ function RoadPanel({ route, maxCents, programNames }: { route: Route; maxCents: 
         <ol className="flex flex-col gap-2 border-t px-4 py-3 text-sm">
           {months.map((m) => {
             const where =
-              m.programIds.length > 0 ? <ProgramNames ids={m.programIds} names={programNames} /> : m.kind === "job" ? "Job" : "No program";
+              m.programIds.length > 0 ? <ProgramNames ids={m.programIds} names={programNames} linkable={linkable} /> : m.kind === "job" ? "Job" : "No program";
             return (
               <li key={m.month}>
                 <span className="font-semibold">Month {m.month}:</span> <span className="num">{dollars(m.incomeCents)}</span>, {where}.{" "}
@@ -157,7 +167,16 @@ function RoadPanel({ route, maxCents, programNames }: { route: Route; maxCents: 
 }
 
 // Option A (Lance, Dec 6): one road at a time behind tabs, plus a strip comparing all three. No ranking, no "best".
-export function RoutesView({ routes, programNames }: { routes: Route[]; programNames: Record<string, string> }) {
+export function RoutesView({
+  routes,
+  programNames,
+  linkableIds,
+}: {
+  routes: Route[];
+  programNames: Record<string, string>;
+  linkableIds?: string[]; // U40: ids whose program page exists; default: every named program
+}) {
+  const linkable = linkableIds ? new Set(linkableIds) : undefined;
   const [selected, setSelected] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const maxCents = Math.max(0, ...routes.flatMap((r) => r.months.map((m) => m.incomeCents)));
@@ -193,8 +212,8 @@ export function RoutesView({ routes, programNames }: { routes: Route[]; programN
                 aria-controls={`road-panel-${r.id}`}
                 tabIndex={isSelected ? 0 : -1}
                 onClick={() => setSelected(i)}
-                className={`lift flex h-12 items-center rounded-[16px] px-4 text-base font-semibold whitespace-nowrap transition-colors ${
-                  isSelected ? "bg-action text-action-foreground" : "border border-edge bg-card text-foreground hover:bg-muted"
+                className={`flex h-12 items-center rounded-[16px] px-4 text-base font-semibold whitespace-nowrap ${
+                  isSelected ? "bg-action text-action-foreground" : "lift border border-edge bg-card text-foreground hover:bg-muted"
                 }`}
               >
                 {routeDisplayName(r)}
@@ -205,7 +224,7 @@ export function RoutesView({ routes, programNames }: { routes: Route[]; programN
       </div>
 
       <div role="tabpanel" id={`road-panel-${current.id}`} aria-labelledby={`road-tab-${current.id}`}>
-        <RoadPanel route={current} maxCents={maxCents} programNames={programNames} />
+        <RoadPanel route={current} maxCents={maxCents} programNames={programNames} linkable={linkable} />
       </div>
 
       <section aria-labelledby="all-three" className="flex flex-col gap-3">

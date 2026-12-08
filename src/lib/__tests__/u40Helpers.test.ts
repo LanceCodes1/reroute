@@ -18,6 +18,10 @@ describe("programLinks", () => {
     expect(programLinks(["prog-gone"], names)).toEqual([{ id: "prog-gone", name: "prog-gone", href: null }]);
   });
 
+  it("a program the app no longer shows (retired) keeps its name, with no link", () => {
+    expect(programLinks(["prog-cashout-crew"], names, new Set(["prog-ridgeline-fire"]))).toEqual([{ id: "prog-cashout-crew", name: "CashOut Crew", href: null }]);
+  });
+
   it("no programs: nothing", () => {
     expect(programLinks([], names)).toEqual([]);
   });

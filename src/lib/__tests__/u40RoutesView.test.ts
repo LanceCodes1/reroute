@@ -81,8 +81,11 @@ describe("Routes: program names link to their pages, never invented", () => {
 describe("Routes: lift only on clickable things", () => {
   const html = view();
 
-  it("the strip cards and the tabs lift; the totals and the chart don't", () => {
-    for (const m of html.matchAll(/<button[^>]*>/g)) expect(m[0], m[0].slice(0, 80)).toMatch(/\blift\b/);
+  it("the strip cards and the other tabs lift (the selected tab is already amber, so it stays put); the totals and the chart don't", () => {
+    for (const m of html.matchAll(/<button[^>]*>/g)) {
+      if (/aria-selected="true"/.test(m[0])) expect(m[0]).not.toMatch(/\blift\b/);
+      else expect(m[0], m[0].slice(0, 80)).toMatch(/\blift\b/);
+    }
     for (const m of html.matchAll(/<(\w+)[^>]*class="[^"]*\blift\b[^"]*"/g)) expect(["a", "button"]).toContain(m[1]);
   });
 

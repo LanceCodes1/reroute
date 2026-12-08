@@ -50,10 +50,14 @@ const REASON_TEXT = {
 } as const;
 
 // U40: a program's name links to its page (every option is an active program); "(if hired)" stays outside the link.
-function ProgramName({ option }: { option: StackOption }) {
+// `tap`: a 44 px tall tap area for links in lists (the heading's links stay inline in the sentence).
+function ProgramName({ option, tap = false }: { option: StackOption; tap?: boolean }) {
   return (
     <>
-      <Link href={`/programs/${encodeURIComponent(option.id)}`} className="text-primary underline underline-offset-4">
+      <Link
+        href={`/programs/${encodeURIComponent(option.id)}`}
+        className={`text-primary underline underline-offset-4 ${tap ? "inline-flex min-h-11 items-center" : ""}`}
+      >
         {option.name}
       </Link>
       {option.ifHired && " (if hired)"}
@@ -238,12 +242,12 @@ export function StackBuilder({ options }: { options: StackOption[] }) {
             })}
           </div>
           {/* U40: who pays which months, in words under the bars (never color alone). Side by side, sized by months, from sm. */}
-          <ul data-payer-band className="-mt-3 flex flex-col gap-1 text-sm sm:flex-row sm:gap-1">
+          <ul data-payer-band className="-mt-3 flex flex-col gap-1 text-sm md:flex-row">
             {payerSpans(result.months).map((span) => (
-              <li key={span.from} className="min-w-0 border-t-2 border-foreground/40 pt-1" style={{ flexGrow: span.count, flexBasis: 0 }}>
+              <li key={span.from} className="min-w-0 border-t-2 border-foreground/40 pt-1 [overflow-wrap:anywhere]" style={{ flexGrow: span.count, flexBasis: 0 }}>
                 <span className="num font-semibold">{monthsLabel(span.from, span.to)}</span>
                 {": "}
-                {span.source === "none" ? "Not started yet" : <ProgramName option={span.source === a.id ? a : b} />}
+                {span.source === "none" ? "Not started yet" : <ProgramName option={span.source === a.id ? a : b} tap />}
               </li>
             ))}
           </ul>
@@ -254,10 +258,10 @@ export function StackBuilder({ options }: { options: StackOption[] }) {
 
           <ul className="flex flex-col gap-1 text-sm">
             <li>
-              Effort, <ProgramName option={a} />: {a.effort}
+              Effort, <ProgramName option={a} tap />: {a.effort}
             </li>
             <li>
-              Effort, <ProgramName option={b} />: {b.effort}
+              Effort, <ProgramName option={b} tap />: {b.effort}
             </li>
           </ul>
 
