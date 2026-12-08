@@ -71,3 +71,7 @@
   - Frame times after the fixes: the same (p50 16.7 ms, p95 16.8 ms, worst 33.3 ms, 0 over 33 ms).
 
 **Screenshots (outside the repo):** `/Users/lancegonzalez/Projects/reroute-u41-screenshots/` has the road at its start, midway and full, plus the full page, at 390×844 and 1440×900.
+- **Smoke on preview (SMOKE_REQUIRE_ARI=1, PR #66, 2 workers, once, not rerun): 149 passed, 1 skipped (N6), 2 failed. STOPPED.**
+  - `e2e/landing-road.spec.ts:135` (new, no blocking wheel/touch listeners): the preview had 4 non-passive listeners (touchstart, wheel). A one-off read-only check traced them to Vercel's preview-only feedback toolbar, `/_next-live/feedback/feedback.js`, which production doesn't load; none came from our code. The fix would be for the test to ignore that toolbar too, as `keyboard-motion.spec.ts` already does. Not changed yet.
+  - `e2e/about.spec.ts:4` (existing, not changed): after clicking the landing footer's "About Reroute", the URL was still `/` (it expected `/about` within 5 s). It passed in both full local runs. The cause isn't known; the run was slow (8 minutes). Not investigated further, per the stop rule.
+  - Signed-in Ari gave Ari's take (the Ari gate passed).
