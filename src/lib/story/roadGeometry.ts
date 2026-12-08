@@ -1,12 +1,12 @@
+import { ARI_PAGE_HREF } from "@/lib/ariPage";
 import { EXAMPLE_COMPARE_HREF } from "@/lib/siteLinks";
 
 // U41 item 1, THE ROAD: the landing's "How it works" as one thick amber line through four stops. Everything here is
 // fixed (viewBoxes, row heights, the path, where each stop sits along it), so the first HTML holds the whole road and
 // nothing is measured in the browser. Motion only changes how much of the line is drawn.
 
-// /ari isn't on main yet (Dec 8): Ask Ari goes to the example comparison's Ask Ari panel. Recheck before any merge.
-// Also used by the landing's Meet Ari button.
-export const ASK_ARI_HREF = `${EXAMPLE_COMPARE_HREF}#ask-ari`;
+// /ari is live on main (U39): every landing Ask Ari link (the road's stop and Meet Ari's button) goes there.
+export const ASK_ARI_HREF = ARI_PAGE_HREF;
 
 export const ROAD_STOPS = [
   { key: "browse", label: "Browse", text: "See what each program pays.", href: "/programs" },

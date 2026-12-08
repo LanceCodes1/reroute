@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ASK_ARI_HEADING_ID } from "@/components/JumpToAri";
+import { ARI_PAGE_HREF } from "@/lib/ariPage";
 import { EXAMPLE_COMPARE_HREF } from "@/lib/siteLinks";
 import { PHONE_ROAD, ROAD_STOPS, WIDE_ROAD, litCount, roadDrawn } from "@/lib/story/roadGeometry";
 
@@ -10,8 +10,9 @@ describe("the four stops", () => {
     expect(ROAD_STOPS.map((s) => [s.label, s.text, s.href])).toEqual([
       ["Browse", "See what each program pays.", "/programs"],
       ["Compare", "Put two or three side by side.", EXAMPLE_COMPARE_HREF],
-      // /ari isn't on main yet (Dec 8): the example comparison's Ask Ari panel. Recheck before any merge.
-      ["Ask Ari", "Get the trade-offs in plain words.", `${EXAMPLE_COMPARE_HREF}#${ASK_ARI_HEADING_ID}`],
+      // Changed Dec 8, 2026 (Lance: "/ari is live there now, so point every landing Ask Ari link to /ari"; Ask Ari link
+      // checks approved): was the example comparison's #ask-ari, which main removed along with JumpToAri.
+      ["Ask Ari", "Get the trade-offs in plain words.", ARI_PAGE_HREF],
       ["Choose your route", "See your money month by month.", "/stack"],
     ]);
   });

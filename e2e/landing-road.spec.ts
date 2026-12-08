@@ -4,7 +4,8 @@ import { expect, test, type Page } from "@playwright/test";
 const STOPS = [
   ["Browse", "/programs"],
   ["Compare", "/compare?ids=prog-cashout-crew,prog-night-aide,prog-peer-support"],
-  ["Ask Ari", "/compare?ids=prog-cashout-crew,prog-night-aide,prog-peer-support#ask-ari"],
+  // Changed Dec 8, 2026 (Lance: point every landing Ask Ari link to /ari; Ask Ari link checks approved).
+  ["Ask Ari", "/ari"],
   ["Choose your route", "/stack"],
 ] as const;
 
