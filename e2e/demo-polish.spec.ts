@@ -50,6 +50,33 @@ test("Path Builder with Reduce Motion: instant, no animation frames", async ({ p
   expect(times.length === 0 || times.at(-1)! - times[0] <= 50, `changes over ${times.length ? times.at(-1)! - times[0] : 0} ms`).toBe(true);
 });
 
+// U35 item 2: the demo trio's chart is on the first screen (Lance's goal: 300 px at 1280×800, 120 px at 1024×640).
+const CHART_GOALS: [Screen, number][] = [
+  [{ width: 1280, height: 800 }, 300],
+  [{ width: 1024, height: 640, sidebar: "closed" }, 120],
+];
+for (const [screen, goal] of CHART_GOALS) {
+  test(`Compare demo trio: at least ${goal} px of chart on the first screen at ${name(screen)}, summary still readable`, async ({ page }) => {
+    await openAt(page, screen, TRIO);
+    const svg = page.locator("main svg[role=group]").filter({ visible: true });
+    await expect(svg).toHaveCount(1);
+    const top = await svg.evaluate((e) => e.getBoundingClientRect().top);
+    expect(screen.height - top, "px of chart showing").toBeGreaterThanOrEqual(goal);
+    // The three summary cards keep their words and readable sizes (DESIGN-SYSTEM 2: 14 px labels, 16 px+ values).
+    const cards = page.locator("main dl").filter({ visible: true }).first().locator(":scope > div");
+    await expect(cards).toHaveCount(3);
+    await expect(cards.locator("dt")).toHaveText(["Most money now", "Most in year one", "Most long-term"]);
+    await expect(cards.locator("dd")).toHaveText(["CashOut Crew", "Overnight Resident Aide (if hired)", "Peer Support Specialist Scholarship"]);
+    const sizes = await cards.evaluateAll((els) =>
+      els.map((e) => [parseFloat(getComputedStyle(e.querySelector("dt")!).fontSize), parseFloat(getComputedStyle(e.querySelector("dd")!).fontSize)]),
+    );
+    for (const [dt, dd] of sizes) {
+      expect(dt).toBeGreaterThanOrEqual(14);
+      expect(dd).toBeGreaterThanOrEqual(16);
+    }
+  });
+}
+
 // U35 item 4: chip org names wrap (up to 2 lines) instead of being cut off with "…".
 for (const screen of [{ width: 390, height: 844 }, { width: 1024, height: 640, sidebar: "closed" as const }, { width: 1280, height: 800 }]) {
   test(`Compare chips: org names are never cut off, at most 2 lines, at ${name(screen)}`, async ({ page }) => {

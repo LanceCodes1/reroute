@@ -101,22 +101,23 @@ export function PathBuilder({ data }: { data: PathBuilderData | null }) {
 
   const hidden = data.paths.filter((p) => p.hidden);
   return (
-    <section aria-labelledby="path-builder-title" className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
+    // U35: tighter header, summary and chart card, so the chart starts on the projector's first screen.
+    <section aria-labelledby="path-builder-title" className="flex flex-col gap-3">
+      <div className="flex flex-col gap-1 md:flex-row md:flex-wrap md:items-baseline md:gap-x-4">
         <h2 id="path-builder-title" className="font-heading text-[22px] leading-tight font-bold md:text-[26px]">Path Builder</h2>
         <p className="text-sm text-muted-foreground">Earnings per month, month by month in Year 1, then Years 2, 3 and 5.</p>
       </div>
 
       <dl className="grid gap-3 sm:grid-cols-3">
         {summaryItems(data.summary, data.paths, data.pathTypes).map((item) => (
-          <div key={item.label} className="flex flex-col gap-1 rounded-[16px] border bg-card px-4 py-3 text-card-foreground">
+          <div key={item.label} className="flex flex-col gap-0.5 rounded-[16px] border bg-card px-4 py-2 text-card-foreground">
             <dt className="text-sm text-muted-foreground">{item.label}</dt>
-            <dd className="font-heading text-lg leading-snug font-bold text-foreground">{item.value}</dd>
+            <dd className="font-heading text-base leading-snug font-bold text-foreground">{item.value}</dd>
           </div>
         ))}
       </dl>
 
-      <div className="flex flex-col gap-3 rounded-[20px] border bg-card p-4 text-card-foreground shadow-[var(--shadow-card)] md:p-6">
+      <div className="flex flex-col gap-2 rounded-[20px] border bg-card p-4 text-card-foreground shadow-[var(--shadow-card)] md:px-6 md:pt-3 md:pb-6">
         <p className="w-fit rounded-full border px-3 py-1 text-sm text-foreground">{PROJECTION_LABEL}</p>
         <PathChart paths={data.paths} pathTypes={data.pathTypes} />
         {hidden.map((p) => (
