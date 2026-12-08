@@ -31,14 +31,19 @@ export interface ProgramDetails {
   format: string | null;
   whatYouDo: string[];
   rules: string | null;
+  credentialEarned?: string; // U33: absent when not listed
 }
 
 // Blank bullets and rules count as not listed.
-export function toProgramDetails(row: Pick<Program, "requirementTags" | "format" | "whatYouDo" | "rules">): ProgramDetails {
+export function toProgramDetails(
+  row: Pick<Program, "requirementTags" | "format" | "whatYouDo" | "rules"> & Partial<Pick<Program, "credentialEarned">>,
+): ProgramDetails {
+  const credential = row.credentialEarned?.trim();
   return {
     requirements: row.requirementTags.map((t) => REQUIREMENT_LABELS[t]),
     format: row.format ? FORMAT_LABELS[row.format] : null,
     whatYouDo: row.whatYouDo.map((b) => b.trim()).filter((b) => b !== ""),
     rules: row.rules?.trim() || null,
+    ...(credential ? { credentialEarned: credential } : {}),
   };
 }

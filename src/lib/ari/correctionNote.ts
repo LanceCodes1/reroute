@@ -16,6 +16,8 @@ const NOTES: Record<Exclude<AriRejectReason, "too_many_sentences">, string> = {
     'You used a word that is not allowed. Never recommend, rank, score or pick a path, and never write "best", "better", "worse", "percent" or "%".',
   hidden_outcome:
     'You gave an outcome for a path whose outcomes are hidden. For that path, say there are not enough reports yet and give no "X of Y".',
+  says_fits:
+    'You said a path "fits", which chooses for them. Never say a path "fits"; say what it gives and what it costs, and leave the choice to them.',
 };
 
 const TOO_LONG_GENERAL = "One of your fields had too many sentences. Keep each field within its sentence limit.";

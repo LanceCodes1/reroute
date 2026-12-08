@@ -35,7 +35,8 @@ test("signed in → compare trio → Ask Ari gives Ari's take", async ({ page })
   await expect(heading, "signed in but got the quick summary (session not seen by the server)").not.toHaveText(QUICK);
   await expect(page.getByRole("link", { name: "Sign in for Ari's full take" })).toHaveCount(0);
   if (requireAri) await expect(heading, "SMOKE_REQUIRE_ARI=1 but the backup answer showed").toHaveText(ARI);
-  await expect(page.getByRole("heading", { name: "What fits your answers" })).toBeVisible();
+  // U33: heading renamed from "What fits your answers" (Lance OK).
+  await expect(page.getByRole("heading", { name: "What to weigh" })).toBeVisible();
 });
 
 function escape(s: string): string {

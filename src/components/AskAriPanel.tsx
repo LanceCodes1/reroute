@@ -228,7 +228,7 @@ export function AskAriPanel({ programs, returnTo }: { programs: { id: string; na
               ))}
             </ul>
             <div className="flex flex-col gap-1">
-              <h4 className="text-sm font-semibold text-muted-foreground">What fits your answers</h4>
+              <h4 className="text-sm font-semibold text-muted-foreground">What to weigh</h4>
               <p className="text-foreground">{state.result.answer.tradeoff}</p>
             </div>
             <div className="flex flex-col gap-1">
