@@ -111,3 +111,4 @@ Left (LOW, flagged):
   - The failure: `e2e/u36-stack-detail.spec.ts:47`, "Add to compare shares the Programs page's picks and bar, both ways". After clicking "← All programs", the Programs page was still showing its "Loading programs…" fallback, so the checkbox "Compare Gold Coast Solar Fellowship" wasn't found within the 5 s wait.
   - Neither U39 nor the merged #64 changes the Programs page or that flow. It looks like a slow local load, but I can't prove that without a rerun.
 - Per the rule I didn't rerun. Not pushed. No preview smoke, no merge, no tag `08d`. U44 not started.
+- Lance approved 5 solo runs of `u36-stack-detail.spec.ts:47` (one worker, local production build, test unchanged): **5 of 5 passed** (2.6 to 5.9 s). Counted as passed: a slow Programs load, not a wrong result.
