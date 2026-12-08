@@ -11,7 +11,7 @@ const clean = (s: string) => s.replace(/<[^>]*>/g, " ").replace(/&#x27;/g, "'").
 const how = () => {
   const start = html.indexOf('data-scene="how"');
   expect(start).toBeGreaterThan(-1);
-  return html.slice(start, html.indexOf('data-scene="preview"'));
+  return html.slice(start, html.indexOf('data-scene="ari"'));
 };
 const road = () => {
   const h = how();

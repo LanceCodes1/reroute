@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { useCallback, useRef, useSyncExternalStore } from "react";
+import { Reveal } from "@/components/story/Reveal";
 import { useHydrated } from "@/components/story/StoryScene";
 import { PHONE_ROAD, ROAD_STOPS, WIDE_ROAD, litCount, roadDrawn, type Road as RoadShape } from "@/lib/story/roadGeometry";
 
@@ -78,28 +79,31 @@ export function Road() {
           const on = i < lit;
           return (
             <li key={stop.key} className={`flex min-h-[112px] items-center pl-14 md:min-h-0 md:pl-0 ${WIDE_PLACE[i]}`}>
-              <Link
-                href={stop.href}
-                data-lit={String(on)}
-                className="lift flex min-h-11 w-full max-w-[340px] items-center gap-3 rounded-[20px] border bg-card px-4 py-3 text-card-foreground shadow-[var(--shadow-card)]"
-              >
-                {/* Lit = the ring fills in (a shape change), not just a color. */}
-                <span data-stop-mark aria-hidden="true" className="relative flex size-8 shrink-0 items-center justify-center">
-                  <span data-stop-ring className="absolute inset-0 rounded-full border-2 border-solid border-action" />
-                  <span className="num relative text-sm font-bold text-foreground">{i + 1}</span>
-                  <span
-                    data-stop-fill
-                    className="absolute inset-0 flex items-center justify-center rounded-full bg-action transition-opacity duration-200"
-                    style={{ opacity: on ? 1 : 0 }}
-                  >
-                    <span className="num text-sm font-bold text-action-foreground">{i + 1}</span>
+              {/* U41 rework: each stop slides in and settles with a small spring as it enters. */}
+              <Reveal className="w-full max-w-[340px]">
+                <Link
+                  href={stop.href}
+                  data-lit={String(on)}
+                  className="lift flex min-h-11 w-full items-center gap-3 rounded-[20px] border bg-card px-4 py-3 text-card-foreground shadow-[var(--shadow-card)]"
+                >
+                  {/* Lit = the ring fills in (a shape change), not just a color. */}
+                  <span data-stop-mark aria-hidden="true" className="relative flex size-8 shrink-0 items-center justify-center">
+                    <span data-stop-ring className="absolute inset-0 rounded-full border-2 border-solid border-action" />
+                    <span className="num relative text-sm font-bold text-foreground">{i + 1}</span>
+                    <span
+                      data-stop-fill
+                      className="absolute inset-0 flex items-center justify-center rounded-full bg-action transition-opacity duration-200"
+                      style={{ opacity: on ? 1 : 0 }}
+                    >
+                      <span className="num text-sm font-bold text-action-foreground">{i + 1}</span>
+                    </span>
                   </span>
-                </span>
-                <span className="flex min-w-0 flex-col">
-                  <span className="font-heading text-lg leading-6 font-bold text-primary">{stop.label}</span>{" "}
-                  <span className="text-foreground/85">{stop.text}</span>
-                </span>
-              </Link>
+                  <span className="flex min-w-0 flex-col">
+                    <span className="font-heading text-lg leading-6 font-bold text-primary">{stop.label}</span>{" "}
+                    <span className="text-foreground/85">{stop.text}</span>
+                  </span>
+                </Link>
+              </Reveal>
             </li>
           );
         })}

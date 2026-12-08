@@ -4,7 +4,8 @@ import { describe, expect, it } from "vitest";
 import LandingPage from "@/app/page";
 import { SEED_PROGRAMS, SEED_REPORTS } from "@/data/seedData";
 import { landingPreview } from "@/lib/landingPreview";
-import { EXAMPLE_COMPARE_HREF, ROUTES_HREF } from "@/lib/siteLinks";
+import { FLYER_COMPARE_HREF, FLYER_IDS } from "@/lib/story/flyers";
+import { ASK_ARI_HREF } from "@/lib/story/roadGeometry";
 
 // U37: the cinematic landing. This is the HTML a visitor gets before any JavaScript runs.
 const html = renderToStaticMarkup(createElement(LandingPage));
@@ -12,7 +13,9 @@ const clean = (s: string) => s.replace(/<[^>]*>/g, " ").replace(/&#x27;/g, "'").
 const text = clean(html);
 
 // Each scene's HTML, from its opening <section data-scene="…"> to the next scene (or the end of <main>).
-const SCENES = ["hero", "problem", "how", "preview", "start"] as const;
+// Changed Dec 8, 2026 (U41 rework, Lance approved: order and the three-card preview): hero → two flyers → the road →
+// Meet Ari → final call to action. "The problem" folded into the flyers' intro; the three-card preview became the flyers.
+const SCENES = ["hero", "flyers", "how", "ari", "start"] as const;
 function scene(name: (typeof SCENES)[number]): string {
   const start = html.indexOf(`data-scene="${name}"`);
   expect(start, name).toBeGreaterThan(-1);
@@ -23,45 +26,49 @@ function scene(name: (typeof SCENES)[number]): string {
 }
 const mainButtons = (h: string) => [...h.matchAll(/<a[^>]*class="[^"]*\bbg-action\b[^"]*"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => clean(m[1]).trim());
 
-describe("landing story: five full-screen scenes", () => {
-  it("in order: hero, the problem, how it works, a compare preview, a final call to action", () => {
+describe("landing story: five sections", () => {
+  it("in order: hero, two flyers, the road (how it works), Meet Ari, a final call to action", () => {
     const at = SCENES.map((n) => html.indexOf(`data-scene="${n}"`));
     expect(at.every((i) => i > -1)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
     expect((html.match(/data-scene="/g) ?? []).length).toBe(5);
   });
 
-  it("each scene is a labelled section at least one screen tall, and snaps gently to its top", () => {
+  // Changed Dec 8, 2026 (U41 rework, Lance approved: full-screen scenes): no blank gaps. Only the hero is near full-screen
+  // (about 85%, so the next section peeks in); every other section is as tall as its content. Still labelled sections.
+  it("each is a labelled section; only the hero is near full-screen (85%), the others are as tall as their content", () => {
     for (const n of SCENES) {
       const open = /^data-scene="[^"]*"[^>]*>/.exec(scene(n))![0];
       const tag = html.slice(html.lastIndexOf("<section", html.indexOf(`data-scene="${n}"`)), html.indexOf(open) + open.length);
       expect(tag, n).toMatch(/^<section/);
       expect(tag, n).toMatch(/aria-labelledby="[^"]+"/);
-      expect(tag, n).toMatch(/\bstory-scene\b/);
-      expect(tag, n).toMatch(/min-h-(\[[^\]]*svh[^\]]*\]|svh)/);
+      if (n === "hero") expect(tag).toMatch(/min-h-\[85svh\]/);
+      else expect(tag, n).not.toMatch(/min-h-/);
     }
   });
 
   it("one h1 (the hero), and one h2 per other scene", () => {
     expect((html.match(/<h1[ >]/g) ?? []).length).toBe(1);
     expect(scene("hero")).toMatch(/<h1[ >]/);
-    for (const n of ["problem", "how", "preview", "start"] as const) expect((scene(n).match(/<h2[ >]/g) ?? []).length, n).toBeGreaterThanOrEqual(1);
+    for (const n of ["flyers", "how", "ari", "start"] as const) expect((scene(n).match(/<h2[ >]/g) ?? []).length, n).toBeGreaterThanOrEqual(1);
   });
 
+  // Changed Dec 8, 2026 (U41 rework, Lance approved: buttons): still exactly one main button per section, for the new
+  // sections (the flyers end with one Compare button for those two programs; Meet Ari has one button, Ask Ari).
   it("exactly one main (amber) button per scene", () => {
     expect(mainButtons(scene("hero"))).toEqual(["Explore programs"]);
-    expect(mainButtons(scene("problem"))).toEqual(["See sample routes"]);
+    expect(mainButtons(scene("flyers"))).toEqual(["Compare these two"]);
     expect(mainButtons(scene("how"))).toEqual(["Why we built Reroute"]);
-    expect(mainButtons(scene("preview"))).toEqual(["Open this comparison"]);
+    expect(mainButtons(scene("ari"))).toEqual(["Ask Ari"]);
     expect(mainButtons(scene("start"))).toEqual(["Find a paid program"]);
   });
 
   it("the main buttons go to the right places", () => {
     const href = (label: string) => new RegExp(`<a[^>]*href="([^"]*)"[^>]*>\\s*${label}`).exec(html)?.[1]?.replace(/&amp;/g, "&");
     expect(href("Explore programs")).toBe("/programs");
-    expect(href("See sample routes")).toBe(ROUTES_HREF);
+    expect(href("Compare these two")).toBe(FLYER_COMPARE_HREF);
     expect(href("Why we built Reroute")).toBe("/about");
-    expect(href("Open this comparison")).toBe(EXAMPLE_COMPARE_HREF);
+    expect(href("Ask Ari")).toBe(ASK_ARI_HREF);
     expect(href("Find a paid program")).toBe("/programs");
   });
 
@@ -97,17 +104,22 @@ describe("landing story: readable without JavaScript", () => {
   });
 });
 
-describe("landing story: compare preview", () => {
+// Changed Dec 8, 2026 (U41 rework, Lance approved: three-card preview): the preview is now two flyers (CashOut Crew and
+// Peer Support Specialist Scholarship). Same promises: Sample data label, numbers computed by code, no percentages or
+// ranking, each program is one link to its page that lifts.
+describe("landing story: two flyers", () => {
   // Read inside each test, so a missing scene fails that test instead of the whole file.
-  const preview = () => scene("preview");
-  const words = () => clean(preview());
+  const flyers = () => scene("flyers");
+  const words = () => clean(flyers());
 
   it("carries the Sample data label", () => {
     expect(words()).toContain("Sample data, not real opportunities.");
   });
 
-  it("shows the demo trio's pay and outcomes, computed by code (no percentages, no ranking)", () => {
-    for (const card of landingPreview(SEED_PROGRAMS, SEED_REPORTS, new Date())) {
+  it("shows the two programs' pay and outcomes, computed by code (no percentages, no ranking)", () => {
+    const cards = landingPreview(SEED_PROGRAMS, SEED_REPORTS, new Date()).filter((c) => (FLYER_IDS as readonly string[]).includes(c.id));
+    expect(cards).toHaveLength(2);
+    for (const card of cards) {
       expect(words()).toContain(card.name);
       expect(words()).toContain(card.payText);
       if (card.outcome.kind === "shown") {
@@ -118,9 +130,9 @@ describe("landing story: compare preview", () => {
     expect(words().toLowerCase()).not.toMatch(/\bbest\b|\bwinner\b|\branked?\b|\bscore\b/);
   });
 
-  it("each program card is one link to its program page (no nested controls), and it lifts", () => {
-    const cards = [...preview().matchAll(/<a[^>]*href="\/programs\/(prog-[^"]+)"[^>]*>/g)];
-    expect(cards.map((m) => m[1])).toEqual(["prog-cashout-crew", "prog-night-aide", "prog-peer-support"]);
+  it("each flyer is one link to its program page (no nested controls), and it lifts", () => {
+    const cards = [...flyers().matchAll(/<a[^>]*href="\/programs\/(prog-[^"]+)"[^>]*>/g)];
+    expect(cards.map((m) => m[1])).toEqual(["prog-cashout-crew", "prog-peer-support"]);
     for (const m of cards) expect(m[0]).toMatch(/\blift\b/);
   });
 });

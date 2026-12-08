@@ -382,3 +382,26 @@
   opacity: 1 !important;
   transform: none !important;
 }
+
+/* U41: the landing's top bar is pinned (64 px). Keyboard focus and #anchor jumps stop below it, never under it. */
+html:has(.landing-story) {
+  scroll-padding-top: 80px;
+}
+/* A focused link or control stops 16 px clear of the screen edges, so the item and its focus ring are fully visible. */
+.landing-story :is(a, summary, button) {
+  scroll-margin-block: 16px;
+}
+/* An item waiting for its entrance is always fully shown while it has keyboard focus. */
+[data-reveal]:has(:focus-visible) {
+  opacity: 1 !important;
+  transform: none !important;
+}
+/* Meet Ari stands out: a teal-to-violet glow edge on a deep card. Text on it stays 4.5:1+ (Canvas on ~#18233A). */
+.ari-card {
+  border-color: color-mix(in oklch, #1fb5a7 55%, #8b7cf6);
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgb(31 181 167 / 0.16), transparent 60%),
+    radial-gradient(120% 90% at 100% 100%, rgb(139 124 246 / 0.18), transparent 60%),
+    #18233a;
+  box-shadow: 0 0 40px -12px rgb(31 181 167 / 0.45);
+}

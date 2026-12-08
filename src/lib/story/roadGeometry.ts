@@ -5,7 +5,8 @@ import { EXAMPLE_COMPARE_HREF } from "@/lib/siteLinks";
 // nothing is measured in the browser. Motion only changes how much of the line is drawn.
 
 // /ari isn't on main yet (Dec 8): Ask Ari goes to the example comparison's Ask Ari panel. Recheck before any merge.
-const ASK_ARI_HREF = `${EXAMPLE_COMPARE_HREF}#ask-ari`;
+// Also used by the landing's Meet Ari button.
+export const ASK_ARI_HREF = `${EXAMPLE_COMPARE_HREF}#ask-ari`;
 
 export const ROAD_STOPS = [
   { key: "browse", label: "Browse", text: "See what each program pays.", href: "/programs" },

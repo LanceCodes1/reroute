@@ -140,7 +140,10 @@ test("no wheel or touch listener can block scrolling (scrolling is never hijacke
     EventTarget.prototype.addEventListener = function (this: EventTarget, type: string, listener: unknown, options?: unknown) {
       const passive = typeof options === "object" && options !== null && (options as { passive?: boolean }).passive === true;
       // Playwright's own injected script adds one (its click-target check); that's the test tool, not the page.
-      const fromTestTool = (new Error().stack ?? "").includes("InjectedScript");
+      // Changed Dec 8, 2026 (Lance approved): Vercel's preview-only feedback toolbar (/_next-live/feedback) adds some too;
+      // it never loads in production and isn't our page, so it is ignored as well. Nothing else is.
+      const stack = new Error().stack ?? "";
+      const fromTestTool = stack.includes("InjectedScript") || stack.includes("/_next-live/feedback/");
       if (/^(wheel|mousewheel|touchstart|touchmove)$/.test(type) && !passive && !fromTestTool) w.__listeners.push(type);
       return (orig as (...a: unknown[]) => void).call(this, type, listener, options);
     } as typeof orig;

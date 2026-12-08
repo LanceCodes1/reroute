@@ -1,15 +1,17 @@
 import Link from "next/link";
-import { ChevronDown } from "lucide-react";
-import { PayLine } from "@/components/PayLine";
+import { ChevronDown, Sparkles } from "lucide-react";
+import { Flyers } from "@/components/story/Flyers";
 import { HeroBackdrop } from "@/components/story/HeroBackdrop";
+import { Reveal } from "@/components/story/Reveal";
 import { Road } from "@/components/story/Road";
-import { StoryScene } from "@/components/story/StoryScene";
 import { buttonVariants } from "@/components/ui/button";
 import { SEED_PROGRAMS, SEED_REPORTS } from "@/data/seedData";
+import { TAP_QUESTIONS } from "@/lib/ari/tapAnswers";
 import { PREVIEW_AS_OF, landingPreview } from "@/lib/landingPreview";
-import { ABOUT_HREF, EXAMPLE_COMPARE_HREF, ROUTES_HREF } from "@/lib/siteLinks";
+import { ABOUT_HREF, EXAMPLE_COMPARE_HREF } from "@/lib/siteLinks";
+import { FLYER_COMPARE_HREF, flyerCards } from "@/lib/story/flyers";
 import { GLOWS, glowGradient } from "@/lib/story/landingTheme";
-import type { ProgramCardOutcome } from "@/lib/toProgramCard";
+import { ASK_ARI_HREF } from "@/lib/story/roadGeometry";
 
 const IS = [
   "A way to compare paid programs by where people actually ended up.",
@@ -23,36 +25,29 @@ const ISNT = [
   "Ari explains the numbers but doesn't pick for you.",
 ];
 
-// One main (amber) button per scene; it already lifts and presses, .glow adds the soft glow. Secondary actions lift.
+// One main (amber) button per section; it already lifts and presses, .glow adds the soft glow. Secondary actions lift.
 const MAIN = `${buttonVariants({ size: "action-lg" })} glow w-full sm:w-auto`;
 const SECOND = `${buttonVariants({ variant: "outline", size: "action" })} lift w-full sm:w-auto`;
 const H2 = "font-heading text-[28px] leading-[1.15] font-extrabold tracking-tight text-balance sm:text-[44px]";
 const LEAD = "max-w-prose text-lg text-pretty text-foreground/85";
-// The words sit on a near-solid scrim (.story-copy), so lines and glows behind them never lower their contrast.
-const COPY = "story-copy flex max-w-3xl flex-col gap-5 rounded-[24px] p-1 sm:p-6";
+// U41 rework: every section but the hero is as tall as its content, 48 px above and below it (96 px between sections).
+const SECTION = "relative px-4 py-12 sm:px-6";
 
 // Footer links: same text and look, with a 44 px tall tap area (DESIGN-SYSTEM 3).
 const FOOTER_LINK = "inline-flex min-h-11 items-center align-middle underline underline-offset-4 hover:text-foreground";
 
-// Right under the pay, same words as the program cards: counts, never percentages, never green or red.
-function Outcome({ outcome }: { outcome: ProgramCardOutcome }) {
-  if (outcome.kind === "shown") {
-    return (
-      <p className="font-medium text-foreground">
-        {outcome.jobCount} of {outcome.knownCount} got a job within 90 days of leaving
-      </p>
-    );
-  }
-  return <p className="font-medium text-foreground">{outcome.kind === "hidden" ? "Not enough reports yet" : "Outcome data unavailable"}</p>;
-}
+// Meet Ari's sample situation: one answer to each of Ari's own tap questions (fictional, labelled as a sample).
+const SAMPLE_SITUATION: Record<string, string> = { money: "this_month", zeroPay: "short", hours: "under_20" };
 
-// U37 cinematic landing: five full-screen scenes that fade and slide like slides; U41: "How it works" is the road (one amber
-// line through four stop links, drawn as you scroll). No scroll snap. Static: every word is in the first HTML. The .dark wrapper scopes the midnight tokens to this page.
+// U41 landing: hero → two flyers → the road → Meet Ari → final call to action. No blank gaps: only the hero is near
+// full-screen (85%, so the flyers peek in); sections never fade out. Things slide in and settle with a small spring as they
+// enter, after hydration only (Reveal, Flyers). Static: every word is in the first HTML. The .dark wrapper scopes the
+// midnight tokens to this page.
 export default function LandingPage() {
-  const preview = landingPreview(SEED_PROGRAMS, SEED_REPORTS, PREVIEW_AS_OF);
+  const flyers = flyerCards(landingPreview(SEED_PROGRAMS, SEED_REPORTS, PREVIEW_AS_OF));
   return (
     <div className="dark landing-story relative flex flex-1 flex-col overflow-x-clip bg-background text-foreground">
-      {/* Small static glows (no loops): violet near the top; the coral one sits behind the comparison (its scene backdrop). */}
+      {/* Small static glows (no loops): violet near the top, coral behind the flyers. */}
       <div
         data-glow="violet"
         aria-hidden="true"
@@ -61,14 +56,9 @@ export default function LandingPage() {
       />
 
       <main className="relative isolate flex flex-1 flex-col">
-        <StoryScene
-          name="hero"
-          labelledBy="story-hero"
-          fill="below-header"
-          contentClassName="max-w-3xl"
-          backdrop={<HeroBackdrop />}
-        >
-          <div className={COPY}>
+        <section data-scene="hero" aria-labelledby="story-hero" className="relative isolate flex min-h-[85svh] flex-col justify-center px-4 py-12 sm:px-6">
+          <HeroBackdrop />
+          <div data-scene-content className="mx-auto flex w-full max-w-3xl flex-col gap-5">
             <p className="w-fit rounded-full border px-3 py-1 text-sm text-muted-foreground">
               Sample data, not real opportunities.
             </p>
@@ -88,28 +78,41 @@ export default function LandingPage() {
               </Link>
             </div>
           </div>
-        </StoryScene>
+        </section>
 
-        <StoryScene name="problem" labelledBy="story-problem" contentClassName="max-w-3xl">
-          <div className={COPY}>
-            <h2 id="story-problem" className={H2}>
-              Time is currency.
-            </h2>
+        <section data-scene="flyers" id="flyers" aria-labelledby="story-flyers" className={SECTION}>
+          <div
+            data-glow="coral"
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 -left-56 -z-10 size-[600px] max-w-none -translate-y-1/2"
+            style={{ backgroundImage: glowGradient(GLOWS[1].color, GLOWS[1].alpha) }}
+          />
+          <div data-scene-content className="mx-auto flex w-full max-w-4xl flex-col gap-5">
+            {/* Lance's "Time is currency" words, as the flyers' intro. */}
+            <p className="font-heading text-xl font-bold text-primary sm:text-2xl">Time is currency.</p>
             <p className={LEAD}>
               Most of us need money right out the gate, and it&apos;s easy to bounce from one stipend program to the next
               without knowing which ones actually lead somewhere.
             </p>
+            <p className="w-fit rounded-full border px-3 py-1 text-sm text-muted-foreground">Sample data, not real opportunities.</p>
+            <h2 id="story-flyers" className={H2}>
+              Which one would you take?
+            </h2>
+            <Flyers cards={flyers} />
+            <p className="text-sm text-muted-foreground">
+              Counts are people who got a job within 90 days of leaving, among those whose outcome is known.
+            </p>
             <p className="font-heading text-xl font-bold text-primary sm:text-2xl">See where the road goes before you spend yours.</p>
             <div>
-              <Link href={ROUTES_HREF} className={MAIN}>
-                See sample routes
+              <Link href={FLYER_COMPARE_HREF} className={MAIN}>
+                Compare these two
               </Link>
             </div>
           </div>
-        </StoryScene>
+        </section>
 
-        <StoryScene name="how" labelledBy="story-how" contentClassName="max-w-4xl">
-          <div className={`${COPY} max-w-4xl`}>
+        <section data-scene="how" id="how-it-works" aria-labelledby="story-how" className={SECTION}>
+          <div data-scene-content className="mx-auto flex w-full max-w-4xl flex-col gap-5">
             <h2 id="story-how" className={H2}>
               How it works
             </h2>
@@ -143,63 +146,65 @@ export default function LandingPage() {
               </Link>
             </div>
           </div>
-        </StoryScene>
+        </section>
 
-        <StoryScene
-          name="preview"
-          labelledBy="story-preview"
-          contentClassName="max-w-5xl"
-          backdrop={
-            <div
-              data-glow="coral"
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 -left-56 -z-10 size-[600px] max-w-none -translate-y-1/2"
-              style={{ backgroundImage: glowGradient(GLOWS[1].color, GLOWS[1].alpha) }}
-            />
-          }
-        >
-          <div className={`${COPY} max-w-5xl gap-4`}>
-            <p className="w-fit rounded-full border px-3 py-1 text-sm text-muted-foreground">
-              Sample data, not real opportunities.
-            </p>
-            <h2 id="story-preview" className={H2}>
-              Three programs, side by side.
-            </h2>
-            <p className={LEAD}>Pay first, then where people who went before you actually landed.</p>
-            <ul className="grid gap-3 md:grid-cols-3">
-              {preview.map((card) => (
-                <li key={card.id}>
-                  <Link
-                    href={`/programs/${card.id}`}
-                    className="lift flex h-full flex-col gap-1 rounded-[20px] border bg-card p-4 text-card-foreground shadow-[var(--shadow-card)] md:p-5"
-                  >
-                    <h3 className="font-heading text-lg leading-6 font-semibold text-primary">{card.name}</h3>
-                    <p className="text-sm text-muted-foreground">{card.orgName}</p>
-                    <PayLine text={card.payText} className="mt-1" />
-                    <Outcome outcome={card.outcome} />
+        <section data-scene="ari" id="meet-ari" aria-labelledby="story-ari" className={SECTION}>
+          <div data-scene-content className="mx-auto w-full max-w-4xl">
+            {/* Meet Ari stands out: its own glowing card. No AI answer is shown (none is invented). */}
+            <Reveal>
+              <div className="ari-card flex flex-col gap-5 rounded-[24px] border-2 p-5 sm:p-8">
+                <p className="flex items-center gap-2 text-sm font-semibold text-teal-text">
+                  <Sparkles aria-hidden className="size-5" />
+                  AI guide
+                </p>
+                <h2 id="story-ari" className={H2}>
+                  Meet Ari, your AI guide.
+                </h2>
+                <p className={LEAD}>Ari explains the trade-offs between the programs you compare, in plain words. You make the choice.</p>
+                <div className="grid gap-5 md:grid-cols-2">
+                  <div className="flex flex-col gap-2 rounded-[20px] border bg-background/70 p-4">
+                    <h3 className="font-heading text-lg font-bold">Sample situation</h3>
+                    <dl className="flex flex-col gap-2">
+                      {TAP_QUESTIONS.map((q) => (
+                        <div key={q.key} className="flex flex-col">
+                          <dt className="text-sm text-foreground/85">{q.question}</dt>
+                          <dd className="font-semibold">{q.options.find((o) => o.value === SAMPLE_SITUATION[q.key])?.label}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                  <div className="flex flex-col gap-2 rounded-[20px] border bg-background/70 p-4">
+                    <h3 className="font-heading text-lg font-bold">What Ari helps with</h3>
+                    <ul className="flex list-disc flex-col gap-1.5 pl-5 text-foreground/85">
+                      <li>Weighing money now against training that pays off later.</li>
+                      <li>Reading each program&apos;s pay and where it led, side by side.</li>
+                      <li>Saying when the quick-cash option fits your situation.</li>
+                    </ul>
+                  </div>
+                </div>
+                <div>
+                  <Link href={ASK_ARI_HREF} className={MAIN}>
+                    Ask Ari
                   </Link>
-                </li>
-              ))}
-            </ul>
-            <div>
-              <Link href={EXAMPLE_COMPARE_HREF} className={MAIN}>
-                Open this comparison
-              </Link>
-            </div>
+                </div>
+              </div>
+            </Reveal>
           </div>
-        </StoryScene>
+        </section>
 
-        <StoryScene name="start" labelledBy="story-start" contentClassName="max-w-3xl">
-          <div className={`${COPY} items-start`}>
-            <h2 id="story-start" className={H2}>
-              Pick the road that&apos;s worth your time.
-            </h2>
-            <p className={LEAD}>Browse paid programs, put two or three side by side, and make your own choice.</p>
-            <Link href="/programs" className={MAIN}>
-              Find a paid program
-            </Link>
+        <section data-scene="start" aria-labelledby="story-start" className={SECTION}>
+          <div data-scene-content className="mx-auto w-full max-w-3xl">
+            <Reveal className="flex flex-col items-start gap-5">
+              <h2 id="story-start" className={H2}>
+                Pick the road that&apos;s worth your time.
+              </h2>
+              <p className={LEAD}>Browse paid programs, put two or three side by side, and make your own choice.</p>
+              <Link href="/programs" className={MAIN}>
+                Find a paid program
+              </Link>
+            </Reveal>
           </div>
-        </StoryScene>
+        </section>
       </main>
 
       <footer className="relative border-t bg-background px-4 py-6 text-center text-sm text-muted-foreground">
