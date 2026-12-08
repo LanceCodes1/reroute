@@ -101,3 +101,7 @@ Earlier entries moved unchanged to [docs/logs/](logs/):
 - A rejected answer that took more than 13 s gets no retry (not enough of the 20 s left).
 - Each retry is a second model call (cost), but still one ask against the daily limit.
 - No `maxDuration` in the repo: the worst case (about 20 s plus DB calls) relies on the Vercel project's default function time limit.
+
+## C-test-hardening: visible-only matches, Clerk rate-limit retry, landing top bar (Mon Dec 7, 2026, W12)
+
+Details and the reason for each change: `docs/logs/c-test-hardening.md`. Decision (Lance, Dec 7): stay on Clerk Development for Demo Day. Lance approved every test change. vitest 1275 · tsc · lint · build clean; full local e2e 65 passed, 1 skipped (twice); preview smoke (SMOKE_REQUIRE_ARI=1) twice back to back: 65 passed, 1 skipped each (Ari's take 14.5 s, 9.6 s). Reviewer: 1 high fixed (the sign-in retry never fired: Clerk's helper throws the status text, not the code), mediums fixed. PR #48, not merged.
