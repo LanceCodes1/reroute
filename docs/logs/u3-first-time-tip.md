@@ -14,7 +14,7 @@
 - Full local e2e (port 3002, 5 workers): 68 passed, 1 skipped (N6)
 - Browser check on the local production build: no sideways scroll on `/` or `/programs` at 390 or 1280 px. The label renders at 14 px. At 1280 × 800 the landing headline ends at y 317 and both buttons at y 465, so both fit. The tip is 16 px, 12 px under the heading.
 - Screenshots: `docs/design/references/u3/` (landing and programs at 390 and 1280).
-- Smoke on preview (SMOKE_REQUIRE_ARI=1): pending
+- Smoke on preview (SMOKE_REQUIRE_ARI=1, PR #51, 2 workers): 68 passed, 1 skipped (N6); signed-in Ari's take 13.6 s
 
 **Known limitations:**
 - No fresh reviewer subagent was run for this two-line change.
