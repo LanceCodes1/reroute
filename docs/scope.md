@@ -36,3 +36,8 @@ Server computes every number. Ari gets only the selected programs' computed data
 
 ## Later (not now)
 Doors, route sharing, status taps, Flyer Drop, Reroute Inside, mixed pay types, participant-reported conditions.
+
+Meanings (Lance, Dec 7, 2026; shown on /whats-next tagged "Coming soon", no dates):
+- **Reroute Inside:** plan your route before release, with lessons learned from people already home.
+- **Flyer Drop:** snap a photo of a program flyer, and Reroute turns it into a listing for a navigator to approve.
+- **Route sharing:** share your route to help the next person coming home. No names, and a navigator approves it first.

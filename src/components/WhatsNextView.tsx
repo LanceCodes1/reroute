@@ -1,0 +1,78 @@
+import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
+
+// L2 "What's next": what works today and what comes next. No dates, numbers or partner names. The three "Coming next"
+// sentences are Lance's, word for word (Dec 7); Reroute Inside's meaning is written down in docs/scope.md.
+const H2 = "font-heading text-[22px] leading-7 font-bold text-primary md:text-[26px] md:leading-8";
+const BODY = "text-foreground/85";
+
+// Each was checked live on Dec 7: Compare, Path Builder and Ask Ari (production smoke), navigator approval (/navigator),
+// and the read-only Claude connector (reroutenav.com/api/mcp lists three read-only tools).
+const LIVE_TODAY = [
+  { title: "Compare programs", body: "Put two or three paid programs side by side, with pay first and where each one led." },
+  { title: "Path Builder", body: "See what each path could earn month by month, and where people tended to stop." },
+  { title: "Ask Ari", body: "Ari explains the numbers and the trade-offs. You make the decision." },
+  { title: "Navigator approval", body: "Reports from people who went through a program count only after a navigator approves them." },
+  { title: "Reroute in Claude", body: "Add Reroute to Claude to look up programs, pay and outcomes. It only reads and can't change anything." },
+];
+
+const COMING_NEXT = [
+  { title: "Reroute Inside", body: "Plan your route before release, with lessons learned from people already home." },
+  { title: "Flyer Drop", body: "Snap a photo of a program flyer, and Reroute turns it into a listing for a navigator to approve." },
+  { title: "Route sharing", body: "Share your route to help the next person coming home. No names, and a navigator approves it first." },
+];
+
+function Item({ title, body, soon }: { title: string; body: string; soon?: boolean }) {
+  return (
+    <Card as="li" className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <h3 className="font-heading text-lg leading-6 font-bold md:text-xl md:leading-7">{title}</h3>
+        {/* A word, not a color: the tag reads "Coming soon". */}
+        {soon && (
+          <span className="rounded-full border bg-muted px-3 py-0.5 text-sm font-semibold text-foreground">Coming soon</span>
+        )}
+      </div>
+      <p className={BODY}>{body}</p>
+    </Card>
+  );
+}
+
+export function WhatsNextView() {
+  return (
+    <div className="flex flex-col gap-8">
+      <p className="w-fit rounded-lg border bg-card px-4 py-2 text-sm text-muted-foreground">Sample data, not real opportunities.</p>
+
+      <header className="flex flex-col gap-3">
+        <h1 className="font-heading text-[28px] leading-9 font-extrabold text-primary md:text-[36px] md:leading-10">What&apos;s next</h1>
+        <p className="text-lg">What Reroute does today, and what comes next.</p>
+      </header>
+
+      <section data-section="live" aria-labelledby="whats-next-live" className="flex flex-col gap-4">
+        <h2 id="whats-next-live" className={H2}>Live today</h2>
+        <ul className="flex flex-col gap-3">
+          {LIVE_TODAY.map((item) => (
+            <Item key={item.title} {...item} />
+          ))}
+        </ul>
+      </section>
+
+      <section data-section="next" aria-labelledby="whats-next-next" className="flex flex-col gap-4">
+        <h2 id="whats-next-next" className={H2}>Coming next</h2>
+        <ul className="flex flex-col gap-3">
+          {COMING_NEXT.map((item) => (
+            <Item key={item.title} {...item} soon />
+          ))}
+        </ul>
+      </section>
+
+      <div className="flex flex-col gap-5 border-t pt-6">
+        <p className={BODY}>Today&apos;s programs are sample data. Real programs come after testing with navigators and partners.</p>
+        <Link href="/programs" className={cn(buttonVariants({ size: "action-lg" }), "w-full sm:w-fit")}>
+          Explore programs
+        </Link>
+      </div>
+    </div>
+  );
+}

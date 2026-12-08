@@ -96,13 +96,19 @@ export function AboutView() {
         </Link>
       </section>
 
-      {/* U19: a quiet link to the creator page, set apart from the page's own closing link. */}
-      <p className="border-t pt-6">
+      {/* U19: a quiet link to the creator page, set apart from the page's own closing link. L2 adds What's next beside it. */}
+      <p className="flex flex-wrap gap-x-6 border-t pt-6">
         <Link
           href="/about/creator"
           className="inline-flex min-h-11 items-center text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
         >
           Meet the creator →
+        </Link>
+        <Link
+          href="/whats-next"
+          className="inline-flex min-h-11 items-center text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+        >
+          What&apos;s next →
         </Link>
       </p>
     </div>
