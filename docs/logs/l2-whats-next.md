@@ -83,3 +83,9 @@
     - It looks like the hydration double-copy flake: one copy of each tab is hidden, so it has no box.
     - Lane C's test; no change made here.
 - Not done: push, preview smoke, merge of #55, production smoke, tag `g`.
+
+**Test change (Lance approved, Dec 7):** `e2e/routes.spec.ts:70`, "no sideways page scroll on a phone, and all three tabs are fully visible".
+- The change: it now waits for exactly 3 visible tabs before measuring, and measures only those. Every check it had is kept: no sideways page scroll, and each tab's left edge ≥ 0 and right edge ≤ 390.
+- Reason: while the shell hydrates, the page can briefly hold a hidden second copy. Its tabs have no box, so `boundingBox()` returned null (`TypeError ... reading 'x'`).
+- Result: the spec ran 5 times on the local production build (`--repeat-each 5`), 15 of 15 passed.
+- Lance accepted the local Ari daily-limit failure; the preview smoke is the Ari gate.
