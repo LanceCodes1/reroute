@@ -1,4 +1,4 @@
-import { checkAriAnswer, sentenceOverrun, type AriAnswer } from "@/lib/ari/checkAriAnswer";
+import { checkAriAnswer, sentenceOverrun, shapeProblem, type AriAnswer } from "@/lib/ari/checkAriAnswer";
 import { correctionNote } from "@/lib/ari/correctionNote";
 import { fallbackAnswer } from "@/lib/ari/fallbackAnswer";
 import type { AriInput } from "@/lib/ari/ariInput";
@@ -42,8 +42,8 @@ export function quickAnswer(input: AriInput): AriResult {
 
 // Why a check failed, with the field and counts for a too-long answer (never the text).
 function rejectDetail(reason: string, raw: string): string {
-  const overrun = reason === "too_many_sentences" ? sentenceOverrun(raw) : null;
-  return overrun ? `${reason} (${overrun})` : reason;
+  const detail = reason === "too_many_sentences" ? sentenceOverrun(raw) : reason === "bad_shape" ? shapeProblem(raw) : null;
+  return detail ? `${reason} (${detail})` : reason;
 }
 
 // Ari's words, the server's facts: an answer the check rejects gets one retry with a short correction note
