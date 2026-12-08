@@ -16,13 +16,20 @@ import type { PathProjection } from "@/lib/projection/types";
 
 // All drawing numbers come from the pure helpers in lib/pathChart; the server computed every dollar.
 const VBW = 960;
-const VBH = 340;
-const M = { l: 70, r: 176, t: 26, b: 0 };
+const VBH = 344;
+// U32: the chart never draws narrower than MIN_W px (it scrolls sideways inside its box on phones), so its scale stays
+// at 900/960 or more and these sizes show at 13 px+ (axis numbers, path names) and 12 px+ (everything else).
+const MIN_W = 900;
+const FS_MAIN = 14; // money and month labels, path names
+const FS_SMALL = 13; // captions, axis titles, notes, effort badges, "Not enough info"
+const NAME_LINE = 17;
+const BADGE_H = 20;
+const M = { l: 96, r: 202, t: 30, b: 0 };
 const PLOT_W = VBW - M.l - M.r;
 const VALUES_H = 244; // $0 sits at the bottom of this area
 const LANE_Y = VALUES_H + 8; // the stops lane lives below the $0 line, so it never reads as $0
 const LANE_H = 20;
-const AXIS_LABEL_Y = LANE_Y + LANE_H + 18;
+const AXIS_LABEL_Y = LANE_Y + LANE_H + 20;
 const TICKS = [0, 0.25, 0.5, 0.75, 1];
 const MONTH_TICKS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 24, 36, 60];
 
@@ -72,13 +79,14 @@ export function PathChart({ paths, pathTypes }: { paths: PathProjection[]; pathT
   const notes = paths.map((p) => ifHiredNote(pathTypes[p.programId]));
   const nameLines = paths.map((p) => wrapLabel(p.name, 19, 3)); // up to 3 lines before cutting
   // Label block: name lines + optional "if hired" line, then the effort badge.
-  const blockHeights = paths.map((_, i) => 8 + (nameLines[i].length + (notes[i] ? 1 : 0)) * 15 + 18);
+  const blockHeights = paths.map((_, i) => 6 + (nameLines[i].length + (notes[i] ? 1 : 0)) * NAME_LINE + BADGE_H);
   const tallest = Math.max(0, ...blockHeights);
+  // The label column may use the top margin too (nothing else is drawn right of the plot up there).
   const labelTops = spreadLabels(
     anchors.map((a) => (a ? a.y - 20 : VALUES_H / 2)),
-    tallest + 8,
-    0,
-    VALUES_H + LANE_H - tallest,
+    tallest + 4,
+    -M.t + 2,
+    LANE_Y + LANE_H - tallest,
   );
 
   const delay = (i: number) => (animating ? i * 0.3 : 0);
@@ -114,7 +122,7 @@ export function PathChart({ paths, pathTypes }: { paths: PathProjection[]; pathT
 
   return (
     <div className="overflow-x-auto" role="region" aria-label="Earnings projection chart. Scrolls sideways on small screens." tabIndex={0}>
-      <div ref={boxRef} className="relative min-w-[780px]">
+      <div ref={boxRef} className="relative" style={{ minWidth: MIN_W }}>
         <svg viewBox={`0 0 ${VBW} ${VBH}`} className="block h-auto w-full" role="group" aria-label="Projected earnings per month for each path. The table after the chart has the same numbers.">
           <defs>
             {paths.map((_, i) => (
@@ -126,30 +134,30 @@ export function PathChart({ paths, pathTypes }: { paths: PathProjection[]; pathT
 
           <g transform={`translate(${M.l} ${M.t})`}>
             {/* Captions for the two halves of the timeline */}
-            <text x={0} y={-10} fontSize="11" fill="var(--muted-foreground)">Year 1, month by month</text>
-            <text x={x(12) + 14} y={-10} fontSize="11" fill="var(--muted-foreground)">Year 2, 3 and 5</text>
+            <text x={0} y={-12} fontSize={FS_SMALL} fill="var(--muted-foreground)">Year 1, month by month</text>
+            <text x={x(12) + 14} y={-12} fontSize={FS_SMALL} fill="var(--muted-foreground)">Year 2, 3 and 5</text>
 
             {/* Money gridlines and labels (per month) */}
             {TICKS.map((t) => (
               <g key={t}>
                 <line x1={0} x2={PLOT_W} y1={y(max * t)} y2={y(max * t)} stroke="var(--border)" strokeWidth={t === 0 ? 1.5 : 1} />
-                <text x={-10} y={y(max * t) + 4} textAnchor="end" fontSize="11" fill="var(--muted-foreground)">
+                <text x={-10} y={y(max * t) + 5} textAnchor="end" fontSize={FS_MAIN} fill="var(--muted-foreground)">
                   {formatMoneyCents(max * t)}
                 </text>
               </g>
             ))}
-            <text transform={`translate(-60 ${VALUES_H / 2}) rotate(-90)`} textAnchor="middle" fontSize="11" fill="var(--muted-foreground)">
+            <text transform={`translate(${-M.l + 16} ${VALUES_H / 2}) rotate(-90)`} textAnchor="middle" fontSize={FS_SMALL} fill="var(--muted-foreground)">
               Earnings per month
             </text>
             <line x1={x(12)} x2={x(12)} y1={0} y2={LANE_Y + LANE_H} stroke="var(--border)" strokeDasharray="3 4" />
 
             {/* Stops lane */}
             <rect x={0} y={LANE_Y} width={PLOT_W} height={LANE_H} rx={4} fill="var(--muted)" fillOpacity={0.5} />
-            <text x={-10} y={LANE_Y + LANE_H / 2 + 4} textAnchor="end" fontSize="11" fill="var(--muted-foreground)">Stops</text>
+            <text x={-10} y={LANE_Y + LANE_H / 2 + 5} textAnchor="end" fontSize={FS_SMALL} fill="var(--muted-foreground)">Stops</text>
 
             {/* Month labels */}
             {MONTH_TICKS.map((m) => (
-              <text key={m} x={x(m)} y={AXIS_LABEL_Y} textAnchor="middle" fontSize="11" fill="var(--muted-foreground)">
+              <text key={m} x={x(m)} y={AXIS_LABEL_Y} textAnchor="middle" fontSize={FS_MAIN} fill="var(--muted-foreground)">
                 {m <= 12 ? m : `Year ${m / 12}`}
               </text>
             ))}
@@ -158,18 +166,18 @@ export function PathChart({ paths, pathTypes }: { paths: PathProjection[]; pathT
             {drawn.map(({ path, gaps }, i) =>
               gaps.map((gap) => {
                 const { x0, x1 } = gapExtent(gap, PLOT_W);
-                const wide = x1 - x0 > 110;
+                const wide = x1 - x0 > 124;
                 const cx = (x0 + x1) / 2;
-                const cy = VALUES_H * 0.5 + (i - (paths.length - 1) / 2) * 22;
+                const cy = VALUES_H * 0.5 + (i - (paths.length - 1) / 2) * 24;
                 return (
                   <g key={`${path.programId}-${gap.startMonth}`} aria-hidden="true">
                     <rect x={x0} y={0} width={x1 - x0} height={VALUES_H} fill={`url(#${uid}-hatch-${i})`} />
                     <text
-                      x={wide ? cx : cx + (i - (paths.length - 1) / 2) * 12}
+                      x={wide ? cx : cx + (i - (paths.length - 1) / 2) * 18}
                       y={wide ? cy : VALUES_H / 2}
-                      transform={wide ? undefined : `rotate(-90 ${cx + (i - (paths.length - 1) / 2) * 12} ${VALUES_H / 2})`}
+                      transform={wide ? undefined : `rotate(-90 ${cx + (i - (paths.length - 1) / 2) * 18} ${VALUES_H / 2})`}
                       textAnchor="middle"
-                      fontSize="10"
+                      fontSize={FS_SMALL}
                       fill="var(--foreground)"
                       stroke="var(--card)"
                       strokeWidth="3"
@@ -236,7 +244,7 @@ export function PathChart({ paths, pathTypes }: { paths: PathProjection[]; pathT
               const lines = nameLines[i];
               const note = notes[i];
               const badge = effortBadge(path.effort);
-              const badgeY = top + 8 + (lines.length + (note ? 1 : 0)) * 15;
+              const badgeY = top + 6 + (lines.length + (note ? 1 : 0)) * NAME_LINE;
               return (
                 <motion.g
                   key={`${path.programId}-${motionKey}`}
@@ -248,18 +256,18 @@ export function PathChart({ paths, pathTypes }: { paths: PathProjection[]; pathT
                     <line x1={anchor.x + 6} y1={anchor.y} x2={PLOT_W + 8} y2={top + 14} stroke={pathColor(i)} strokeDasharray="2 3" aria-hidden="true" />
                   )}
                   <ShapeMark kind={pathShape(i)} cx={PLOT_W + 18} cy={top + 10} r={5} fill={pathColor(i)} />
-                  <text fontSize="12" fontWeight="600" fill="var(--foreground)">
+                  <text fontSize={FS_MAIN} fontWeight="600" fill="var(--foreground)">
                     {lines.map((line, k) => (
-                      <tspan key={k} x={PLOT_W + 30} y={top + 14 + k * 15}>{line}</tspan>
+                      <tspan key={k} x={PLOT_W + 30} y={top + 14 + k * NAME_LINE}>{line}</tspan>
                     ))}
                   </text>
                   {note && (
-                    <text x={PLOT_W + 30} y={top + 14 + lines.length * 15} fontSize="11" fontStyle="italic" fill="var(--muted-foreground)">
+                    <text x={PLOT_W + 30} y={top + 14 + lines.length * NAME_LINE} fontSize={FS_SMALL} fontStyle="italic" fill="var(--muted-foreground)">
                       {note}
                     </text>
                   )}
-                  <rect x={PLOT_W + 30} y={badgeY} width={badge.length * 6.4 + 16} height={18} rx={9} fill="var(--card)" stroke={pathColor(i)} strokeWidth={1.5} />
-                  <text x={PLOT_W + 38} y={badgeY + 13} fontSize="11" fill="var(--foreground)">{badge}</text>
+                  <rect x={PLOT_W + 30} y={badgeY} width={badge.length * 7.6 + 18} height={BADGE_H} rx={BADGE_H / 2} fill="var(--card)" stroke={pathColor(i)} strokeWidth={1.5} />
+                  <text x={PLOT_W + 39} y={badgeY + 14.5} fontSize={FS_SMALL} fill="var(--foreground)">{badge}</text>
                   <title>{`${path.name}${note ? ` (${note})` : ""}: effort ${badge}`}</title>
                 </motion.g>
               );

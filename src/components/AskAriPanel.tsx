@@ -8,6 +8,7 @@ import { askAriAction, type AskAriState } from "@/app/compare/actions";
 import { AriStatusNote } from "@/components/AriStatusNote";
 import { AriSignInInvite } from "@/components/AriSignInInvite";
 import { Button } from "@/components/ui/button";
+import { ASK_ARI_HEADING_ID } from "@/components/JumpToAri";
 import { ariSignInHref, askAriButtonVariant, showAriInvite } from "@/lib/ariInvite";
 import { askWithTimeout } from "@/lib/ari/askWithTimeout";
 import { TAP_QUESTIONS, type TapAnswers } from "@/lib/ari/tapAnswers";
@@ -91,9 +92,15 @@ export function AskAriPanel({ programs, returnTo }: { programs: { id: string; na
   const invite = showAriInvite({ isLoaded, isSignedIn, resultAccess: state?.ok ? state.access : null });
 
   return (
-    <section className="flex flex-col gap-4 rounded-[20px] border bg-card p-5 text-card-foreground shadow-[var(--shadow-card)] md:p-6">
+    <section
+      aria-labelledby={ASK_ARI_HEADING_ID}
+      className="flex flex-col gap-4 rounded-[20px] border bg-card p-5 text-card-foreground shadow-[var(--shadow-card)] md:p-6"
+    >
       <div className="flex flex-col gap-2">
-        <h2 className="font-heading text-[22px] leading-tight font-bold md:text-[26px]">Ask Ari</h2>
+        {/* Target of "Jump to Ari": focusable by script only; scroll-mt keeps the heading clear of the window edge. */}
+        <h2 id={ASK_ARI_HEADING_ID} tabIndex={-1} className="scroll-mt-6 font-heading text-[22px] leading-tight font-bold md:text-[26px]">
+          Ask Ari
+        </h2>
         <p className="w-fit rounded-[12px] border border-edge bg-muted px-3 py-2 text-sm font-semibold text-foreground">
           Ari is an AI explainer, not a case manager.
         </p>

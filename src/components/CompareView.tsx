@@ -2,6 +2,7 @@ import Link from "next/link";
 import { X } from "lucide-react";
 import { AskAriPanel } from "@/components/AskAriPanel";
 import { AskOutside } from "@/components/AskOutside";
+import { JumpToAri } from "@/components/JumpToAri";
 import { PrimaryLink, SecondaryLink, StateMessage } from "@/components/StateMessage";
 import { PathBuilder } from "@/components/PathBuilder";
 import type { PathBuilderData } from "@/lib/loadComparison";
@@ -106,17 +107,21 @@ export function CompareView({
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Back link styled like F6's. */}
-      <Link href="/programs" className={`w-fit text-sm ${linkClass}`}>
-        ← All programs
-      </Link>
-      <NotesBox notes={notes(missingCount, extraCount, comparison.anyHidden)} />
-
       {/* Compact chips: name links to the detail page; Remove rebuilds ?ids without that id. */}
-      <section aria-labelledby="comparing-title" className="flex flex-col gap-2">
-        <p id="comparing-title" className="text-sm text-muted-foreground">
-          Comparing {comparison.programs.length} programs
-        </p>
+      <section aria-labelledby="comparing-title" className="flex flex-col gap-3">
+        {/* U32: one row for the back link, the count and the jump to Ari. The links' 44 px tap area overflows the row
+            (-my-3) so the row stays one text line tall on the projector's first screen. */}
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-6">
+          <Link href="/programs" className={`-my-3 inline-flex min-h-11 items-center text-sm ${linkClass}`}>
+            ← All programs
+          </Link>
+          <p id="comparing-title" className="text-sm text-muted-foreground">
+            Comparing {comparison.programs.length} programs
+          </p>
+          <JumpToAri className="-my-3 min-h-11 sm:ml-auto" />
+        </div>
+        <NotesBox notes={notes(missingCount, extraCount, comparison.anyHidden)} />
+        {/* Chips share one row when there is room (about 3 × 16rem); each name wraps inside its chip, never cut. */}
         <ul className="flex flex-wrap gap-2">
           {comparison.programs.map((program) => {
             const remaining = comparison.programs
@@ -126,9 +131,9 @@ export function CompareView({
             return (
               <li
                 key={program.id}
-                className="flex min-h-12 max-w-full items-center gap-1 rounded-[16px] border border-edge bg-card py-1 pr-1 pl-4 text-card-foreground"
+                className="flex min-h-12 max-w-full min-w-[min(16rem,100%)] flex-1 items-center gap-1 rounded-[16px] border border-edge bg-card py-1 pr-1 pl-4 text-card-foreground"
               >
-                <div className="flex min-w-0 flex-col">
+                <div className="flex min-w-0 flex-1 flex-col">
                   <h2 className="font-heading text-base leading-tight font-bold">
                     <Link href={`/programs/${program.id}`} className={linkClass}>
                       {program.name}
