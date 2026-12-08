@@ -20,7 +20,8 @@ test.describe("phone (390 px)", () => {
     await expect(page.getByRole("link", { name: "Explore programs" })).toBeVisible();
     await expect(page.getByRole("link", { name: "See an example comparison" })).toBeVisible();
     for (const name of ["Explore programs", "See an example comparison"]) {
-      expect((await page.getByRole("link", { name }).boundingBox())!.height).toBeGreaterThanOrEqual(52);
+      // 0.5 px tolerance for sub-pixel rounding (it measured 51.99997 px on a preview; Lance approved, Dec 7).
+      expect((await page.getByRole("link", { name }).boundingBox())!.height).toBeGreaterThanOrEqual(52 - 0.5);
     }
   });
 });

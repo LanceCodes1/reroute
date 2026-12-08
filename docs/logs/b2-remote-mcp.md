@@ -29,3 +29,5 @@
 - The off switch is an env var: changing it needs a redeploy (about 2 minutes). A Vercel Firewall rule on `/api/mcp` would be instant.
 - I couldn't confirm in Claude's docs that claude.ai uses Streamable HTTP (vs the older SSE); the first real connect will tell.
 - Report rows are fetched with all columns (see the low flag above).
+
+**Test change (Lance approved, Dec 7):** `e2e/landing.spec.ts:23`, the landing button-height check, gets a 0.5 px tolerance (at least 51.5 px instead of 52). Reason: it measured 51.999969 px on the PR #52 preview, a sub-pixel rounding flake on a page this PR doesn't touch. That line only.
