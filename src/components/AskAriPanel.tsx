@@ -62,15 +62,20 @@ const HEADINGS = {
 export function AskAriPanel({ programs, returnTo }: { programs: { id: string; name: string }[]; returnTo: string }) {
   // U31c: plain state, not a form action. Next runs a Server Action inside a transition that a hung request keeps
   // open, so a transition-based result couldn't show until Vercel ends the request. A thrown or hung action ends in
-  // the panel within 28 s; the newest ask owns the panel; no form reset, so the note and taps stay.
+  // the panel within 28 s; no form reset, so the note and taps stay. Next still sends Server Actions one at a time,
+  // so an ask after the 28 s message waits until the hung request ends; only the newest ask may update the panel.
   const [actionState, setActionState] = useState<AskAriState>(null);
   const [pending, setPending] = useState(false);
   const latestAsk = useRef(0);
+  const asking = useRef(false); // a ref, so two quick submits before a re-render can't both start an ask
   async function ask(formData: FormData) {
+    if (asking.current) return;
+    asking.current = true;
     const askNo = ++latestAsk.current;
     setPending(true);
     const next = await askWithTimeout(() => askAriAction(null, formData)); // the previous answer isn't sent back
     if (askNo !== latestAsk.current) return;
+    asking.current = false;
     setActionState(next);
     setPending(false);
   }
@@ -104,7 +109,7 @@ export function AskAriPanel({ programs, returnTo }: { programs: { id: string; na
         method="post"
         onSubmit={(e) => {
           e.preventDefault();
-          if (!pending) void ask(new FormData(e.currentTarget));
+          void ask(new FormData(e.currentTarget));
         }}
         className="flex flex-col gap-3"
       >
