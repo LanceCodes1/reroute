@@ -81,7 +81,7 @@ test.describe("Reduce Motion", () => {
           return orig.call(this, kf as Keyframe[], opts);
         };
       });
-      await page.goto(path);
+      await gotoWithClerkRetry(page, path);
       await page.locator("h1").first().waitFor();
       const moving = async () =>
         page.evaluate(() => {

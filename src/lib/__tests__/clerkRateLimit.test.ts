@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CLERK_RETRY_FALLBACK_MS, CLERK_RETRY_MAX_MS, isClerkRateLimited, retryAfterMs } from "@/lib/clerkRateLimit";
+import { CLERK_RETRY_FALLBACK_MS, CLERK_RETRY_MAX_MS, isClerkRateLimitError, isClerkRateLimited, retryAfterMs } from "@/lib/clerkRateLimit";
 
 // e2e helper logic (Lance approved, Dec 7): when Clerk Development answers a page load with its own rate-limit JSON instead
 // of our page, wait for Retry-After (or 10 s) and try once more.
@@ -19,8 +19,23 @@ describe("isClerkRateLimited", () => {
     expect(isClerkRateLimited("You've used today's 50 Ari answers. Too many requests? Back tomorrow.")).toBe(false);
   });
 
-  it("also spots it in an error thrown by Clerk's sign-in helper", () => {
-    expect(isClerkRateLimited("Error: Failed to sign in: Too many requests. Please try again in a bit. (too_many_requests)")).toBe(true);
+  it("only reads the JSON code, so a page that merely mentions the word can't trigger a wait", () => {
+    expect(isClerkRateLimited("Our notes: too_many_requests is Clerk's code.")).toBe(false);
+  });
+});
+
+// @clerk/testing's signIn throws "Failed to sign in with email <email>: <message>", and the message is the HTTP status text.
+describe("isClerkRateLimitError", () => {
+  it("spots the error the sign-in helper really throws on a 429", () => {
+    expect(isClerkRateLimitError(new Error("Failed to sign in with email someone@example.com: Too Many Requests"))).toBe(true);
+    expect(isClerkRateLimitError("Error: Failed to sign in with email x: too_many_requests")).toBe(true);
+    expect(isClerkRateLimitError(new Error("Request failed with status code 429"))).toBe(true);
+  });
+
+  it("lets every other sign-in failure through unchanged", () => {
+    expect(isClerkRateLimitError(new Error("Failed to sign in with email x: No user found with email: x"))).toBe(false);
+    expect(isClerkRateLimitError(new Error("Failed to sign in with email x: "))).toBe(false);
+    expect(isClerkRateLimitError(new Error("Timeout 4290ms exceeded"))).toBe(false);
   });
 });
 

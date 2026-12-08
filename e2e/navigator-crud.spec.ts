@@ -51,7 +51,7 @@ const programRow = (page: Page, name: string) =>
 
 // The Retired programs section is collapsed by default; open it (only if closed) before checking retired rows.
 const openRetired = async (page: Page) => {
-  const section = page.locator("details").filter({ hasText: "Retired programs" });
+  const section = page.locator("details").filter({ hasText: "Retired programs" }).filter({ visible: true });
   if ((await section.getAttribute("open")) === null) await section.locator("summary").click();
 };
 

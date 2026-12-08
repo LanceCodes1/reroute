@@ -3,9 +3,16 @@
 export const CLERK_RETRY_FALLBACK_MS = 10_000;
 export const CLERK_RETRY_MAX_MS = 30_000;
 
-// Clerk's answer is JSON with code "too_many_requests"; its sign-in helper repeats that code in the error it throws.
+// A page body that is Clerk's rate-limit answer: JSON with code "too_many_requests" (only the JSON form, so a page that
+// merely mentions the word can't trigger a wait).
 export function isClerkRateLimited(text: string): boolean {
-  return /"code"\s*:\s*"too_many_requests"|\btoo_many_requests\b/.test(text);
+  return /"code"\s*:\s*"too_many_requests"/.test(text);
+}
+
+// An error from a Clerk step on a 429. @clerk/testing's signIn throws "Failed to sign in with email …: <status text>", so on
+// a 429 the text is "Too Many Requests" (not the JSON code).
+export function isClerkRateLimitError(err: unknown): boolean {
+  return /too_many_requests|too many requests|\bstatus code 429\b/i.test(String(err));
 }
 
 // Retry-After is either seconds or an HTTP date. Anything unreadable means the 10 s fallback.
