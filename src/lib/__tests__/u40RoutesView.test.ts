@@ -33,13 +33,15 @@ describe("Routes page intro", () => {
 describe("Routes: key moments are the star", () => {
   const html = view();
 
+  // Changed Dec 8, 2026 (U47, Lance approved: tests about the old Key moments list): the list became the "Turning points"
+  // cards. Same check: they sit with the chart, after it, side by side on wide screens.
   it("the chart and its key moments sit together, side by side on wide screens", () => {
     const pair = /<div[^>]*data-road-star[^>]*>/.exec(html);
     expect(pair).not.toBeNull();
     expect(pair![0]).toMatch(/lg:grid-cols-/);
     const star = html.slice(html.indexOf("data-road-star"));
     expect(star.indexOf("<figure")).toBeGreaterThan(-1);
-    expect(star.indexOf('aria-label="Key moments"')).toBeGreaterThan(star.indexOf("<figure"));
+    expect(star.indexOf("data-turning-points")).toBeGreaterThan(star.indexOf("<figure"));
   });
 
   it("the chart and key moments come before the totals; every total is still there, from routeSummary", () => {
@@ -54,9 +56,11 @@ describe("Routes: key moments are the star", () => {
 });
 
 describe("Routes: program names link to their pages, never invented", () => {
+  // Changed Dec 8, 2026 (U47, Lance approved: tests about the old Key moments list): Month 4 is now the "Pivoted" turning
+  // point card. Same check: that program month links the program.
   it("a key moment in a program month links that program", () => {
-    // Short-term income, Month 4 (biggest change): Studio Crew Pathway.
-    const moments = view().slice(view().indexOf('aria-label="Key moments"'));
+    // Short-term income, Month 4 (Pivoted): Studio Crew Pathway.
+    const moments = view().slice(view().indexOf("data-turning-points"));
     expect(moments).toMatch(/<a[^>]*href="\/programs\/prog-studio-crew"[^>]*>[^<]*Studio Crew Pathway/);
   });
 

@@ -18,7 +18,9 @@ test.describe("Routes", () => {
     const panel = page.getByRole("tabpanel").filter({ visible: true });
     const bars = (await panel.locator("figure > div[aria-hidden=true]").boundingBox())!;
     expect(bars.y + bars.height).toBeLessThanOrEqual(800);
-    const moments = panel.getByRole("region", { name: "Key moments" }).getByRole("listitem");
+    // Changed Dec 8, 2026 (U47, Lance approved: tests about the old Key moments list): the three key moments are now three
+    // turning-point cards. Same check: all three on the first screen.
+    const moments = panel.getByRole("region", { name: "Turning points" }).locator("details > summary");
     await expect(moments).toHaveCount(3);
     for (const m of await moments.all()) await expect(m).toBeInViewport({ ratio: 1 });
   });
@@ -26,7 +28,11 @@ test.describe("Routes", () => {
   test("a program name in a key moment opens that program's page", async ({ page }) => {
     await page.goto("/routes");
     await hydrated(page);
-    const link = page.getByRole("tabpanel").filter({ visible: true }).getByRole("region", { name: "Key moments" }).getByRole("link", { name: "Studio Crew Pathway" });
+    // Changed Dec 8, 2026 (U47, Lance approved: tests about the old Key moments list): Month 4 is the "Pivoted" card, which
+    // starts closed; open it, then follow the program link.
+    const turning = page.getByRole("tabpanel").filter({ visible: true }).getByRole("region", { name: "Turning points" });
+    await turning.locator("details").nth(1).locator("summary").click();
+    const link = turning.getByRole("link", { name: "Studio Crew Pathway" });
     await expect(link).toHaveAttribute("href", "/programs/prog-studio-crew");
     await link.click();
     await expect(page).toHaveURL(/\/programs\/prog-studio-crew$/);
@@ -55,7 +61,10 @@ test.describe("Routes", () => {
     await page.goto("/routes");
     await hydrated(page);
     expect(await noSideways(page)).toBe(true);
-    const links = page.getByRole("tabpanel").filter({ visible: true }).getByRole("region", { name: "Key moments" }).getByRole("link");
+    // Changed Dec 8, 2026 (U47, Lance approved: tests about the old Key moments list): open the "Pivoted" card first.
+    const turning = page.getByRole("tabpanel").filter({ visible: true }).getByRole("region", { name: "Turning points" });
+    await turning.locator("details").nth(1).locator("summary").click();
+    const links = turning.getByRole("link");
     await expect(links).toHaveCount(1); // Short-term income: Month 4, Studio Crew Pathway
     for (const link of await links.all()) {
       expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);

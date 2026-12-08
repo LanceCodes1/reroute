@@ -3,9 +3,10 @@
 import { useRef, useState } from "react";
 import { Card } from "@/components/ui/card";
 import Link from "next/link";
+import { ChevronDown } from "lucide-react";
 import { routeDisplayName } from "@/lib/routes/displayNames";
-import { keyMoments } from "@/lib/routes/keyMoments";
 import { programLinks } from "@/lib/routes/programLinks";
+import { turningPoints, yearEndLine } from "@/lib/routes/turningPoints";
 import { routeSummary } from "@/lib/routes/routeSummary";
 import { nextTabIndex } from "@/lib/routes/tabKeys";
 import type { Route, RouteEnding } from "@/lib/routes/types";
@@ -57,9 +58,10 @@ function RoadPanel({
 }) {
   const summary = routeSummary(route);
   const months = [...route.months].sort((a, b) => a.month - b.month);
-  const moments = keyMoments(route);
-  const pinAt = new Map(moments.map((k, i) => [k.month, i + 1]));
-  const monthAt = new Map(months.map((m) => [m.month, m]));
+  // U47: the pins are the road's three turning points (Lance's picks), numbered like the cards below.
+  const points = turningPoints(route);
+  const pinAt = new Map(points.map((t, i) => [t.month, i + 1]));
+  const yearEnd = yearEndLine(route);
 
   return (
     <Card as="article" className="flex flex-col gap-4">
@@ -72,10 +74,10 @@ function RoadPanel({
       </header>
 
 
-      {/* U40: the road and its key moments are the star: side by side on wide screens, before the totals. */}
+      {/* U40: the road and its turning points are the star: side by side on wide screens, before the totals. */}
       <div data-road-star className="grid gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
         <figure className="flex flex-col gap-2">
-          {/* One neutral color on one scale shared by all three roads; dashed = no income. Pins are numbered; the list below says what each one is. */}
+          {/* One neutral color on one scale shared by all three roads; dashed = no income. Pins are numbered; the cards beside them say what each one is. */}
           <div aria-hidden="true" className="flex items-end gap-1" style={{ minHeight: BAR_AREA_PX + PIN_ROOM_PX }}>
             {months.map((m) => {
               const height = maxCents > 0 ? Math.round((m.incomeCents / maxCents) * BAR_AREA_PX) : 0;
@@ -83,7 +85,10 @@ function RoadPanel({
               return (
                 <div key={m.month} className="flex min-w-0 flex-1 flex-col items-center justify-end gap-1">
                   {pin && (
-                    <span className="num flex size-6 shrink-0 items-center justify-center rounded-full bg-action text-xs font-bold text-action-foreground ring-2 ring-foreground">
+                    <span
+                      data-pin-month={m.month}
+                      className="num flex size-6 shrink-0 items-center justify-center rounded-full bg-action text-xs font-bold text-action-foreground ring-2 ring-foreground"
+                    >
                       {pin}
                     </span>
                   )}
@@ -100,33 +105,48 @@ function RoadPanel({
           <figcaption className="text-sm text-muted-foreground">Month since coming home. Dashed = no income.</figcaption>
         </figure>
 
-        <section aria-label="Key moments" className="flex flex-col gap-2">
-          <h3 className="font-heading text-lg font-bold">Key moments</h3>
-          <ol className="flex flex-col gap-3">
-            {moments.map((k, i) => (
-              <li key={k.month} className="flex gap-3">
-                <span
-                  aria-hidden="true"
-                  className="num flex size-6 shrink-0 items-center justify-center rounded-full bg-action text-xs font-bold text-action-foreground ring-2 ring-foreground"
-                >
-                  {i + 1}
-                </span>
-                <div className="flex min-w-0 flex-col">
-                  <span className="font-semibold">
-                    Month {k.month}: {k.label}
-                  </span>
-                  <span className="text-sm text-muted-foreground">
-                    <span className="num">{dollars(k.incomeCents)}</span> that month. {k.note}
-                  </span>
-                  {(monthAt.get(k.month)?.programIds.length ?? 0) > 0 && (
-                    <span className="text-sm">
-                      <ProgramNames ids={monthAt.get(k.month)!.programIds} names={programNames} linkable={linkable} />
+        {/* U47: three turning points that open on tap (native <details>: keyboard and no-JavaScript friendly, no
+            animation). The first starts open. Closed: number, label, month and a short line. Open: that month's amount
+            and its note, word for word from the route data, and its programs (linked when the app has them). */}
+        <section data-turning-points aria-labelledby={`turning-points-${route.id}`} className="flex flex-col gap-2">
+          <h3 id={`turning-points-${route.id}`} className="font-heading text-lg font-bold">
+            Turning points
+          </h3>
+          <ol className="flex flex-col gap-2">
+            {points.map((t, i) => (
+              <li key={t.month}>
+                <details data-turning-point={t.month} open={i === 0} className="group rounded-[16px] border bg-card">
+                  <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 rounded-[16px] px-3 py-2 [&::-webkit-details-marker]:hidden">
+                    <span
+                      aria-hidden="true"
+                      className="num flex size-6 shrink-0 items-center justify-center rounded-full bg-action text-xs font-bold text-action-foreground ring-2 ring-foreground"
+                    >
+                      {i + 1}
                     </span>
-                  )}
-                </div>
+                    <span className="flex min-w-0 flex-col">
+                      <span className="font-semibold">
+                        {t.label} · Month {t.month}
+                      </span>
+                      <span className="text-sm text-muted-foreground">{t.short}</span>
+                    </span>
+                    <ChevronDown aria-hidden className="ml-auto size-5 shrink-0 transition-transform duration-150 group-open:rotate-180 motion-reduce:transition-none" />
+                  </summary>
+                  <div className="flex flex-col gap-1 border-t px-3 py-3 text-sm">
+                    <p>
+                      <span className="num font-semibold">{dollars(t.incomeCents)}</span> that month.
+                    </p>
+                    <p>{t.note}</p>
+                    {t.programIds.length > 0 && (
+                      <p>
+                        <ProgramNames ids={t.programIds} names={programNames} linkable={linkable} />
+                      </p>
+                    )}
+                  </div>
+                </details>
               </li>
             ))}
           </ol>
+          {yearEnd && <p className="text-sm font-medium">{yearEnd}</p>}
         </section>
       </div>
 
