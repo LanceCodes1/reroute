@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Sparkles, X } from "lucide-react";
 import { AskOutside } from "@/components/AskOutside";
 import { buttonVariants } from "@/components/ui/button";
+import { stackHref } from "@/lib/stack/stackFromIds";
 import { PrimaryLink, SecondaryLink, StateMessage } from "@/components/StateMessage";
 import { PathBuilder } from "@/components/PathBuilder";
 import type { PathBuilderData } from "@/lib/loadComparison";
@@ -130,6 +131,11 @@ export function CompareView({
               <Sparkles aria-hidden="true" />
               Ask Ari about these
             </span>
+          </Link>
+          {/* U46: an outline button beside Ask Ari (which stays the main button): stack the picked programs. Same 44 px tap
+              area with a 36 px pill, so the row (and the chart below it) keeps its place. */}
+          <Link href={stackHref(comparison.programs.map((p) => p.id))} className="inline-flex min-h-11 w-full items-center rounded-[16px] sm:-my-3 sm:w-auto">
+            <span className={cn(buttonVariants({ variant: "outline", size: "action" }), "lift h-9 w-full sm:w-auto")}>Stack these</span>
           </Link>
         </div>
         <NotesBox notes={comparisonNotes(missingCount, extraCount, comparison.anyHidden)} />
