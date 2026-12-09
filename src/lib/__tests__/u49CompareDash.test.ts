@@ -1,0 +1,70 @@
+import { describe, expect, it } from "vitest";
+import { compareDash } from "@/lib/compareDash";
+import { toLongView } from "@/lib/ari/longViewInput";
+import { PROJECTION_LABEL } from "@/lib/projection/types";
+import { DEMO_IDS, HIDDEN_PAIR_IDS, seedComparison, seedProjection } from "./ariFixtures";
+
+// U49: three boxes above the chart, each listing every picked program in the same order with its chart marker and one
+// big number taken from the existing code. No ranking, winner, percent or color meaning.
+describe("compareDash", () => {
+  const comparison = seedComparison(DEMO_IDS);
+  const projection = seedProjection(DEMO_IDS);
+  const dash = compareDash(comparison, projection);
+
+  it("1. three boxes, in Lance's order and words", () => {
+    expect(dash.map((b) => b.title)).toEqual(["Pay now", "Where it led", "Projected Year 1"]);
+  });
+
+  it("2. every box lists every picked program, in the comparison's order, with the chart's marker index", () => {
+    for (const box of dash) {
+      expect(box.items.map((i) => i.id)).toEqual(DEMO_IDS);
+      expect(box.items.map((i) => i.marker)).toEqual(DEMO_IDS.map((id) => projection.paths.findIndex((p) => p.programId === id)));
+    }
+  });
+
+  it("3. Pay now is formatPay's own line from the comparison (pay in its original unit)", () => {
+    const pay = comparison.rows.find((r) => r.key === "pay")!.cells as string[];
+    expect(dash[0].items.map((i) => i.value)).toEqual(pay);
+    expect(dash[0].items.every((i) => i.detail === null)).toBe(true);
+  });
+
+  it("4. Where it led keeps counts: big 'X of Y', then 'got a job within 90 days'", () => {
+    const cash = dash[1].items[0];
+    expect(cash.value).toBe("2 of 11");
+    expect(cash.detail).toBe("got a job within 90 days");
+    expect(`${cash.value} ${cash.detail}`).toBe("2 of 11 got a job within 90 days");
+    expect(dash[1].note).toBe("Got a job within 90 days"); // said once on screen; each line keeps it for screen readers
+  });
+
+  it("5. too few reports: 'Not enough reports yet.', never a count", () => {
+    const hidden = compareDash(seedComparison(HIDDEN_PAIR_IDS), seedProjection(HIDDEN_PAIR_IDS))[1].items[0];
+    expect(hidden.value).toBe("Not enough reports yet.");
+    expect(hidden.detail).toBeNull();
+  });
+
+  it("6. Projected Year 1 is the long view's Year 1 total, says it's a projection, and jobs keep 'if hired'", () => {
+    const lv = toLongView(projection);
+    expect(dash[2].items.map((i) => i.value)).toEqual(lv.paths.map((p) => p.year1Total ?? "Not enough info"));
+    expect(dash[2].note).toBe(PROJECTION_LABEL);
+    expect(dash[2].items[1].name).toBe("Overnight Resident Aide (if hired)");
+    expect(dash[0].items[1].name).toBe("Overnight Resident Aide");
+  });
+
+  it("7. unknown is never $0: an unknown Year 1 total says so in words", () => {
+    const unknown = structuredClone(projection);
+    unknown.paths[0].months = unknown.paths[0].months.map((m) => (m.month === 4 ? { ...m, low: null, mid: null, high: null } : m));
+    expect(compareDash(comparison, unknown)[2].items[0].value).toBe("Not enough info");
+  });
+
+  it("8. no projection (it failed): Year 1 says 'Not enough info' for every program; the other boxes still work", () => {
+    const d = compareDash(comparison, null);
+    expect(d[2].items.map((i) => i.value)).toEqual(["Not enough info", "Not enough info", "Not enough info"]);
+    expect(d[2].items.map((i) => i.marker)).toEqual([0, 1, 2]);
+    expect(d[0].items.map((i) => i.value)).toEqual(dash[0].items.map((i) => i.value));
+  });
+
+  it("9. nothing ranks: no %, no best/winner/most words anywhere", () => {
+    const all = JSON.stringify(dash);
+    expect(all).not.toMatch(/%|best|winner|most|top pick|#1/i);
+  });
+});
