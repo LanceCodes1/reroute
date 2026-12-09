@@ -29,3 +29,9 @@ Measured on a 2x screenshot at 23 px (`e2e/helpers/inkGaps.ts`): the plain left-
 
 ### Checks
 tsc, lint, 1958 unit tests, build clean. 121 affected specs pass on a production build (2 workers). On the dev server the keyboard-motion specs failed only because of Next's dev overlay (`NEXTJS-PORTAL`), so verification used the production build.
+
+## Merge of origin/a-r3-polish again (Dec 9, Lane A 7432db2: 2 px edge on the picked Ask another AI choice)
+Merged into c-release-4 with no conflicts. Both edits to `AskOutside.tsx` landed: Lane A's `has-[:checked]:border-2` on the choice labels and my `ALT_OUTLINE_CLASS` on the Open links (different lines, nothing overridden). `e2e/r3-polish.spec.ts` kept both: Lane A's 2 px / EDGE assertions and my outline-style assertions.
+- Local (production build, 2 workers): tsc clean, `eslint src e2e` clean, 1958 unit tests, build OK, 121 affected specs passed. (Plain `npm run lint` also scans the gitignored `test-results/` Playwright traces and flags 2 errors in them; not source.)
+- Preview smoke (SHA 4bf3244, SMOKE_REQUIRE_ARI=1, 2 workers): 402 passed, 1 skipped (navigator-crud, needs E2E_NAVIGATOR=1), 0 failed. No retests needed.
+- An earlier smoke on c055048 had 2 failures (ari-deadline "signed in: a hung Ask Ari", compare-demo "longest names at 1280×800"); it overlapped my push and redeploy of the preview, so it is not counted. Those two passed in the 402 above.
