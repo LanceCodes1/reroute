@@ -45,9 +45,12 @@ test.describe("signed out (the real route; it refuses before any Claude call)", 
   });
 
   test("the photo page isn't there for visitors; the example page points to Admin · Navigator", async ({ page }) => {
-    const res = await page.goto(NEW_FROM_FLYER);
-    expect(res?.status()).toBe(404);
+    // The page's existing server gate shows its not-found page (streamed, so the status stays 200): no panel, no form.
+    await page.goto(NEW_FROM_FLYER);
+    await expect(page.getByText("We can't find that page.").filter({ visible: true })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Add from a flyer" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Take or choose a photo" })).toHaveCount(0);
+    await expect(page.locator("form")).toHaveCount(0);
     await page.goto("/whats-next/flyer-drop");
     await main(page).getByRole("link", { name: "Try it: Add from a flyer, in Admin · Navigator →" }).click();
     await expect(page).toHaveURL(/\/navigator$/);
