@@ -39,7 +39,11 @@ for (const s of SCREENS) {
       await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
     }
     // Changed Dec 8, 2026 (U45, Lance approved when asked): My Route is a fourth Coming next card, so 4 tags, not 3.
-    await expect(page.getByText("Coming soon", { exact: true }).filter({ visible: true })).toHaveCount(4);
+    // Changed Dec 9, 2026 (Flyer Drop v1, Lance approved): Flyer Drop is now Live today, so 3 tags.
+    await expect(page.getByText("Coming soon", { exact: true }).filter({ visible: true })).toHaveCount(3);
+    await expect(
+      page.locator("[data-section=live]").filter({ visible: true }).getByRole("heading", { level: 3, name: "Flyer Drop" }),
+    ).toBeVisible();
     await expect(
       page.getByText("Today's programs are sample data. Real programs come after testing with navigators and partners.").filter({ visible: true }),
     ).toBeVisible();

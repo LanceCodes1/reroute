@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { Sparkles } from "lucide-react";
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { ProgramFormState } from "@/app/navigator/actions";
-import type { RawProgramInput } from "@/lib/validateProgramInput";
+import type { ProgramErrors, RawProgramInput } from "@/lib/validateProgramInput";
 import { formDataToRaw } from "@/lib/programFormValues";
 import { keepOnFailure, offlineMessage } from "@/lib/keepOnFailure";
 
@@ -15,6 +16,9 @@ type Props = {
   action: (prev: ProgramFormState, formData: FormData) => Promise<ProgramFormState>;
   initialValues?: RawProgramInput;
   submitLabel: string;
+  // Flyer Drop: a note above the fields ("AI draft from a flyer: check every field.") and the draft's own messages.
+  notice?: string;
+  initialErrors?: ProgramErrors;
 };
 
 const selectClass =
@@ -24,7 +28,7 @@ const inputClass = "h-11";
 
 const CASH = ["hourly", "per_period", "total", "milestone"];
 
-export function ProgramForm({ action, initialValues = {}, submitLabel }: Props) {
+export function ProgramForm({ action, initialValues = {}, submitLabel, notice, initialErrors }: Props) {
   // React 19 resets the DOM after an action; remounting the form after each result makes every
   // field re-render from the submitted values instead of falling back to the first option.
   const [attempt, setAttempt] = useState(0);
@@ -41,7 +45,7 @@ export function ProgramForm({ action, initialValues = {}, submitLabel }: Props) 
     null,
   );
   const values = state?.values ?? initialValues;
-  const errors = state?.errors ?? {};
+  const errors = state?.errors ?? initialErrors ?? {};
   const [payType, setPayType] = useState(values.payType || "not_specified");
   // Controlled so a failed save never resets what the navigator picked.
   const [payPeriod, setPayPeriod] = useState(values.payPeriod ?? "");
@@ -77,6 +81,12 @@ export function ProgramForm({ action, initialValues = {}, submitLabel }: Props) 
 
   return (
     <form key={attempt} action={formAction} className="flex flex-col gap-5" noValidate>
+      {notice && (
+        <p data-form-notice role="status" className="flex items-start gap-2 rounded-lg border-2 border-edge bg-muted px-4 py-3 font-semibold text-foreground">
+          <Sparkles aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
+          {notice}
+        </p>
+      )}
       {state?.message && (
         <p role="alert" className="rounded-lg border border-destructive bg-card px-4 py-2 text-sm text-destructive">
           {state.message}

@@ -34,10 +34,9 @@ afterEach(() => {
 });
 
 describe("/api/flyer-drop route", () => {
-  it("has a 30 s time limit and runs on Node", async () => {
+  it("has a 30 s time limit", async () => {
     const route = await import("../route");
     expect(route.maxDuration).toBe(30);
-    expect(route.runtime).toBe("nodejs");
   });
 
   it("FLYER_DROP_DISABLED=1: 404 before any sign-in check or Claude call; read on every request", async () => {

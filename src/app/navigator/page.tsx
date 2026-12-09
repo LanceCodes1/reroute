@@ -17,6 +17,7 @@ import { PendingReportRow } from "@/components/PendingReportRow";
 import { PageShell } from "@/components/PageShell";
 import { AdminGuide } from "@/components/AdminGuide";
 import { ADMIN_SIGN_IN_HREF } from "@/lib/signInReturn";
+import { flyerDropEnabled } from "@/lib/flyer/flyerCap";
 
 export const metadata: Metadata = { title: "Admin · Navigator | Reroute" };
 
@@ -145,9 +146,17 @@ async function NavigatorGate({ searchParams }: { searchParams: Promise<{ saved?:
       )}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="mt-4 font-heading text-xl font-semibold">Programs</h2>
-        <Link href="/navigator/programs/new" className={buttonVariants({ size: "lg" }) + " h-10"}>
-          Add program
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          {/* Flyer Drop: hidden with FLYER_DROP_DISABLED=1. Same form and save; a photo pre-fills it. */}
+          {flyerDropEnabled(process.env.FLYER_DROP_DISABLED) && (
+            <Link href="/navigator/programs/new?from=flyer" className={buttonVariants({ variant: "outline", size: "lg" }) + " h-11"}>
+              Add from a flyer
+            </Link>
+          )}
+          <Link href="/navigator/programs/new" className={buttonVariants({ size: "lg" }) + " h-11"}>
+            Add program
+          </Link>
+        </div>
       </div>
       {active.length === 0 ? (
         <p className="text-muted-foreground">No active programs.</p>

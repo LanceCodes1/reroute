@@ -6,7 +6,7 @@ import { readFlyer, type FlyerResult } from "@/lib/flyer/readFlyer";
 
 // Flyer Drop: a navigator's flyer photo → an AI draft for the Add program form. Nothing is saved here but the
 // navigator's daily count (Clerk private metadata). The image stays in memory for this request only.
-export const runtime = "nodejs";
+// Node is the default runtime (a "runtime" setting isn't allowed with cacheComponents).
 export const maxDuration = 30;
 
 const json = (r: FlyerResult) => NextResponse.json(r.body, { status: r.status, headers: { "cache-control": "no-store" } });
