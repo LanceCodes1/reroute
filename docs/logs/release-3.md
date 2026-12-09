@@ -38,3 +38,10 @@ At `98e072e`: **245 passed** locally, and **339 passed / 1 skipped** on its prev
 
 - tsc and lint clean. Vitest **1,940 passed**. Build OK.
 - Full local Playwright (production build, 2 workers): **364 passed, 1 skipped, 0 failed**. No retests were needed.
+
+## PR and preview smoke
+
+- PR #81 to main. Vercel preview: https://reroute-git-b-release-3-lance-codes-1.vercel.app (built: success).
+- Preview smoke, once, `SMOKE_REQUIRE_ARI=1`, 2 workers: **364 passed, 1 skipped, 0 failed**. `ari-signed-in` passed with Ari's live answer. No retests were needed.
+  - Two "[Clerk Testing] FAPI request failed … Test ended." lines are background requests stopped when a test closed, not test failures.
+- **STOPPED** before merge, waiting for "ship it". After that: the production smoke on reroutenav.com, then the tag `demo-safe-2026-12-09a`.
