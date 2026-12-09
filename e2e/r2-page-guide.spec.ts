@@ -109,6 +109,30 @@ test.describe("page guide behavior", () => {
     await expect(guideButton(page)).toHaveAttribute("aria-expanded", "false");
   });
 
+  test("Compare with nothing picked: the steps point to Choose programs, not the missing buttons", async ({ page }) => {
+    await open(page, "/compare", "Compare programs");
+    await guideButton(page).click();
+    await expect(panel(page)).toContainText("Choose programs");
+    await expect(panel(page)).not.toContainText("Ask Ari about these");
+  });
+
+  test("Esc in the page (outside the steps) closes them without moving focus", async ({ page }) => {
+    await open(page, "/stack", "Build my stack");
+    await guideButton(page).click();
+    await expect(panel(page)).toBeVisible();
+    const select = page.locator("#stack-a-program");
+    await select.focus();
+    await page.keyboard.press("Escape");
+    await expect(panel(page)).toHaveCount(0);
+    await expect(select).toBeFocused();
+  });
+
+  test("the guide sits in a labelled Page help region", async ({ page }) => {
+    await open(page, "/routes", "Routes");
+    await expect(page.getByRole("region", { name: "Page help" }).getByRole("button", { name: "Show me how" })).toBeVisible();
+    await expect(guideButton(page)).toHaveAttribute("aria-haspopup", "dialog");
+  });
+
   test("no guide on pages without one", async ({ page }) => {
     for (const path of ["/about", "/programs/prog-cashout-crew"]) {
       await page.goto(path);

@@ -7,6 +7,8 @@ export type PageGuide = {
   path: string; // the page's exact path; sub-pages get no guide
   steps: GuideStep[]; // 2 or 3
   sources: string[]; // files that hold the labels the steps name
+  // Steps for the page's empty or error state: used when no element matches `whenMissing` (checked when it opens).
+  empty?: { whenMissing: string; steps: GuideStep[] };
   // Where the button sits: the page's own column width and how far down its title is (classes written out for Tailwind).
   frame: { width: string; top: string };
 };

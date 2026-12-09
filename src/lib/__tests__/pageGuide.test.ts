@@ -12,6 +12,11 @@ describe("guideFor (which page gets a guide)", () => {
     expect(new Set(PAGES.map((p) => guideFor(p))).size).toBe(5);
   });
 
+  it("Compare and Ask Ari have steps for when nothing is picked (the review found the full steps named missing buttons)", () => {
+    expect(guideFor("/compare")?.empty).toBeTruthy();
+    expect(guideFor("/ari")?.empty).toBeTruthy();
+  });
+
   it("only those pages, on the whole path: no guide on a program page, the landing, About or Admin", () => {
     for (const path of ["/", "/programs/prog-cashout-crew", "/about", "/about/creator", "/navigator", "/whats-next", "/programsx", "/compare/x"]) {
       expect(guideFor(path), path).toBeNull();
@@ -42,6 +47,15 @@ describe.each(GUIDES.map((g) => [g.path, g] as const))("guide for %s", (_path, g
     const named = guide.steps.flatMap((s) => s.parts.filter((p) => p.control).map((p) => p.text));
     expect(named.length).toBeGreaterThan(0);
     for (const label of named) expect(sources, `"${label}" not found in ${guide.sources.join(", ")}`).toContain(label);
+  });
+
+  it("when a page can be empty (nothing picked), its other steps also name real labels", () => {
+    if (!guide.empty) return;
+    expect(guide.empty.whenMissing).toMatch(/^#|^\[/);
+    expect(guide.empty.steps.length).toBeGreaterThanOrEqual(2);
+    expect(guide.empty.steps.length).toBeLessThanOrEqual(3);
+    const named = guide.empty.steps.flatMap((s) => s.parts.filter((p) => p.control).map((p) => p.text));
+    for (const label of named) expect(sources, label).toContain(label);
   });
 
   it("sits in the page's own column (width and title offset are set)", () => {

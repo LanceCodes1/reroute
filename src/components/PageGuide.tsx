@@ -15,6 +15,8 @@ export function PageGuide({ guide, pathname }: { guide: Guide; pathname: string 
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const id = useId();
+  // Chosen when it opens: a page with nothing picked gets its own steps, so a step never names a missing button.
+  const [steps, setSteps] = useState(guide.steps);
 
   function close(refocus: boolean) {
     setOpenAt(null);
@@ -25,10 +27,10 @@ export function PageGuide({ guide, pathname }: { guide: Guide; pathname: string 
     if (!open) return;
     panel.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setOpenAt(null);
-        button.current?.focus();
-      }
+      if (e.key !== "Escape" || e.defaultPrevented) return; // another control already used this Esc
+      const inside = panel.current?.contains(document.activeElement);
+      setOpenAt(null);
+      if (inside) button.current?.focus(); // focus moves back only from inside the steps
     };
     const onPointer = (e: PointerEvent) => {
       const t = e.target as Node;
@@ -45,7 +47,7 @@ export function PageGuide({ guide, pathname }: { guide: Guide; pathname: string 
   return (
     // Phones: its own slim row above the title (pulled up into the page's top padding). From md up: laid over the page,
     // in the page's own column, level with the title. Only the button and the steps take taps; the rest lets them through.
-    <div className="pointer-events-none relative z-20 -mb-6 md:absolute md:inset-x-0 md:top-0 md:mb-0">
+    <div role="region" aria-label="Page help" className="pointer-events-none relative z-20 -mb-6 md:absolute md:inset-x-0 md:top-0 md:mb-0">
       <div className={`mx-auto flex w-full justify-end px-4 pt-3 ${guide.frame.width} ${guide.frame.top}`}>
         <div className="pointer-events-auto relative">
           <button
@@ -53,7 +55,13 @@ export function PageGuide({ guide, pathname }: { guide: Guide; pathname: string 
             type="button"
             aria-expanded={open}
             aria-controls={open ? `${id}-steps` : undefined}
-            onClick={() => (open ? close(false) : setOpenAt(pathname))}
+            aria-haspopup="dialog"
+            onClick={() => {
+              if (open) return close(false);
+              const empty = guide.empty && !document.querySelector(guide.empty.whenMissing);
+              setSteps(empty ? guide.empty!.steps : guide.steps);
+              setOpenAt(pathname);
+            }}
             className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-edge bg-card px-3 text-sm font-semibold text-foreground hover:bg-muted"
           >
             <Sparkles aria-hidden className="size-4 text-primary" />
@@ -74,7 +82,7 @@ export function PageGuide({ guide, pathname }: { guide: Guide; pathname: string 
                 {GUIDE_TITLE}
               </p>
               <ol className="flex list-decimal flex-col gap-2 pl-5 text-base">
-                {guide.steps.map((step, i) => (
+                {steps.map((step, i) => (
                   <li key={i}>
                     {step.parts.map((part, j) => (part.control ? <strong key={j}>{part.text}</strong> : <span key={j}>{part.text}</span>))}
                   </li>

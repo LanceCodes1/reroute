@@ -39,7 +39,7 @@ export function CompareBar() {
               href={buildCompareHref(picks)}
               className={cn(
                 buttonVariants({ size: "action" }),
-                "motion-safe:shadow-[0_2px_0_rgb(16_24_32/0.18),0_0_0_1px_rgb(153_80_0/0.25),0_0_22px_-2px_rgb(255_191_71/0.75)]",
+                "motion-safe:shadow-[0_2px_0_rgb(16_24_32/0.18),0_0_0_1px_rgb(153_80_0/0.25),0_0_22px_-2px_rgb(255_191_71/0.75)] motion-safe:hover:shadow-[0_4px_0_rgb(16_24_32/0.16),0_0_0_1px_rgb(153_80_0/0.25),0_0_26px_-2px_rgb(255_191_71/0.8)]",
               )}
             >
               Compare →

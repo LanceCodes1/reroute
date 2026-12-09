@@ -82,6 +82,11 @@ for (const width of [390, 1280]) {
       expect(box.x - (clear.x + clear.width)).toBeLessThanOrEqual(24); // beside it, same row
       expect(Math.abs(box.y + box.height / 2 - (clear.y + clear.height / 2))).toBeLessThanOrEqual(4);
       expect(await button.evaluate((e) => getComputedStyle(e).boxShadow)).toContain(AMBER);
+      if (width === 1280) {
+        await button.hover(); // review fix: the glow stays on hover
+        await page.waitForTimeout(250);
+        expect(await button.evaluate((e) => getComputedStyle(e).boxShadow)).toContain(AMBER);
+      }
     });
   });
 }

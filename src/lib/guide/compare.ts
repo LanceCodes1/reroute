@@ -9,5 +9,12 @@ export const COMPARE_GUIDE: PageGuide = {
     { parts: [say("Open "), control("See all the details"), say(" for pay, where it led and effort.")] },
   ],
   sources: ["src/components/CompareView.tsx", "src/components/PathBuilder.tsx"],
+  empty: {
+    whenMissing: "#comparing-title",
+    steps: [
+      { parts: [say("No programs picked yet.")] },
+      { parts: [say("Tap "), control("Choose programs"), say(", check Compare on 2 or 3, then tap Compare →.")] },
+    ],
+  },
   frame: { width: "max-w-5xl", top: "md:pt-5" },
 };
