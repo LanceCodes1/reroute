@@ -8,7 +8,7 @@ const LINE = /^Where it led: (\d+ of \d+ got a job within 90 days of leaving|Not
 
 test("each program in the answer shows its server-computed outcome line", async ({ page }) => {
   await page.goto(DEMO);
-  await page.getByRole("button", { name: "Ask Ari" }).click();
+  await page.getByRole("button", { name: "Get my quick summary" }).click(); // U48 (Lance approved): signed out, the quick-summary button is "Get my quick summary"
   const answer = page.locator("article").filter({ has: page.getByRole("heading", { level: 3, name: "Quick summary" }) });
   await expect(answer).toBeVisible({ timeout: 20_000 });
 
@@ -20,7 +20,7 @@ test("each program in the answer shows its server-computed outcome line", async 
 
 test("each program folds where people stopped and the effort under 'See the numbers', closed at first", async ({ page }) => {
   await page.goto(DEMO);
-  await page.getByRole("button", { name: "Ask Ari" }).click();
+  await page.getByRole("button", { name: "Get my quick summary" }).click(); // U48 (Lance approved): signed out, the quick-summary button is "Get my quick summary"
   const answer = page.locator("article").filter({ has: page.getByRole("heading", { level: 3, name: "Quick summary" }) });
   await expect(answer).toBeVisible({ timeout: 20_000 });
 

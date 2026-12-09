@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ARI_ACCESS_LINE, ARI_PAGE_HREF, ariHref, ariReturnTo, compareHref, tabPicksForAri } from "@/lib/ariPage";
+import { ARI_PAGE_HREF, ariHref, ariReturnTo, compareHref, tabPicksForAri } from "@/lib/ariPage";
 import { serializePicks } from "@/lib/comparePick";
 import { activeKey } from "@/lib/appShell";
 
@@ -35,11 +35,7 @@ describe("tabPicksForAri (no ids in the address: use this tab's picks)", () => {
   });
 });
 
-describe("Ask Ari access line", () => {
-  it("says who gets what (Lance's words)", () => {
-    expect(ARI_ACCESS_LINE).toBe("Signed out: a quick summary. Signed in: live answers from Ari.");
-  });
-});
+// U48 follow-up (Lance approved): the access line is gone (the two cards replace it), and so is its check.
 
 describe("nav highlight", () => {
   it("highlights Ask Ari on /ari only", () => {

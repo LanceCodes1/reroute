@@ -369,6 +369,18 @@
   }
 }
 
+/* U48: the "Sign in to ask Ari" button's soft amber glow. Used as motion-safe:animate-[ari-glow_1.8s_ease-in-out_3], so it
+   pulses 3 times, then rests, and never runs with Reduce Motion. Box-shadow only; the button's own shadow is kept. */
+@keyframes ari-glow {
+  0%,
+  100% {
+    box-shadow: var(--shadow-button);
+  }
+  50% {
+    box-shadow: var(--shadow-button), 0 0 0 6px rgb(255 191 71 / 0.35), 0 0 18px 4px rgb(255 191 71 / 0.45);
+  }
+}
+
 /* The words sit on a near-solid midnight scrim (SCRIM_ALPHA in src/lib/story/landingTheme.ts), so lines and glows
    passing behind never lower their contrast. Same color as the page, so it only shows where something is behind. */
 .story-copy {
