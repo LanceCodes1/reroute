@@ -88,3 +88,14 @@
 ## Preview smoke
 - Branch preview at af4e352, full suite, `SMOKE_REQUIRE_ARI=1`, 2 workers: **376 passed, 0 failed, 1 skipped** (navigator CRUD, gated on `E2E_NAVIGATOR`, never set). 7.1 min. No retests.
 - Includes the live signed-in Ari ask, which used one of the test user's daily answers.
+
+## Lance's calls on PR #83 (Dec 9)
+1. **The picked Ask another AI choice goes back to the design system's 2 px edge** (`--edge`, 3:1). Unpicked choices keep the quiet 1 px edge.
+   - Test changed: only this round's own `e2e/r3-polish.spec.ts`. It pinned 1 px on all three choices. Reason: Lance's call on PR #83.
+   - It now expects 2 px on the picked choice, 1 px on the others, and the `--edge` color on all three. It failed first (4 of 4), then passed.
+2. **The amber "✓" chips on Ask Ari stay** as they are.
+3. **Program 3's people stay filled in its own green**, like the other programs' colors.
+- **Checks:**
+  - tsc and lint clean, 1,951 unit tests pass, build clean
+  - affected specs (r3-polish, ask-outside, u44, r2-compare, u49, theme, u48, smoke), local build, 2 workers, no retries: 66 passed, 0 failed
+  - No preview smoke, per Lance: Release 4 will run it.
