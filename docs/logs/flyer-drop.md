@@ -271,3 +271,8 @@ Left for Lance:
 **Checks:**
 - tsc and lint clean; Vitest **1,998 passed**; build OK.
 - Affected specs (flyer-drop, flyer-drop-live, navigator, navigator-regular-user, smoke, u45-previews, whats-next), 2 workers: **24 passed, 17 skipped, 0 failed**. The skipped are the navigator-only tests and the opt-in live tests.
+
+## Live check passed (Lance, Dec 9)
+
+- Lance reran `e2e/flyer-drop-live.spec.ts` on the PR #84 preview at `4c47711`, signed in with the navigator test account (its email isn't recorded here): **2 passed, 0 failed** (22.8 s, 2 real Claude calls).
+- "Bridgeway: all fields as expected" · "Harbor Lights: all fields as expected".
