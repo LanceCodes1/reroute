@@ -189,7 +189,8 @@ for (const theme of ["light", "dark"] as const) {
       );
       expect(pills).toHaveLength(3);
       for (const p of pills) expect(p).toBeGreaterThanOrEqual(4.5);
-      await page.screenshot({ path: `docs/design/references/r2-compare/compare-${theme}-${s.width}.png`, fullPage: true });
+      // Reference screenshots only when asked (R2_SHOTS=1), so a normal run leaves the tree clean.
+      if (process.env.R2_SHOTS) await page.screenshot({ path: `docs/design/references/r2-compare/compare-${theme}-${s.width}.png`, fullPage: true });
     });
   }
 }
