@@ -29,7 +29,7 @@ for (const s of [
     }
     // One big figure each, from the existing code.
     await expect(box(page, "Where it led").locator("li").first()).toContainText("2 of 11");
-    await expect(box(page, "Where it led")).toContainText("Got a job within 90 days");
+    await expect(box(page, "Where it led")).toContainText("Got a job within 90 days of leaving");
     await expect(box(page, "Projected Year 1")).toContainText("Months 1 to 12, projected from sample data");
     await expect(box(page, "Projected Year 1").locator("li").nth(1)).toContainText("Overnight Resident Aide (if hired)");
     await expect(box(page, "Projected Year 1").locator("li").first()).toContainText(/\$\d/);

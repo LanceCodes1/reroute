@@ -27,12 +27,12 @@ describe("compareDash", () => {
     expect(dash[0].items.every((i) => i.detail === null)).toBe(true);
   });
 
-  it("4. Where it led keeps counts: big 'X of Y', then 'got a job within 90 days'", () => {
+  it("4. Where it led keeps counts: big 'X of Y', then 'got a job within 90 days of leaving'", () => {
     const cash = dash[1].items[0];
     expect(cash.value).toBe("2 of 11");
-    expect(cash.detail).toBe("got a job within 90 days");
-    expect(`${cash.value} ${cash.detail}`).toBe("2 of 11 got a job within 90 days");
-    expect(dash[1].note).toBe("Got a job within 90 days"); // said once on screen; each line keeps it for screen readers
+    expect(cash.detail).toBe("got a job within 90 days of leaving");
+    expect(`${cash.value} ${cash.detail}`).toBe("2 of 11 got a job within 90 days of leaving");
+    expect(dash[1].note).toBe("Got a job within 90 days of leaving"); // said once on screen; each line keeps it for screen readers
   });
 
   it("5. too few reports: 'Not enough reports yet.', never a count", () => {
@@ -47,6 +47,7 @@ describe("compareDash", () => {
     expect(dash[2].note).toBe(YEAR_ONE_NOTE);
     expect(YEAR_ONE_NOTE).toMatch(/projected from sample data/);
     expect(dash[2].items[1].name).toBe("Overnight Resident Aide (if hired)");
+    expect(dash[2].items[0].value).toBe("$11,930"); // CashOut Crew, pinned (Months 1–12 of the long view)
     expect(dash[0].items[1].name).toBe("Overnight Resident Aide");
   });
 
@@ -56,9 +57,9 @@ describe("compareDash", () => {
     expect(compareDash(comparison, unknown)[2].items[0].value).toBe("Not enough info");
   });
 
-  it("8. no projection (it failed): Year 1 says 'Not enough info' for every program; the other boxes still work", () => {
+  it("8. no projection (it failed): Year 1 says 'Not available right now' (a failure, not missing data); the other boxes still work", () => {
     const d = compareDash(comparison, null);
-    expect(d[2].items.map((i) => i.value)).toEqual(["Not enough info", "Not enough info", "Not enough info"]);
+    expect(d[2].items.map((i) => i.value)).toEqual(["Not available right now", "Not available right now", "Not available right now"]);
     expect(d[2].items.map((i) => i.marker)).toEqual([0, 1, 2]);
     expect(d[0].items.map((i) => i.value)).toEqual(dash[0].items.map((i) => i.value));
   });

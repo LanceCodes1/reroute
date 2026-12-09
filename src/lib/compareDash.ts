@@ -44,14 +44,14 @@ export function compareDash(comparison: Comparison, projection: PathBuilderData 
     },
     {
       title: "Where it led",
-      note: "Got a job within 90 days",
+      note: "Got a job within 90 days of leaving",
       items: base.map((b, i) => {
         const o = outcome[i];
         // Same rule as the outcome card: hidden or incomplete evidence shows no count.
         if (!o || o.hidden || o.jobCount === null || o.knownCount === null || !o.latestExitDate) {
           return { ...b, value: NOT_ENOUGH_REPORTS, detail: null };
         }
-        return { ...b, value: `${o.jobCount} of ${o.knownCount}`, detail: "got a job within 90 days" };
+        return { ...b, value: `${o.jobCount} of ${o.knownCount}`, detail: "got a job within 90 days of leaving" };
       }),
     },
     {
@@ -59,7 +59,9 @@ export function compareDash(comparison: Comparison, projection: PathBuilderData 
       // Says it's a projection; the chart right below carries the full "Projection from sample data — not a promise" label.
       note: YEAR_ONE_NOTE,
       items: base.map((b) => {
-        const total = longView?.paths.find((p) => p.id === b.id)?.year1Total ?? null;
+        // A failed projection is a failure, not missing data, so it isn't called "Not enough info".
+        if (!longView) return { ...b, value: "Not available right now", detail: null };
+        const total = longView.paths.find((p) => p.id === b.id)?.year1Total ?? null;
         const note = ifHiredNote(projection?.pathTypes[b.id]);
         return { ...b, name: note ? `${b.name} (${note})` : b.name, value: total ?? NOT_ENOUGH_INFO, detail: null };
       }),

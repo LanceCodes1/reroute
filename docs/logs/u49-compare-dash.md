@@ -49,3 +49,54 @@ Screenshots: `docs/design/references/u49/`: `compare-first-screen-{1280,1024,390
 1. **Keep this layout and lower the U35 goals** to 200 px at 1280×800 (Lance's U49 number) and about 0 px at 1024×640 collapsed (the chart then starts just below the fold). Needs Lance's OK to change `demo-polish`.
 2. **Compact boxes:** each box shows only the markers and figures in one row (no names, with names for screen readers), about 70 px tall. That keeps 300 px and 120 px. But it leans on the marker shapes to say which program is which, and the design system says meaning is never by color alone (shape plus color is allowed, but names are clearer).
 3. **Boxes below the chart:** the chart keeps its place (323 px), and the three boxes sit right under it, above the fold.
+
+## Finished (Lance, Dec 8: option 1, boxes above the chart)
+
+Waited for tag `demo-safe-2026-12-08f` before any build or browser test. It appeared at 17:40 (on main 52ce638).
+
+**Lance's decisions:**
+- **demo-polish goals changed (approved; reason: "I chose numbers first"):**
+  - At 1280×800: at least 200 px of chart (was 300).
+  - At 1024×640 with the sidebar closed: the Path Builder title and all three boxes fully visible (was 120 px of chart).
+  - The old summary-card checks now check the new boxes: titles, every program listed, "(if hired)", 14 px labels and 16 px+ figures.
+- **Build my stack:** "Second program (takes over)" → "Second program". The tests that find it by name were updated: `stack`, `u36-stack-detail`, `u46-stack`. They now use `exact: true`.
+
+**Other changes since the stop:**
+- The Year 1 note is now "Months 1 to 12, projected from sample data".
+  - It was the full `PROJECTION_LABEL`, which then showed twice on screen. The smoke test expects exactly one visible "Projection from sample data — not a promise".
+  - The chart right below still carries that label, and the box still says it's a projection.
+- The box lift uses `transition-[translate,box-shadow]`: Tailwind v4's translate utilities set the CSS `translate` property, not `transform`.
+- `smoke` (approved: opening "See all the details" first) opens the fold, then checks the "Where it led" row inside `details section`. The box above the chart also has a "Where it led" heading.
+- `compare-layout` (approved: the old summary boxes): checks the three new box titles instead of "Most …". The "(if hired)" check is unchanged.
+- New `e2e/u49-compare-dash.spec.ts` (6):
+  - At 390 and 1280: the boxes, every program in order with the chart's marker fills, the figures, no %/best/most, neutral classes, the order (boxes, chart, closed fold), Ask another AI, Ask Ari and Stack these visible, no sideways scroll.
+  - Too few reports.
+  - The fold opens to the cards and effort rows.
+  - Keyboard focus lifts the box (translate −2 px plus shadow).
+  - Reduce Motion: no translate.
+
+**Measured:** 207 px of chart at 1280×800. At 1024×640 (sidebar collapsed) the title and all three boxes are fully visible.
+
+**Checks:**
+- tsc and lint clean, build OK, Vitest 1,730 passed.
+- Local Playwright:
+  - First run: 190 passed, 1 skipped, 3 failed.
+    - `ari-signed-in` hit the local daily limit (accepted).
+    - `smoke` saw the duplicate projection label (fixed in the app, see above).
+    - My new focus test used programmatic focus, so `:focus-visible` didn't apply; it now Tabs. It also read `transform` instead of `translate` (fixed). That made the Reduce Motion check vacuous, so it now checks both.
+  - Final run: **192 passed, 1 skipped, 1 failed** (`ari-signed-in`: "smoke user over today's limit", accepted).
+
+Screenshots refreshed in `docs/design/references/u49/`.
+
+**Fresh reviewer:** no HIGH flags. All changed tests are inside the approved categories. Fixed:
+- MEDIUM: the box wording dropped "of leaving". It is now "Got a job within 90 days of leaving" (the note and each line's screen-reader text).
+- MEDIUM: a failed projection read as missing data. The Year 1 box now says "Not available right now" (not "Not enough info").
+- LOW: unit test 6 now pins a literal figure (CashOut Crew, $11,930).
+- After the fixes: the Compare, stack and smoke specs pass, 64 of 64.
+
+Left for Lance:
+- **Outcome evidence on the first screen.** Scope says outcome evidence shows source, verification, count and date. The box shows the count. The date ("Most recent exit"), the verifier and "unknown answers aren't counted as no" are inside "See all the details". Is the folded reading OK, or should the box get one more line? That would cost about 20 px of chart (207 → about 187 at 1280×800, under the 200 goal).
+- When the projection fails, the message still says "The comparison below still works", but the comparison is now folded. `stateMessages.test.ts` pins that sentence, so I didn't change it.
+- `summaryItems` (`src/lib/pathChart/summaryText.ts`) is now unused, but its unit tests still run. Removing it would delete tests, so I left it.
+- The three boxes add three Tab stops (for the focus lift Lance asked for).
+- Removed from the first screen by design: the "Most …" summary, including Year 5 / long-term (still in the chart), plus the effort rows and the outcome footnote (now in the fold).
