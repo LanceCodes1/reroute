@@ -77,3 +77,5 @@
 - Smoke on preview (SMOKE_REQUIRE_ARI=1, PR #61, 2 workers): 125 passed, 1 skipped (N6), 0 failed. Not merged: waiting for Lance.
 - Shipped (Lance, Dec 8: approved the 40 px slides and the preview numbers from the sample data file; the header Sign in link is left to Lane A). Tag demo-safe-2026-12-07j appeared after 13 minutes (#60 merged). Merged origin/main in with no conflicts; vitest 1518 · tsc · lint · build clean; local e2e 138 passed, 1 skipped, 0 failed.
 - Smoke on preview after the merge-in (SMOKE_REQUIRE_ARI=1, 2 workers): 138 passed, 1 skipped (N6), 0 failed.
+- PR #61 merged with a merge commit, `0321a75`; Vercel production deploy succeeded.
+- Smoke on production (https://reroutenav.com, SMOKE_REQUIRE_ARI=1, 2 workers): 138 passed, 1 skipped (N6), 0 failed. Merge commit tagged **demo-safe-2026-12-08a** (tag pushed; main not pushed).
