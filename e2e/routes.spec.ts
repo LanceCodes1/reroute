@@ -23,13 +23,20 @@ test("routes: tabs show one road at a time, with its totals and three key moment
   await expect(panel.getByText("Months with no income")).toBeVisible();
   await expect(panel.getByText("How it ended")).toBeVisible();
 
-  const moments = panel.getByRole("region", { name: "Key moments" }).getByRole("listitem");
+  // Changed Dec 8, 2026 (U47, Lance approved: tests about the old Key moments list and which months have pins): the
+  // list became three "Turning points" cards (Got stuck, Month 3; Pivoted, Month 4; What came next, Month 7). Same
+  // checks: three, the first and last named with their months.
+  const moments = panel.getByRole("region", { name: "Turning points" }).locator("details");
   await expect(moments).toHaveCount(3);
-  await expect(moments.nth(0)).toContainText("Month 3: First month with no income");
-  await expect(moments.nth(2)).toContainText("Month 12: Ends the year with no job");
+  await expect(moments.nth(0)).toContainText("Got stuck");
+  await expect(moments.nth(0)).toContainText("Month 3");
+  await expect(moments.nth(2)).toContainText("What came next");
+  await expect(moments.nth(2)).toContainText("Month 7");
 
   // The month list is folded until asked for.
-  const monthList = panel.locator("details");
+  // Changed Dec 8, 2026 (U47, forced by the new cards, same strength): the turning-point cards are <details> too, so the
+  // month list is found by its own "See it month by month" text.
+  const monthList = panel.locator("details").filter({ hasText: "See it month by month" });
   await expect(monthList).not.toHaveAttribute("open", "");
   await panel.getByText("See it month by month").click();
   await expect(monthList.locator("li")).toHaveCount(12);
@@ -40,7 +47,9 @@ test("routes: tabs show one road at a time, with its totals and three key moment
     await expect(tabs.nth(2)).toHaveAttribute("aria-selected", "true", { timeout: 500 });
   }).toPass();
   await expect(page.getByRole("tabpanel").getByRole("heading", { name: "Combined pathway" })).toBeVisible();
-  await expect(page.getByRole("tabpanel").getByRole("region", { name: "Key moments" })).toContainText("Month 8: Starts a job");
+  const combined = page.getByRole("tabpanel").getByRole("region", { name: "Turning points" }).locator("details").nth(2);
+  await expect(combined).toContainText("What came next");
+  await expect(combined).toContainText("Month 8");
 });
 
 test("routes: arrow keys move between tabs, and a strip item switches the tab", async ({ page }) => {
