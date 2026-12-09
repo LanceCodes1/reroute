@@ -2,6 +2,8 @@ import { buildCompareHref, parsePicks } from "@/lib/comparePick";
 
 // U39: Ask Ari's own page. Links carry the same program ids as the comparison, in order.
 export const ARI_PAGE_HREF = "/ari";
+export const ARI_INTRO_LINE =
+  "Ari is Reroute's AI guide. Tell it your situation, and it explains the trade-offs in plain words. You decide."; // U44, Lance's words
 export const ARI_ACCESS_LINE = "Signed out: a quick summary. Signed in: live answers from Ari."; // Lance's words
 
 export const ariHref = (ids: string[]) => `${ARI_PAGE_HREF}?ids=${ids.map(encodeURIComponent).join(",")}`;

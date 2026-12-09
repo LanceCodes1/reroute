@@ -15,7 +15,7 @@ test("compare: selected programs as chips with a labeled Remove", async ({ page 
   await expect(page.getByRole("link", { name: /^Remove / }).filter({ visible: true })).toHaveCount(2);
 });
 
-test("compare: summary labels, the AI-explainer label, and the note folded by default", async ({ page }) => {
+test("compare: summary labels, the AI-explainer label, and the note open on /ari", async ({ page }) => {
   await page.goto(TRIO);
   // Lance's wording (Dec 6).
   for (const label of ["Most money now", "Most in year one", "Most long-term"]) {
@@ -31,8 +31,7 @@ test("compare: summary labels, the AI-explainer label, and the note folded by de
     page.getByText("When you're signed in, your note goes to Ari (made by Anthropic) to answer you. Reroute doesn't save it.").filter({ visible: true }),
   ).toBeVisible();
   const note = page.getByRole("textbox", { name: "Your situation (optional)" });
-  await expect(note).toBeHidden();
-  await page.getByText("Add your situation (optional)").filter({ visible: true }).click();
+  // U44 (Lance approved): the note is open already (it was folded before).
   await expect(note).toBeVisible();
 });
 

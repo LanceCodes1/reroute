@@ -10,8 +10,9 @@ const NOTE = "I need income soon.";
 const isAction = (route: Route) => route.request().method() === "POST" && !!route.request().headers()["next-action"];
 
 async function fillAndAsk(page: Page) {
+  await page.getByText("Answer 3 quick questions (optional)").filter({ visible: true }).click(); // U44 (Lance approved): open the dropdown first
   await page.getByRole("radio", { name: "Yes, this month" }).check({ force: true });
-  await page.getByText("Add your situation (optional)").filter({ visible: true }).click();
+  // U44 (Lance approved): the note is open already.
   await page.getByRole("textbox", { name: "Your situation (optional)" }).fill(NOTE);
   await page.getByRole("button", { name: "Ask Ari" }).click();
 }

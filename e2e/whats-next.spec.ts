@@ -16,11 +16,16 @@ test("landing footer → What's next", async ({ page }) => {
   await expect(h1(page)).toBeVisible();
 });
 
-test("About → What's next; not in the main sidebar or bottom nav", async ({ page }) => {
+// Changed Dec 8, 2026 (U43, Lance approved nav-list changes): What's next now sits in the sidebar after a divider, and is
+// highlighted there. The About link still works. It stays out of the phone's bottom bar (it lives in More).
+test("About → What's next; in the sidebar after the divider (highlighted), not in the phone bottom bar", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/about");
   await page.getByRole("link", { name: "What's next →" }).click();
   await expect(page).toHaveURL(/\/whats-next$/);
   await expect(h1(page)).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: /What.s next/ })).toHaveAttribute("aria-current", "page");
+  await page.setViewportSize({ width: 390, height: 800 });
   await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: /What.s next/ })).toHaveCount(0);
 });
 
@@ -33,7 +38,8 @@ for (const s of SCREENS) {
     for (const name of ["Live today", "Coming next"]) {
       await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
     }
-    await expect(page.getByText("Coming soon", { exact: true }).filter({ visible: true })).toHaveCount(3);
+    // Changed Dec 8, 2026 (U45, Lance approved when asked): My Route is a fourth Coming next card, so 4 tags, not 3.
+    await expect(page.getByText("Coming soon", { exact: true }).filter({ visible: true })).toHaveCount(4);
     await expect(
       page.getByText("Today's programs are sample data. Real programs come after testing with navigators and partners.").filter({ visible: true }),
     ).toBeVisible();
@@ -100,7 +106,9 @@ for (const width of [360, 1280]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/");
     const links = page.locator("footer a").filter({ visible: true });
-    await expect(links).toHaveCount(3);
+    // Changed Dec 8, 2026 (U41 item 1, Lance approved in chat): the public "Admin · Navigator sign-in" link is removed, so
+    // the footer has 2 links (About Reroute, What's next). Every other check is unchanged.
+    await expect(links).toHaveCount(2);
     const boxes = await links.evaluateAll((els) =>
       els.map((e) => {
         const r = e.getBoundingClientRect();

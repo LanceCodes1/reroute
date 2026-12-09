@@ -11,7 +11,8 @@ export function HeroBackdrop({ media }: { media?: React.ReactNode }) {
           <div className="night-road size-full opacity-60" />
         </div>
       )}
-      <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-background/40 to-background/90" />
+      {/* A soft fade behind the words (not a box), so the art shows; see .hero-fade in globals.css. */}
+      <div className="hero-fade absolute inset-0" />
     </div>
   );
 }

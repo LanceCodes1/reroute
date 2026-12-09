@@ -20,11 +20,16 @@ const LIVE_TODAY = [
 
 const COMING_NEXT = [
   { title: "Reroute Inside", body: "Plan your route before release, with lessons learned from people already home." },
-  { title: "Flyer Drop", body: "Snap a photo of a program flyer, and Reroute turns it into a listing for a navigator to approve." },
+  {
+    title: "Flyer Drop",
+    body: "Paste a program flyer, and Reroute drafts a listing for a navigator to approve.",
+    preview: "/whats-next/flyer-drop", // U45
+  },
   { title: "Route sharing", body: "Share your route to help the next person coming home. No names, and a navigator approves it first." },
+  { title: "My Route", body: "Save the routes you're weighing and come back to them.", preview: "/whats-next/my-route" }, // U45
 ];
 
-function Item({ title, body, soon }: { title: string; body: string; soon?: boolean }) {
+function Item({ title, body, soon, preview }: { title: string; body: string; soon?: boolean; preview?: string }) {
   return (
     <Card as="li" className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -35,6 +40,11 @@ function Item({ title, body, soon }: { title: string; body: string; soon?: boole
         )}
       </div>
       <p className={BODY}>{body}</p>
+      {preview && (
+        <Link href={preview} className="inline-flex min-h-11 w-fit items-center font-medium text-primary underline underline-offset-4">
+          See the {title} preview →
+        </Link>
+      )}
     </Card>
   );
 }
@@ -42,8 +52,6 @@ function Item({ title, body, soon }: { title: string; body: string; soon?: boole
 export function WhatsNextView() {
   return (
     <div className="flex flex-col gap-8">
-      <p className="w-fit rounded-lg border bg-card px-4 py-2 text-sm text-muted-foreground">Sample data, not real opportunities.</p>
-
       <header className="flex flex-col gap-3">
         <h1 className="font-heading text-[28px] leading-9 font-extrabold text-primary md:text-[36px] md:leading-10">What&apos;s next</h1>
         <p className="text-lg">What Reroute does today, and what comes next.</p>

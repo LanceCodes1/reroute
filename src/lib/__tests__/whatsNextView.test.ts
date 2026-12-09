@@ -23,8 +23,10 @@ const section = (key: string) => {
 const items = (key: string) => [...section(key).matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((m) => plain(m[1]));
 
 describe("WhatsNextView", () => {
-  it("carries the Sample data label and one h1, 'What's next'", () => {
-    expect(text).toContain("Sample data, not real opportunities.");
+  // Changed Dec 8, 2026 (U43, Lance approved label-location changes): the label lives in the app header on every app page
+  // (appFrame.test.ts), so the page no longer repeats it.
+  it("is labeled Sample data by the app header (not its own copy), and has one h1, 'What's next'", () => {
+    expect(text).not.toContain("Sample data, not real opportunities.");
     expect((html.match(/<h1[ >]/g) ?? []).length).toBe(1);
     expect(html).toMatch(/<h1[^>]*>What&#x27;s next<\/h1>/);
   });
@@ -46,15 +48,18 @@ describe("WhatsNextView", () => {
     live.forEach((item, i) => expect(item).toContain(sentences[i]));
   });
 
-  it("lists Reroute Inside, Flyer Drop and Route sharing in that order, each tagged Coming soon, in Lance's words", () => {
+  // Changed Dec 8, 2026 (U45, Lance approved the matching whatsNextView changes): My Route joins as a fourth card, and
+  // Flyer Drop's sentence is Lance's new one (paste, not photo). Reroute Inside and Route sharing are unchanged.
+  it("lists Reroute Inside, Flyer Drop, Route sharing and My Route in that order, each tagged Coming soon, in Lance's words", () => {
     const next = items("next");
-    expect(next).toHaveLength(3);
+    expect(next).toHaveLength(4);
     const titles = [...section("next").matchAll(/<h3[^>]*>([^<]+)<\/h3>/g)].map((m) => plain(m[1]));
-    expect(titles).toEqual(["Reroute Inside", "Flyer Drop", "Route sharing"]);
+    expect(titles).toEqual(["Reroute Inside", "Flyer Drop", "Route sharing", "My Route"]);
     const sentences = [
       "Plan your route before release, with lessons learned from people already home.",
-      "Snap a photo of a program flyer, and Reroute turns it into a listing for a navigator to approve.",
+      "Paste a program flyer, and Reroute drafts a listing for a navigator to approve.",
       "Share your route to help the next person coming home. No names, and a navigator approves it first.",
+      "Save the routes you're weighing and come back to them.",
     ];
     next.forEach((item, i) => {
       expect(item).toContain("Coming soon");
@@ -68,9 +73,16 @@ describe("WhatsNextView", () => {
     );
   });
 
-  it("has one button, Explore programs, going to /programs", () => {
+  // Changed Dec 8, 2026 (U45, Lance approved): Flyer Drop's and My Route's cards link to their preview pages. Still one
+  // button (Explore programs), and still no <button>.
+  it("has one button, Explore programs, going to /programs, plus the two preview links on their cards", () => {
     const links = [...html.matchAll(/<a [^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => [m[1], plain(m[2])]);
-    expect(links).toEqual([["/programs", "Explore programs"]]);
+    expect(links).toEqual([
+      ["/whats-next/flyer-drop", "See the Flyer Drop preview →"],
+      ["/whats-next/my-route", "See the My Route preview →"],
+      ["/programs", "Explore programs"],
+    ]);
+    expect(section("next")).toContain('href="/whats-next/flyer-drop"');
     expect(html).not.toContain("<button");
   });
 

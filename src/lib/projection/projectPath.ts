@@ -1,4 +1,5 @@
 import { programOutcomes } from "@/lib/programOutcomes";
+import { DAYS_PER_MONTH, programLengthMonths } from "@/lib/projection/programLength";
 import {
   HIDDEN_REASON,
   PROJECTION_LABEL,
@@ -13,8 +14,7 @@ import {
   type StopType,
 } from "@/lib/projection/types";
 
-// One month length everywhere, so a $600/week stipend and a $600/week job show the same monthly pay.
-const DAYS_PER_MONTH = 365 / 12;
+// DAYS_PER_MONTH and the program-length rule live in programLength.ts (U46: shared with Build my stack).
 const WEEKS_PER_MONTH = 365 / 84;
 const NINETY_DAYS_MS = 90 * 24 * 60 * 60 * 1000;
 const EPSILON = 1e-9; // guards ceil() against float noise (365 days must be exactly 12 months)
@@ -117,10 +117,14 @@ function payoutByMonth(earned: number[], firstPayMonth: number): (month: number)
   };
 }
 
-function effortLevel(hours: number | null): EffortLevel | null {
+// Effort cutoffs in hours a week (U44: shared with the key under the chart, so the words always match the code).
+export const EFFORT_MEDIUM_FROM = 20;
+export const EFFORT_HEAVY_FROM = 35;
+
+export function effortLevel(hours: number | null): EffortLevel | null {
   if (hours === null) return null;
-  if (hours < 20) return "Light";
-  if (hours < 35) return "Medium";
+  if (hours < EFFORT_MEDIUM_FROM) return "Light";
+  if (hours < EFFORT_HEAVY_FROM) return "Medium";
   return "Heavy";
 }
 
@@ -196,11 +200,8 @@ export function projectPath(input: ProjectionProgram, reports: ProjectionReport[
   const hidden = outcome.hidden || outcome.knownCount === null || outcome.knownCount === 0;
   const hireRate = hidden ? null : outcome.jobCount! / outcome.knownCount!;
 
-  const programMonths = isJob
-    ? 0
-    : program.durationDays === null
-      ? null
-      : Math.ceil(program.durationDays / DAYS_PER_MONTH - EPSILON);
+  const length = programLengthMonths(program); // the shared rule (same result as before: a job has no program months)
+  const programMonths = length === "job" ? 0 : length;
   const stops = hidden ? [] : stopsOf(reports, programMonths, now);
   const hiddenPart = hidden ? { hidden: true, hiddenReason: HIDDEN_REASON.fewKnown } : { hidden: false };
 

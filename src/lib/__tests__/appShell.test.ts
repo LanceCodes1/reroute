@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { DEMO_TRIO, SEED_PROGRAMS } from "@/data/seedData";
 import { ABOUT_HREF, EXAMPLE_COMPARE_HREF, ROUTES_HREF } from "@/lib/siteLinks";
 import {
+  EXTRA_NAV,
+  HOME_ITEM,
   SIDEBAR_STORAGE_KEY,
   activeKey,
   mobileNav,
@@ -31,12 +33,13 @@ describe("navItems", () => {
 
   // Changed Dec 6, 2026: new nav item (Lance approved Dec 6). "Build my stack" sits right after Compare.
   // Merged with C4's About item (after Sample routes) when main came in: both approved placements, no assertion dropped.
-  it("lists Browse, Compare, Build my stack, Ask Ari, Sample routes, About for everyone", () => {
-    expect(labels(false)).toEqual(["Browse", "Compare", "Build my stack", "Ask Ari", "Sample routes", "About"]);
+  // Changed Dec 8, 2026 (U43, Lance approved nav-list changes): Ask Ari moves right under Compare. Same items, same checks.
+  it("lists Browse, Compare, Ask Ari, Build my stack, Sample routes, About for everyone", () => {
+    expect(labels(false)).toEqual(["Browse", "Compare", "Ask Ari", "Build my stack", "Sample routes", "About"]);
   });
 
   it("adds Admin last, only for admins", () => {
-    expect(labels(true)).toEqual(["Browse", "Compare", "Build my stack", "Ask Ari", "Sample routes", "About", "Admin"]);
+    expect(labels(true)).toEqual(["Browse", "Compare", "Ask Ari", "Build my stack", "Sample routes", "About", "Admin"]);
     expect(labels(false)).not.toContain("Admin");
   });
 
@@ -71,6 +74,16 @@ describe("activeKey", () => {
     expect(activeKey("/about")).toBe("about");
     expect(activeKey("/navigator")).toBe("admin");
     expect(activeKey("/navigator/programs/new")).toBe("admin");
+  });
+
+  // Added Dec 8, 2026 (U43): What's next and Meet the creator get their own highlight; the creator page is no longer "About".
+  it("matches What's next and Meet the creator on their own pages and children", () => {
+    expect(activeKey("/whats-next")).toBe("whatsnext");
+    expect(activeKey("/whats-next/flyer-drop")).toBe("whatsnext");
+    expect(activeKey("/about/creator")).toBe("creator");
+    expect(activeKey("/about")).toBe("about");
+    expect(activeKey("/whats-nextx")).toBeNull();
+    expect(activeKey("/about/creatorx")).toBe("about"); // still under /about, not the creator page
   });
 
   it("is null elsewhere and does not match on a shared prefix", () => {
@@ -171,10 +184,34 @@ describe("mobileNav (phone bottom nav)", () => {
     for (const item of [...mobileNav(true).primary, ...mobileNav(true).more]) expect(sidebarKeys.has(item.key), item.key).toBe(true);
   });
 
-  it("More is the active item on Build my stack, About and Admin pages only", () => {
-    for (const p of ["/stack", "/about", "/navigator", "/navigator/programs/new"]) expect(moreActive(p), p).toBe(true);
+  // Changed Dec 8, 2026 (U43): What's next and Meet the creator live in More too, so More is active there as well.
+  it("More is the active item on Build my stack, About, Admin, What's next and Meet the creator pages only", () => {
+    for (const p of ["/stack", "/about", "/navigator", "/navigator/programs/new", "/whats-next", "/about/creator"]) {
+      expect(moreActive(p), p).toBe(true);
+    }
     for (const p of ["/", "/programs", "/programs/prog-x", "/compare", "/routes", "/stackx", "/aboutx", "/sign-in"]) {
       expect(moreActive(p), p).toBe(false);
     }
+  });
+});
+
+// Added Dec 8, 2026 (U43, Lance): after Admin (or last, for non-admins) a divider, then What's next and Meet the creator,
+// in both the sidebar and the phone's More sheet. The main lists above are unchanged by this.
+describe("EXTRA_NAV (after the divider)", () => {
+  it("is What's next, then Meet the creator, pointing at their pages", () => {
+    expect(EXTRA_NAV.map((i) => [i.label, i.href])).toEqual([
+      ["What's next", "/whats-next"],
+      ["Meet the creator", "/about/creator"],
+    ]);
+  });
+
+  it("uses keys activeKey returns, and none shared with the main lists or Home", () => {
+    for (const item of EXTRA_NAV) expect(activeKey(item.href), item.label).toBe(item.key);
+    const mainKeys = new Set([...navItems(true), ...mobileNav(true).primary, ...mobileNav(true).more, HOME_ITEM].map((i) => i.key));
+    for (const item of EXTRA_NAV) expect(mainKeys.has(item.key), item.key).toBe(false);
+  });
+
+  it("is never admin-only", () => {
+    for (const item of EXTRA_NAV) expect(item.admin, item.label).toBeFalsy();
   });
 });

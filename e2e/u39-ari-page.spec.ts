@@ -23,7 +23,8 @@ test("/ari?ids= shows the picked programs, a link back to that comparison, the l
   await page.goto(ARI);
   const m = main(page);
   await expect(page.getByRole("heading", { level: 1, name: "Ask Ari" }).filter({ visible: true })).toBeVisible();
-  await expect(m.getByText("Sample data, not real opportunities.")).toBeVisible();
+  // Changed Dec 8, 2026 (U43, Lance approved label-location changes): the label moved from the page into the app header.
+  await expect(page.getByRole("banner").getByText("Sample data, not real opportunities.", { exact: true })).toBeVisible();
   for (const name of NAMES) await expect(m.getByRole("listitem").filter({ hasText: name })).toHaveCount(1);
   await expect(m.getByRole("link", { name: "Back to this comparison" })).toHaveAttribute("href", COMPARE);
   await expect(m.getByText(/example/i)).toHaveCount(0); // real picks are not labeled as an example
@@ -31,6 +32,7 @@ test("/ari?ids= shows the picked programs, a link back to that comparison, the l
   await expect(m.getByText("Ari is an AI explainer, not a case manager.")).toBeVisible();
   await expect(m).not.toContainText("numbers above");
   await expect(m.getByText(ACCESS)).toBeVisible();
+  await m.getByText("Answer 3 quick questions (optional)").filter({ visible: true }).click(); // U44 (Lance approved): open the dropdown first
   await expect(m.getByRole("group", { name: "Do you need money coming in this month?" })).toBeVisible();
   await expect(m.getByRole("button", { name: "Ask Ari" })).toBeVisible();
 });
@@ -40,6 +42,7 @@ test("/ari signed out: the access line sits above the form, and there is one mai
   await hydrated(page);
   const m = main(page);
   const line = (await m.getByText(ACCESS).boundingBox())!;
+  await m.getByText("Answer 3 quick questions (optional)").filter({ visible: true }).click(); // U44 (Lance approved): open the dropdown first
   const firstQuestion = (await m.getByRole("group", { name: "Do you need money coming in this month?" }).boundingBox())!;
   expect(line.y).toBeLessThan(firstQuestion.y);
   await expect(m.getByRole("link", { name: "Sign in for Ari's full take" })).toBeVisible();

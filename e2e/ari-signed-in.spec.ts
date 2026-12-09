@@ -24,6 +24,7 @@ test("signed in → /ari trio → Ask Ari gives Ari's take", async ({ page }) =>
   await reloadWithClerkRetry(page);
 
   // Answer the tap questions like a real visitor; the long view comes back with a trade-off line.
+  await page.getByText("Answer 3 quick questions (optional)").filter({ visible: true }).click(); // U44 (Lance approved): open the dropdown first
   await page.getByRole("radio", { name: "Yes, this month" }).check({ force: true });
   await page.getByRole("radio", { name: "About 20 to 30" }).check({ force: true });
   await page.getByRole("button", { name: "Ask Ari" }).click();

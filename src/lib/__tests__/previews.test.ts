@@ -1,0 +1,164 @@
+import { readFileSync } from "node:fs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import FlyerDropPage from "@/app/whats-next/flyer-drop/page";
+import MyRoutePage from "@/app/whats-next/my-route/page";
+import { SEED_PROGRAMS } from "@/data/seedData";
+import { formatPay } from "@/lib/formatPay";
+import {
+  DRAFT_FIELDS,
+  FLYER_DROP_LINE,
+  MY_ROUTE_LINE,
+  PREVIEW_BANNER,
+  SAMPLE_DRAFT,
+  SAMPLE_FLYER,
+  SAVED_ROUTES,
+  draftRows,
+  savedRouteView,
+} from "@/lib/previews";
+import { toPayInfo } from "@/lib/toProgramCard";
+import { validateProgramInput } from "@/lib/validateProgramInput";
+
+// U45 (Lance, Dec 8): preview pages for Flyer Drop and My Route. Real components, wired up later. Nothing saves or sends,
+// nothing pretends to be AI, and no outcome numbers are typed in.
+const plain = (s: string) =>
+  s.replace(/<[^>]*>/g, " ").replace(/&#x27;/g, "'").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
+const flyer = renderToStaticMarkup(createElement(FlyerDropPage));
+const myRoute = renderToStaticMarkup(createElement(MyRoutePage));
+
+describe("Lance's words", () => {
+  it("banner and plain lines, exactly", () => {
+    expect(PREVIEW_BANNER).toBe("Preview: coming soon. This page doesn't save or send anything yet.");
+    expect(FLYER_DROP_LINE).toBe("Paste a flyer. AI drafts the listing. A navigator checks it before anyone sees it.");
+    expect(MY_ROUTE_LINE).toBe("Save the routes you're weighing and come back to them.");
+  });
+});
+
+describe("both preview pages", () => {
+  for (const [name, html] of [["Flyer Drop", flyer], ["My Route", myRoute]] as const) {
+    it(`${name}: the banner comes first, before the h1, bold, and says it out loud (role=note)`, () => {
+      expect(html).toContain("data-preview-banner");
+      expect(html.indexOf("data-preview-banner")).toBeLessThan(html.indexOf("<h1"));
+      expect(plain(html)).toContain(PREVIEW_BANNER);
+      const tag = /<[^>]*data-preview-banner[^>]*>/.exec(html)![0];
+      expect(tag).toMatch(/font-bold/);
+      expect(tag).toMatch(/role="note"/);
+      expect((html.match(/<h1[ >]/g) ?? []).length).toBe(1);
+    });
+
+    it(`${name}: every button is off and says why; no form, no text box that can be typed in`, () => {
+      const buttons = [...html.matchAll(/<button[^>]*>/g)].map((m) => m[0]);
+      expect(buttons.length).toBeGreaterThan(0);
+      for (const b of buttons) {
+        expect(b).toMatch(/ disabled=""/);
+        expect(b).toMatch(/aria-describedby="[^"]+"/);
+      }
+      expect(html).not.toMatch(/<form[ >]/);
+      for (const input of [...html.matchAll(/<(input|textarea|select)[^>]*>/g)].map((m) => m[0])) {
+        expect(input, input).toMatch(/ (disabled|readOnly|readonly)=""/);
+      }
+    });
+
+    it(`${name}: no outcome numbers, percentages or "best"`, () => {
+      const text = plain(html);
+      expect(text).not.toMatch(/%|got a job|within 90 days|\bbest\b|reported a job/i);
+    });
+
+    it(`${name}: links back to What's next`, () => {
+      expect(html).toMatch(/href="\/whats-next"/);
+    });
+  }
+});
+
+describe("Flyer Drop preview", () => {
+  const text = plain(flyer);
+
+  it("says the plain line, and the flyer is labeled Sample data", () => {
+    expect(text).toContain(FLYER_DROP_LINE);
+    const card = flyer.slice(flyer.indexOf("data-sample-flyer"), flyer.indexOf("data-draft-fields"));
+    expect(plain(card)).toMatch(/Sample data/);
+    expect(plain(card)).toContain(SAMPLE_FLYER.title);
+    for (const line of SAMPLE_FLYER.text.split("\n")) expect(plain(card), line).toContain(line); // nothing on the flyer is hidden
+  });
+
+  it("the draft fields are the real Add Program fields, with the form's own labels", () => {
+    const form = readFileSync("src/components/ProgramForm.tsx", "utf8");
+    for (const f of DRAFT_FIELDS) expect(form, f.key).toContain(`"${f.key}", "${f.label}"`);
+    for (const f of DRAFT_FIELDS) expect(text, f.label).toContain(f.label);
+  });
+
+  it("pay and length stay blank because the flyer doesn't say; blanks say so in words", () => {
+    const rows = draftRows(SAMPLE_DRAFT);
+    const by = Object.fromEntries(rows.map((r) => [r.key, r.value]));
+    for (const k of ["payType", "duration"]) expect(by[k], k).toBeNull();
+    expect(SAMPLE_FLYER.text).not.toMatch(/\$|\bpay\b|\bpaid\b|per hour|weekly|stipend|\bweeks?\b|\bmonths?\b|\bdays?\b/i);
+    expect(text).toContain("Blank: the flyer doesn't say.");
+  });
+
+  it("every filled value is in the flyer word for word (nothing guessed)", () => {
+    const flyerWords = `${SAMPLE_FLYER.title}\n${SAMPLE_FLYER.text}`;
+    for (const r of draftRows(SAMPLE_DRAFT)) if (r.value !== null) expect(flyerWords, r.key).toContain(r.value);
+  });
+
+  it("the example draft passes the real Add Program check, and says it was typed in for the preview, not made by AI", () => {
+    // The form's pay menu starts at "Not specified", so that is what a draft with blank pay sends.
+    expect(validateProgramInput({ ...SAMPLE_DRAFT, payType: "not_specified" }).ok).toBe(true);
+    expect(SAMPLE_DRAFT.payType).toBeUndefined();
+    expect(text).toMatch(/typed in for this preview/i);
+  });
+
+  it("says a navigator checks it, and a new program starts with no outcomes", () => {
+    expect(text).toContain("Not enough reports yet"); // the app's own words (CompareView, program cards)
+    expect(text).toContain("A navigator checks every draft before anyone sees it.");
+  });
+});
+
+describe("My Route preview", () => {
+  const text = plain(myRoute);
+
+  it("says the plain line, and that the routes are examples, not saved by you", () => {
+    expect(text).toContain(MY_ROUTE_LINE);
+    expect(text).toContain("Nothing here was saved by you.");
+  });
+
+  it("one saved comparison and one saved stack, using real active sample programs", () => {
+    expect(SAVED_ROUTES.map((r) => r.kind)).toEqual(["comparison", "stack"]);
+    for (const r of SAVED_ROUTES) {
+      for (const id of r.ids) expect(SEED_PROGRAMS.find((p) => p.id === id)?.status, id).toBe("active");
+    }
+    expect(SAVED_ROUTES[0].ids.length).toBeGreaterThanOrEqual(2);
+    expect(SAVED_ROUTES[1].ids).toHaveLength(2);
+  });
+
+  it("shows each program's name and its pay from formatPay (the code's numbers, not typed in)", () => {
+    for (const r of SAVED_ROUTES) {
+      const view = savedRouteView(r, SEED_PROGRAMS);
+      expect(view.programs.map((p) => p.id)).toEqual(r.ids);
+      for (const p of view.programs) {
+        const seed = SEED_PROGRAMS.find((s) => s.id === p.id)!;
+        expect(p.name).toBe(seed.name);
+        expect(p.payText).toBe(formatPay(toPayInfo(seed)));
+        expect(text).toContain(seed.name);
+      }
+    }
+  });
+
+  it("View on the comparison opens it for real; the stack's View and both Deletes are off", () => {
+    const view = savedRouteView(SAVED_ROUTES[0], SEED_PROGRAMS);
+    expect(view.viewHref).toBe(`/compare?ids=${SAVED_ROUTES[0].ids.join(",")}`);
+    expect(savedRouteView(SAVED_ROUTES[1], SEED_PROGRAMS).viewHref).toBeNull();
+    expect(myRoute).toContain(`href="/compare?ids=${SAVED_ROUTES[0].ids.join(",")}"`);
+    const buttons = [...myRoute.matchAll(/<button[^>]*>([\s\S]*?)<\/button>/g)].map((m) => plain(m[1]));
+    expect(buttons.filter((b) => /^Delete/.test(b))).toHaveLength(2);
+    expect(buttons.filter((b) => /^View/.test(b))).toHaveLength(1);
+  });
+
+  it("a missing or retired program is left out, never invented", () => {
+    const fake = { kind: "stack" as const, title: "x", ids: ["prog-cashout-crew", "prog-nope"] };
+    expect(savedRouteView(fake, SEED_PROGRAMS).programs.map((p) => p.id)).toEqual(["prog-cashout-crew"]);
+    const retired = { ...SEED_PROGRAMS.find((p) => p.id === "prog-cashout-crew")!, status: "retired" as const };
+    const others = SEED_PROGRAMS.filter((p) => p.id !== "prog-cashout-crew");
+    expect(savedRouteView({ ...fake, ids: ["prog-cashout-crew"] }, [retired, ...others]).programs).toEqual([]);
+  });
+});
