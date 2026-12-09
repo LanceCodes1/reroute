@@ -11,6 +11,7 @@
   --font-sans: var(--font-atkinson-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace; /* unused today; no mono font is loaded */
   --font-heading: var(--font-manrope), var(--font-atkinson-sans), sans-serif;
+  --font-wordmark: var(--font-poppins-wordmark), var(--font-manrope), sans-serif; /* logo wordmark only (brand kit) */
   --color-action: var(--action);
   --color-action-foreground: var(--action-foreground);
   --color-teal-text: var(--teal-text);
