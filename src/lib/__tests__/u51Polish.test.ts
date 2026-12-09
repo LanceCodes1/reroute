@@ -131,16 +131,20 @@ describe("4. Build my stack: roomy panels with a soft glow, clear steps 1 and 2"
   const html = renderToStaticMarkup(createElement(StackBuilder, { options: [] }));
   const fieldsets = [...html.matchAll(/<fieldset([^>]*)>([\s\S]*?)<\/fieldset>/g)];
 
+  // R2 part C (Lance approved "the stack panel's look", Dec 8): the teal-violet .stack-panel edge felt off from the rest of the
+  // site, so the panels now use the site's card style (bg-card, hairline border) with a soft amber glow. Same strength: still
+  // glowing, roomy, never lifting. The new look is checked in r2Ari.test.ts.
   it("the two program cards are glowing panels that never lift (they aren't clickable)", () => {
     expect(fieldsets).toHaveLength(2);
     for (const [, attrs] of fieldsets) {
-      expect(attrs).toMatch(/\bstack-panel\b/);
+      expect(attrs).toMatch(/\bbg-card\b/);
+      expect(attrs).toMatch(/shadow-\[var\(--shadow-card\),[^\]]*rgb\(255_191_71/);
       expect(attrs).toMatch(/\bp-6\b/);
       expect(attrs).toMatch(/\bsm:p-8\b/);
       expect(attrs).not.toMatch(/\blift/);
     }
     const src = readFileSync("src/components/StackBuilder.tsx", "utf8");
-    expect(src).toMatch(/<article aria-labelledby="stack-result" className="[^"]*\bstack-panel\b/);
+    expect(src).toMatch(/<article aria-labelledby="stack-result" className="[^"]*\bbg-card\b[^"]*rgb\(255_191_71/);
     expect(/<article aria-labelledby="stack-result" className="([^"]*)"/.exec(src)![1]).not.toMatch(/\blift/);
   });
 
@@ -152,13 +156,13 @@ describe("4. Build my stack: roomy panels with a soft glow, clear steps 1 and 2"
     expect(legends).toEqual(["First program", "Second program"]); // U49: was "Second program (takes over)" (Lance approved)
   });
 
-  it("the glow is the same for both panels and only on the edge: text stays on the plain card color (AA in both modes)", () => {
-    const css = readFileSync("src/app/globals.css", "utf8");
-    const rule = /\.stack-panel \{([^}]*)\}/.exec(css)![1];
-    expect(rule).toMatch(/background-color: var\(--card\)/);
-    expect(rule).not.toMatch(/gradient/);
-    expect(rule).toMatch(/box-shadow:[^;]*rgb\(31 181 167/);
-    expect(css).not.toMatch(/\.stack-panel:hover/);
+  // R2 part C (approved): the glow moved from a .stack-panel CSS rule to the panels' own classes. Same strength: the glow is
+  // the same for both panels, outside only (a box-shadow), and text sits on the plain card color, so AA is the card's.
+  it("the glow is the same for both panels and only outside: text stays on the plain card color (AA in both modes)", () => {
+    const glow = fieldsets.map(([, attrs]) => /shadow-\[[^\]]*\]/.exec(attrs)![0]);
+    expect(glow[0]).toBe(glow[1]);
+    for (const [, attrs] of fieldsets) expect(attrs).not.toMatch(/gradient|bg-\[/);
+    expect(readFileSync("src/app/globals.css", "utf8")).not.toMatch(/\.stack-panel:hover/);
   });
 });
 

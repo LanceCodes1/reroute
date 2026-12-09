@@ -127,21 +127,25 @@ for (const s of [
   { width: 390, height: 844 },
   { width: 1280, height: 800 },
 ]) {
-  test(`signed in at ${s.width}: the typing box first, Ask Ari under it, the 3 questions folded below; no sign-in card`, async ({ page }) => {
+  // R2 part C (Lance approved "the order of the signed-in form", Dec 8): the 3 quick questions now come first and stay open, then
+  // the typing box, then one Ask Ari button. Same strength: same 44 px, privacy-note, no-sign-in-card and no-flash checks.
+  test(`signed in at ${s.width}: the 3 questions first (open), then the typing box, then Ask Ari; no sign-in card`, async ({ page }) => {
     await recordAriModes(page);
     await page.setViewportSize(s);
     await openAriSignedIn(page, ARI);
     const m = main(page);
     const note = m.getByRole("textbox", { name: NOTE_LABEL });
     const ask = m.getByRole("button", { name: "Ask Ari", exact: true });
-    const fold = m.getByText(QUESTIONS, { exact: true });
+    const questions = m.getByText(QUESTIONS, { exact: true });
     await expect(note).toBeVisible();
+    await expect(m.getByRole("group", { name: FIRST_Q })).toBeVisible();
+    expect(await top(questions)).toBeLessThan(await top(m.getByRole("group", { name: FIRST_Q })));
+    expect(await top(m.getByRole("group", { name: "How many hours a week can you work?" }))).toBeLessThan(await top(note));
     expect(await top(note)).toBeLessThan(await top(ask));
-    expect(await top(ask)).toBeLessThan(await top(fold));
     const noteBottom = (await note.boundingBox())!.y + (await note.boundingBox())!.height;
     expect((await ask.boundingBox())!.y - noteBottom).toBeLessThan(140);
     await expect(ask).toHaveClass(/\bbg-action\b/);
-    await expect(m.getByRole("group", { name: FIRST_Q })).toBeHidden();
+    await expect(m.getByRole("button", { name: "Ask Ari" })).toHaveCount(1); // one button sends both
 
     // The privacy note sits next to the typing box (it describes the note).
     await expect(m.getByText(PRIVACY)).toBeVisible();
@@ -150,16 +154,17 @@ for (const s of [
     await expect(m.getByRole("link", { name: SIGN_IN })).toHaveCount(0);
     await expect(m.getByText(QUICK_TITLE)).toHaveCount(0);
 
-    for (const c of [ask, fold]) expect((await c.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    expect((await ask.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     // After the reload that follows sign-in, the signed-out cards never showed.
     expect(await ariModesSeen(page)).not.toContain("signed-out");
   });
 }
 
-// U44's "folded answers still count", now signed in (signed out, the questions are open). The ask is blocked in the browser,
-// and its body proves the folded answer and the note were sent.
-test("signed in: folded answers and the note go with the ask (request blocked, nothing reaches Ari)", async ({ page }) => {
+// U44's "folded answers still count", now signed in. R2 part C (Lance approved the form's order): the questions are open above the
+// note and nothing folds, so the fold/unfold clicks are gone. The ask is blocked in the browser, and its body proves the answer
+// and the note were sent together by the one button.
+test("signed in: the answers and the note go with the one ask (request blocked, nothing reaches Ari)", async ({ page }) => {
   const bodies: string[] = [];
   await page.route("**/*", (route) => {
     if (!isAction(route)) return route.continue();
@@ -169,10 +174,7 @@ test("signed in: folded answers and the note go with the ask (request blocked, n
   });
   await openAriSignedIn(page, ARI);
   const m = main(page);
-  await m.getByText(QUESTIONS, { exact: true }).click();
   await m.getByRole("radio", { name: "Yes, this month" }).check({ force: true });
-  await m.getByText(QUESTIONS, { exact: true }).click(); // fold it again
-  await expect(m.getByRole("radio", { name: "Yes, this month" })).toBeHidden();
   await m.getByRole("textbox", { name: NOTE_LABEL }).fill("I need income soon.");
   await m.getByRole("button", { name: "Ask Ari", exact: true }).click();
   await expect.poll(() => bodies.length).toBe(1);
