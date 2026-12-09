@@ -1,6 +1,5 @@
 import { PathChart } from "@/components/PathChart";
-import { PathSwatch } from "@/components/PathSwatch";
-import { EFFORT_KEY, formatEffort } from "@/lib/pathChart/effortText";
+import { EFFORT_KEY } from "@/lib/pathChart/effortText";
 import { formatMoneyCents } from "@/lib/pathChart/formatMoney";
 import { formatMonthLabel, stopTableLine } from "@/lib/pathChart/stopLabels";
 import { ifHiredNote } from "@/lib/pathChart/pathTypeNote";
@@ -8,27 +7,6 @@ import type { PathBuilderData } from "@/lib/loadComparison";
 import { TryAgainButton } from "@/components/TryAgainButton";
 import { PROJECTION_LABEL } from "@/lib/projection/types";
 import type { ReactNode } from "react";
-
-// Effort per path. U49: shown on Compare inside "See all the details". Stacks on phones.
-export function EffortRows({ data }: { data: PathBuilderData }) {
-  return (
-    <ul className="grid gap-3 md:grid-cols-3">
-      {data.paths.map((p, i) => (
-        <li key={p.programId} className="flex flex-col gap-1 rounded-[16px] border bg-card px-4 py-3 text-card-foreground">
-          <p className="flex items-center gap-2 font-semibold">
-            <PathSwatch index={i} />
-            {p.name}
-            {ifHiredNote(data.pathTypes[p.programId]) && (
-              <span className="text-sm font-normal italic text-muted-foreground">{ifHiredNote(data.pathTypes[p.programId])}</span>
-            )}
-          </p>
-          <p className="text-sm text-muted-foreground">Effort</p>
-          <p className="text-sm text-foreground">{formatEffort(p.effort, data.pathTypes[p.programId])}</p>
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 const tableName = (name: string, pathType: string | null | undefined) => {
   const note = ifHiredNote(pathType);
@@ -94,7 +72,7 @@ export function PathBuilder({ data, summary }: { data: PathBuilderData | null; s
       <section aria-labelledby="path-builder-title" className="flex flex-col gap-2 rounded-[20px] border bg-card p-5 md:p-6">
         <h2 id="path-builder-title" className="font-heading text-[22px] leading-tight font-bold md:text-[26px]">Path Builder</h2>
         {summary}
-        <p className="text-muted-foreground">The projection isn&apos;t available right now. You can still open See all the details below. Refresh the page to try again.</p>
+        <p className="text-muted-foreground">The projection isn&apos;t available right now. You can still open Program details below. Refresh the page to try again.</p>
         <TryAgainButton />
       </section>
     );

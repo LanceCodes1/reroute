@@ -22,12 +22,13 @@ function OutcomeLine({ outcome }: { outcome: ProgramCardOutcome }) {
 
 export function ProgramCard({ card }: { card: ProgramCardData }) {
   return (
-    // Stretched link: the title link's ::after covers the card; the Compare checkbox sits above it (z-10).
+    // Round 2 (Lance, Dec 8): the name is the card's only link. No stretched link, so a click on the card, its text or a
+    // full card's Compare box never navigates.
     <SelectableCard id={card.id}>
       <h2 className="font-heading pr-8 text-lg leading-6 font-semibold text-primary">
         <Link
           href={`/programs/${card.id}`}
-          className="underline-offset-4 after:absolute after:inset-0 after:rounded-[20px] hover:underline focus-visible:underline focus-visible:outline-none!"
+          className="underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none!"
         >
           {card.name}
         </Link>

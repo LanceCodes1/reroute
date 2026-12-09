@@ -1,12 +1,15 @@
 import Link from "next/link";
-import { Sparkles, X } from "lucide-react";
+import { ChevronDown, Sparkles, X } from "lucide-react";
 import { AskOutside } from "@/components/AskOutside";
 import { buttonVariants } from "@/components/ui/button";
 import { stackHref } from "@/lib/stack/stackFromIds";
 import { PrimaryLink, SecondaryLink, StateMessage } from "@/components/StateMessage";
-import { EffortRows, PathBuilder } from "@/components/PathBuilder";
+import { PathBuilder } from "@/components/PathBuilder";
+import { PathSwatch } from "@/components/PathSwatch";
 import { CompareDash } from "@/components/CompareDash";
 import { compareDash, countsSource } from "@/lib/compareDash";
+import { formatEffort } from "@/lib/pathChart/effortText";
+import { ifHiredNote } from "@/lib/pathChart/pathTypeNote";
 import { CountsSource } from "@/components/CountsSource";
 import type { PathBuilderData } from "@/lib/loadComparison";
 import { toAriInput } from "@/lib/ari/ariInput";
@@ -26,7 +29,7 @@ const ROW_LABELS: Record<ComparisonRow["key"], string> = {
   area: "Area",
 };
 
-// Static class names so Tailwind can see them; one grid column per program on md+.
+// Static class names so Tailwind can see them; one tile per program, side by side on md+.
 const GRID_COLUMNS: Record<number, string> = { 2: "md:grid-cols-2", 3: "md:grid-cols-3" };
 
 const linkClass = "text-primary underline-offset-4 hover:underline focus-visible:underline";
@@ -101,6 +104,8 @@ export function CompareView({
   extraCount: number;
 }) {
   const columns = GRID_COLUMNS[comparison.programs.length];
+  const boxes = compareDash(comparison, projection);
+  const markers = boxes[0].items.map((i) => i.marker); // each program's chart marker (color plus shape)
   // C5: the "Ask another AI" question is built here on the server from the same computed facts Ari gets.
   // U44: three questions on the same facts; nothing personal goes in.
   let outsideChoices: { key: string; label: string; question: string }[] | null = null;
@@ -115,7 +120,8 @@ export function CompareView({
     // U35: 20 px between sections (was 24), so the chart starts on the projector's first screen.
     <div className="flex flex-col gap-5">
       {/* Compact chips: name links to the detail page; Remove rebuilds ?ids without that id. */}
-      <section aria-labelledby="comparing-title" className="flex flex-col gap-2 sm:gap-3">
+      {/* R2: 16 px of clear space between the buttons and the chips (sm+: 24 px gap minus the pill's 8 px overflow). */}
+      <section aria-labelledby="comparing-title" className="flex flex-col gap-4 sm:gap-6">
         {/* U32: one row for the back link, the count and (U39) Ask Ari about these. The back link's 44 px tap area
             overflows the row (-my-3), and so does the button's (sm:gap-3 keeps the pill clear of the chips). */}
         <div className="flex flex-wrap items-center gap-x-6 gap-y-6">
@@ -165,12 +171,13 @@ export function CompareView({
                   {/* U35: the org name wraps (2 lines at most for these names), never cut off with "…". */}
                   <p className="text-sm leading-snug text-muted-foreground">{program.orgName}</p>
                 </div>
+                {/* R2: small and quiet (muted, regular weight), still a 44 px tap area with the program's name. */}
                 <Link
                   href={`/compare?ids=${remaining}`}
                   aria-label={`Remove ${program.name}`}
-                  className="ml-2 flex h-11 shrink-0 items-center gap-1 rounded-[12px] px-3 text-sm font-semibold text-foreground hover:bg-muted"
+                  className="ml-2 flex h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-[12px] px-2 text-sm font-normal text-muted-foreground hover:bg-muted hover:text-foreground"
                 >
-                  <X aria-hidden="true" className="size-4" />
+                  <X aria-hidden="true" className="size-3.5" />
                   Remove
                 </Link>
               </li>
@@ -179,44 +186,60 @@ export function CompareView({
         </ul>
       </section>
 
-      <PathBuilder data={projection} summary={<CompareDash boxes={compareDash(comparison, projection)} />} />
+      <PathBuilder data={projection} summary={<CompareDash boxes={boxes} />} />
       {/* Release 2: where the counts come from, right under the chart and always open (the details are folded). */}
       <CountsSource source={countsSource(comparison, projection)} />
 
-      {/* U49: the detailed cards and the effort rows, folded so the boxes and the chart lead. */}
-      <details className="rounded-[20px] border bg-card">
-        <summary className="flex min-h-12 cursor-pointer items-center px-5 font-semibold text-primary underline underline-offset-4 md:px-6">
-          See all the details
+      {/* U49: the details, folded so the boxes and the chart lead. R2: a full-width bar with a chevron (it turns
+          instantly: no new motion), and one tile per program with its chart marker. Existing data and words only. */}
+      <details data-program-details className="group rounded-[20px] border bg-card">
+        <summary className="flex min-h-12 w-full cursor-pointer list-none items-center justify-between gap-3 rounded-[20px] px-5 font-semibold text-foreground hover:bg-muted md:px-6 [&::-webkit-details-marker]:hidden">
+          Program details: pay, length, who verified
+          <ChevronDown aria-hidden="true" className="size-5 shrink-0 transition-none group-open:rotate-180" />
         </summary>
-        <div className="flex flex-col gap-5 border-t px-4 py-4 md:px-6">
-      {/* One section per row, in comparePrograms order; every program's cell is labeled by name on small screens. */}
-      {comparison.rows.map((row) => (
-        <section key={row.key} className="flex flex-col gap-3">
-          <h3 className="font-heading text-lg leading-tight font-bold text-foreground">{ROW_LABELS[row.key]}</h3>
-          <div className={`grid gap-4 ${columns}`}>
-            {comparison.programs.map((program, index) => (
-              <div key={program.id} className="flex flex-col gap-1 rounded-[16px] border bg-card p-4 text-card-foreground shadow-[var(--shadow-card)]">
-                <p className="text-sm text-muted-foreground md:hidden">{program.name}</p>
-                <Cell row={row} index={index} />
-              </div>
-            ))}
-          </div>
-          {row.key === "outcome" && (
-            <p className="text-sm text-muted-foreground">
-              Counts navigator-approved reports from people who left at least 90 days ago. Unknown answers
-              aren&apos;t counted as no.
-            </p>
-          )}
-        </section>
-      ))}
-          {projection && (
-            <section aria-labelledby="effort-title" className="flex flex-col gap-3">
-              <h3 id="effort-title" className="font-heading text-lg leading-tight font-bold text-foreground">
-                Effort
-              </h3>
-              <EffortRows data={projection} />
-            </section>
-          )}
+        <div className="flex flex-col gap-3 border-t px-4 py-4 md:px-6">
+          <ul className={`grid gap-4 ${columns}`}>
+            {comparison.programs.map((program, index) => {
+              const path = projection?.paths.find((p) => p.programId === program.id);
+              const pathType = projection?.pathTypes[program.id];
+              const note = ifHiredNote(pathType);
+              return (
+                <li
+                  key={program.id}
+                  data-program-tile
+                  className="flex flex-col gap-3 rounded-[16px] border bg-card p-4 text-card-foreground shadow-[var(--shadow-card)]"
+                >
+                  <h3 className="flex items-center gap-2 font-heading text-lg leading-tight font-bold text-foreground">
+                    <PathSwatch index={markers[index]} />
+                    {program.name}
+                  </h3>
+                  <dl className="flex flex-col gap-3">
+                    {comparison.rows.map((row) => (
+                      <div key={row.key} className="flex flex-col gap-0.5">
+                        <dt className="text-sm text-muted-foreground">{ROW_LABELS[row.key]}</dt>
+                        <dd>
+                          <Cell row={row} index={index} />
+                        </dd>
+                      </div>
+                    ))}
+                    {path && (
+                      <div className="flex flex-col gap-0.5">
+                        <dt className="text-sm text-muted-foreground">Effort</dt>
+                        <dd className="text-foreground">
+                          {formatEffort(path.effort, pathType)}
+                          {note && <span className="text-sm italic text-muted-foreground"> ({note})</span>}
+                        </dd>
+                      </div>
+                    )}
+                  </dl>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="text-sm text-muted-foreground">
+            Counts navigator-approved reports from people who left at least 90 days ago. Unknown answers aren&apos;t
+            counted as no.
+          </p>
         </div>
       </details>
 

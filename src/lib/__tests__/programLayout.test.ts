@@ -75,12 +75,14 @@ describe("ProgramCard layout", () => {
     expect(text).not.toContain("%");
   });
 
-  it("keeps the second <p> as the pay line (the card spec clicks it) and the stretched title link", () => {
+  // Changed Dec 8, 2026 (Round 2, Lance approved: Browse tests that relied on the old click behavior): the card no longer
+  // has a stretched link, so a click on the card or a full card's Compare box never navigates; the name is the only link.
+  it("keeps the second <p> as the pay line (the card spec clicks it) and the title link, with no stretched link", () => {
     const html = cardHtml("prog-gold-coast-solar");
     const ps = [...html.matchAll(/<p[ >][\s\S]*?<\/p>/g)].map((m) => m[0]);
     expect(ps[0]).toContain("Harborview Workforce Alliance");
     expect(ps[1]).toContain("$25/hr");
-    expect(html).toContain("after:absolute");
+    expect(html).not.toContain("after:absolute");
     expect(html).toContain('href="/programs/prog-gold-coast-solar"');
   });
 

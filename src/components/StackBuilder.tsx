@@ -175,7 +175,7 @@ export function StackBuilder({ options, initialIds = [] }: { options: StackOptio
           return (
             // U51: roomy panels with the same soft glow as the landing's Meet Ari panel, and a clear step number. Not
             // clickable themselves, so they never lift (only their selects do anything).
-            <fieldset key={slot} className="stack-panel flex min-w-0 flex-col gap-4 rounded-[24px] border-2 p-6 sm:p-8">
+            <fieldset key={slot} className="flex min-w-0 flex-col gap-4 rounded-[24px] border bg-card text-card-foreground shadow-[var(--shadow-card),0_0_36px_-12px_rgb(255_191_71/0.4)] p-6 sm:p-8">
               <legend className="flex items-center gap-3 px-1 font-heading text-lg font-bold">
                 <span aria-hidden="true" data-step={slot === "a" ? "1" : "2"} className="num flex size-8 shrink-0 items-center justify-center rounded-full bg-action text-base font-bold text-action-foreground">{slot === "a" ? "1" : "2"}</span>
                 {title}
@@ -247,7 +247,7 @@ export function StackBuilder({ options, initialIds = [] }: { options: StackOptio
       {!result && <p className="text-muted-foreground">Pick two programs to see your money line.</p>}
 
       {result?.ok && a && b && (
-        <article aria-labelledby="stack-result" className="stack-panel flex flex-col gap-5 rounded-[24px] border-2 p-6 md:p-8">
+        <article aria-labelledby="stack-result" className="flex flex-col gap-5 rounded-[24px] border bg-card text-card-foreground shadow-[var(--shadow-card),0_0_36px_-12px_rgb(255_191_71/0.4)] p-6 md:p-8">
           <h2 id="stack-result" className="font-heading text-[22px] leading-tight font-bold md:text-[26px]">
             Your first year: <ProgramName option={a} />, then <ProgramName option={b} />
           </h2>

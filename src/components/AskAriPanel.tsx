@@ -118,13 +118,14 @@ export function AskAriPanel({ programs, returnTo }: { programs: { id: string; na
   return (
     <section
       aria-labelledby="ari-panel-title"
-      className="flex flex-col gap-4 rounded-[20px] border bg-card p-5 text-card-foreground shadow-[var(--shadow-card)] md:p-6"
+      className="flex flex-col gap-5 rounded-[24px] border-2 border-[color-mix(in_oklch,var(--teal-text)_55%,#8b7cf6)] bg-card p-6 text-card-foreground shadow-[var(--shadow-card),0_0_40px_-12px_rgb(31_181_167/0.45)] sm:p-8"
     >
       {/* U44: the page's h1 and Lance's intro line say what Ari is; this heading is for screen readers. */}
       <h2 id="ari-panel-title" className="sr-only">
         Ask about your situation
       </h2>
-      <p className="w-fit rounded-[12px] border border-edge bg-muted px-3 py-2 text-sm font-semibold text-foreground">
+      {/* R2: plain centered text in the heading color, not a box that looks clickable. */}
+      <p className="text-center font-heading text-base font-semibold text-balance text-primary">
         Ari is an AI explainer, not a case manager.
       </p>
 
@@ -157,10 +158,17 @@ export function AskAriPanel({ programs, returnTo }: { programs: { id: string; na
           </>
         )}
 
-        {/* U48 signed in: the typing box first, Ask Ari under it, the three questions folded below. */}
+        {/* R2 signed in: the 3 quick questions (open, all optional), then the typing box, then one Ask Ari button that sends both. */}
         {mode === "signed-in" && (
-          <form method="post" onSubmit={submit} className="flex flex-col gap-3">
+          <form method="post" onSubmit={submit} className="flex flex-col gap-5">
             {ids}
+            <section aria-labelledby="ari-taps-title" className="flex flex-col gap-3">
+              <h3 id="ari-taps-title" className="font-heading text-lg leading-tight font-bold text-foreground">
+                Answer 3 quick questions (optional)
+              </h3>
+              <p className="text-sm text-muted-foreground">Skipping one is the same as &quot;Not sure.&quot; Your answers go with your ask.</p>
+              {taps}
+            </section>
             <div className="flex flex-col gap-2">
               <label htmlFor="ari-note" className="font-semibold text-foreground">
                 {ARI_NOTE_LABEL}
@@ -193,16 +201,6 @@ export function AskAriPanel({ programs, returnTo }: { programs: { id: string; na
             >
               {pending ? "Asking Ari…" : state?.ok ? "Ask Ari again" : "Ask Ari"}
             </Button>
-            {/* U44: folded. Closed or open, the radios stay in the form, so the answers count. */}
-            <details className="rounded-[16px] border border-edge">
-              <summary className="flex min-h-12 cursor-pointer items-center px-4 font-semibold text-primary underline underline-offset-4">
-                Answer 3 quick questions (optional)
-              </summary>
-              <div className="flex flex-col gap-3 border-t px-4 py-3">
-                <p className="text-sm text-muted-foreground">Skipping one is the same as &quot;Not sure.&quot; Your answers go with your next ask.</p>
-                {taps}
-              </div>
-            </details>
           </form>
         )}
       </div>
