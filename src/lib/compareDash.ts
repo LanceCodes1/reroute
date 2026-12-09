@@ -1,4 +1,5 @@
 import type { Comparison } from "@/lib/comparePrograms";
+import type { OutcomeSummary } from "@/lib/programOutcomes";
 import type { PathBuilderData } from "@/lib/loadComparison";
 import { toLongView } from "@/lib/ari/longViewInput";
 import { ifHiredNote } from "@/lib/pathChart/pathTypeNote";
@@ -24,8 +25,33 @@ export interface DashBox {
 }
 
 const NOT_ENOUGH_REPORTS = "Not enough reports yet.";
+export const MAX_PEOPLE = 24; // Lance, Dec 9: more than 24 known answers → words only ("7 of 31"), no people row
+const PEOPLE_LEGEND = "Each person is one report with a known answer.";
 export const YEAR_ONE_NOTE = "Months 1 to 12, projected from sample data";
 const NOT_ENOUGH_INFO = "Not enough info"; // the projection's word for unknown; never $0
+
+function whereItLed(base: { id: string; name: string; marker: number }[], outcome: (OutcomeSummary | undefined)[]): DashBox {
+  const items: DashItem[] = base.map((b, i) => {
+    const o = outcome[i];
+    // Same rule as the outcome card: hidden or incomplete evidence shows no count.
+    if (!o || o.hidden || o.jobCount === null || o.knownCount === null || !o.latestExitDate) {
+      return { ...b, value: NOT_ENOUGH_REPORTS, detail: null, people: null };
+    }
+    // Y people, X filled: unknown answers aren't drawn, so an empty person always means a known "no".
+    return {
+      ...b,
+      value: `${o.jobCount} of ${o.knownCount}`,
+      detail: "got a job within 90 days of leaving",
+      people: o.knownCount <= MAX_PEOPLE ? { filled: o.jobCount, total: o.knownCount } : null,
+    };
+  });
+  return {
+    title: "Where it led",
+    note: "Got a job within 90 days of leaving",
+    legend: items.some((i) => i.people) ? PEOPLE_LEGEND : null, // no people drawn → nothing to explain
+    items,
+  };
+}
 
 export function compareDash(comparison: Comparison, projection: PathBuilderData | null): DashBox[] {
   const pay = comparison.rows.find((r) => r.key === "pay")?.cells ?? [];
@@ -46,25 +72,7 @@ export function compareDash(comparison: Comparison, projection: PathBuilderData 
       legend: null,
       items: base.map((b, i) => ({ ...b, value: pay[i] ?? "Not specified", detail: null, people: null })),
     },
-    {
-      title: "Where it led",
-      note: "Got a job within 90 days of leaving",
-      legend: "Each person is one approved report.",
-      items: base.map((b, i) => {
-        const o = outcome[i];
-        // Same rule as the outcome card: hidden or incomplete evidence shows no count.
-        if (!o || o.hidden || o.jobCount === null || o.knownCount === null || !o.latestExitDate) {
-          return { ...b, value: NOT_ENOUGH_REPORTS, detail: null, people: null };
-        }
-        // Y people, X filled: unknown answers aren't drawn, so an empty person always means a known "no".
-        return {
-          ...b,
-          value: `${o.jobCount} of ${o.knownCount}`,
-          detail: "got a job within 90 days of leaving",
-          people: { filled: o.jobCount, total: o.knownCount },
-        };
-      }),
-    },
+    whereItLed(base, outcome as OutcomeSummary[]),
     {
       title: "Projected Year 1",
       // Says it's a projection; the chart right below carries the full "Projection from sample data — not a promise" label.

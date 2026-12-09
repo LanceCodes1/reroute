@@ -32,12 +32,53 @@ describe("Where it led: one person per report counted in X of Y", () => {
     expect(hidden.people).toBeNull();
   });
 
+  // Lance, Dec 9: legend reworded (only reports with a known answer are drawn).
   it("4. one legend line in that box only; no other box draws people", () => {
-    expect(led.legend).toBe("Each person is one approved report.");
+    expect(led.legend).toBe("Each person is one report with a known answer.");
     for (const b of [dash[0], dash[2]]) {
       expect(b.legend).toBeNull();
       expect(b.items.every((i) => i.people === null)).toBe(true);
     }
+  });
+});
+
+// Lance, Dec 9: more than 24 people would be too many to read (and would push the chart down): words only.
+describe("Where it led: at most 24 people", () => {
+  const withCounts = (jobCount: number, knownCount: number) => {
+    const comparison = seedComparison(DEMO_IDS);
+    const rows = comparison.rows.map((r) =>
+      r.key === "outcome" ? { ...r, cells: r.cells.map((c, i) => (i === 0 ? { ...c, jobCount, knownCount } : c)) } : r,
+    ) as typeof comparison.rows;
+    return compareDash({ ...comparison, rows }, seedProjection(DEMO_IDS))[1].items[0];
+  };
+
+  it("8. 24 known answers: 24 people", () => {
+    const item = withCounts(7, 24);
+    expect(item.value).toBe("7 of 24");
+    expect(item.people).toEqual({ filled: 7, total: 24 });
+  });
+
+  it("9. 25 known answers: words only, no people", () => {
+    const item = withCounts(7, 25);
+    expect(item.value).toBe("7 of 25");
+    expect(item.people).toBeNull();
+  });
+
+  it("10. 31 known answers: '7 of 31', words only", () => {
+    const item = withCounts(7, 31);
+    expect(item.value).toBe("7 of 31");
+    expect(item.detail).toBe("got a job within 90 days of leaving");
+    expect(item.people).toBeNull();
+  });
+
+  it("11. when no program in the box shows people, the legend isn't shown either", () => {
+    const comparison = seedComparison(DEMO_IDS);
+    const rows = comparison.rows.map((r) =>
+      r.key === "outcome" ? { ...r, cells: r.cells.map((c) => ({ ...c, jobCount: 7, knownCount: 31 })) } : r,
+    ) as typeof comparison.rows;
+    const box = compareDash({ ...comparison, rows }, seedProjection(DEMO_IDS))[1];
+    expect(box.items.every((i) => i.people === null)).toBe(true);
+    expect(box.legend).toBeNull();
   });
 });
 
