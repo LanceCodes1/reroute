@@ -28,3 +28,4 @@ tsc clean, lint clean, vitest 139 files / 1945 tests, build OK. Playwright (2 wo
 - Header uses reroute-mark-on-dark.svg's road R: test asserts 2 cream paths + 28 amber dash paths. Browser favicon stays the kit's dash-free file (unchanged).
 - Screenshots (before/after, 2x): docs/design/references/brand-kit/{before,after}-{landing-1280,app-1280,phone-390}.png
 - Checks: tsc, lint, 1945 unit tests, build, 83 local specs pass.
+- Preview smoke on PR #82 (commit 4ce0f42, SMOKE_REQUIRE_ARI=1, 2 workers): 387 passed, 1 skipped (navigator-crud, needs E2E_NAVIGATOR=1), 0 failed. No retests needed.
