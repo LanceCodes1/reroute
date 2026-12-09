@@ -89,3 +89,10 @@ The admin guide isn't in the screenshots, because it needs an admin sign-in.
   - The blurred glow redraws as you scroll (a performance risk on low-end phones). Reduce Motion is unaffected.
   - `u43-frame:26` finds the switch as the header's only button, so it works signed out only. This matches the existing check two lines below.
 - After the fix: vitest 1841 · tsc · lint · build clean. u51-polish, landing-road and landing-flow: 44 passed.
+
+**Release 2 blocker: `landing-hero-art.spec.ts:120` at 390x844 fails on the preview (Dec 8). Not our code.**
+- Ran the test once on the U51 preview and once on reroutenav.com, `--trace=on`. Preview: 390 fails ("Explore programs", lowest 1.01, needs 4.5); 768, 1280 and 1440 pass. reroutenav.com: all four pass (390 scores 10.90).
+- Proven: on the preview, a `<vercel-live-feedback>` element (Vercel's preview toolbar, z-index 2147483647) draws a dark round bubble on the right end of the amber button, about x 347-382, y 422-458. `elementFromPoint(362, 440)` returns that element, not our link. The test measures the button's pixels in a screenshot, so it reads the bubble's dark color (nearly the same as the button's text) and scores 1.01.
+- Proven: the button is the same on both hosts: rect 16,410,358x56; amber background; dark text; nothing of ours on top. Production has no toolbar element. Our source has no reference to it (grep of `src`, `package.json`, `next.config`).
+- Guess (not tested): the bubble shows because the preview is opened with a Vercel session/bypass cookie. It sits at the right edge, so only the 390 width (button runs to x 374) overlaps it.
+- Decision: no app change, no test change (the 4.5 threshold is untouched). Screenshots and probe: `/Users/lancegonzalez/Projects/reroute-u51-hero-debug/`.
