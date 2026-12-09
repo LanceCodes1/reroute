@@ -124,9 +124,10 @@ test("dark mode: the page itself turns midnight (cards Deep Slate), the chart ke
   expect(await page.locator("main").filter({ visible: true }).first().evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(MIDNIGHT);
   await page.goto("/compare?ids=prog-cashout-crew,prog-night-aide,prog-peer-support");
   await expect(page.locator("main svg[role=group]").filter({ visible: true })).toHaveCount(1);
-  // Each program keeps its own (Okabe-Ito) color: the dark-mode values of the same three.
+  // Each program keeps its own color: the dark-mode values of the same three.
+  // Changed Dec 9 (Round 3, Lance approved: tests that pin the old --path-3): the third is teal-green now, not pink.
   const strokes = await page.evaluate(() => ["--path-1", "--path-2", "--path-3"].map((v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim().toUpperCase()));
-  expect(strokes).toEqual(["#56B4E9", "#E69F00", "#CC79A7"]);
+  expect(strokes).toEqual(["#56B4E9", "#E69F00", "#2EC4A0"]);
 });
 
 test("sign-in in dark mode keeps Clerk's own footer", async ({ page }) => {

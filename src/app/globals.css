@@ -315,16 +315,15 @@
   }
 }
 
-/* Path Builder line colors (Okabe-Ito family, no red/green). Light uses darker orange/purple so lines clear 3:1 on cards. */
+/* Path Builder line colors (Okabe-Ito family; never a red-and-green pair). Light uses a darker orange so lines clear 3:1 on cards.
+   --path-3 (teal-green) lives in the Round 3 block at the end of this file. */
 :root {
   --path-1: #0072b2;
   --path-2: #b35900;
-  --path-3: #a23b72;
 }
 .dark {
   --path-1: #56b4e9;
   --path-2: #e69f00;
-  --path-3: #cc79a7;
 }
 
 /* Path Builder: until hydration, hide the marks that will animate. Reduced-motion users see the final chart from first paint. */
@@ -502,4 +501,30 @@ html:has(.landing-story) {
   .brand-lockup-link:focus-visible .brand-lockup {
     transform: none;
   }
+}
+
+/* ==========================================================================================================================
+   Round 3 polish (Lance, Dec 9). Color roles: amber = main action, teal-green = the other option, violet = Ari's look only.
+   --path-3: the third Path Builder path, teal-green from the Okabe-Ito "bluish green" family. Light reuses Route Teal
+     (#00796F, = --teal-text): 5.30:1 on the card. Dark is brighter (#2EC4A0): 6.37:1 on the card. Shapes stay the
+     second cue. Checked distinct from the blue and orange lines under protanopia and deuteranopia (r3Polish.test.ts).
+   --alt: the solid "other option" fill, the same in both modes (like amber), always with a dark label (8.1:1).
+   --alt-text: teal-green text and outline on the page or a card (AA in both modes).
+   ========================================================================================================================== */
+@theme inline {
+  --color-alt: var(--alt);
+  --color-alt-foreground: var(--alt-foreground);
+  --color-alt-text: var(--alt-text);
+}
+:root {
+  --path-3: #00796F;
+  --alt: #2EC4A0;
+  --alt-foreground: #101820;
+  --alt-text: #00796F;
+}
+.dark {
+  --path-3: #2EC4A0;
+  --alt: #2EC4A0;
+  --alt-foreground: #101820;
+  --alt-text: #2EC4A0;
 }

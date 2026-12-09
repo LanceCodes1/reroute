@@ -29,7 +29,7 @@ function People({ people, marker }: { people: NonNullable<DashItem["people"]>; m
 
 // U49: three boxes above the chart (Pay now, Where it led, Projected Year 1). Each lists every picked program in the same
 // order with its chart marker (color plus shape, never color alone) and one big figure. Neutral text: no ranking, no
-// winner, no red or green. Boxes lift with a soft glow on hover and keyboard focus; nothing moves with Reduce Motion.
+// winner, no red-for-bad or green-for-good (path 3 is teal-green only as its identity color, R3). Boxes lift with a soft glow on hover and keyboard focus; nothing moves with Reduce Motion.
 export function CompareDash({ boxes }: { boxes: DashBox[] }) {
   return (
     <div className="grid gap-3 md:grid-cols-3">
