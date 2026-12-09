@@ -48,3 +48,14 @@
 **Note on the first local build:** a first `npm run build` left the `ari-glow` keyframes out of the CSS, so the existing "sign-in button glows 3 times" check failed (3 of 3). Building main's three files gave the keyframes; rebuilding mine gave them too, and the check passed. I could not reproduce the missing keyframes. It looks like a one-off stale build, not this change, but I have no proof of the cause.
 
 **Screenshots (outside the repo):** `/Users/lancegonzalez/Projects/reroute-r2-ari-screenshots/`, 12 files: Ari signed out, Ari signed in, and Build my stack, each light and dark at 390 and 1280.
+
+**Final results**
+- vitest 1899 passed (135 files); tsc and lint clean; build clean.
+- Affected specs on the local production build, 2 workers: 172 passed (r2-ari, the Ari specs, release2-contrast, compare-layout, the stack specs, theme, keyboard-motion, demo-polish, u43-frame, bottom-nav, programs-layout).
+- Not run: `ari-signed-in.spec.ts` (a real Ari call and a database row) and the full smoke.
+
+**Reviewer (fresh, task text verbatim):** no high flags.
+- Medium, for Lance: the Ari card keeps the teal-to-violet 2 px edge, copied from the landing's Meet Ari panel (item 4). Item 5 says that kind of edge felt off on Build my stack, so /ari and the stack now differ. Not changed; Lance decides.
+- Medium: `.stack-panel` in `globals.css` is unused. Already noted above.
+- Low: the stale "open the dropdown first" click in `ari-signed-in` and `ari-deadline`. Already noted above.
+- Low: the reviewer didn't see the contrast checks; `r2-ari.spec.ts` asserts 4.5:1 for the chips, line, explainer and stack labels in both modes.
