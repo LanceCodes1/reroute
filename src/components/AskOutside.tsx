@@ -51,7 +51,7 @@ export function AskOutside({ choices }: { choices: OutsideChoiceView[] }) {
           {choices.map((c) => (
             <label
               key={c.key}
-              className="flex min-h-11 cursor-pointer items-center gap-2 rounded-[14px] border border-edge px-3 py-1.5 text-sm text-muted-foreground has-[:checked]:border-edge has-[:checked]:bg-muted has-[:checked]:font-semibold has-[:checked]:text-foreground has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus has-[:focus-visible]:outline-solid"
+              className="flex min-h-11 cursor-pointer items-center gap-2 rounded-[14px] border border-edge px-3 py-1.5 text-sm text-muted-foreground has-[:checked]:border-2 has-[:checked]:bg-muted has-[:checked]:font-semibold has-[:checked]:text-foreground has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus has-[:focus-visible]:outline-solid"
             >
               <input
                 type="radio"

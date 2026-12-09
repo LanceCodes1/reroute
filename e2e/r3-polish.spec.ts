@@ -9,6 +9,7 @@ const AMBER = "rgb(255, 191, 71)";
 const MIDNIGHT = "rgb(16, 24, 32)";
 const GREEN_FILL = "rgb(46, 196, 160)"; // --alt, both modes
 const GREEN = { light: "rgb(0, 121, 111)", dark: "rgb(46, 196, 160)" }; // --path-3 and --alt-text
+const EDGE = { light: "rgb(95, 107, 118)", dark: "rgb(141, 154, 164)" }; // --edge
 const OLD_PINK = ["rgb(162, 59, 114)", "rgb(204, 121, 167)"];
 
 const main = (page: Page) => page.locator("main").filter({ visible: true }).filter({ has: page.locator("h1") });
@@ -101,7 +102,9 @@ for (const width of [390, 1280]) {
           const c = choices.nth(i);
           expect((await c.boundingBox())!.height, "a 44 px tap area").toBeGreaterThanOrEqual(44);
           expect(parseFloat(await css(c, "font-size")), "smaller than body text").toBeLessThan(16);
-          expect(await css(c, "border-top-width"), "no heavy 2 px outline").toBe("1px");
+          // Changed Dec 9 (Lance, PR #83): the picked choice goes back to the design system's 2 px edge; unpicked stay 1 px.
+          expect(await css(c, "border-top-width"), i === 0 ? "the picked one: 2 px edge" : "unpicked: quiet 1 px edge").toBe(i === 0 ? "2px" : "1px");
+          expect(await css(c, "border-top-color"), "the 3:1 control edge").toBe(EDGE[mode]);
         }
         expect(Number(await css(choices.nth(1), "font-weight")), "an unpicked choice is plain").toBeLessThanOrEqual(400);
         expect(Number(await css(choices.nth(0), "font-weight")), "the picked one is still marked in words' weight too").toBeGreaterThanOrEqual(600);
