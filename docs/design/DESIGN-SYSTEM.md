@@ -34,7 +34,7 @@ Two derived values the brief did not name (needed so dark mode passes):
 
 Error (the brief has no red; this is a gap): light error text **`#B3261E`** (5.99:1 on Canvas), dark error text **`#FF8A80`** (7.84:1 on Midnight). The current light destructive token (~`#EF4444`) is only 3.45–3.76:1, so error text is under AA today. Errors always come with an icon and words.
 
-Path Builder chart colors **stay exactly as they are** (`--path-1..3`, Okabe-Ito family). Re-checked: all six values pass 3:1 against the new light and dark surfaces (lowest: 4.43:1 light, 4.59:1 dark).
+Path Builder chart colors (`--path-1..3`, Okabe-Ito family) pass 3:1 against the light and dark surfaces. Paths 1 and 2 are unchanged since Phase 0; path 3 changed in Round 3 (below).
 
 **Round 3 (Lance, Dec 9): color roles.** Amber = main action, teal-green = the other option, violet = Ari's look only. `--path-3` changed from pink to teal-green: `#00796F` light (Route Teal), `#2EC4A0` dark (6.37:1 on the card). New tokens: `--alt` `#2EC4A0` (solid "other option" fill, both modes, Midnight label 8.11:1), `--alt-foreground` `#101820`, `--alt-text` `#00796F` / `#2EC4A0` (text and outline). Color-blind check and numbers: `docs/logs/r3-polish.md`.
 

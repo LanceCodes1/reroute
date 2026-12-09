@@ -70,3 +70,17 @@
   - local production build (port 3100): the new spec passes 12 of 12 (light and dark × 390 and 1280)
   - full e2e except the live Ari ask, 2 workers, no retries: **375 passed, 0 failed, 1 skipped** (navigator CRUD, gated on `E2E_NAVIGATOR`)
 - **Screenshots:** `docs/design/references/r3/` holds the chart, Ask another AI and Ari for light and dark at 390 and 1280.
+
+## Review (fresh reviewer, read-only)
+- **High:** none.
+- **Fixed (medium):**
+  1. The chart test only proved "some green somewhere" in `main`. In light mode the path green equals the teal used elsewhere. It now checks the rendered color of the third path's line, band, effort tint and markers one by one.
+  2. The unpicked question choices had only the decorative hairline (1.4:1). Every choice now uses the 3:1 control edge `--edge`. They stay quiet: 14 px plain text, 1 px edge.
+- **Fixed (low):**
+  - `DESIGN-SYSTEM.md` no longer says the path colors "stay exactly as they are".
+  - The "no red/green" comments in `globals.css` and `CompareDash.tsx` now say what they mean: no red-and-green pair, and no green-for-good.
+- **Flags for Lance (not changed):**
+  - The picked choice is shown by the radio dot, bold dark text and a muted fill, with a 1 px edge. DESIGN-SYSTEM section 4 asks for a 2 px outline on a selected card. I kept 1 px because you asked for quieter. Say if you want the 2 px back on the picked one.
+  - In light mode, path 3 is exactly Route Teal, the color the doc gives to outcome indicators. In "Where it led", path 3's "got a job" people are now filled green, which can read as "good". Shapes and words are unchanged.
+  - The "Getting your summary…" pending label is at 50% opacity, so it's below AA. This was already true before Round 3; WCAG exempts disabled controls.
+- **Checks after the fixes:** tsc and lint clean, 1,951 unit tests pass, build clean. The new spec plus the Compare, Ask another AI, Ari and theme specs (7 files), 2 workers: 63 passed, 0 failed.

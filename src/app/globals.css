@@ -314,7 +314,7 @@
   }
 }
 
-/* Path Builder line colors (Okabe-Ito family, no red/green). Light uses a darker orange so lines clear 3:1 on cards.
+/* Path Builder line colors (Okabe-Ito family; never a red-and-green pair). Light uses a darker orange so lines clear 3:1 on cards.
    --path-3 (teal-green) lives in the Round 3 block at the end of this file. */
 :root {
   --path-1: #0072b2;

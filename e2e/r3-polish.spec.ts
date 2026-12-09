@@ -39,11 +39,23 @@ for (const width of [390, 1280]) {
           }
           return [...out];
         });
-        expect(painted).toContain(GREEN[mode]);
         for (const pink of OLD_PINK) expect(painted).not.toContain(pink);
-        // The marker shapes stay (circle, square, triangle), so color is never the only cue.
-        const shapes = await main(page).locator("svg[role=group] :is(circle, rect, polygon)[fill='var(--path-3)']").count();
-        expect(shapes).toBeGreaterThan(0);
+        // Review fix: each third-path mark, one by one, renders the green (not just "some green somewhere").
+        const svg = main(page).locator("svg[role=group]");
+        const marks = {
+          line: svg.locator("path[fill=none][stroke='var(--path-3)']"),
+          band: svg.locator("path[fill='var(--path-3)']"),
+          tint: svg.locator("[data-effort-tint][fill='var(--path-3)']"),
+          marker: svg.locator(":is(circle, rect, polygon)[fill='var(--path-3)']:not([data-effort-tint])"),
+        };
+        for (const [what, l] of Object.entries(marks)) {
+          expect(await l.count(), `${what} found`).toBeGreaterThan(0);
+          const prop = what === "line" ? "stroke" : "fill";
+          for (const c of await l.evaluateAll((els, p) => els.map((e) => getComputedStyle(e).getPropertyValue(p)), prop)) {
+            expect(c, `${what} ${prop}`).toBe(GREEN[mode]);
+          }
+        }
+        // The marker shapes stay, so color is never the only cue.
       });
 
       test("Ask Ari, signed out: 'Get my quick summary' has a teal-green outline and text (AA); sign-in stays amber", async ({ page }) => {
