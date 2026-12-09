@@ -161,6 +161,20 @@ test.describe("hover lift on clickable cards", () => {
   }
 });
 
+test("a selected program card keeps its selected ring while it lifts (hover)", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await ready(page);
+  const card = page.locator("article").filter({ visible: true }).first();
+  await card.getByRole("checkbox").check();
+  await expect(card).toHaveAttribute("data-selected", "true");
+  await card.hover();
+  await page.waitForTimeout(250);
+  const shadow = await card.evaluate((e) => getComputedStyle(e).boxShadow);
+  // The ring (focus color, 2 px spread) and the amber lift glow are both there.
+  expect(shadow).toMatch(/0px 0px 0px 2px/);
+  expect(shadow).toMatch(/255, 191, 71/);
+});
+
 test.describe("Reduce Motion", () => {
   test.use({ reducedMotion: "reduce", viewport: { width: 1280, height: 800 } });
 

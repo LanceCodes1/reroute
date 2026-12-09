@@ -412,17 +412,18 @@ html.dark {
   transition-duration: 140ms;
   transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
+/* The glow is added to the card's own ring (a selected card keeps its 2 px selected ring while it lifts). */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .lift-within:hover,
   .lift-within:has(:focus-visible) {
     transform: translateY(-2px);
-    box-shadow: var(--shadow-lift);
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--shadow-lift);
   }
 }
-@media (prefers-reduced-motion: reduce) {
+@media (hover: hover) and (prefers-reduced-motion: reduce) {
   .lift-within:hover,
   .lift-within:has(:focus-visible) {
-    box-shadow: var(--shadow-lift);
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--shadow-lift);
   }
 }
 @media (hover: none) and (prefers-reduced-motion: no-preference) {

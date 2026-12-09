@@ -110,8 +110,9 @@ describe("hover lift on clickable cards", () => {
   const css = readFileSync("src/app/globals.css", "utf8");
 
   it(".lift-within: a card that holds a link rises 2 px with the amber glow on hover and on keyboard focus, never under Reduce Motion", () => {
-    expect(css).toMatch(/@media \(hover: hover\) and \(prefers-reduced-motion: no-preference\) \{\s*\.lift-within:hover,\s*\.lift-within:has\(:focus-visible\) \{\s*transform: translateY\(-2px\);\s*box-shadow: var\(--shadow-lift\);/);
-    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\s*\.lift-within:hover,\s*\.lift-within:has\(:focus-visible\) \{\s*box-shadow: var\(--shadow-lift\);\s*\}/);
+    // The glow is added to the card's own ring, so a selected card keeps its selected ring (review fix).
+    expect(css).toMatch(/@media \(hover: hover\) and \(prefers-reduced-motion: no-preference\) \{\s*\.lift-within:hover,\s*\.lift-within:has\(:focus-visible\) \{\s*transform: translateY\(-2px\);\s*box-shadow: var\(--tw-ring-offset-shadow, 0 0 #0000\), var\(--tw-ring-shadow, 0 0 #0000\), var\(--shadow-lift\);/);
+    expect(css).toMatch(/@media \(hover: hover\) and \(prefers-reduced-motion: reduce\) \{\s*\.lift-within:hover,\s*\.lift-within:has\(:focus-visible\) \{\s*box-shadow: var\(--tw-ring-offset-shadow, 0 0 #0000\), var\(--tw-ring-shadow, 0 0 #0000\), var\(--shadow-lift\);\s*\}/);
     expect(css).toMatch(/@media \(hover: none\) and \(prefers-reduced-motion: no-preference\) \{\s*\.lift-within:active \{\s*transform: scale\(0\.99\);/);
   });
 
