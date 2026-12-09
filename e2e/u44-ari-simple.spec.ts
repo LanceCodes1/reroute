@@ -43,8 +43,8 @@ for (const s of [
     const [left, right] = await m.evaluate((e) => [getComputedStyle(e).marginLeft, getComputedStyle(e).marginRight]);
     expect(left).toBe(right);
 
-    // Still there: the access line and the AI-explainer note. (The privacy note now sits only by the typing box.)
-    await expect(m.getByText("Signed out: a quick summary. Signed in: live answers from Ari.")).toBeVisible();
+    // Still there: the AI-explainer note. (The privacy note now sits only by the typing box.) U48 follow-up (Lance
+    // approved): the access line was removed, so its check is gone.
     await expect(m.getByText("Ari is an AI explainer, not a case manager.")).toBeVisible();
     await expect(m.getByText(QUESTIONS)).toHaveCount(0);
 

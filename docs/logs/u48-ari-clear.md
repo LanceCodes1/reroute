@@ -88,3 +88,13 @@ Left for Lance:
 - The glow briefly overrides the hover shadow while it runs. In dark mode (not shipped) the amber glow is close to the focus ring color.
 - The access line ("Signed out: a quick summary. Signed in: live answers from Ari.") still shows. It repeats the cards signed out and is noise signed in. Remove it?
 - `compare-layout.spec.ts` is also changed by U49 (the summary half). Whichever PR merges second will have a small conflict there.
+
+## Follow-up (Lance, Dec 8): the access line is removed
+
+- Lance: remove "Signed out: a quick summary. Signed in: live answers from Ari." The two cards replace it.
+- Removed: the line in `AskAriPanel.tsx` and `ARI_ACCESS_LINE` in `src/lib/ariPage.ts`.
+- Approved, only the checks for that line were removed:
+  - `u39AriPage.test.ts`: its constant test.
+  - `u39-ari-page.spec.ts`: its visible check. Test 2's "line above the first question" comparison is gone too; that test still checks the one amber button and the sign-in link.
+  - `u44-ari-simple.spec.ts`: its visible check.
+- Vitest 1,671 passed (one check fewer). tsc and lint clean.

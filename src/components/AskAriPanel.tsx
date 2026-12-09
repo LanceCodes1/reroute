@@ -8,7 +8,6 @@ import { askAriAction, type AskAriState } from "@/app/compare/actions";
 import { AriStatusNote } from "@/components/AriStatusNote";
 import { AriSignInCard } from "@/components/AriSignInCard";
 import { Button } from "@/components/ui/button";
-import { ARI_ACCESS_LINE } from "@/lib/ariPage";
 import {
   ARI_AUTH_WAIT_MS,
   ARI_NOTE_LABEL,
@@ -128,9 +127,6 @@ export function AskAriPanel({ programs, returnTo }: { programs: { id: string; na
       <p className="w-fit rounded-[12px] border border-edge bg-muted px-3 py-2 text-sm font-semibold text-foreground">
         Ari is an AI explainer, not a case manager.
       </p>
-
-      {/* U39 (Lance's words): who gets what, above the form. The server still decides. */}
-      <p className="text-sm font-semibold text-foreground">{ARI_ACCESS_LINE}</p>
 
       <div data-ari-mode={mode} className="flex flex-col gap-4">
         {mode === "loading" && (
