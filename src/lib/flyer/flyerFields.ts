@@ -1,0 +1,79 @@
+import { validateProgramInput, type ProgramErrors, type RawProgramInput } from "@/lib/validateProgramInput";
+
+// Flyer Drop: Claude's structured answer → the existing Add program form fields. Code owns the rules: only these
+// fields, anything unsure stays blank, conditions status is always Unknown, and the existing validation decides.
+export const FLYER_DRAFT_BANNER = "AI draft from a flyer: check every field.";
+
+const TEXT_FIELDS = ["name", "orgName", "area", "shortDescription", "infoUrl", "duration", "payAmount", "payMaxAmount", "payMilestones", "conditionsNote"] as const;
+const LIST_FIELDS = ["payItems", "payExtras"] as const;
+const PAY_TYPES = ["not_specified", "hourly", "per_period", "total", "milestone", "non_cash"];
+const PAY_PERIODS = ["week", "two_weeks", "month"];
+
+const nullable = (schema: object) => ({ anyOf: [schema, { type: "null" }] });
+
+// Structured output: every field is required and may be null (null = the flyer doesn't say).
+export const FLYER_ANSWER_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    ...Object.fromEntries(TEXT_FIELDS.map((k) => [k, nullable({ type: "string" })])),
+    payType: nullable({ type: "string", enum: PAY_TYPES }),
+    payPeriod: nullable({ type: "string", enum: PAY_PERIODS }),
+    ...Object.fromEntries(LIST_FIELDS.map((k) => [k, nullable({ type: "array", items: { type: "string" } })])),
+  },
+  required: [...TEXT_FIELDS, "payType", "payPeriod", ...LIST_FIELDS],
+} as const;
+
+export type FlyerMapResult = { ok: true; values: RawProgramInput; errors: ProgramErrors } | { ok: false };
+
+const ALL_FIELDS = [
+  "name", "orgName", "area", "shortDescription", "infoUrl", "duration",
+  "payType", "payAmount", "payMaxAmount", "payPeriod", "payMilestones", "payItems", "payExtras",
+  "conditionsStatus", "conditionsNote", "conditionsSource",
+] as const;
+
+export function mapFlyerAnswer(text: string): FlyerMapResult {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return { ok: false };
+  }
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return { ok: false };
+  const a = parsed as Record<string, unknown>;
+
+  // Start blank; copy only well-typed values. Unknown keys are never read.
+  const values: RawProgramInput = Object.fromEntries(ALL_FIELDS.map((k) => [k, ""]));
+  let used = 0;
+  for (const k of TEXT_FIELDS) {
+    if (typeof a[k] === "string" && a[k].trim()) {
+      values[k] = a[k].trim();
+      used++;
+    }
+  }
+  for (const k of LIST_FIELDS) {
+    const list = a[k];
+    if (Array.isArray(list) && list.every((x) => typeof x === "string")) {
+      const lines = list.map((x) => x.trim()).filter(Boolean);
+      if (lines.length) {
+        values[k] = lines.join("\n");
+        used++;
+      }
+    }
+  }
+  values.payType = typeof a.payType === "string" && PAY_TYPES.includes(a.payType) ? a.payType : "not_specified";
+  if (values.payType !== "not_specified") used++;
+  if (typeof a.payPeriod === "string" && a.payPeriod.trim()) values.payPeriod = a.payPeriod.trim();
+  values.conditionsStatus = "unknown"; // the navigator decides; the AI never does
+  if (used === 0) return { ok: false };
+
+  // The existing validation decides: any filled value it rejects is cleared (never "fixed"), then checked again.
+  let result = validateProgramInput(values);
+  for (let i = 0; i < 3 && !result.ok; i++) {
+    const bad = Object.keys(result.errors).filter((k) => (values[k] ?? "").trim() !== "");
+    if (bad.length === 0) break;
+    for (const k of bad) values[k] = "";
+    result = validateProgramInput(values);
+  }
+  return { ok: true, values, errors: result.ok ? {} : result.errors };
+}
