@@ -16,14 +16,18 @@ async function openMore(page: Page) {
 test.describe("1280 px", () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test("every app page: one label, in the header, centered, bold, no box, nothing to dismiss", async ({ page }) => {
+  test("every app page: one label, in the header, on the right beside the switch, bold, no box, nothing to dismiss", async ({ page }) => {
     for (const path of PAGES) {
       await page.goto(path);
       await expect(label(page), path).toHaveCount(1);
       await expect(page.getByRole("banner").getByText(LABEL, { exact: true }), path).toBeVisible();
       const box = (await label(page).boundingBox())!;
       const header = (await page.getByRole("banner").boundingBox())!;
-      expect(Math.abs(box.x + box.width / 2 - 640), path).toBeLessThanOrEqual(2); // centered on the screen
+      // Changed Dec 8, 2026 (U51, Lance approved "where the label sits"): no longer centered; it sits on the right, just
+      // left of the Dark/Light switch. Same strength: an exact place, checked on every page.
+      const sw = (await page.getByRole("banner").getByRole("button").boundingBox())!;
+      expect(box.x + box.width, path).toBeLessThanOrEqual(sw.x - 4);
+      expect(sw.x - (box.x + box.width), path).toBeLessThanOrEqual(24);
       expect(box.y + box.height, path).toBeLessThanOrEqual(header.y + header.height + 1); // inside the header row
       const style = await label(page).evaluate((el) => {
         const s = getComputedStyle(el);

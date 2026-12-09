@@ -472,3 +472,13 @@ html:has(.landing-story) {
       linear-gradient(to right, rgb(16 24 32 / 0.86) 0%, rgb(16 24 32 / 0.7) 38%, rgb(16 24 32 / 0) 62%);
   }
 }
+
+/* U51 Build my stack: the two program panels and the result feel like the landing's Meet Ari panel (a teal-to-violet edge
+   and a soft teal glow), in both modes. The glow is only on the edge and outside, so text sits on the plain card color
+   (AA as checked for --card). The same for both panels; never on hover (they aren't clickable). */
+.stack-panel {
+  border-color: color-mix(in oklch, var(--teal-text) 55%, #8b7cf6);
+  background-color: var(--card);
+  color: var(--card-foreground);
+  box-shadow: var(--shadow-card), 0 0 36px -12px rgb(31 181 167 / 0.45);
+}

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -11,6 +12,11 @@ import { ShareReport } from "@/components/ShareReport";
 import { AddToCompare } from "@/components/AddToCompare";
 import { CompareBar } from "@/components/CompareBar";
 import { CompareSelection } from "@/components/CompareSelection";
+import { ProgramContactCard } from "@/components/ProgramContactCard";
+import { contactFor } from "@/lib/programContacts";
+
+// U51: the sample contact is plain text; phones are asked not to turn its number or email into a link.
+export const metadata: Metadata = { formatDetection: { telephone: false, email: false, address: false } };
 
 // Request-time: params and the database are read per visit, inside Suspense (cacheComponents is on).
 async function ProgramDetailLoader({ params }: { params: Promise<{ id: string }> }) {
@@ -35,6 +41,7 @@ async function ProgramDetailLoader({ params }: { params: Promise<{ id: string }>
     <CompareSelection activeIds={activeIds}>
       <div className="flex flex-col gap-6">
         <ProgramDetail detail={toProgramDetail(program, program.reports, now)} />
+        <ProgramContactCard contact={contactFor(program.id)} />
         <AddToCompare id={program.id} />
         <ShareReport programId={program.id} currentYear={currentYear} />
       </div>

@@ -177,16 +177,17 @@ export function ShellFrame({ pathname, children }: { pathname: string | null; ch
       {/* The row carries the border, so from md up the header is exactly 3.5rem, matching the sidebar's height calc. */}
       {/* U50: the top bar, sidebar and phone nav wear the landing's midnight colors in both modes (scoped .dark tokens). */}
       <header className="dark relative shrink-0 bg-background text-foreground">
-        <div className="flex h-14 items-center gap-3 border-b px-4">
-          <HomeLogo className="mr-auto" />
+        <div className="flex flex-wrap items-center gap-x-3 border-b px-4 md:h-14 md:flex-nowrap">
+          <HomeLogo className="mr-auto h-14" />
+          {/* U43: the one Sample data label for every app page. Plain bold words, never a box and never dismissible.
+              U51: from md up it sits on the right, beside the Dark/Light switch and Sign in. Phones: it wraps to a slim
+              full-width strip under the logo row (order-last, edge to edge). Written once, so the page holds one label.
+              A div, not a p, so page tests that read a page header's own line ("header p") never pick it up. */}
+          <div className="order-last -mx-4 basis-[calc(100%+2rem)] border-t bg-muted px-4 py-1.5 text-center text-sm leading-5 font-bold text-foreground md:order-none md:mx-0 md:basis-auto md:border-0 md:bg-transparent md:px-0 md:py-0 md:whitespace-nowrap">
+            {SAMPLE_DATA_LABEL}
+          </div>
           <ThemeToggle />
           <AuthLink className="cursor-pointer rounded-sm px-1 py-3 text-sm text-foreground underline-offset-4 hover:underline" />
-        </div>
-        {/* U43: the one Sample data label for every app page. Plain bold words, never a box and never dismissible.
-            Phones: a slim strip under the logo row. From md up: centered in the header row itself.
-            A div, not a p, so page tests that read a page header's own line ("header p") never pick it up. */}
-        <div className="border-b bg-muted px-4 py-1.5 text-center text-sm leading-5 font-bold text-foreground md:pointer-events-none md:absolute md:top-0 md:left-1/2 md:flex md:h-14 md:-translate-x-1/2 md:items-center md:border-0 md:bg-transparent md:px-0 md:py-0 md:whitespace-nowrap">
-          {SAMPLE_DATA_LABEL}
         </div>
       </header>
 

@@ -50,7 +50,9 @@ describe("the Sample data label lives in the app header", () => {
     const cls = m![1];
     expect(cls).toMatch(/\bfont-bold\b/);
     expect(cls).toMatch(/\btext-center\b/);
-    expect(cls).toMatch(/md:left-1\/2/); // centered in the header from tablet up
+    // Changed Dec 8, 2026 (U51, Lance approved "where the label sits"): from tablet up it sits on the right of the header
+    // row, beside the Dark/Light switch and Sign in, instead of centered. Same strength: still checked to be in the row.
+    expect(cls).toMatch(/md:order-none/);
     const header = frame("/programs").slice(0, frame("/programs").indexOf("</header>"));
     // Changed Dec 8, 2026 (U50, Lance approved in chat: "Narrow to dismiss buttons"): the top bar now holds the Dark/Light
     // mode switch. Same promise: the only button in the top bar is that switch; nothing can dismiss or close the label.
