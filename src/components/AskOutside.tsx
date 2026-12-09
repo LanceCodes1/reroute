@@ -4,7 +4,8 @@ import { useState } from "react";
 import { OUTSIDE_LEAVES_LINE, outsideHref } from "@/lib/askOutside";
 
 // C5 "Ask another AI", U44: pick one of three server-built questions, then open Claude or ChatGPT in a new tab with it
-// typed in (?q=). The click also copies it, as the backup if the site doesn't fill it in. Text links, no logos.
+// typed in (?q=). The click also copies it, as the backup if the site doesn't fill it in. No logos. Round 3: the choices are
+// small and quiet (still 44 px); the Open links are solid teal-green (the other option), so Ask Ari stays the one amber button.
 const TARGETS = [
   { site: "claude", label: "Open in Claude ↗", name: "Claude" },
   { site: "chatgpt", label: "Open in ChatGPT ↗", name: "ChatGPT" },
@@ -50,7 +51,7 @@ export function AskOutside({ choices }: { choices: OutsideChoiceView[] }) {
           {choices.map((c) => (
             <label
               key={c.key}
-              className="flex min-h-12 cursor-pointer items-center gap-2 rounded-[16px] border border-edge px-4 py-2 text-foreground has-[:checked]:border-2 has-[:checked]:border-foreground has-[:checked]:bg-muted has-[:checked]:font-semibold has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus has-[:focus-visible]:outline-solid"
+              className="flex min-h-11 cursor-pointer items-center gap-2 rounded-[14px] border border-border px-3 py-1.5 text-sm text-muted-foreground has-[:checked]:border-edge has-[:checked]:bg-muted has-[:checked]:font-semibold has-[:checked]:text-foreground has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus has-[:focus-visible]:outline-solid"
             >
               <input
                 type="radio"
@@ -78,7 +79,7 @@ export function AskOutside({ choices }: { choices: OutsideChoiceView[] }) {
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => copy(t.name)}
-            className="flex min-h-12 items-center rounded-[16px] border border-edge bg-card px-4 text-base font-semibold text-foreground hover:bg-muted"
+            className="flex min-h-12 items-center rounded-[16px] bg-alt px-5 text-base font-semibold text-alt-foreground shadow-[var(--shadow-button)] hover:bg-[color-mix(in_oklch,var(--alt),var(--foreground)_10%)]"
           >
             {t.label}
           </a>

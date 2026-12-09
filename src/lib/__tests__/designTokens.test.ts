@@ -97,9 +97,11 @@ describe("design tokens (globals.css)", () => {
     expect(modes.dark.destructive).toBe("#FF8A80");
   });
 
-  it("keeps the Path Builder line colors exactly as they were", () => {
-    expect([modes.light["path-1"], modes.light["path-2"], modes.light["path-3"]]).toEqual(["#0072B2", "#B35900", "#A23B72"]);
-    expect([modes.dark["path-1"], modes.dark["path-2"], modes.dark["path-3"]]).toEqual(["#56B4E9", "#E69F00", "#CC79A7"]);
+  // Changed Dec 9 (Round 3, Lance approved: tests that pin the old --path-3): the third path went from pink to teal-green
+  // (color roles: amber = main action, teal-green = the other option, violet = Ari). Still exact values, both modes.
+  it("keeps the Path Builder line colors exactly as set", () => {
+    expect([modes.light["path-1"], modes.light["path-2"], modes.light["path-3"]]).toEqual(["#0072B2", "#B35900", "#00796F"]);
+    expect([modes.dark["path-1"], modes.dark["path-2"], modes.dark["path-3"]]).toEqual(["#56B4E9", "#E69F00", "#2EC4A0"]);
   });
 
   it("registers the new tokens with Tailwind", () => {

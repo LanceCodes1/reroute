@@ -149,8 +149,14 @@ export function AskAriPanel({ programs, returnTo }: { programs: { id: string; na
                 {ids}
                 <p className="text-sm text-muted-foreground">Skipping one is the same as &quot;Not sure.&quot;</p>
                 {taps}
-                {/* Outline, so the sign-in button stays the one main button. */}
-                <Button type="submit" size="action-lg" variant="outline" disabled={pending} className="w-full sm:w-fit">
+                {/* Round 3: teal-green outline and text (the other option), so the amber sign-in button stays the one main button. */}
+                <Button
+                  type="submit"
+                  size="action-lg"
+                  variant="outline"
+                  disabled={pending}
+                  className="w-full border-alt-text text-alt-text hover:bg-alt/10 aria-expanded:bg-alt/10 sm:w-fit"
+                >
                   {pending ? "Getting your summary…" : ARI_QUICK_BUTTON}
                 </Button>
               </form>
