@@ -4,12 +4,13 @@ import { GUIDE_BUTTON_LABEL, GUIDE_CLOSE_LABEL, GUIDE_TITLE, GUIDES, guideFor } 
 
 // Page guide (Round 2): "Show me how" on Browse, Compare, Ask Ari, Build my stack and Sample routes. One steps file per
 // page; the shell picks it by route. Every control a step names must really be on that page (checked in its source).
-const PAGES = ["/programs", "/compare", "/ari", "/stack", "/routes"];
+// Changed Dec 9, 2026 (Lance asked for "Show me how" on /navigator): Admin · Navigator is the sixth page with a guide.
+const PAGES = ["/programs", "/compare", "/ari", "/stack", "/routes", "/navigator"];
 
 describe("guideFor (which page gets a guide)", () => {
-  it("each of the five pages has its own guide", () => {
+  it("each of the six pages has its own guide", () => {
     for (const path of PAGES) expect(guideFor(path)?.path, path).toBe(path);
-    expect(new Set(PAGES.map((p) => guideFor(p))).size).toBe(5);
+    expect(new Set(PAGES.map((p) => guideFor(p))).size).toBe(6);
   });
 
   it("Compare and Ask Ari have steps for when nothing is picked (the review found the full steps named missing buttons)", () => {
@@ -17,8 +18,8 @@ describe("guideFor (which page gets a guide)", () => {
     expect(guideFor("/ari")?.empty).toBeTruthy();
   });
 
-  it("only those pages, on the whole path: no guide on a program page, the landing, About or Admin", () => {
-    for (const path of ["/", "/programs/prog-cashout-crew", "/about", "/about/creator", "/navigator", "/whats-next", "/programsx", "/compare/x"]) {
+  it("only those pages, on the whole path: no guide on a program page, the landing, About, or Admin's sub-pages", () => {
+    for (const path of ["/", "/programs/prog-cashout-crew", "/about", "/about/creator", "/navigator/programs/new", "/whats-next", "/programsx", "/compare/x"]) {
       expect(guideFor(path), path).toBeNull();
     }
   });

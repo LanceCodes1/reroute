@@ -18,6 +18,7 @@ import { PageShell } from "@/components/PageShell";
 import { AdminGuide } from "@/components/AdminGuide";
 import { ADMIN_SIGN_IN_HREF } from "@/lib/signInReturn";
 import { flyerDropEnabled } from "@/lib/flyer/flyerCap";
+import { FlyerDropCard } from "@/components/FlyerDropCard";
 
 export const metadata: Metadata = { title: "Admin · Navigator | Reroute" };
 
@@ -120,6 +121,8 @@ async function NavigatorGate({ searchParams }: { searchParams: Promise<{ saved?:
           {SAVED_MESSAGES[saved]}
         </p>
       )}
+      {/* Flyer Drop (Lance, Dec 9): a card at the top, hard to miss; hidden with FLYER_DROP_DISABLED=1. */}
+      {flyerDropEnabled(process.env.FLYER_DROP_DISABLED) && <FlyerDropCard />}
       {/* U51: admins only (after the role check above). */}
       <AdminGuide />
       <h2 className="font-heading text-xl font-semibold">Pending reports</h2>
@@ -146,17 +149,9 @@ async function NavigatorGate({ searchParams }: { searchParams: Promise<{ saved?:
       )}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="mt-4 font-heading text-xl font-semibold">Programs</h2>
-        <div className="flex flex-wrap gap-2">
-          {/* Flyer Drop: hidden with FLYER_DROP_DISABLED=1. Same form and save; a photo pre-fills it. */}
-          {flyerDropEnabled(process.env.FLYER_DROP_DISABLED) && (
-            <Link href="/navigator/programs/new?from=flyer" className={buttonVariants({ variant: "outline", size: "lg" }) + " h-11"}>
-              Add from a flyer
-            </Link>
-          )}
-          <Link href="/navigator/programs/new" className={buttonVariants({ size: "lg" }) + " h-11"}>
-            Add program
-          </Link>
-        </div>
+        <Link href="/navigator/programs/new" className={buttonVariants({ size: "lg" }) + " h-11"}>
+          Add program
+        </Link>
       </div>
       {active.length === 0 ? (
         <p className="text-muted-foreground">No active programs.</p>

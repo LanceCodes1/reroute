@@ -140,3 +140,37 @@ Left for Lance:
 - Lance ran `e2e/flyer-drop.spec.ts` himself on the PR #84 preview, signed in with the navigator test account (its email isn't recorded here): **11 passed, 0 failed, 0 skipped** (51 s).
 - Those 11 are the 2 signed-out checks plus the 9 navigator tests that had skipped here: the picker and draft fill, the failure message, the phone-size shrink, and AA in light and dark at 390 and 1280.
 - **Every Flyer Drop test has now run in a browser.**
+
+## Admin additions (Lance, Dec 9)
+
+**Prompt:** make Flyer Drop hard to miss on /navigator (a card at the top, with the camera icon, the title "Add from a flyer", Lance's line, and one clear button; the off switch still hides it), and add "Show me how" on /navigator using the existing page guide. Tests first.
+
+**Built:**
+- `FlyerDropCard` sits at the top of the signed-in navigator view, above the admin guide and Pending reports. It has a camera icon, an h2 "Add from a flyer", the line "Snap a program flyer. Reroute drafts the listing; you check every field before it counts.", and one amber **Add from a flyer** button to the photo page.
+- It replaces the small outline button. The page renders it only when Flyer Drop is on.
+- `src/lib/guide/navigator.ts` holds three steps:
+  - "Tap **Add from a flyer** and take or upload a photo."
+  - "Check every field Reroute filled in. Blank means the flyer didn't say."
+  - "Press **Add program** only when it's right; nothing counts until you do."
+- Step 3 says **Add program**, because that's the form's real save button. There is no "Save" button.
+
+**Visitor steps:** the shell shows the guide on /navigator to everyone. Signed out, without the role, or with Flyer Drop off, the card isn't there, so the guide uses its empty steps (`whenMissing: [data-flyer-card]`), which name only what is on that page:
+- "Navigators: tap **Sign in** with your navigator account."
+- "Signed in, you can add programs from a flyer photo or by hand, and approve reports."
+
+**Test changes:**
+- `pageGuide.test.ts` (reason: Lance asked for a guide on /navigator, which reverses the pinned "no guide on Admin"):
+  - Six guided pages instead of five.
+  - The "no guide" list swaps `/navigator` for `/navigator/programs/new`, so Admin's sub-pages still have none.
+  - The rest of each guide's checks, including "every control a step names is a real label in its sources", now also run on the navigator guide.
+- New `navigatorFlyer.test.ts`: the card's words, icon and single link; its place and the off switch in the page; the guide's exact steps and visitor steps.
+- Watched failing first.
+- Browser (`e2e/flyer-drop.spec.ts`), at 390 and 1280:
+  - Signed out: the guide button sits by the title and is 44 px tall. Opened by keyboard (Enter), it shows the 2 visitor steps, its **Sign in** is on the page, and Esc closes it and returns focus.
+  - Navigator: the card is at the top with the icon, the line and one button. The guide shows 3 steps, with both bold controls visible on the page. Keyboard Enter on the card button opens the photo page.
+  - AA in light and dark for the card and the open guide.
+
+**Checks:**
+- tsc and lint clean; Vitest **1,982 passed**; build OK.
+- Affected specs (flyer-drop, r2-page-guide, navigator, navigator-regular-user, u51-polish, u43-frame, smoke), 2 workers: **51 passed, 15 skipped, 0 failed**.
+- The 15 skipped are the navigator tests: the 9 from before plus 6 new. They need the navigator test account, as before.

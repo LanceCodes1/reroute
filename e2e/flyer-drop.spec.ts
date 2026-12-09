@@ -196,3 +196,78 @@ for (const theme of ["light", "dark"] as const) {
     });
   }
 }
+
+// Admin additions (Lance, Dec 9): the Flyer Drop card at the top of /navigator, and "Show me how" there.
+const guideButton = (page: Page) => page.getByRole("button", { name: "Show me how" });
+const guidePanel = (page: Page) => page.getByRole("dialog", { name: /How this page works/ });
+
+for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {
+  test.describe(`/navigator guide and card at ${viewport.width} px`, () => {
+    test.use({ viewport });
+
+    test("signed out: Show me how by the title gives visitor steps that only name what's on the page; Esc returns focus", async ({ page }) => {
+      await page.goto("/navigator");
+      const h1 = page.getByRole("heading", { level: 1, name: "Admin · Navigator" });
+      await h1.waitFor();
+      await page.waitForTimeout(400); // hydrated
+      const button = guideButton(page);
+      await expect(button).toBeVisible();
+      const [b, t] = [(await button.boundingBox())!, (await h1.boundingBox())!];
+      expect(b.height).toBeGreaterThanOrEqual(44);
+      expect(Math.abs(b.y + b.height / 2 - (t.y + t.height / 2))).toBeLessThanOrEqual(64);
+      await expect(main(page).locator("[data-flyer-card]")).toHaveCount(0);
+      // Keyboard: focus the button, open with Enter, close with Esc.
+      await button.focus();
+      await page.keyboard.press("Enter");
+      await expect(guidePanel(page)).toBeVisible();
+      await expect(guidePanel(page).getByRole("listitem")).toHaveCount(2);
+      await expect(guidePanel(page)).toContainText("Sign in");
+      await expect(guidePanel(page)).not.toContainText("Add from a flyer");
+      await expect(main(page).getByRole("link", { name: "Sign in", exact: true })).toBeVisible(); // the bold control is there
+      await page.keyboard.press("Escape");
+      await expect(guidePanel(page)).toHaveCount(0);
+      await expect(button).toBeFocused();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    });
+
+    test("navigator: the card is at the top with the camera icon, Lance's line and one button; the guide's controls are all on the page; keyboard works", async ({ page }) => {
+      await signInAsNavigator(page);
+      const card = main(page).locator("[data-flyer-card]");
+      await expect(card).toBeVisible();
+      await expect(card.getByRole("heading", { level: 2 })).toHaveText("Add from a flyer");
+      await expect(card).toContainText("Snap a program flyer. Reroute drafts the listing; you check every field before it counts.");
+      await expect(card.locator("svg.lucide-camera").first()).toBeVisible();
+      await expect(card.getByRole("link")).toHaveCount(1);
+      const y = (await card.boundingBox())!.y;
+      expect(y).toBeLessThan((await main(page).getByRole("heading", { name: "Pending reports" }).boundingBox())!.y);
+      // Show me how: three steps, and every bold control is really on this page.
+      await page.waitForTimeout(400);
+      await guideButton(page).click();
+      await expect(guidePanel(page).getByRole("listitem")).toHaveCount(3);
+      await expect(main(page).getByRole("link", { name: "Add from a flyer" })).toBeVisible();
+      await expect(main(page).getByRole("link", { name: "Add program", exact: true })).toBeVisible();
+      await guidePanel(page).getByRole("button", { name: "Got it" }).click();
+      // Keyboard: the card's button opens the photo page.
+      await card.getByRole("link", { name: "Add from a flyer" }).focus();
+      await page.keyboard.press("Enter");
+      await expect(page).toHaveURL(/\/navigator\/programs\/new\?from=flyer$/);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    });
+
+    for (const theme of ["light", "dark"] as const) {
+      test(`navigator, ${theme}: the card and the open guide meet AA`, async ({ page }) => {
+        await page.addInitScript((t) => window.localStorage.setItem("reroute.theme", t), theme);
+        await signInAsNavigator(page);
+        await main(page).locator("[data-flyer-card]").waitFor();
+        await page.waitForTimeout(400);
+        await guideButton(page).click();
+        await expect(guidePanel(page)).toBeVisible();
+        expect(await page.evaluate(() => document.documentElement.classList.contains("dark"))).toBe(theme === "dark");
+        const r = await contrastFailures(page, "main [data-flyer-card], [role=dialog][aria-labelledby]");
+        expect(r.perRoot).toHaveLength(2);
+        expect(Math.min(...r.perRoot)).toBeGreaterThan(0);
+        expect(r.fails).toEqual([]);
+      });
+    }
+  });
+}
