@@ -174,3 +174,28 @@ Left for Lance:
 - tsc and lint clean; Vitest **1,982 passed**; build OK.
 - Affected specs (flyer-drop, r2-page-guide, navigator, navigator-regular-user, u51-polish, u43-frame, smoke), 2 workers: **51 passed, 15 skipped, 0 failed**.
 - The 15 skipped are the navigator tests: the 9 from before plus 6 new. They need the navigator test account, as before.
+
+## Live check with Lance's flyers (Dec 9)
+
+- **Fixtures (Lance's):** `e2e/fixtures/flyers/` holds Bridgeway and Harbor Lights, each as a flat PNG and a phone-photo JPG. All are labeled "Sample flyer — fictional program" and use `.example.org` links. I looked at all four before committing.
+- **`e2e/flyer-drop-live.spec.ts`:** opt-in only. It runs when `FLYER_LIVE=1` and is skipped otherwise, so the normal smoke shows 2 more skipped and never calls Claude.
+  - Signed in as the navigator, it uploads each phone photo on `/navigator/programs/new?from=flyer` with the **real** Claude call. That uses 2 of the navigator's 20 a day.
+  - It checks the draft. Save is never pressed, and POSTs to the form page are aborted.
+  - Every field is a soft check, so one run lists every difference, as a test annotation and a `FLYER LIVE …` console line.
+- **Checks, as Lance gave them (not loosened):**
+  - Bridgeway:
+    - Name contains "Community Navigator & Case Manager Pathway", and not "PAID TRAINING".
+    - Bridgeway Community Partners, Los Angeles, hourly $25, 12 weeks, 30 hours a week.
+    - Credential "Community Health Worker certificate".
+    - What you do covers case notes, resource referrals and outreach.
+    - Conditions Unknown, with the note "Must attend 90% of sessions to stay paid".
+    - Info link `https://bridgeway.example.org`.
+    - Blank: wage after, hours after, yearly growth, first pay day, requirements, rules, days, total hours.
+  - Harbor Lights: the same pattern, with $18/hr, Seaside Trades Collective, Long Beach, "AWS D1.1 welding certification", and What you do blank.
+  - Path type isn't checked (Lance: OK to set).
+- **Expected differences with today's code** (to be confirmed by the run; reported, not fixed):
+  1. **Hours per week, Credential earned and What you do are not on the Add program form.** The `Program` table has these columns, but neither the form nor Flyer Drop fills them. The check will report "the Add program form has no … field". Wage after, hours after, growth, first pay day, requirement tags, rules, days and total hours aren't on the form either, so their "blank" checks pass because nothing can fill them.
+  2. **The info link will likely come back blank.** The flyers print `bridgeway.example.org` with no scheme. The prompt asks for full addresses only, and the form's validation requires `http(s)://`, so code doesn't add `https://` today.
+- **Saving, one more fact:** a program saved from a flyer also gets the schema default **`isSample = true`** ("fictional data, labeled Sample data"), like every program added through the form.
+- **Run it** (Lance, with the navigator test account):
+  `FLYER_LIVE=1 E2E_CLERK_NAVIGATOR_EMAIL=<navigator test email> SMOKE_URL=https://reroute-git-b-flyer-drop-lance-codes-1.vercel.app npx playwright test e2e/flyer-drop-live.spec.ts --workers=1 --reporter=list`
