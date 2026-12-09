@@ -10,10 +10,12 @@ const LINK =
 // secondary button is that same link), so the bar stays one line at 390 px; Routes stays, because the landing page has no phone nav.
 export function SiteHeader() {
   return (
-    <header className="dark border-b bg-background text-foreground">
+    // U41: pinned and solid at all times (sticky, opaque, above the page). The landing's scroll-padding keeps focused
+    // links and #anchors out from under it.
+    <header className="dark sticky top-0 z-50 flex min-h-16 items-center border-b bg-background text-foreground">
       <nav
         aria-label="Main"
-        className="mx-auto flex w-full max-w-6xl items-center gap-x-4 px-4 py-2"
+        className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-4 px-4 py-1"
       >
         <HomeLogo className="mr-auto" />
         <Link href="/programs" className={LINK}>

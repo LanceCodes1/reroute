@@ -26,11 +26,12 @@ test.describe("phone (390 px)", () => {
   });
 });
 
-test("three steps and the line under them, with is/isn't folded away until opened", async ({ page }) => {
+// Changed Dec 8, 2026 (U41 item 1, Lance approved): the three steps became the road's four stops. Same checks.
+test("the road's four stops and the line under them, with is/isn't folded away until opened", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
   await expect(page.locator("details")).toHaveCount(1); // the shell briefly renders the page twice while it hydrates
-  for (const step of ["Know what it pays.", "See where it leads.", "Make your own choice."]) {
+  for (const step of ["See what each program pays.", "Put two or three side by side.", "Get the trade-offs in plain words.", "See your money month by month."]) {
     await expect(page.getByText(step, { exact: true }).filter({ visible: true })).toBeVisible();
   }
   await expect(page.getByText("No rankings. No pressure. You decide.", { exact: true }).filter({ visible: true })).toBeVisible();

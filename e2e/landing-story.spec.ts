@@ -2,8 +2,10 @@ import { expect, test, type Page } from "@playwright/test";
 
 // U37: the cinematic landing, the Home item and the first stop. No Ari, no sign-in, no database writes.
 // Matches are visible-only: the shell briefly renders a page twice while it hydrates.
-const SCENES = ["hero", "problem", "how", "preview", "start"];
-const MAIN = ["Explore programs", "See sample routes", "Why we built Reroute", "Open this comparison", "Find a paid program"];
+// Changed Dec 8, 2026 (U41 rework, Lance approved: order, buttons, full-screen scenes, fading, three-card preview):
+// hero → two flyers → the road → Meet Ari → final call to action; one main button each.
+const SCENES = ["hero", "flyers", "how", "ari", "start"];
+const MAIN = ["Explore programs", "Compare these two", "Why we built Reroute", "Ask Ari", "Find a paid program"];
 
 const scene = (page: Page, name: string) => page.locator(`[data-scene="${name}"]`).filter({ visible: true });
 // The opacity and vertical shift of a scene's content, as the visitor sees it.
@@ -12,55 +14,77 @@ const look = (page: Page, name: string) =>
     const c = s.querySelector("[data-scene-content]") as HTMLElement;
     return { opacity: parseFloat(getComputedStyle(c).opacity), transform: getComputedStyle(c).transform };
   });
+// scrollIntoView honors the page's scroll-padding, so the section's top lands just under the pinned top bar.
 async function scrollToScene(page: Page, name: string) {
-  await scene(page, name).evaluate((s) => window.scrollTo({ top: s.getBoundingClientRect().top + window.scrollY, behavior: "instant" }));
-  await page.waitForTimeout(400); // let the scroll effects (and a gentle snap) settle
+  await scene(page, name).evaluate((s) => s.scrollIntoView({ block: "start", behavior: "instant" }));
+  await page.waitForTimeout(700); // let the entrance springs settle
 }
 
 for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
   test.describe(`${viewport.width} px`, () => {
     test.use({ viewport });
 
-    test("five full-screen scenes in order, one main button each, no sideways scroll at any point", async ({ page }) => {
+    test("five sections in order, one main button each, no sideways scroll at any point", async ({ page }) => {
       await page.goto("/");
       await expect(scene(page, "hero").locator("h1")).toHaveText("See where paid programs actually lead.");
       for (const [i, name] of SCENES.entries()) {
         await scrollToScene(page, name);
         const s = scene(page, name);
-        expect((await s.boundingBox())!.height, name).toBeGreaterThanOrEqual(viewport.height * 0.9);
         const main = s.locator("a.bg-action");
         await expect(main).toHaveCount(1);
         await expect(main).toHaveText(MAIN[i]);
-        await expect(main).toBeInViewport();
+        // Changed Dec 8, 2026 (U41 rework, Lance approved: full-screen scenes): sections can be taller than a screen now, so
+        // scroll the button into view (as a reader or the keyboard would), then require it fully on screen and below the
+        // pinned top bar, never under it.
+        await main.scrollIntoViewIfNeeded();
+        await page.waitForTimeout(700);
+        await expect(main).toBeInViewport({ ratio: 1 });
+        const barBottom = (await page.locator("header").filter({ visible: true }).first().boundingBox())!.height;
+        expect((await main.boundingBox())!.y, `${name} button under the top bar`).toBeGreaterThanOrEqual(barBottom);
         expect((await main.boundingBox())!.height).toBeGreaterThanOrEqual(52 - 0.5);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `sideways scroll at ${name}`).toBe(true);
       }
     });
 
-    test("scrolling works like slides: the next scene comes in fully while the one before fades out", async ({ page }) => {
+    // Changed Dec 8, 2026 (U41 rework, Lance approved: fading): sections never fade out or disappear as you scroll.
+    test("sections never fade out or disappear: wherever you are, every section is fully shown and in place", async ({ page }) => {
       await page.goto("/");
       await page.waitForTimeout(800); // hydrated
-      expect(await look(page, "hero")).toMatchObject({ opacity: 1 });
-      await scrollToScene(page, "how");
-      expect((await look(page, "how")).opacity).toBeGreaterThan(0.95);
-      expect((await look(page, "hero")).opacity, "the hero has faded out").toBeLessThan(0.2);
-      expect((await look(page, "preview")).opacity, "the next scene has not come in yet").toBeLessThan(0.95);
+      for (const [i, at] of SCENES.entries()) {
+        await scrollToScene(page, at);
+        for (const other of SCENES) expect(await look(page, other), `${other} while at ${at}`).toEqual({ opacity: 1, transform: "none" });
+        // Every entrance (stops, flyers, cards) in the sections already passed is in and stays in.
+        for (const reached of SCENES.slice(0, i)) {
+          // A spring may still be settling (rising toward 1); it must get there, never fade back.
+          await expect
+            .poll(() => scene(page, reached).evaluate((s) => Math.min(1, ...[...s.querySelectorAll("[data-reveal], [data-flyer-part]")].map((e) => parseFloat(getComputedStyle(e).opacity)))), {
+              message: `${reached} items while at ${at}`,
+              timeout: 3000,
+            })
+            .toBe(1);
+        }
+      }
     });
 
-    test("the route line draws as you scroll", async ({ page }) => {
+    // Changed Dec 8, 2026 (U41 item 1, Lance approved): the decorative route line is replaced by the road's line
+    // (landing-road.spec.ts covers it in detail). Same promise: a line draws as you scroll.
+    test("the road's line draws as you scroll", async ({ page }) => {
       await page.goto("/");
-      const path = page.locator("[data-route-line] path[data-draw]").filter({ visible: true }).first();
+      await page.waitForTimeout(800);
+      // Through the visible SVG: the phone line is perfectly straight, so the path itself has a zero-width box.
+      const path = page.locator("[data-road] svg").filter({ visible: true }).locator("path[data-road-line]");
       await expect(path).toHaveCount(1);
-      const drawn = () => path.evaluate((p) => parseFloat(getComputedStyle(p).strokeDasharray.split(/[ ,]+/)[0] || "1"));
+      const drawn = () => path.evaluate((p) => (getComputedStyle(p).strokeDasharray === "none" ? 1 : parseFloat(getComputedStyle(p).strokeDasharray.split(/[ ,]+/)[0])));
       const top = await drawn();
-      await scrollToScene(page, "preview");
+      await scrollToScene(page, "start");
       expect(await drawn()).toBeGreaterThan(top);
     });
 
-    test("scroll snap is gentle (proximity) and the footer is reachable at the very bottom", async ({ page }) => {
+    // Changed Dec 8, 2026 (U41 item 1, Lance approved): the scroll snap is removed. Same promise, stronger: never mandatory
+    // (now none at all), and the footer is reachable at the very bottom.
+    test("no scroll snap, and the footer is reachable at the very bottom", async ({ page }) => {
       await page.goto("/");
-      // Chrome reports "y proximity" as just "y" (proximity is the default strength); mandatory would show.
-      expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType)).toMatch(/^y( proximity)?$/);
+      expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType)).toBe("none");
       await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
       await page.waitForTimeout(600);
       await expect(page.getByRole("link", { name: "About Reroute", exact: true })).toBeInViewport();
@@ -71,7 +95,8 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
 test.describe("Reduce Motion", () => {
   test.use({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
 
-  test("every scene is fully shown and still at every point, no snap, and the route line is drawn whole", async ({ page }) => {
+  // Changed Dec 8, 2026 (U41 item 1, Lance approved): the road's line replaces the route line; same promise (drawn whole).
+  test("every scene is fully shown and still at every point, no snap, and the road's line is drawn whole", async ({ page }) => {
     await page.goto("/");
     await page.waitForTimeout(800);
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType)).toMatch(/none/);
@@ -79,7 +104,7 @@ test.describe("Reduce Motion", () => {
       await scrollToScene(page, name);
       for (const other of SCENES) expect(await look(page, other), `${other} while at ${name}`).toEqual({ opacity: 1, transform: "none" });
     }
-    const path = page.locator("[data-route-line] path[data-draw]").filter({ visible: true }).first();
+    const path = page.locator("[data-road] svg").filter({ visible: true }).locator("path[data-road-line]");
     await expect(path).toHaveCount(1);
     expect(await path.evaluate((p) => getComputedStyle(p).strokeDasharray)).toMatch(/^(none|1(px)?[ ,]+0(px)?)$/);
   });
@@ -97,7 +122,8 @@ test.describe("without JavaScript", () => {
       expect(await look(page, name), name).toEqual({ opacity: 1, transform: "none" });
       await expect(s.locator("a.bg-action")).toHaveCount(1);
     }
-    for (const line of ["Time is currency.", "Know what it pays.", "Sample data, not real opportunities.", "2 of 11 got a job within 90 days of leaving"]) {
+    // Changed Dec 8, 2026 (U41 item 1, Lance approved): "Know what it pays." became the road's first stop's words.
+    for (const line of ["Time is currency.", "See what each program pays.", "Sample data, not real opportunities.", "2 of 11 got a job within 90 days of leaving"]) {
       await expect(page.getByText(line).filter({ visible: true }).first()).toBeVisible();
     }
   });
@@ -108,8 +134,9 @@ test.describe("hover and press", () => {
 
   test("a clickable program card lifts with a glow; a step (not clickable) does not move", async ({ page }) => {
     await page.goto("/");
-    const card = page.locator('[data-scene="preview"] a[href="/programs/prog-night-aide"]').filter({ visible: true });
-    await scrollToScene(page, "preview");
+    // Changed Dec 8, 2026 (U41 rework, Lance approved: three-card preview): the clickable card is now a flyer.
+    const card = page.locator('[data-scene="flyers"] a[href="/programs/prog-peer-support"]').filter({ visible: true });
+    await scrollToScene(page, "flyers");
     const before = await card.evaluate((e) => getComputedStyle(e).transform);
     await card.hover();
     await page.waitForTimeout(250);
@@ -118,11 +145,13 @@ test.describe("hover and press", () => {
     expect(after.t).toMatch(/matrix\(1, 0, 0, 1, 0, -2\)/);
     expect(after.s).not.toBe("none");
 
+    // Changed Dec 8, 2026 (U41 item 1, Lance approved): the steps became links (the road's stops). The "doesn't move"
+    // promise now uses the words under the road, which aren't clickable.
     await scrollToScene(page, "how");
-    const step = page.locator('[data-scene="how"] ol > li').filter({ visible: true }).first();
-    await step.hover();
+    const words = page.locator('[data-scene="how"]').getByText("No rankings. No pressure. You decide.").filter({ visible: true });
+    await words.hover();
     await page.waitForTimeout(250);
-    expect(await step.evaluate((e) => getComputedStyle(e).transform)).toBe("none");
+    expect(await words.evaluate((e) => getComputedStyle(e).transform)).toBe("none");
   });
 });
 
@@ -131,8 +160,9 @@ test.describe("phone press", () => {
 
   test("a clickable card presses in on touch (no hover lift on phones)", async ({ page }) => {
     await page.goto("/");
-    await scrollToScene(page, "preview");
-    const card = page.locator('[data-scene="preview"] a[href="/programs/prog-cashout-crew"]').filter({ visible: true });
+    // Changed Dec 8, 2026 (U41 rework, Lance approved: three-card preview): the clickable card is now a flyer.
+    await scrollToScene(page, "flyers");
+    const card = page.locator('[data-scene="flyers"] a[href="/programs/prog-cashout-crew"]').filter({ visible: true });
     const has = await card.evaluate(() => matchMedia("(hover: none)").matches);
     expect(has).toBe(true);
     // :active only lasts while the finger is down, so read the rule the browser applies to it.
