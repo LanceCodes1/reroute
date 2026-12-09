@@ -4,7 +4,8 @@ import { openAriSignedIn } from "./helpers/ariSignedIn";
 // Release 2: the new Ari cards (U48) and Compare boxes and source line (U49) meet WCAG AA in light and dark, at 390 and
 // 1280. Every visible text inside them: 4.5:1 (3:1 for large text: 24 px+, or 18.66 px+ bold). Path markers: 3:1
 // (graphics). Colors are read through a canvas, so any CSS color format works; translucent colors are blended over the
-// first solid background found walking up. No Ari call, no database writes (signed in, nothing is asked).
+// first solid background found walking up. Limits: only background-color is read (no gradients or background images), and
+// element opacity is ignored; none of the areas checked here use those. No Ari call, no database writes (signed in, nothing is asked).
 const ARI = "/ari?ids=prog-cashout-crew,prog-night-aide,prog-peer-support";
 const COMPARE = "/compare?ids=prog-cashout-crew,prog-night-aide,prog-peer-support";
 const THEMES = ["light", "dark"] as const;
@@ -54,8 +55,10 @@ async function contrastFailures(page: Page, selector: string) {
     };
     const fails: string[] = [];
     let checked = 0;
+    const perRoot: number[] = [];
     for (const root of document.querySelectorAll(sel)) {
       if ((root as HTMLElement).getBoundingClientRect().height === 0) continue;
+      const before = checked;
       // Text: every element with its own visible text.
       for (const el of [root, ...root.querySelectorAll("*")] as HTMLElement[]) {
         const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim());
@@ -80,8 +83,9 @@ async function contrastFailures(page: Page, selector: string) {
         checked++;
         if (got < 3) fails.push(`marker ${got.toFixed(2)} < 3`);
       }
+      perRoot.push(checked - before);
     }
-    return { fails, checked };
+    return { fails, checked, perRoot };
   }, selector);
 }
 
@@ -96,6 +100,8 @@ for (const theme of THEMES) {
       expect(await page.evaluate(() => document.documentElement.classList.contains("dark"))).toBe(theme === "dark");
       const r = await contrastFailures(page, 'main [data-ari-mode="signed-out"], main section[aria-labelledby="ari-panel-title"] > p');
       expect(r.checked).toBeGreaterThan(10);
+      expect(r.perRoot.length, "the cards and the AI-explainer note were all found").toBe(2);
+      expect(Math.min(...r.perRoot)).toBeGreaterThan(0);
       expect(r.fails).toEqual([]);
     });
 
@@ -107,6 +113,8 @@ for (const theme of THEMES) {
       expect(await page.evaluate(() => document.documentElement.classList.contains("dark"))).toBe(theme === "dark");
       const r = await contrastFailures(page, 'main [role=group][aria-labelledby^=dash-], main section[aria-labelledby="counts-source-title"]');
       expect(r.checked).toBeGreaterThan(30);
+      expect(r.perRoot.length, "three boxes and the counts line were all found").toBe(4);
+      expect(Math.min(...r.perRoot)).toBeGreaterThan(0);
       expect(r.fails).toEqual([]);
     });
   }
@@ -119,6 +127,7 @@ for (const theme of THEMES) {
       await page.waitForTimeout(300);
       const r = await contrastFailures(page, 'main [data-ari-mode="signed-in"]');
       expect(r.checked).toBeGreaterThan(5);
+      expect(r.perRoot).toHaveLength(1);
       expect(r.fails, `${s.width}`).toEqual([]);
     }
   });

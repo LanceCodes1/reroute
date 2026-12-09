@@ -1,25 +1,83 @@
-# Release 2: one combined test copy (Tue Dec 8, 2026): STOPPED at a conflict outside the allowed areas
+# Release 2: one combined test copy (Tue Dec 8, 2026)
 
 **Prompt (Lance):**
-- Branch `b-release-2` from the latest `origin/main`, then merge in order: `origin/c-u47-turning-points`, `origin/c-u50-theme`, `origin/b-u48-ari-clear`, `origin/b-u49-compare-dash`.
-- I may resolve conflicts in docs, tests, the Ari page and Compare. Any conflict anywhere else: STOP.
-- PR only. No merge, no production deploy.
+- Branch `b-release-2` from the latest `origin/main`, then merge in order: `origin/c-u47-turning-points`, `origin/c-u51-polish` (replaces `c-u50-theme`; it already contains U50), `origin/b-u48-ari-clear`, `origin/b-u49-compare-dash`.
+- I may resolve `PROGRESS.md` and `globals.css` by keeping both sides (checking braces, and that no rule is lost or doubled), plus tests, the Ari page and Compare. Anything else: STOP.
+- Two Compare fixes, tests first. Check the Ari cards and Compare boxes in dark and light. All checks, a fresh reviewer, one PR, then the preview smoke with `SMOKE_REQUIRE_ARI=1` and 2 workers. STOP before merge.
 
-**Before:** waited for tag `demo-safe-2026-12-08f`. It appeared at 17:40 on `origin/main` 52ce638. Part 1 (U49, PR #76; the U48 follow-up on PR #73) finished first.
+## First attempt (stopped)
 
-**What happened:**
-1. `b-release-2` from `origin/main` 52ce638.
-2. Merged `origin/c-u47-turning-points`. One conflict, in `docs/design/PROGRESS.md` (allowed): both sides added a line to the checklist, and I kept both (commit 2c7c533).
-3. Merged `origin/c-u50-theme`. Conflicts:
-   - `docs/design/PROGRESS.md` (allowed).
-   - **`src/app/globals.css` (not in the allowed list): STOP.** Main's U41 landing rules (scroll padding, `.ari-card`, `.hero-fade`) and U50's dark-mode rules (`html.dark`, `.lift-within`, …) each add their own block at the same spot. Keeping both blocks looks correct, but it is outside what I may resolve. The merge was aborted. The branch holds only main + U47.
+- Merging `origin/c-u50-theme` conflicted in `src/app/globals.css`, which wasn't allowed then. The merge was aborted, and only U47 stayed (2c7c533).
+- Lance then allowed `globals.css` and swapped U50 for U51.
 
-**Dry run (a throwaway branch, deleted; nothing kept):**
-- I resolved each conflict by keeping both sides, only to see what comes next.
-- `origin/b-u48-ari-clear` conflicts in `PROGRESS.md` and again in **`src/app/globals.css`** (U48's `ari-glow` keyframes beside U50's blocks).
-- `origin/b-u49-compare-dash` conflicts only in `PROGRESS.md`.
-- No other code file conflicts.
+## Merges
 
-**Not done:** dark/light checks of the Ari cards and Compare boxes, types, lint, tests, build, browser tests, the reviewer, the PR, and the preview smoke.
+| Order | Branch | Conflicts | Resolution |
+|---|---|---|---|
+| 1 | `c-u47-turning-points` | `PROGRESS.md` | kept both lines |
+| 2 | `c-u51-polish` (contains U50) | `PROGRESS.md` | kept both. `globals.css` merged cleanly (U51 already holds main's U41 rules) |
+| 3 | `b-u48-ari-clear` | `PROGRESS.md`, `globals.css` | see below |
+| 4 | `b-u49-compare-dash` | `PROGRESS.md` | kept both |
 
-**For Lance:** may I resolve `src/app/globals.css` by keeping both sides (two places: the U50 merge and the U48 merge)? Then I continue with the rest of Part 2.
+**`globals.css` in the U48 merge:** "keep both sides" would have been wrong here.
+- U48's side carried the old U37 scroll-snap rules and the old `.story-copy` comment. U48 didn't add them; main's U41 removed them on purpose ("no scroll snap", ebd8cb1).
+- Resolution: main's side, plus U48's only real addition, the `@keyframes ari-glow` block.
+- Checked: braces balance (68/68), one `ari-glow`, no `scroll-snap-type`, nothing doubled.
+- `PROGRESS.md`: no duplicated checklist lines after each merge.
+
+**Sample data label:** U43/U51 keep one label, in the header, top right. The merges left no per-page label on /ari or /compare.
+
+## Compare fixes (tests first)
+
+1. **"Where these counts come from"**, right under the chart and always open (`countsSource` in `src/lib/compareDash.ts`, `src/components/CountsSource.tsx`).
+   - What it says:
+     - "Navigator-approved reports from people who left at least 90 days ago. Unknown answers aren't counted as no." (the outcome card's existing footnote wording).
+     - Then each program, with its chart marker: who verified the reports and the most recent exit month. For example "CashOut Crew: self-reported; most recent exit Jul 2026".
+   - The verifier words are `formatSourceLine`'s kinds (navigator-verified, org-confirmed, self-reported) without their numbers, so no count is repeated.
+   - Too few reports: "not enough reports yet".
+   - Tests:
+     - Unit tests 10–13: the wording, the order and markers, no digits except the year, too few reports.
+     - e2e at 390 and 1280: visible without opening anything, between the chart and the fold, not inside `details`, no "X of Y".
+   - The chart's first-screen space doesn't change: the line sits below the chart. `demo-polish` (200 px at 1280×800) passes.
+2. **Projection failure:** "The comparison below still works." → "You can still open See all the details below." `stateMessages.test.ts` was updated to match (Lance approved).
+
+## Dark and light
+
+- New `e2e/release2-contrast.spec.ts` (10 tests). Coverage:
+  - Both themes, at 390 and 1280: the signed-out Ari cards, and Compare's three boxes plus the counts line.
+  - The signed-in typing box at both sizes.
+- What it checks:
+  - Every visible text reaches 4.5:1 (3:1 for large text).
+  - The chart markers reach 3:1 against their card.
+  - Colors are read through a canvas, and translucent layers are blended.
+- All pass. The new parts use existing tokens only (`bg-card`, `bg-muted`, `text-foreground`, `text-muted-foreground`, `border-edge`, `bg-action`, `--path-n`).
+- Screenshots: `docs/design/references/release-2/{ari,compare}-{light,dark}-{390,1280}.png`.
+
+## Test changes
+
+- `u51Polish.test.ts` and `u51-polish.spec.ts` (U51 is newer than U49) still pinned "Second program (takes over)".
+- They were updated to "Second program", under Lance's approval to update tests that find it by name. The e2e lookup is now `exact`.
+
+## Checks
+
+- tsc and lint clean, build OK, Vitest **1,888 passed**.
+- Local Playwright (production build, 2 workers):
+  - The first full run had 5 failures, all U51's pins on the old "Second program (takes over)" label (fixed, see above).
+  - Final run: **306 passed, 1 skipped, 1 failed**. The failure is `ari-signed-in`: "smoke user over today's limit", the accepted local failure.
+
+## Fresh reviewer (merges and anything lost)
+
+No HIGH flags. Nothing lost:
+- AppShell, RoutesView, AskOutside and the /ari page match their branch tips.
+- U51's Build my stack panel and U49's "Second program" label were combined correctly.
+- `globals.css` is main's version plus `ari-glow`, braces balanced.
+- No hard-coded colors in the new parts.
+- No test was weakened.
+
+Fixed:
+- MEDIUM: the contrast spec could pass without finding the counts line. Each area must now be found and checked.
+- LOW: the contrast spec now notes its limits (background color only, no gradients or opacity).
+
+Left as is (for Lance):
+- If the projection fails, the counts line still shows (under the failure message). Its words are still true, because the boxes keep their counts.
+- With "See all the details" open, the approved/unknown sentence shows twice: in the counts line and in the fold's footnote under "Where it led". Removing the fold's copy would change an existing card.
