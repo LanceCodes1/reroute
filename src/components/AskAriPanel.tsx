@@ -96,18 +96,13 @@ export function AskAriPanel({ programs, returnTo }: { programs: { id: string; na
       aria-labelledby="ari-panel-title"
       className="flex flex-col gap-4 rounded-[20px] border bg-card p-5 text-card-foreground shadow-[var(--shadow-card)] md:p-6"
     >
-      <div className="flex flex-col gap-2">
-        {/* U39: the page's h1 is "Ask Ari", so the panel's own heading names what you do here. */}
-        <h2 id="ari-panel-title" className="font-heading text-[22px] leading-tight font-bold md:text-[26px]">
-          Your questions
-        </h2>
-        <p className="w-fit rounded-[12px] border border-edge bg-muted px-3 py-2 text-sm font-semibold text-foreground">
-          Ari is an AI explainer, not a case manager.
-        </p>
-        <p className="text-sm text-muted-foreground">
-          Ari explains how these programs compare, including the long view, and the trade-offs. You make the decision.
-        </p>
-      </div>
+      {/* U44: the page's h1 and Lance's intro line say what Ari is; this heading is for screen readers. */}
+      <h2 id="ari-panel-title" className="sr-only">
+        Ask about your situation
+      </h2>
+      <p className="w-fit rounded-[12px] border border-edge bg-muted px-3 py-2 text-sm font-semibold text-foreground">
+        Ari is an AI explainer, not a case manager.
+      </p>
 
       {/* U39 (Lance's words): who gets what, above the form. The server still decides. */}
       <p className="text-sm font-semibold text-foreground">{ARI_ACCESS_LINE}</p>
@@ -124,45 +119,30 @@ export function AskAriPanel({ programs, returnTo }: { programs: { id: string; na
         className="flex flex-col gap-3"
       >
         <input type="hidden" name="ids" value={programs.map((p) => p.id).join(",")} />
-        <p className="text-sm text-muted-foreground">Three quick questions (optional). Skipping one is the same as &quot;Not sure.&quot;</p>
-        {TAP_QUESTIONS.map((q) => (
-          <TapQuestion
-            key={q.key}
-            q={q}
-            value={answers[q.key]}
-            onChange={(v) => setAnswers((prev) => ({ ...prev, [q.key]: v }))}
+        {/* U44: the situation box is always open, with Ask Ari right under it. */}
+        <div className="flex flex-col gap-2">
+          <label htmlFor="ari-note" className="font-semibold text-foreground">
+            Your situation (optional)
+          </label>
+          <textarea
+            id="ari-note"
+            name="note"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            maxLength={MAX_NOTE}
+            rows={3}
+            placeholder="For example: I need income in the next two weeks and don't have a car."
+            aria-describedby="ari-note-hint ari-note-privacy"
+            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-base text-foreground placeholder:text-muted-foreground"
           />
-        ))}
-        {/* Collapsed by default (DESIGN-SYSTEM 8). Open or closed, the note is still part of the form. */}
-        <details className="rounded-[16px] border border-edge">
-          <summary className="flex min-h-12 cursor-pointer items-center px-4 font-semibold text-primary underline underline-offset-4">
-            Add your situation (optional)
-          </summary>
-          <div className="flex flex-col gap-2 border-t px-4 py-3">
-            <label htmlFor="ari-note" className="text-sm font-medium text-foreground">
-              Your situation (optional)
-            </label>
-            <textarea
-              id="ari-note"
-              name="note"
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              maxLength={MAX_NOTE}
-              rows={3}
-              placeholder="For example: I need income in the next two weeks and don't have a car."
-              aria-describedby="ari-note-hint"
-              className="w-full rounded-lg border border-input bg-background px-3 py-2 text-base text-foreground placeholder:text-muted-foreground"
-            />
-            <p id="ari-note-hint" className="text-sm text-muted-foreground">
-              {note.length}/{MAX_NOTE} · Leave out names and case details.
-            </p>
-          </div>
-        </details>
-        {/* Lance's wording (Dec 6). Only signed-in asks send the note (signed out, it isn't used). It replaces the hint's
-            "Not saved." so the two don't repeat. */}
-        <p className="text-sm text-muted-foreground">
-          When you&apos;re signed in, your note goes to Ari (made by Anthropic) to answer you. Reroute doesn&apos;t save it.
-        </p>
+          <p id="ari-note-hint" className="text-sm text-muted-foreground">
+            {note.length}/{MAX_NOTE} · Leave out names and case details.
+          </p>
+          {/* Lance's wording (Dec 6). Only signed-in asks send the note (signed out, it isn't used). */}
+          <p id="ari-note-privacy" className="text-sm text-muted-foreground">
+            When you&apos;re signed in, your note goes to Ari (made by Anthropic) to answer you. Reroute doesn&apos;t save it.
+          </p>
+        </div>
         <Button
           type="submit"
           size="action-lg"
@@ -172,6 +152,23 @@ export function AskAriPanel({ programs, returnTo }: { programs: { id: string; na
         >
           {pending ? "Asking Ari…" : state?.ok ? "Ask Ari again" : "Ask Ari"}
         </Button>
+        {/* U44: the three tap questions, folded. Closed or open, the radios stay in the form, so the answers count. */}
+        <details className="rounded-[16px] border border-edge">
+          <summary className="flex min-h-12 cursor-pointer items-center px-4 font-semibold text-primary underline underline-offset-4">
+            Answer 3 quick questions (optional)
+          </summary>
+          <div className="flex flex-col gap-3 border-t px-4 py-3">
+            <p className="text-sm text-muted-foreground">Skipping one is the same as &quot;Not sure.&quot; Your answers go with your next ask.</p>
+            {TAP_QUESTIONS.map((q) => (
+              <TapQuestion
+                key={q.key}
+                q={q}
+                value={answers[q.key]}
+                onChange={(v) => setAnswers((prev) => ({ ...prev, [q.key]: v }))}
+              />
+            ))}
+          </div>
+        </details>
       </form>
 
       <div aria-live="polite">

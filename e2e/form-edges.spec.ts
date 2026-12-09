@@ -72,7 +72,7 @@ test("report form: sending with nothing picked never shows the error page or a s
 });
 
 async function openNote(page: Page) {
-  await page.getByText("Add your situation (optional)").filter({ visible: true }).click();
+  // U44 (Lance approved): the note is open already.
   return page.getByRole("textbox", { name: "Your situation (optional)" });
 }
 

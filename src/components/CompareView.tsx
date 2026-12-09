@@ -8,7 +8,7 @@ import { PathBuilder } from "@/components/PathBuilder";
 import type { PathBuilderData } from "@/lib/loadComparison";
 import { toAriInput } from "@/lib/ari/ariInput";
 import { ariHref } from "@/lib/ariPage";
-import { buildOutsideQuestion } from "@/lib/askOutside";
+import { OUTSIDE_CHOICES, buildOutsideQuestion } from "@/lib/askOutside";
 import { formatPacificDate } from "@/lib/formatPacificDate";
 import { formatSourceLine } from "@/lib/formatSourceLine";
 import type { Comparison, ComparisonRow } from "@/lib/comparePrograms";
@@ -99,11 +99,13 @@ export function CompareView({
 }) {
   const columns = GRID_COLUMNS[comparison.programs.length];
   // C5: the "Ask another AI" question is built here on the server from the same computed facts Ari gets.
-  let outsideQuestion: string | null = null;
+  // U44: three questions on the same facts; nothing personal goes in.
+  let outsideChoices: { key: string; label: string; question: string }[] | null = null;
   try {
-    outsideQuestion = buildOutsideQuestion(toAriInput(comparison, projection));
+    const input = toAriInput(comparison, projection);
+    outsideChoices = OUTSIDE_CHOICES.map((c) => ({ key: c.key, label: c.label, question: buildOutsideQuestion(input, c.key) }));
   } catch {
-    outsideQuestion = null; // the box is left out; the rest of the page still works
+    outsideChoices = null; // the box is left out; the rest of the page still works
   }
 
   return (
@@ -201,7 +203,7 @@ export function CompareView({
         ← Change programs
       </Link>
 
-      {outsideQuestion && <AskOutside question={outsideQuestion} />}
+      {outsideChoices && <AskOutside choices={outsideChoices} />}
     </div>
   );
 }

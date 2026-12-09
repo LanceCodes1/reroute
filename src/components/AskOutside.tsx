@@ -1,19 +1,22 @@
 "use client";
 
 import { useState } from "react";
+import { OUTSIDE_LEAVES_LINE, outsideHref } from "@/lib/askOutside";
 
-// C5 "Ask another AI": copy a question built on the server, then open another AI in a new tab. Text links, no logos.
-// The links are real <a target="_blank">: the copy starts inside the click (the browser allows it there), the tab
-// opens as a normal link, and no question text goes into the URL.
+// C5 "Ask another AI", U44: pick one of three server-built questions, then open Claude or ChatGPT in a new tab with it
+// typed in (?q=). The click also copies it, as the backup if the site doesn't fill it in. Text links, no logos.
 const TARGETS = [
-  { label: "Ask Claude", href: "https://claude.ai/new", site: "Claude" },
-  { label: "Ask ChatGPT", href: "https://chatgpt.com/", site: "ChatGPT" },
+  { site: "claude", label: "Open in Claude ↗", name: "Claude" },
+  { site: "chatgpt", label: "Open in ChatGPT ↗", name: "ChatGPT" },
 ] as const;
 
+export type OutsideChoiceView = { key: string; label: string; question: string };
 type Status = { kind: "copied"; site: string } | { kind: "failed" } | null;
 
-export function AskOutside({ question }: { question: string }) {
+export function AskOutside({ choices }: { choices: OutsideChoiceView[] }) {
+  const [selected, setSelected] = useState(choices[0]?.key);
   const [status, setStatus] = useState<Status>(null);
+  const question = (choices.find((c) => c.key === selected) ?? choices[0])?.question ?? "";
 
   function copy(site: string) {
     try {
@@ -37,34 +40,61 @@ export function AskOutside({ question }: { question: string }) {
         Ask another AI
       </h2>
       <p className="text-sm text-muted-foreground">
-        Each button copies a question with these programs&apos; pay, where they led, length, area and projected earnings,
-        labeled as sample data. Nothing about you is in it. Then it opens that site in a new tab: paste the question there.
-        These sites are run by other companies.
+        Each question uses these programs&apos; pay, where they led, length, area and projected earnings, labeled as sample
+        data. Nothing about you is in it. These sites are run by other companies.
       </p>
+
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-1 font-semibold text-foreground">Pick a question</legend>
+        <div className="flex flex-wrap gap-2">
+          {choices.map((c) => (
+            <label
+              key={c.key}
+              className="flex min-h-12 cursor-pointer items-center gap-2 rounded-[16px] border border-edge px-4 py-2 text-foreground has-[:checked]:border-2 has-[:checked]:border-foreground has-[:checked]:bg-muted has-[:checked]:font-semibold has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus has-[:focus-visible]:outline-solid"
+            >
+              <input
+                type="radio"
+                name="ask-outside-choice"
+                value={c.key}
+                checked={selected === c.key}
+                onChange={() => {
+                  setSelected(c.key);
+                  setStatus(null);
+                }}
+                className="size-4 accent-foreground"
+              />
+              {c.label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <p className="text-sm font-semibold text-foreground">{OUTSIDE_LEAVES_LINE}</p>
       <div className="flex flex-wrap gap-2">
         {TARGETS.map((t) => (
           <a
-            key={t.href}
-            href={t.href}
+            key={t.site}
+            href={outsideHref(t.site, question)}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={() => copy(t.site)}
+            onClick={() => copy(t.name)}
             className="flex min-h-12 items-center rounded-[16px] border border-edge bg-card px-4 text-base font-semibold text-foreground hover:bg-muted"
           >
             {t.label}
           </a>
         ))}
       </div>
+      <p className="text-sm text-muted-foreground">It also copies the question, so you can paste it if it isn&apos;t typed in.</p>
 
       <div aria-live="polite">
         {status?.kind === "copied" && (
-          <p className="text-sm text-foreground">Copied. Paste it into {status.site}.</p>
+          <p className="text-sm text-foreground">Copied too. If {status.site} didn&apos;t fill it in, paste it there.</p>
         )}
       </div>
       {status?.kind === "failed" && (
         <div className="flex flex-col gap-2">
           <label htmlFor="ask-outside-fallback" className="text-sm font-semibold text-foreground" role="alert">
-            Copying didn&apos;t work here. Select the question below and copy it yourself.
+            Copying didn&apos;t work here. If the question isn&apos;t typed in, select it below and copy it yourself.
           </label>
           <textarea
             id="ask-outside-fallback"
