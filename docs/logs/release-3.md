@@ -45,3 +45,10 @@ At `98e072e`: **245 passed** locally, and **339 passed / 1 skipped** on its prev
 - Preview smoke, once, `SMOKE_REQUIRE_ARI=1`, 2 workers: **364 passed, 1 skipped, 0 failed**. `ari-signed-in` passed with Ari's live answer. No retests were needed.
   - Two "[Clerk Testing] FAPI request failed … Test ended." lines are background requests stopped when a test closed, not test failures.
 - **STOPPED** before merge, waiting for "ship it". After that: the production smoke on reroutenav.com, then the tag `demo-safe-2026-12-09a`.
+
+## Shipped (Lance: "ship it", Dec 9)
+
+- PR #81 merged with a merge commit: `05425e1`. The Vercel production deploy succeeded, and reroutenav.com shows "Program details: pay, length, who verified".
+- **Production smoke** (once, `SMOKE_REQUIRE_ARI=1`, 2 workers, reroutenav.com): **364 passed, 1 skipped, 0 failed**. `ari-signed-in` passed with Ari's live answer. No retests were needed. The same two harmless "[Clerk Testing] … Test ended." lines appeared.
+- **Tagged** `demo-safe-2026-12-09a` on `05425e1`. Only the tag was pushed.
+- Note: this log entry is on `b-release-3` after the merge, so it reaches main with the next PR.
