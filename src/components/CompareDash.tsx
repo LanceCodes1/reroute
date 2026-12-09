@@ -1,5 +1,30 @@
-import { PathSwatch } from "@/components/PathSwatch";
-import type { DashBox } from "@/lib/compareDash";
+import { PathSwatch, pathColor } from "@/components/PathSwatch";
+import type { DashBox, DashItem } from "@/lib/compareDash";
+
+// R2: one small person per counted report, filled in the program's chart color for "got a job within 90 days", an
+// outline otherwise. Filled vs outline (not color) carries the meaning; the words "X of Y" say it for screen readers.
+function People({ people, marker }: { people: NonNullable<DashItem["people"]>; marker: number }) {
+  const color = pathColor(marker);
+  return (
+    <span aria-hidden="true" data-people className="flex max-w-[9.5rem] flex-wrap justify-end gap-x-0.5 gap-y-px">
+      {Array.from({ length: people.total }, (_, k) => {
+        const filled = k < people.filled;
+        return (
+          <svg key={k} width="9" height="12" viewBox="0 0 12 16" data-filled={filled} className="shrink-0">
+            <path
+              data-graphic
+              d="M6 1.25a2.75 2.75 0 1 1 0 5.5a2.75 2.75 0 1 1 0-5.5ZM1.25 15.25v-2.25a4.75 4.75 0 0 1 9.5 0v2.25Z"
+              fill={filled ? color : "none"}
+              stroke={color}
+              strokeWidth="1.5"
+              strokeLinejoin="round"
+            />
+          </svg>
+        );
+      })}
+    </span>
+  );
+}
 
 // U49: three boxes above the chart (Pay now, Where it led, Projected Year 1). Each lists every picked program in the same
 // order with its chart marker (color plus shape, never color alone) and one big figure. Neutral text: no ranking, no
@@ -29,14 +54,18 @@ export function CompareDash({ boxes }: { boxes: DashBox[] }) {
                   <PathSwatch index={item.marker} />
                   {item.name}
                 </span>
-                <span className="ml-auto text-right text-foreground">
-                  <span className="num text-lg leading-snug font-bold">{item.value}</span>
-                  {/* The box's note says it once on screen; each line keeps the whole phrase for screen readers. */}
-                  {item.detail && <span className="sr-only"> {item.detail}</span>}
+                <span className="ml-auto flex flex-col items-end text-right text-foreground">
+                  <span>
+                    <span className="num text-lg leading-snug font-bold">{item.value}</span>
+                    {/* The box's note says it once on screen; each line keeps the whole phrase for screen readers. */}
+                    {item.detail && <span className="sr-only"> {item.detail}</span>}
+                  </span>
+                  {item.people && <People people={item.people} marker={item.marker} />}
                 </span>
               </li>
             ))}
           </ul>
+          {box.legend && <p className="text-sm leading-tight text-muted-foreground">{box.legend}</p>}
         </div>
       ))}
     </div>

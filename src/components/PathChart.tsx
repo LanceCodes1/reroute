@@ -115,6 +115,8 @@ export function PathChart({ paths, pathTypes }: { paths: PathProjection[]; pathT
       { width: box.clientWidth, height: box.clientHeight },
       { width: tip.offsetWidth, height: tip.offsetHeight },
       12 + 6 * scale,
+      4,
+      (M.l + PLOT_W + 6) * scale, // R2: never over the program labels in the right margin
     );
     tip.style.left = `${placed.left}px`;
     tip.style.top = `${placed.top}px`;
@@ -139,10 +141,19 @@ export function PathChart({ paths, pathTypes }: { paths: PathProjection[]; pathT
             <text x={0} y={-14} fontSize={FS_SMALL} fill="var(--muted-foreground)">Year 1, month by month</text>
             <text x={x(12) + 14} y={-14} fontSize={FS_SMALL} fill="var(--muted-foreground)">Year 2, 3 and 5</text>
 
-            {/* Money gridlines and labels (per month) */}
+            {/* Money gridlines and labels (per month). R2: the inner lines are lighter; the $0 line stays solid. */}
             {TICKS.map((t) => (
               <g key={t}>
-                <line x1={0} x2={PLOT_W} y1={y(max * t)} y2={y(max * t)} stroke="var(--border)" strokeWidth={t === 0 ? 1.5 : 1} />
+                <line
+                  data-gridline={t === 0 ? "base" : "inner"}
+                  x1={0}
+                  x2={PLOT_W}
+                  y1={y(max * t)}
+                  y2={y(max * t)}
+                  stroke="var(--border)"
+                  strokeWidth={t === 0 ? 1.5 : 1}
+                  strokeOpacity={t === 0 ? 1 : 0.5}
+                />
                 <text x={-10} y={y(max * t) + 5} textAnchor="end" fontSize={FS_MAIN} fill="var(--muted-foreground)">
                   {formatMoneyCents(max * t)}
                 </text>
@@ -259,6 +270,7 @@ export function PathChart({ paths, pathTypes }: { paths: PathProjection[]; pathT
                   {anchor && (
                     <line x1={anchor.x + 6} y1={anchor.y} x2={PLOT_W + 8} y2={top + 11} stroke={pathColor(i)} strokeDasharray="2 3" aria-hidden="true" />
                   )}
+                  <g data-path-label>
                   <ShapeMark kind={pathShape(i)} cx={PLOT_W + 18} cy={top + 11} r={6} fill={pathColor(i)} />
                   <text fontSize={FS_MAIN} fontWeight="600" fill="var(--foreground)">
                     {lines.map((line, k) => (
@@ -270,8 +282,13 @@ export function PathChart({ paths, pathTypes }: { paths: PathProjection[]; pathT
                       {note}
                     </text>
                   )}
-                  <rect x={PLOT_W + 30} y={badgeY} width={badge.length * 8.8 + 20} height={BADGE_H} rx={BADGE_H / 2} fill="var(--card)" stroke={pathColor(i)} strokeWidth={1.5} />
-                  <text x={PLOT_W + 40} y={badgeY + 16} fontSize={FS_SMALL} fill="var(--foreground)">{badge}</text>
+                  {/* R2: the effort pill takes a light tint of the path's color, like its band on the graph; the word stays. */}
+                  <g data-effort-pill>
+                    <rect data-effort-base x={PLOT_W + 30} y={badgeY} width={badge.length * 8.8 + 20} height={BADGE_H} rx={BADGE_H / 2} fill="var(--card)" />
+                    <rect data-effort-tint x={PLOT_W + 30} y={badgeY} width={badge.length * 8.8 + 20} height={BADGE_H} rx={BADGE_H / 2} fill={pathColor(i)} fillOpacity={0.16} stroke={pathColor(i)} strokeWidth={1.5} />
+                    <text x={PLOT_W + 40} y={badgeY + 16} fontSize={FS_SMALL} fill="var(--foreground)">{badge}</text>
+                  </g>
+                  </g>
                   <title>{`${path.name}${note ? ` (${note})` : ""}: effort ${badge}`}</title>
                 </motion.g>
               );

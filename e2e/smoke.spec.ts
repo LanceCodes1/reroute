@@ -23,11 +23,13 @@ test("landing → browse → compare trio → Ask Ari about these → Ask Ari", 
 
   // The comparison is grid sections, not a <table>; check the "Where it led" row.
   // U49 (Lance approved): the detail rows are folded under "See all the details"; open it first.
-  await page.getByText("See all the details", { exact: true }).filter({ visible: true }).click();
-  // Inside the fold: the box above the chart has a "Where it led" heading too.
-  const outcomes = page.locator("details section").filter({ has: page.getByRole("heading", { name: "Where it led" }) });
-  for (const count of ["2 of 11", "8 of 10", "6 of 7"]) {
-    await expect(outcomes).toContainText(`${count} got a job`);
+  // R2 Compare (Lance approved, Dec 8): the fold is now "Program details: length, requirements, who verified", with one
+  // tile per program; each program's tile carries its own "Where it led" count.
+  await page.getByText("Program details: length, requirements, who verified", { exact: true }).filter({ visible: true }).click();
+  const tiles = page.locator("details[data-program-details] [data-program-tile]").filter({ visible: true });
+  await expect(tiles).toHaveCount(3);
+  for (const [i, count] of ["2 of 11", "8 of 10", "6 of 7"].entries()) {
+    await expect(tiles.nth(i).locator("dt", { hasText: "Where it led" }).locator("xpath=following-sibling::dd")).toContainText(`${count} got a job`);
   }
 
   // U39 (Lance approved): Ask Ari has its own page; the button carries the same three programs.

@@ -2,6 +2,9 @@ import { expect, test, type Page } from "@playwright/test";
 
 // U49: the Compare dashboard. Three boxes above the chart (Pay now, Where it led, Projected Year 1), the chart, then the
 // detail cards and effort rows folded under "See all the details". No Ari call, no database writes. Visible-only matches.
+// R2 Compare (Lance approved, Dec 8): the fold is renamed "Program details: length, requirements, who verified" and holds
+// one tile per program (the same labels as <dt>, not one <h3> section per row).
+const FOLD = "Program details: length, requirements, who verified";
 const TRIO = "/compare?ids=prog-cashout-crew,prog-night-aide,prog-peer-support";
 const HIDDEN_PAIR = "/compare?ids=prog-next-level-tech,prog-gold-coast-solar";
 const NAMES = ["CashOut Crew", "Overnight Resident Aide", "Peer Support Specialist Scholarship"];
@@ -39,13 +42,13 @@ for (const s of [
     expect(text).not.toMatch(/%|best|winner|most|#1/i);
     expect(await boxes(page).locator(".num").evaluateAll((els) => els.map((e) => e.className).join(" "))).not.toMatch(/teal|green|red|destructive/);
 
-    // Order: boxes, chart, then "See all the details" (closed), then Ask another AI still visible.
+    // Order: boxes, chart, then the fold (closed), then Ask another AI still visible.
     const top = async (l: ReturnType<Page["locator"]>) => (await l.boundingBox())!.y;
     const chart = main(page).locator("svg[role=group]");
-    const fold = main(page).getByText("See all the details", { exact: true });
+    const fold = main(page).getByText(FOLD, { exact: true });
     expect(await top(boxes(page).first())).toBeLessThan(await top(chart));
     expect(await top(chart)).toBeLessThan(await top(fold));
-    await expect(main(page).locator("details").filter({ hasText: "See all the details" })).not.toHaveAttribute("open", /.*/);
+    await expect(main(page).locator("details").filter({ hasText: FOLD })).not.toHaveAttribute("open", /.*/);
     await expect(main(page).getByRole("region", { name: "Ask another AI" })).toBeVisible();
     await expect(main(page).getByRole("link", { name: "Ask Ari about these" })).toBeVisible();
     await expect(main(page).getByRole("link", { name: "Stack these" })).toBeVisible();
@@ -61,15 +64,17 @@ test("too few reports: Where it led says 'Not enough reports yet.', never a coun
   await expect(first).not.toContainText(/\d+ of \d+/);
 });
 
-test("See all the details: closed at first; opening it shows the detail cards and the effort rows", async ({ page }) => {
+test("the details fold: closed at first; opening it shows the detail cards and the effort rows", async ({ page }) => {
   await page.goto(TRIO);
   const m = main(page);
+  const labels = m.locator("details[data-program-details] dt");
   for (const h of ["Verified by", "Duration", "Area", "Effort"]) {
-    await expect(m.getByRole("heading", { level: 3, name: h, exact: true })).toBeHidden();
+    await expect(labels.getByText(h, { exact: true }).first()).toBeHidden();
   }
-  await m.getByText("See all the details", { exact: true }).click();
+  await m.getByText(FOLD, { exact: true }).click();
   for (const h of ["Pay", "Where it led", "Verified by", "Duration", "Area", "Effort"]) {
-    await expect(m.locator("details").getByRole("heading", { level: 3, name: h, exact: true })).toBeVisible();
+    await expect(labels.getByText(h, { exact: true })).toHaveCount(3); // one per program
+    for (const l of await labels.getByText(h, { exact: true }).all()) await expect(l).toBeVisible();
   }
   await expect(m.locator("details").getByText("Most recent exit: Jul 2026").first()).toBeVisible();
   await expect(m.locator("details").getByText(/hrs\/week/).first()).toBeVisible();
@@ -127,7 +132,7 @@ for (const s of [
     await expect(src).not.toContainText(/\d+ of \d+/);
     // Right under the chart card, above the fold.
     const chartCard = main(page).locator("svg[role=group]");
-    const fold = main(page).getByText("See all the details", { exact: true });
+    const fold = main(page).getByText(FOLD, { exact: true });
     const y = (await src.boundingBox())!.y;
     expect(y).toBeGreaterThan((await chartCard.boundingBox())!.y);
     expect(y).toBeLessThan((await fold.boundingBox())!.y);
