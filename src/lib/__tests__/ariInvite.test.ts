@@ -28,8 +28,9 @@ describe("ariPanelMode (was showAriInvite)", () => {
     expect(ariPanelMode({ isLoaded: true, isSignedIn: true, waitedTooLong: false })).toBe("signed-in");
   });
 
-  it("4. one sign-in link with a quick summary showing: the card's (the summary has none; see e2e ari-invite)", () => {
-    expect(ariPanelMode({ isLoaded: true, isSignedIn: false, waitedTooLong: true })).toBe("signed-out");
+  // The one-sign-in-link rule (the summary has no link of its own signed out) is checked in e2e ari-invite and u48-ari-clear.
+  it("4. the sign-in card still shows signed out if Clerk is slow to load (after the wait)", () => {
+    expect(ariPanelMode({ isLoaded: false, isSignedIn: undefined, waitedTooLong: true })).toBe("signed-out");
   });
 });
 

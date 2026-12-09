@@ -14,8 +14,10 @@ const QUICK = "Get my quick summary";
 const NOTE_LABEL = "What do you want to ask Ari?";
 
 const isAction = (route: Route) => route.request().method() === "POST" && !!route.request().headers()["next-action"];
-// U48: signed in, Clerk sends its own action after sign-in; only the Ari ask (it carries the program ids) is held or failed.
+// U48: signed in, Clerk sends its own action after sign-in; only the Ari ask (it carries the program ids) is held or failed,
+// and every other action is aborted (fail closed), so no signed-in request can reach Ari.
 const isAriAsk = (route: Route) => isAction(route) && (route.request().postData() ?? "").includes("prog-cashout-crew");
+const otherAction = (route: Route) => (isAction(route) ? route.abort("internetdisconnected") : route.continue());
 
 // Signed out: the taps are open in the quick-summary card.
 async function fillAndAsk(page: Page) {
@@ -89,7 +91,7 @@ test("a normal Ask Ari still answers in the panel, and the taps stay", async ({ 
 test("signed in: a hung Ask Ari ends at 28 s in the panel, and the note and taps stay", async ({ page }) => {
   test.setTimeout(150_000);
   let held: Route | undefined;
-  await page.route(/\/ari/, (route) => (isAriAsk(route) ? void (held = route) : route.continue()));
+  await page.route(/\/ari/, (route) => (isAriAsk(route) ? void (held = route) : otherAction(route)));
   await openAriSignedIn(page, TRIO);
 
   await fillAndAskSignedIn(page);
@@ -107,7 +109,7 @@ test("signed in: a failed Ask Ari (Vercel's 504) shows the message in the panel;
   await page.route(/\/ari/, (route) =>
     isAriAsk(route)
       ? route.fulfill({ status: 504, contentType: "text/plain", body: "FUNCTION_INVOCATION_TIMEOUT" })
-      : route.continue(),
+      : otherAction(route),
   );
   await openAriSignedIn(page, TRIO);
 

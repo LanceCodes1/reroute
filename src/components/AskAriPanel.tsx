@@ -212,7 +212,12 @@ export function AskAriPanel({ programs, returnTo }: { programs: { id: string; na
       </div>
 
       <div aria-live="polite">
-        {pending && <p className="text-sm text-muted-foreground">Ari is reading the comparison…</p>}
+        {/* Signed out, Ari never sees the ask, so the waiting line doesn't say it does. */}
+        {pending && (
+          <p className="text-sm text-muted-foreground">
+            {mode === "signed-out" ? "Building your quick summary…" : "Ari is reading the comparison…"}
+          </p>
+        )}
         {!pending && state && !state.ok && <p className="text-sm text-foreground">{state.message}</p>}
         {!pending && state?.ok && (
           <article className="flex flex-col gap-3 rounded-[16px] border bg-background p-4">
@@ -234,7 +239,7 @@ export function AskAriPanel({ programs, returnTo }: { programs: { id: string; na
             {/* Signed out, the sign-in card above is the one sign-in link; this is for a session the server didn't see. */}
             {state.access === "quick" && mode !== "signed-out" && (
               <Link
-                href={`/sign-in?${new URLSearchParams({ redirect_url: returnTo })}`}
+                href={ariSignInHref(returnTo)}
                 className="w-fit text-sm font-medium text-primary underline underline-offset-4"
               >
                 Sign in for Ari&apos;s full take
