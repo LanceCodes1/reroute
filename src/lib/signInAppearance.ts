@@ -15,12 +15,14 @@ export const SIGN_IN_COLORS = {
   focus: "#101820",
 } as const;
 
-const C = SIGN_IN_COLORS;
-const FOCUS = { outline: `3px solid ${C.focus}`, outlineOffset: "2px", boxShadow: "none" };
-// Clerk draws control borders as a shadow, so the 3:1 edge is set there.
-const EDGE = `0 0 0 1px ${C.edge}`;
+type SignInColors = { [K in keyof typeof SIGN_IN_COLORS]: string };
 
-export const SIGN_IN_APPEARANCE = {
+// U50: the same sign-in box in both modes, built from one palette. Clerk's own footer ("Secured by Clerk") stays.
+function appearanceFor(C: SignInColors) {
+  const FOCUS = { outline: `3px solid ${C.focus}`, outlineOffset: "2px", boxShadow: "none" };
+  // Clerk draws control borders as a shadow, so the 3:1 edge is set there.
+  const EDGE = `0 0 0 1px ${C.edge}`;
+  return {
   variables: {
     colorPrimary: C.action,
     colorPrimaryForeground: C.actionLabel,
@@ -59,3 +61,20 @@ export const SIGN_IN_APPEARANCE = {
     formResendCodeLink: { color: C.link },
   },
 };
+}
+
+// U50 dark mode: the existing .dark tokens (Deep Slate box, Canvas text, Signal Amber links and focus). AA checked in tests.
+export const SIGN_IN_COLORS_DARK: SignInColors = {
+  action: "#FFBF47",
+  actionLabel: "#101820",
+  text: "#F6F5F0",
+  supporting: "#8D9AA4",
+  surface: "#202D38",
+  edge: "#8D9AA4",
+  link: "#FFBF47",
+  error: "#FF8A80",
+  focus: "#FFBF47",
+};
+
+export const SIGN_IN_APPEARANCE = appearanceFor(SIGN_IN_COLORS);
+export const SIGN_IN_APPEARANCE_DARK = appearanceFor(SIGN_IN_COLORS_DARK);

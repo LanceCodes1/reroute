@@ -33,7 +33,10 @@ test.describe("1280 px", () => {
       expect(style.border, path).toBe("0px");
       expect(style.radius, path).toBe("0px");
       expect(style.bg, path).toBe("rgba(0, 0, 0, 0)");
-      await expect(page.getByRole("banner").getByRole("button"), path).toHaveCount(0);
+      // Changed Dec 8, 2026 (U50, Lance approved in chat: "Narrow to dismiss buttons", same rule as appFrame.test.ts): the
+      // top bar now holds the Dark/Light mode switch. Same promise: it is the only button there; nothing dismisses the label.
+      await expect(page.getByRole("banner").getByRole("button"), path).toHaveCount(1);
+      await expect(page.getByRole("banner").getByRole("button"), path).toHaveAccessibleName(/^(Dark mode|Light mode)$/);
       expect(header.height, path).toBe(56); // matches the sidebar's 100dvh - 3.5rem, so no 1 px page scroll
     }
   });
