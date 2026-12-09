@@ -81,3 +81,13 @@ Fixed:
 Left as is (for Lance):
 - If the projection fails, the counts line still shows (under the failure message). Its words are still true, because the boxes keep their counts.
 - With "See all the details" open, the approved/unknown sentence shows twice: in the counts line and in the fold's footnote under "Where it led". Removing the fold's copy would change an existing card.
+
+## PR and preview smoke
+
+- PR #77 to main. Vercel preview: https://reroute-git-b-release-2-lance-codes-1.vercel.app (built: success).
+- Preview smoke, once, `SMOKE_REQUIRE_ARI=1`, 2 workers: **306 passed, 1 skipped, 1 failed**.
+  - `ari-signed-in` **passed with Ari's live answer** (Ari required; no backup).
+  - Failed: `landing-hero-art.spec.ts:120` at 390×844, "Explore programs at 390×844 (lowest 1.01, needs 4.5)". It passed in the full local run on the same code.
+- **Retest rule:** I first read it as possibly slow loading (an entrance animation caught mid-way) and ran it 5 times alone on the preview. It **failed 5 of 5**, the same way, so it is not slow loading. Not counted as a pass.
+- **Diagnosis (read-only):** the same test fails the same way (1.01) on Lane C's own `c-u51-polish` preview (https://reroute-git-c-u51-polish-lance-codes-1.vercel.app). So it comes from U51 as served by Vercel, not from the release merges. The landing is Lane A/C's, and their branches were left alone.
+- **STOPPED** before merge. Lance decides how U51's landing contrast on Vercel at 390 px is handled before Release 2 can pass.
