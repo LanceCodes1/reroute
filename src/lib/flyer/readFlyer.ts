@@ -7,6 +7,17 @@ import { FLYER_SYSTEM_PROMPT, FLYER_USER_TEXT } from "@/lib/flyer/flyerPrompt";
 
 export const FLYER_TIMEOUT_MS = 25_000; // inside the route's 30 s maxDuration
 
+// A failed Claude call, by Claude's error type (or "stop_<reason>") and HTTP status only: safe to log.
+export class FlyerCallError extends Error {
+  constructor(
+    public type: string,
+    public status?: number,
+  ) {
+    super(`flyer call failed: ${type}${status ? ` ${status}` : ""}`);
+    this.name = "FlyerCallError";
+  }
+}
+
 export interface FlyerClient {
   read(input: { image: Uint8Array; mediaType: FlyerMediaType; system: string; text: string; signal: AbortSignal }): Promise<string>;
 }
@@ -24,7 +35,8 @@ export type FlyerBody =
   | { ok: true; values: RawProgramInput; errors: ProgramErrors; banner: string }
   | { ok: false; reason: string; message: string };
 
-export type FlyerResult = { status: number; body: FlyerBody };
+// `log` is for the server's one log line only; it is never sent to the browser.
+export type FlyerResult = { status: number; body: FlyerBody; log?: string };
 
 const BY_HAND = "You can still fill in the form by hand.";
 const fail = (status: number, reason: string, message: string): FlyerResult => ({ status, body: { ok: false, reason, message } });
@@ -70,8 +82,9 @@ export async function readFlyer(deps: FlyerDeps, file: { bytes: Uint8Array } | n
       deps.client.read({ image: file.bytes, mediaType, system: FLYER_SYSTEM_PROMPT, text: FLYER_USER_TEXT, signal: controller.signal }),
       timeout,
     ]);
-  } catch {
-    return fail(502, "error", `We couldn't read that flyer right now. ${BY_HAND}`);
+  } catch (error) {
+    const log = error instanceof FlyerCallError ? `type=${error.type}${error.status ? ` status=${error.status}` : ""}` : "type=unknown";
+    return { ...fail(502, "error", `We couldn't read that flyer right now. ${BY_HAND}`), log };
   } finally {
     clearTimeout(timer);
   }

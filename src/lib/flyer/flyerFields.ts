@@ -12,17 +12,17 @@ const LIST_FIELDS = ["payItems", "payExtras", "whatYouDo"] as const;
 const PAY_TYPES = ["not_specified", "hourly", "per_period", "total", "milestone", "non_cash"];
 const PAY_PERIODS = ["week", "two_weeks", "month"];
 
-const nullable = (schema: object) => ({ anyOf: [schema, { type: "null" }] });
-
-// Structured output: every field is required and may be null (null = the flyer doesn't say).
+// Structured output: every field is required, with no union types (the API allows at most 16 "or null" fields; we
+// had 17, and Claude refused the request). "The flyer doesn't say" is an empty string, an empty list, or
+// payType "not_specified"; the mapping below reads all of those (and a stray null) as blank.
 export const FLYER_ANSWER_SCHEMA = {
   type: "object",
   additionalProperties: false,
   properties: {
-    ...Object.fromEntries(TEXT_FIELDS.map((k) => [k, nullable({ type: "string" })])),
-    payType: nullable({ type: "string", enum: PAY_TYPES }),
-    payPeriod: nullable({ type: "string", enum: PAY_PERIODS }),
-    ...Object.fromEntries(LIST_FIELDS.map((k) => [k, nullable({ type: "array", items: { type: "string" } })])),
+    ...Object.fromEntries(TEXT_FIELDS.map((k) => [k, { type: "string" }])),
+    payType: { type: "string", enum: PAY_TYPES },
+    payPeriod: { type: "string", enum: [...PAY_PERIODS, ""] },
+    ...Object.fromEntries(LIST_FIELDS.map((k) => [k, { type: "array", items: { type: "string" } }])),
   },
   required: [...TEXT_FIELDS, "payType", "payPeriod", ...LIST_FIELDS],
 } as const;

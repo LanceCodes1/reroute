@@ -112,6 +112,19 @@ describe("/api/flyer-drop route", () => {
     expect((await route.POST(post())).status).toBe(200); // free again afterwards
   });
 
+  it("live fix: a Claude failure logs one safe line (reason, Claude's error type and status), never the image or the flyer", async () => {
+    const route = await import("../route");
+    const { FlyerCallError } = await import("@/lib/flyer/readFlyer");
+    read.mockRejectedValueOnce(new FlyerCallError("invalid_request_error", 400));
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const res = await route.POST(post());
+    expect(res.status).toBe(502);
+    expect((await res.json()).reason).toBe("error"); // the browser still gets only the plain message
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0]).toEqual(["[flyer] error type=invalid_request_error status=400"]);
+    warn.mockRestore();
+  });
+
   it("only POST: other methods get 405", async () => {
     const route = await import("../route");
     expect((await route.GET()).status).toBe(405);

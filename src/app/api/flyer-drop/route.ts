@@ -57,7 +57,8 @@ export async function POST(request: Request) {
     }
     const result = await readFlyer(deps, file);
     // Reason codes only: never the image, the flyer's words or the draft.
-    if (!result.body.ok && result.status >= 500) console.warn(`[flyer] ${result.body.reason}`);
+    // One safe line: the reason, plus Claude's error type and status when Claude failed.
+    if (!result.body.ok && result.status >= 500) console.warn(`[flyer] ${result.body.reason}${result.log ? ` ${result.log}` : ""}`);
     return json(result);
   } finally {
     reading.delete(caller.userId);

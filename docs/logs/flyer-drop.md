@@ -239,3 +239,35 @@ Left for Lance:
 - The skipped are the navigator-only tests and the 2 opt-in live tests.
 - (A first run failed everywhere in about 100 ms because the local server hadn't started: a type error in the new test file stopped `next build`. I fixed it and reran. It was not a product failure.)
 - The live check was not run, as asked.
+
+## Live check failed with 502: cause and fix (Dec 9)
+
+**Lance's run (after `2b9b64b`):** flyer-drop.spec 11/11, plus the /navigator card and guide tests: 19 passed. Both **live** tests failed: `/api/flyer-drop` answered 502 "We couldn't read that flyer right now" after about 6–10 s.
+
+**Diagnosis:**
+- A throwaway local script, outside the repo and deleted afterwards, shrank `Bridgeway-flyer-photo.jpg` with the browser's own canvas, as the page does. It came out at 319 KB as a JPEG.
+- It sent the photo through the server's `createFlyerClient().read(...)` with the real prompt and schema, and printed only the status, error type and message. The key was read from the environment, never printed.
+- Claude answered **400 `invalid_request_error`**: "Schemas contains too many parameters with union types (17 parameters with type arrays or anyOf)… limit: 16".
+- **Cause:** every field in the answer schema was "string **or null**". The three fields added in `2b9b64b` (hours per week, credential, what you do) raised that from 14 to 17, past the API's limit of 16. The image block, media type, model and size were fine.
+
+**Fix (tests first: 5 red, then green):**
+- **Schema:** no union types at all. "The flyer doesn't say" is now an empty string, an empty list, or payType `not_specified`. The mapping already read all of these, and a stray null, as blank.
+- **Prompt:** "leave it empty" instead of "use null".
+- No check, cap or validation changed.
+- **Safe log line:** the Claude client turns an API failure into `FlyerCallError(type, status)`, Claude's error type and status only, never its message, the request or the image. A refusal or cut-off becomes `stop_<reason>`. The route logs one line on a 5xx, for example `[flyer] error type=invalid_request_error status=400`. The browser still gets only the plain message.
+
+**New tests:**
+- `flyerRequest.test.ts`, with the SDK replaced:
+  - The schema has **0** union types and is closed.
+  - The **exact request**: model, system rules, a base64 `image/jpeg` image block then the text, `output_config.format` json_schema, `{ signal, maxRetries: 0 }`.
+  - Errors come back as type and status only; a refusal comes back as `stop_refusal`.
+- Route test: one safe log line on a Claude failure.
+- `flyerDrop.test.ts` test 11 now looks for the "leave it empty" wording; it looked for "null" before.
+
+**Confirmed with real calls** (the same throwaway script, re-run after the fix, then deleted). Both photos now read, and both drafts match every field check in the live spec:
+- **Bridgeway:** name "Community Navigator & Case Manager Pathway", Bridgeway Community Partners, Los Angeles, hourly 25, 12 weeks, 30 hours, "Community Health Worker certificate", what you do "Learn case notes, resource referrals & outreach", conditions Unknown with "Must attend 90% of sessions to stay paid", `https://bridgeway.example.org`.
+- **Harbor Lights:** "Harbor Lights Welding Pathway", Seaside Trades Collective, Long Beach, hourly 18, 12 weeks, 30 hours, "AWS D1.1 welding certification", what you do blank, the same note, `https://harborlights.example.org`.
+
+**Checks:**
+- tsc and lint clean; Vitest **1,998 passed**; build OK.
+- Affected specs (flyer-drop, flyer-drop-live, navigator, navigator-regular-user, smoke, u45-previews, whats-next), 2 workers: **24 passed, 17 skipped, 0 failed**. The skipped are the navigator-only tests and the opt-in live tests.
