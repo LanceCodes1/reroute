@@ -105,6 +105,8 @@ Phase 1 keeps today's token **names** (shadcn names, used across 40+ files) and 
 
 Fonts (Lance, Dec 6): **Manrope** for headings and display, **Atkinson Hyperlegible Next** for body, controls and numbers. Two fonts, both through `next/font/google`. They replace Space Grotesk and Atkinson Hyperlegible Mono (nothing used the mono font). Atkinson Hyperlegible Next has tabular numerals (`tnum`, checked in the font file), so money lines up. Not Inter.
 
+**Font exception (Lance, Dec 9): Poppins Bold for the logo wordmark only.** Loaded with `next/font/google` (weight 700, `--font-poppins-wordmark`, utility `font-wordmark`) and used only inside `Lockup` ("e" + "route"). Never for headings, body or buttons. The lockup is the kit's R mark (height 0.7em, Poppins' cap height) plus the wordmark: on midnight, cream mark and "e" with amber "route"; on cream/white, navy mark and "e" with deep gold #C47A00 "route". The top bar and sidebar are midnight in both themes, so today only the on-dark version shows. Brand files: `public/brand/`; notes: `docs/design/brand/README.md`. Hover and keyboard focus add a soft amber glow and a 1 px lift (glow only under Reduce Motion), CSS block at the end of `globals.css`.
+
 Money, pay figures and counts use **tabular numerals** (the `.num` utility) (`font-variant-numeric: tabular-nums`, a `.num` utility). Body line height about 1.5. Headings 1.15 to 1.25.
 
 | Style | Mobile / desktop (px) | Line height | Face and weight |

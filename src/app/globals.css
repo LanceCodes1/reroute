@@ -485,3 +485,21 @@ html:has(.landing-story) {
       linear-gradient(to right, rgb(16 24 32 / 0.86) 0%, rgb(16 24 32 / 0.7) 38%, rgb(16 24 32 / 0) 62%);
   }
 }
+
+/* ===== BRAND KIT v1: logo lockup hover and keyboard focus (Dec 9) =====
+   A soft amber glow and a 1px lift on the lockup inside the Home link. Transform and filter never change layout, so the
+   header height holds. The solid 3px focus ring above stays; this only adds the glow. Reduce Motion: glow only, no lift. */
+.brand-lockup {
+  transition: transform 160ms ease, filter 160ms ease;
+}
+.brand-lockup-link:hover .brand-lockup,
+.brand-lockup-link:focus-visible .brand-lockup {
+  transform: translateY(-1px);
+  filter: drop-shadow(0 0 8px rgb(255 191 71 / 0.55));
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-lockup-link:hover .brand-lockup,
+  .brand-lockup-link:focus-visible .brand-lockup {
+    transform: none;
+  }
+}
