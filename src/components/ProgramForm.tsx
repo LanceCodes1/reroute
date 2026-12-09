@@ -104,6 +104,10 @@ export function ProgramForm({ action, initialValues = {}, submitLabel, notice, i
       {area("shortDescription", "Short description", "One or two sentences. Optional.")}
       {text("infoUrl", "Info link", "Full web address, like https://example.org/apply. Optional.", { inputMode: "url" })}
       {text("duration", "How long it lasts", "For example, 12 weeks. Optional.")}
+      {/* Dec 9 (Lance): three optional fields, saved to existing columns. */}
+      {text("hoursPerWeek", "Hours per week", "Whole number, 1 to 80. Optional.", { inputMode: "numeric" })}
+      {text("credentialEarned", "Credential earned", "For example, Class A CDL. Optional.")}
+      {area("whatYouDo", "What you do", "Up to 5 short lines, one per line. Optional.")}
 
       <fieldset className="flex flex-col gap-5 rounded-xl border bg-card p-4">
         <legend className="px-1 font-heading text-lg font-semibold">Pay</legend>

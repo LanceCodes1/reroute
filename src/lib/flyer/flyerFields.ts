@@ -4,8 +4,11 @@ import { validateProgramInput, type ProgramErrors, type RawProgramInput } from "
 // fields, anything unsure stays blank, conditions status is always Unknown, and the existing validation decides.
 export const FLYER_DRAFT_BANNER = "AI draft from a flyer: check every field.";
 
-const TEXT_FIELDS = ["name", "orgName", "area", "shortDescription", "infoUrl", "duration", "payAmount", "payMaxAmount", "payMilestones", "conditionsNote"] as const;
-const LIST_FIELDS = ["payItems", "payExtras"] as const;
+const TEXT_FIELDS = [
+  "name", "orgName", "area", "shortDescription", "infoUrl", "duration", "payAmount", "payMaxAmount", "payMilestones", "conditionsNote",
+  "hoursPerWeek", "credentialEarned", // Dec 9 (Lance)
+] as const;
+const LIST_FIELDS = ["payItems", "payExtras", "whatYouDo"] as const;
 const PAY_TYPES = ["not_specified", "hourly", "per_period", "total", "milestone", "non_cash"];
 const PAY_PERIODS = ["week", "two_weeks", "month"];
 
@@ -30,7 +33,17 @@ const ALL_FIELDS = [
   "name", "orgName", "area", "shortDescription", "infoUrl", "duration",
   "payType", "payAmount", "payMaxAmount", "payPeriod", "payMilestones", "payItems", "payExtras",
   "conditionsStatus", "conditionsNote", "conditionsSource",
+  "hoursPerWeek", "credentialEarned", "whatYouDo",
 ] as const;
+
+// A printed address like "bridgeway.example.org" gets https:// (the form needs a scheme). Only text that is clearly a
+// domain, with an optional path; anything else is returned as is, and the form's validation then clears it.
+const BARE_DOMAIN = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}(?:\/[a-z0-9\-._~%/?=&#]*)?$/i;
+export function withScheme(text: string): string {
+  const t = text.trim();
+  if (/^https?:\/\//i.test(t)) return t;
+  return BARE_DOMAIN.test(t) ? `https://${t}` : t;
+}
 
 export function mapFlyerAnswer(text: string): FlyerMapResult {
   let parsed: unknown;
@@ -65,6 +78,7 @@ export function mapFlyerAnswer(text: string): FlyerMapResult {
   if (values.payType !== "not_specified") used++;
   if (typeof a.payPeriod === "string" && a.payPeriod.trim()) values.payPeriod = a.payPeriod.trim();
   values.conditionsStatus = "unknown"; // the navigator decides; the AI never does
+  if (values.infoUrl) values.infoUrl = withScheme(values.infoUrl); // code adds the scheme, never the AI
   if (used === 0) return { ok: false };
 
   // The existing validation decides: any filled value it rejects is cleared (never "fixed"), then checked again.

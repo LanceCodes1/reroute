@@ -199,3 +199,43 @@ Left for Lance:
 - **Saving, one more fact:** a program saved from a flyer also gets the schema default **`isSample = true`** ("fictional data, labeled Sample data"), like every program added through the form.
 - **Run it** (Lance, with the navigator test account):
   `FLYER_LIVE=1 E2E_CLERK_NAVIGATOR_EMAIL=<navigator test email> SMOKE_URL=https://reroute-git-b-flyer-drop-lance-codes-1.vercel.app npx playwright test e2e/flyer-drop-live.spec.ts --workers=1 --reporter=list`
+
+## Live-check gaps: three form fields and bare web addresses (Lance, Dec 9)
+
+**Prompt:**
+1. Add three optional fields to the Add and Edit program form, saved to existing columns (`hoursPerWeek`, `credentialEarned`, `whatYouDo`). No schema change, no migration, no database command. Validate them, save them through the existing path, and let Flyer Drop fill them. Wage after, growth, first pay day, path type and requirement tags stay off the form.
+2. When a flyer prints a bare web address, code adds `https://`, only for text that clearly looks like a domain.
+
+**Built (tests first, 13 red, then green):**
+- `validateProgramInput` (and `ProgramData`):
+  - **Hours per week:** a whole number from 1 to 80, or blank (null). Otherwise "Enter whole hours a week, from 1 to 80."
+  - **Credential earned:** trimmed, at most 120 characters.
+  - **What you do:** one bullet per line, at most 5, each at most 80 characters.
+  - Blank gives `null`, `null` and `[]`, exactly what a program had before these fields existed.
+- `programFormValues`:
+  - The form sends the three fields.
+  - The **edit form loads them back**, so saving an edit keeps them. Path Builder reads `hoursPerWeek`.
+  - A unit test runs every seeded program through "load into the form, then validate": all pass and keep the same three values. (Seed: 12–40 hours, at most 3 bullets, at most 54 characters.)
+- `ProgramForm`: three optional fields after "How long it lasts": **Hours per week**, **Credential earned**, **What you do** (a text box, one per line).
+- The save path is unchanged: `createProgram` and `updateProgram` pass the validated data to the same create and update calls.
+- Still off the form, and pinned by a test: wage after (low and high), hours after, yearly growth, first pay day, path type, requirement tags, rules, days, total hours, format.
+- **Flyer Drop:**
+  - The schema and mapping add `hoursPerWeek`, `credentialEarned` and `whatYouDo`. They go through the same validation; anything it rejects is cleared.
+  - The prompt asks for hours a week only as printed ("never work it out from other numbers"), the credential as written, at most 5 what-you-do bullets in the flyer's words, and the web address exactly as printed.
+- **`withScheme`:**
+  - A bare domain with an optional path (for example `bridgeway.example.org`) gets `https://`.
+  - Anything else is left as is, so validation clears it: an email, a phone number, a word, `javascript:`, `ftp://`, or text with spaces.
+  - Code adds the scheme, never the AI.
+- **Path Builder unchanged:** a program with the new fields empty saves `hoursPerWeek = null`, `credentialEarned = null` and `whatYouDo = []`, the same as before, so its projection and details are the same. No Path Builder or Ari code changed.
+
+**Tests:**
+- New `programFormExtras.test.ts` (7).
+- `flyerDrop.test.ts`: 4 new tests (26–29). Its own fixtures and field lists gained the three keys; that file is this branch's own test.
+- **No existing form test needed a change:** none pins the field list exactly.
+
+**Checks:**
+- tsc and lint clean; Vitest **1,993 passed**; build OK.
+- Affected specs (flyer-drop, flyer-drop-live, navigator, navigator-regular-user, smoke, compare-demo, demo-polish, r2-compare, u49-compare-dash, stack, form-edges), 2 workers: **64 passed, 17 skipped, 0 failed**.
+- The skipped are the navigator-only tests and the 2 opt-in live tests.
+- (A first run failed everywhere in about 100 ms because the local server hadn't started: a type error in the new test file stopped `next build`. I fixed it and reran. It was not a product failure.)
+- The live check was not run, as asked.

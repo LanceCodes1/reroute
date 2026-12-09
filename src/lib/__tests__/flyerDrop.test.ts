@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
-import { FLYER_DRAFT_BANNER, mapFlyerAnswer, FLYER_ANSWER_SCHEMA } from "@/lib/flyer/flyerFields";
+import { FLYER_DRAFT_BANNER, mapFlyerAnswer, FLYER_ANSWER_SCHEMA, withScheme } from "@/lib/flyer/flyerFields";
 import { MAX_FLYER_BYTES, fitWithin, sniffImageType } from "@/lib/flyer/flyerImage";
 import { FLYER_SYSTEM_PROMPT, FLYER_USER_TEXT } from "@/lib/flyer/flyerPrompt";
 import { FLYER_DAILY_CAP, flyerCapCheck, flyerDropEnabled } from "@/lib/flyer/flyerCap";
@@ -31,6 +31,10 @@ const ANSWER = {
   payItems: null,
   payExtras: null,
   conditionsNote: "Bring an ID.",
+  // Dec 9 (Lance): three more form fields Flyer Drop may fill.
+  hoursPerWeek: null,
+  credentialEarned: null,
+  whatYouDo: null,
 };
 
 describe("mapFlyerAnswer: Claude's answer → the existing form fields", () => {
@@ -56,7 +60,7 @@ describe("mapFlyerAnswer: Claude's answer → the existing form fields", () => {
     const r = mapFlyerAnswer(JSON.stringify({ ...ANSWER, payType: null, payAmount: null, area: null, duration: null }));
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    for (const k of ["area", "duration", "payAmount", "payMaxAmount", "payPeriod", "payMilestones", "payItems", "payExtras", "conditionsSource"]) {
+    for (const k of ["area", "duration", "payAmount", "payMaxAmount", "payPeriod", "payMilestones", "payItems", "payExtras", "conditionsSource", "hoursPerWeek", "credentialEarned", "whatYouDo"]) {
       expect(r.values[k], k).toBe("");
     }
     expect(r.values.payType).toBe("not_specified");
@@ -81,7 +85,8 @@ describe("mapFlyerAnswer: Claude's answer → the existing form fields", () => {
     expect(r.values.duration).toBe("");
     expect(Object.keys(r.values).sort()).toEqual(
       ["name", "orgName", "area", "shortDescription", "infoUrl", "duration", "payType", "payAmount", "payMaxAmount", "payPeriod",
-        "payMilestones", "payItems", "payExtras", "conditionsStatus", "conditionsNote", "conditionsSource"].sort(),
+        "payMilestones", "payItems", "payExtras", "conditionsStatus", "conditionsNote", "conditionsSource",
+        "hoursPerWeek", "credentialEarned", "whatYouDo"].sort(),
     );
   });
 
@@ -122,6 +127,46 @@ describe("mapFlyerAnswer: Claude's answer → the existing form fields", () => {
 
   it("10. the banner says it's an AI draft to check", () => {
     expect(FLYER_DRAFT_BANNER).toBe("AI draft from a flyer: check every field.");
+  });
+});
+
+describe("Dec 9 (Lance): hours, credential, what you do; bare web addresses", () => {
+  it("26. fills Hours per week, Credential earned and What you do (one per line)", () => {
+    const r = mapFlyerAnswer(
+      JSON.stringify({ ...ANSWER, hoursPerWeek: "30", credentialEarned: "Community Health Worker certificate", whatYouDo: ["Case notes", "Resource referrals", "Outreach"] }),
+    );
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.values.hoursPerWeek).toBe("30");
+    expect(r.values.credentialEarned).toBe("Community Health Worker certificate");
+    expect(r.values.whatYouDo).toBe("Case notes\nResource referrals\nOutreach");
+  });
+
+  it("27. values the form rejects are cleared: hours outside 1-80, more than 5 bullets", () => {
+    const r = mapFlyerAnswer(JSON.stringify({ ...ANSWER, hoursPerWeek: "about 30", whatYouDo: ["a", "b", "c", "d", "e", "f"] }));
+    expect(r.ok && r.values.hoursPerWeek).toBe("");
+    expect(r.ok && r.values.whatYouDo).toBe("");
+  });
+
+  it("28. a bare web address gets https:// added by code; anything that isn't clearly a domain stays blank", () => {
+    expect(withScheme("bridgeway.example.org")).toBe("https://bridgeway.example.org");
+    expect(withScheme("www.harborlights.example.org/apply")).toBe("https://www.harborlights.example.org/apply");
+    expect(withScheme("https://x.example.org")).toBe("https://x.example.org");
+    for (const notDomain of ["call 555-0100", "Bridgeway", "info@bridgeway.example.org", "javascript:alert(1)", "bridgeway example org", "ftp://x.example.org", "..org", "a.b"]) {
+      expect(withScheme(notDomain), notDomain).toBe(notDomain); // left as is, so validation clears it
+    }
+    const r = mapFlyerAnswer(JSON.stringify({ ...ANSWER, infoUrl: "bridgeway.example.org" }));
+    expect(r.ok && r.values.infoUrl).toBe("https://bridgeway.example.org");
+    const bad = mapFlyerAnswer(JSON.stringify({ ...ANSWER, infoUrl: "call 555-0100" }));
+    expect(bad.ok && bad.values.infoUrl).toBe("");
+  });
+
+  it("29. the prompt asks for hours only as printed (never worked out), and the address as printed", () => {
+    expect(FLYER_SYSTEM_PROMPT).toMatch(/hoursPerWeek/);
+    expect(FLYER_SYSTEM_PROMPT).toMatch(/never work it out/i);
+    expect(FLYER_SYSTEM_PROMPT).toMatch(/whatYouDo/);
+    expect(FLYER_SYSTEM_PROMPT).toMatch(/credentialEarned/);
+    expect(FLYER_SYSTEM_PROMPT).toMatch(/exactly as printed/i);
   });
 });
 
