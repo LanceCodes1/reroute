@@ -59,3 +59,4 @@
 - Medium: `.stack-panel` in `globals.css` is unused. Already noted above.
 - Low: the stale "open the dropdown first" click in `ari-signed-in` and `ari-deadline`. Already noted above.
 - Low: the reviewer didn't see the contrast checks; `r2-ari.spec.ts` asserts 4.5:1 for the chips, line, explainer and stack labels in both modes.
+- Removed (Lance's OK, after a repo-wide grep): the unused `.stack-panel` rule and its comment in `globals.css`. Only logs, comments and tests that assert it is absent still mention it. The Ari card keeps its teal-violet edge (Lance's decision).
