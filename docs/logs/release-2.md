@@ -91,3 +91,12 @@ Left as is (for Lance):
 - **Retest rule:** I first read it as possibly slow loading (an entrance animation caught mid-way) and ran it 5 times alone on the preview. It **failed 5 of 5**, the same way, so it is not slow loading. Not counted as a pass.
 - **Diagnosis (read-only):** the same test fails the same way (1.01) on Lane C's own `c-u51-polish` preview (https://reroute-git-c-u51-polish-lance-codes-1.vercel.app). So it comes from U51 as served by Vercel, not from the release merges. The landing is Lane A/C's, and their branches were left alone.
 - **STOPPED** before merge. Lance decides how U51's landing contrast on Vercel at 390 px is handled before Release 2 can pass.
+
+## Round 2: the hero failure is Vercel's toolbar (Dec 8)
+
+**Prompt (Lance):** merge `origin/c-u51-polish` (3f3b768, Lane C's diagnosis) in first. Approved test change: in `e2e/landing-hero-art.spec.ts` only, hide any `vercel-live-feedback` element before measuring. Prove it still catches our own dark box. Then 5 runs alone on the preview, 1 on reroutenav.com, the preview smoke, ship #77, the production smoke, and the tag `demo-safe-2026-12-08g`.
+
+- **Merge:** `origin/c-u51-polish` merged cleanly (only `docs/logs/u51-polish.md`, +7 lines).
+- **Why the test changed:** Lane C proved that on previews Vercel's toolbar (`<vercel-live-feedback>`, z-index 2147483647) draws a dark bubble over the right end of "Explore programs" at 390 px. The test screenshots the button, so it measured Vercel's bubble (1.01), not our page. Production has no toolbar.
+- **The change:** one style rule added inside `lowestContrast`, just before the screenshots: `vercel-live-feedback { display: none !important; }`. The 4.5 threshold and everything else are unchanged.
+- **Proof it still catches real problems:** a temporary dark round box of our own (36 px, `#111`, the toolbar's spot over the button) was added after load, then the test was run at 390 on the release-2 preview. It **failed** ("Explore programs … lowest 1.02, needs 4.5"). The temporary code was removed (diff checked: only the 3 lines above remain). Run again: it **passed**, with "Explore programs" at 10.90, the same score Lane C measured on reroutenav.com.
