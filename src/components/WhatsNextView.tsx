@@ -31,7 +31,8 @@ const COMING_NEXT = [
 
 function Item({ title, body, soon, preview }: { title: string; body: string; soon?: boolean; preview?: string }) {
   return (
-    <Card as="li" className="flex flex-col gap-2">
+    // U50: a card with a preview is clickable as a whole (its link covers the card), so it lifts; the others never move.
+    <Card as="li" className={`flex flex-col gap-2 ${preview ? "lift-within" : ""}`}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <h3 className="font-heading text-lg leading-6 font-bold md:text-xl md:leading-7">{title}</h3>
         {/* A word, not a color: the tag reads "Coming soon". */}
@@ -41,7 +42,10 @@ function Item({ title, body, soon, preview }: { title: string; body: string; soo
       </div>
       <p className={BODY}>{body}</p>
       {preview && (
-        <Link href={preview} className="inline-flex min-h-11 w-fit items-center font-medium text-primary underline underline-offset-4">
+        <Link
+          href={preview}
+          className="inline-flex min-h-11 w-fit items-center font-medium text-primary underline underline-offset-4 after:absolute after:inset-0 after:rounded-[20px] focus-visible:outline-none! focus-visible:after:outline-3 focus-visible:after:outline-focus focus-visible:after:outline-offset-2"
+        >
           See the {title} preview →
         </Link>
       )}
@@ -53,7 +57,7 @@ export function WhatsNextView() {
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-3">
-        <h1 className="font-heading text-[28px] leading-9 font-extrabold text-primary md:text-[36px] md:leading-10">What&apos;s next</h1>
+        <h1 className="title-glow font-heading text-[28px] leading-9 font-extrabold text-primary md:text-[36px] md:leading-10">What&apos;s next</h1>
         <p className="text-lg">What Reroute does today, and what comes next.</p>
       </header>
 

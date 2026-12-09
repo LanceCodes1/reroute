@@ -1,4 +1,5 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
+import { openAriSignedIn } from "./helpers/ariSignedIn";
 
 // U42: our own forms under real typing and a failed network. Every form POST is blocked in the browser and counted,
 // so nothing reaches the server and no row is written. (Add Program needs a navigator; it's covered in Vitest.)
@@ -71,15 +72,17 @@ test("report form: sending with nothing picked never shows the error page or a s
   expect(seen.count).toBeLessThanOrEqual(1);
 });
 
+// U48 (Lance approved): the note box shows only when signed in (signed out, a note never reaches Ari), so these two tests
+// sign in with the existing test user. Every ask is still blocked in the browser, so nothing reaches Ari.
 async function openNote(page: Page) {
-  // U44 (Lance approved): the note is open already.
-  return page.getByRole("textbox", { name: "Your situation (optional)" });
+  await openAriSignedIn(page, TRIO);
+  return page.getByRole("textbox", { name: "What do you want to ask Ari?" });
 }
 
 test("Ari's note: real text, a failed ask, and a double-click: one request, message shown, note kept", async ({ page }) => {
   const seen = await blockActions(page, 1_500);
-  await page.goto(TRIO);
   const note = await openNote(page);
+  seen.count = 0; // U48: count from here; Clerk sends its own (blocked) action after sign-in
   await note.fill(NOTE);
   await page.getByRole("button", { name: "Ask Ari" }).dblclick();
   await expect(page.getByText(ARI_TOO_LONG).filter({ visible: true })).toBeVisible({ timeout: 10_000 });
@@ -89,7 +92,6 @@ test("Ari's note: real text, a failed ask, and a double-click: one request, mess
 
 test("Ari's note: very long text stops at 300 characters; only spaces is allowed", async ({ page }) => {
   await blockActions(page);
-  await page.goto(TRIO);
   const note = await openNote(page);
   await note.fill("Jean-Luc's ".repeat(60));
   expect((await note.inputValue()).length).toBeLessThanOrEqual(300);

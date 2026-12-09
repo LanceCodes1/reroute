@@ -10,7 +10,7 @@ const KEY = "reroute.stack.v1";
 
 const v = (page: Page, text: string | RegExp) => page.getByText(text).filter({ visible: true });
 const first = (page: Page) => page.getByRole("group", { name: "First program" }).filter({ visible: true });
-const second = (page: Page) => page.getByRole("group", { name: "Second program (takes over)" }).filter({ visible: true });
+const second = (page: Page) => page.getByRole("group", { name: "Second program", exact: true }).filter({ visible: true }); // U49: the label was "Second program (takes over)" (Lance approved)
 const result = (page: Page) => page.locator("article[aria-labelledby=stack-result]").filter({ visible: true });
 async function hydrated(page: Page) {
   await page.locator("h1").filter({ visible: true }).first().waitFor();

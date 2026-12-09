@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
-import { useCallback, useRef, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useSyncExternalStore, type RefObject } from "react";
 import { Reveal } from "@/components/story/Reveal";
 import { useHydrated } from "@/components/story/StoryScene";
 import { PHONE_ROAD, ROAD_STOPS, WIDE_ROAD, litCount, roadDrawn, type Road as RoadShape } from "@/lib/story/roadGeometry";
@@ -27,9 +27,39 @@ function useLit(drawn: MotionValue<number>, road: RoadShape, animate: boolean): 
   );
 }
 
-// One layout's line: a faint full track (the road is always visible), the thick amber line drawn over it, and a
-// marker at each stop: a hollow ring, filled in when lit (shape, not color alone). Decoration: the links carry the meaning.
-function RoadSvg({ road, drawn, animate, lit, className }: { road: RoadShape; drawn: MotionValue<number>; animate: boolean; lit: number; className: string }) {
+const PAVEMENT = "#1E2A35"; // a shade lighter than the midnight page, so the road reads as asphalt at night
+const CENTER = "#F6F5F0";
+
+// U51: a small light at the tip of the lit road. It moves only with scrolling (no loop) and only when motion is on.
+function RoadLight({ pathRef, drawn }: { pathRef: RefObject<SVGPathElement | null>; drawn: MotionValue<number> }) {
+  const g = useRef<SVGGElement>(null);
+  useEffect(() => {
+    const place = (v: number) => {
+      const p = pathRef.current;
+      const el = g.current;
+      if (!p || !el) return;
+      const pt = p.getPointAtLength(Math.min(1, Math.max(0, v)) * p.getTotalLength());
+      el.setAttribute("transform", `translate(${pt.x} ${pt.y})`);
+      el.style.opacity = v > 0.005 ? "1" : "0";
+    };
+    place(drawn.get());
+    return drawn.on("change", place);
+  }, [drawn, pathRef]);
+  return (
+    <g ref={g} data-road-light="" style={{ opacity: 0 }}>
+      <circle r={14} fill={AMBER} fillOpacity={0.4} className="[filter:blur(4px)]" />
+      <circle r={5} fill="#FFF6E0" />
+    </g>
+  );
+}
+
+// U51: one layout's road at night, bottom to top: a soft amber glow and the amber edges (both lit as you scroll, over a
+// faint always-visible edge track), the dark pavement, a dashed center line, a marker at each stop (a hollow ring,
+// filled in when lit: shape, not color alone) and the travelling light. Decoration only: the links carry the meaning.
+function RoadSvg({ road, drawn, animate, light, lit, className }: { road: RoadShape; drawn: MotionValue<number>; animate: boolean; light: boolean; lit: number; className: string }) {
+  const pathRef = useRef<SVGPathElement>(null);
+  const pave = road.width >= 100 ? 30 : 22; // phones get a narrower road in their 48 px column
+  const drawStyle = animate ? { pathLength: drawn } : undefined;
   return (
     <svg
       aria-hidden="true"
@@ -37,16 +67,21 @@ function RoadSvg({ road, drawn, animate, lit, className }: { road: RoadShape; dr
       width={road.width}
       height={road.height}
       fill="none"
-      className={`pointer-events-none absolute top-0 ${className}`}
+      className={`pointer-events-none absolute top-0 overflow-visible ${className}`}
     >
-      <path d={road.d} stroke={AMBER} strokeOpacity={0.18} strokeWidth={10} strokeLinecap="round" />
-      <motion.path data-road-line d={road.d} stroke={AMBER} strokeWidth={10} strokeLinecap="round" style={animate ? { pathLength: drawn } : undefined} />
+      <motion.path data-road-glow d={road.d} stroke={AMBER} strokeOpacity={0.35} strokeWidth={pave + 22} strokeLinecap="round" className="[filter:blur(8px)]" style={drawStyle} />
+      <path d={road.d} stroke={AMBER} strokeOpacity={0.22} strokeWidth={pave + 6} strokeLinecap="round" />
+      <motion.path data-road-line d={road.d} stroke={AMBER} strokeWidth={pave + 6} strokeLinecap="round" style={drawStyle} />
+      <path ref={pathRef} data-road-pavement d={road.d} stroke={PAVEMENT} strokeWidth={pave} strokeLinecap="round" />
+      <path data-road-center d={road.d} stroke={CENTER} strokeOpacity={0.7} strokeWidth={2.5} strokeDasharray="10 12" />
       {road.stops.map((s, i) => (
         <g key={i}>
           <circle cx={s.x} cy={s.y} r={13} fill="var(--background)" stroke={AMBER} strokeWidth={4} />
           <circle cx={s.x} cy={s.y} r={8} fill={AMBER} className="transition-opacity duration-200" style={{ opacity: i < lit ? 1 : 0 }} />
         </g>
       ))}
+      {/* Only on the road that is showing (review fix: never measures the hidden one). */}
+      {light && <RoadLight pathRef={pathRef} drawn={drawn} />}
     </svg>
   );
 }
@@ -72,8 +107,8 @@ export function Road() {
 
   return (
     <div data-road="" ref={ref} className="relative">
-      <RoadSvg road={PHONE_ROAD} drawn={drawn} animate={animate} lit={lit} className="left-0 md:hidden" />
-      <RoadSvg road={WIDE_ROAD} drawn={drawn} animate={animate} lit={lit} className="left-1/2 hidden -translate-x-1/2 md:block" />
+      <RoadSvg road={PHONE_ROAD} drawn={drawn} animate={animate} light={animate && !wide} lit={lit} className="left-0 md:hidden" />
+      <RoadSvg road={WIDE_ROAD} drawn={drawn} animate={animate} light={animate && wide} lit={lit} className="left-1/2 hidden -translate-x-1/2 md:block" />
       <ol className="relative flex flex-col md:grid md:grid-cols-[minmax(0,1fr)_200px_minmax(0,1fr)] md:grid-rows-[repeat(4,minmax(130px,auto))]">
         {ROAD_STOPS.map((stop, i) => {
           const on = i < lit;

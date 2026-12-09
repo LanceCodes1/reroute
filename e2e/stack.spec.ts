@@ -8,7 +8,7 @@ test("build my stack: pick two, see the line, reload keeps it, Clear empties it"
   await expect(page.getByText("Saved on this device only.").filter({ visible: true })).toBeVisible();
 
   const first = page.getByRole("group", { name: "First program" });
-  const second = page.getByRole("group", { name: "Second program (takes over)" });
+  const second = page.getByRole("group", { name: "Second program", exact: true }); // U49: the label was "Second program (takes over)" (Lance approved)
   await first.getByLabel("Program").selectOption({ label: "CashOut Crew" });
   await first.getByLabel(/Start month/).selectOption({ label: "Month 1" });
   await second.getByLabel("Program").selectOption({ label: "Overnight Resident Aide (if hired)" });
@@ -35,7 +35,7 @@ test("build my stack: pick two, see the line, reload keeps it, Clear empties it"
 test("build my stack: the second program has to start after the first", async ({ page }) => {
   await page.goto("/stack");
   const first = page.getByRole("group", { name: "First program" });
-  const second = page.getByRole("group", { name: "Second program (takes over)" });
+  const second = page.getByRole("group", { name: "Second program", exact: true }); // U49: the label was "Second program (takes over)" (Lance approved)
   await first.getByLabel("Program").selectOption({ label: "CashOut Crew" });
   await first.getByLabel(/Start month/).selectOption({ label: "Month 5" });
   await second.getByLabel("Program").selectOption({ label: "Overnight Resident Aide (if hired)" });
@@ -49,7 +49,7 @@ test("build my stack: no sideways page scroll on a phone, with long program name
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/stack");
   const first = page.getByRole("group", { name: "First program" });
-  const second = page.getByRole("group", { name: "Second program (takes over)" });
+  const second = page.getByRole("group", { name: "Second program", exact: true }); // U49: the label was "Second program (takes over)" (Lance approved)
   await first.getByLabel("Program").selectOption({ label: "CashOut Crew" });
   await second.getByLabel("Program").selectOption({ label: "Overnight Resident Aide (if hired)" });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

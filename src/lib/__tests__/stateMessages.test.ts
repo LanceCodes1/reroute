@@ -151,9 +151,10 @@ describe("existing wording that other tests and pages rely on", () => {
   it("Ari over the limit keeps the sentence the smoke spec looks for", () => {
     expect(text(createElement(AriStatusNote, { source: "ari", access: "over_limit", dailyLimit: 10 }))).toMatch(/You've used today's 10 Ari answers\. Back tomorrow\./);
   });
-  it("the projection message keeps saying the comparison still works, and says what to do", () => {
+  // Release 2 (Lance approved): the comparison is folded under "See all the details" now, so the message points there.
+  it("the projection message says the details still work, and says what to do", () => {
     const t = text(createElement(PathBuilder, { data: null }));
-    expect(t).toContain("The projection isn't available right now. The comparison below still works.");
+    expect(t).toContain("The projection isn't available right now. You can still open See all the details below.");
     expect(t).toContain("Refresh the page to try again.");
   });
   it("Ari backup note says it is a plain summary from the same numbers and offers to ask again", () => {

@@ -3,13 +3,20 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { useAuth } from "@clerk/nextjs";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { askAriAction, type AskAriState } from "@/app/compare/actions";
 import { AriStatusNote } from "@/components/AriStatusNote";
-import { AriSignInInvite } from "@/components/AriSignInInvite";
+import { AriSignInCard } from "@/components/AriSignInCard";
 import { Button } from "@/components/ui/button";
-import { ARI_ACCESS_LINE } from "@/lib/ariPage";
-import { ariSignInHref, askAriButtonVariant, showAriInvite } from "@/lib/ariInvite";
+import {
+  ARI_AUTH_WAIT_MS,
+  ARI_NOTE_LABEL,
+  ARI_QUICK_BUTTON,
+  ARI_QUICK_TITLE,
+  ariPanelMode,
+  ariSignInHref,
+  askAriButtonVariant,
+} from "@/lib/ariInvite";
 import { askWithTimeout } from "@/lib/ari/askWithTimeout";
 import { TAP_QUESTIONS, type TapAnswers } from "@/lib/ari/tapAnswers";
 
@@ -87,9 +94,26 @@ export function AskAriPanel({ programs, returnTo }: { programs: { id: string; na
   // Controlled so the choices stay visible after asking (React resets uncontrolled fields after an action).
   const [answers, setAnswers] = useState<TapAnswers>(NO_ANSWERS);
   const names = new Map(programs.map((p) => [p.id, p.name]));
-  // Display only (the server action still decides who gets Ari): invite signed-out visitors to Ari's full take.
+
+  // U48, display only (the server action still decides who gets Ari): nothing shows until Clerk knows who this is, so the
+  // wrong version never flashes. If Clerk never loads, the signed-out cards appear after a wait so the summary still works.
   const { isLoaded, isSignedIn } = useAuth();
-  const invite = showAriInvite({ isLoaded, isSignedIn, resultAccess: state?.ok ? state.access : null });
+  const [waitedTooLong, setWaitedTooLong] = useState(false);
+  useEffect(() => {
+    if (isLoaded) return;
+    const timer = setTimeout(() => setWaitedTooLong(true), ARI_AUTH_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [isLoaded]);
+  const mode = ariPanelMode({ isLoaded, isSignedIn, waitedTooLong });
+
+  const submit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    void ask(new FormData(e.currentTarget));
+  };
+  const ids = <input type="hidden" name="ids" value={programs.map((p) => p.id).join(",")} />;
+  const taps = TAP_QUESTIONS.map((q) => (
+    <TapQuestion key={q.key} q={q} value={answers[q.key]} onChange={(v) => setAnswers((prev) => ({ ...prev, [q.key]: v }))} />
+  ));
 
   return (
     <section
@@ -104,75 +128,92 @@ export function AskAriPanel({ programs, returnTo }: { programs: { id: string; na
         Ari is an AI explainer, not a case manager.
       </p>
 
-      {/* U39 (Lance's words): who gets what, above the form. The server still decides. */}
-      <p className="text-sm font-semibold text-foreground">{ARI_ACCESS_LINE}</p>
-
-      {invite && <AriSignInInvite href={ariSignInHref(returnTo)} />}
-
-      {/* method="post" keeps the note out of the URL if someone submits before the page is interactive. */}
-      <form
-        method="post"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void ask(new FormData(e.currentTarget));
-        }}
-        className="flex flex-col gap-3"
-      >
-        <input type="hidden" name="ids" value={programs.map((p) => p.id).join(",")} />
-        {/* U44: the situation box is always open, with Ask Ari right under it. */}
-        <div className="flex flex-col gap-2">
-          <label htmlFor="ari-note" className="font-semibold text-foreground">
-            Your situation (optional)
-          </label>
-          <textarea
-            id="ari-note"
-            name="note"
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            maxLength={MAX_NOTE}
-            rows={3}
-            placeholder="For example: I need income in the next two weeks and don't have a car."
-            aria-describedby="ari-note-hint ari-note-privacy"
-            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-base text-foreground placeholder:text-muted-foreground"
-          />
-          <p id="ari-note-hint" className="text-sm text-muted-foreground">
-            {note.length}/{MAX_NOTE} · Leave out names and case details.
+      <div data-ari-mode={mode} className="flex flex-col gap-4">
+        {mode === "loading" && (
+          <p role="status" className="flex min-h-24 items-center text-sm text-muted-foreground">
+            Checking whether you&apos;re signed in…
           </p>
-          {/* Lance's wording (Dec 6). Only signed-in asks send the note (signed out, it isn't used). */}
-          <p id="ari-note-privacy" className="text-sm text-muted-foreground">
-            When you&apos;re signed in, your note goes to Ari (made by Anthropic) to answer you. Reroute doesn&apos;t save it.
-          </p>
-        </div>
-        <Button
-          type="submit"
-          size="action-lg"
-          variant={askAriButtonVariant({ isLoaded, isSignedIn })}
-          disabled={pending}
-          className="w-full sm:w-fit"
-        >
-          {pending ? "Asking Ari…" : state?.ok ? "Ask Ari again" : "Ask Ari"}
-        </Button>
-        {/* U44: the three tap questions, folded. Closed or open, the radios stay in the form, so the answers count. */}
-        <details className="rounded-[16px] border border-edge">
-          <summary className="flex min-h-12 cursor-pointer items-center px-4 font-semibold text-primary underline underline-offset-4">
-            Answer 3 quick questions (optional)
-          </summary>
-          <div className="flex flex-col gap-3 border-t px-4 py-3">
-            <p className="text-sm text-muted-foreground">Skipping one is the same as &quot;Not sure.&quot; Your answers go with your next ask.</p>
-            {TAP_QUESTIONS.map((q) => (
-              <TapQuestion
-                key={q.key}
-                q={q}
-                value={answers[q.key]}
-                onChange={(v) => setAnswers((prev) => ({ ...prev, [q.key]: v }))}
+        )}
+
+        {/* U48 signed out: two clear cards. No typing box, because a signed-out note never reaches Ari. */}
+        {mode === "signed-out" && (
+          <>
+            <AriSignInCard href={ariSignInHref(returnTo)} />
+            <section aria-labelledby="ari-quick-title" className="flex flex-col gap-3 rounded-[16px] border border-edge p-4 md:p-5">
+              <h3 id="ari-quick-title" className="font-heading text-lg leading-tight font-bold text-foreground">
+                {ARI_QUICK_TITLE}
+              </h3>
+              {/* method="post" keeps the answers out of the URL if someone submits before the page is interactive. */}
+              <form method="post" onSubmit={submit} className="flex flex-col gap-3">
+                {ids}
+                <p className="text-sm text-muted-foreground">Skipping one is the same as &quot;Not sure.&quot;</p>
+                {taps}
+                {/* Outline, so the sign-in button stays the one main button. */}
+                <Button type="submit" size="action-lg" variant="outline" disabled={pending} className="w-full sm:w-fit">
+                  {pending ? "Getting your summary…" : ARI_QUICK_BUTTON}
+                </Button>
+              </form>
+            </section>
+          </>
+        )}
+
+        {/* U48 signed in: the typing box first, Ask Ari under it, the three questions folded below. */}
+        {mode === "signed-in" && (
+          <form method="post" onSubmit={submit} className="flex flex-col gap-3">
+            {ids}
+            <div className="flex flex-col gap-2">
+              <label htmlFor="ari-note" className="font-semibold text-foreground">
+                {ARI_NOTE_LABEL}
+              </label>
+              <textarea
+                id="ari-note"
+                name="note"
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                maxLength={MAX_NOTE}
+                rows={3}
+                placeholder="For example: I need income in the next two weeks and don't have a car."
+                aria-describedby="ari-note-hint ari-note-privacy"
+                className="w-full rounded-lg border border-input bg-background px-3 py-2 text-base text-foreground placeholder:text-muted-foreground"
               />
-            ))}
-          </div>
-        </details>
-      </form>
+              <p id="ari-note-hint" className="text-sm text-muted-foreground">
+                {note.length}/{MAX_NOTE} · Leave out names and case details.
+              </p>
+              {/* Lance's wording (Dec 6), shown only next to the typing box. */}
+              <p id="ari-note-privacy" className="text-sm text-muted-foreground">
+                When you&apos;re signed in, your note goes to Ari (made by Anthropic) to answer you. Reroute doesn&apos;t save it.
+              </p>
+            </div>
+            <Button
+              type="submit"
+              size="action-lg"
+              variant={askAriButtonVariant({ isLoaded, isSignedIn })}
+              disabled={pending}
+              className="w-full sm:w-fit"
+            >
+              {pending ? "Asking Ari…" : state?.ok ? "Ask Ari again" : "Ask Ari"}
+            </Button>
+            {/* U44: folded. Closed or open, the radios stay in the form, so the answers count. */}
+            <details className="rounded-[16px] border border-edge">
+              <summary className="flex min-h-12 cursor-pointer items-center px-4 font-semibold text-primary underline underline-offset-4">
+                Answer 3 quick questions (optional)
+              </summary>
+              <div className="flex flex-col gap-3 border-t px-4 py-3">
+                <p className="text-sm text-muted-foreground">Skipping one is the same as &quot;Not sure.&quot; Your answers go with your next ask.</p>
+                {taps}
+              </div>
+            </details>
+          </form>
+        )}
+      </div>
 
       <div aria-live="polite">
-        {pending && <p className="text-sm text-muted-foreground">Ari is reading the comparison…</p>}
+        {/* Signed out, Ari never sees the ask, so the waiting line doesn't say it does. */}
+        {pending && (
+          <p className="text-sm text-muted-foreground">
+            {mode === "signed-out" ? "Building your quick summary…" : "Ari is reading the comparison…"}
+          </p>
+        )}
         {!pending && state && !state.ok && <p className="text-sm text-foreground">{state.message}</p>}
         {!pending && state?.ok && (
           <article className="flex flex-col gap-3 rounded-[16px] border bg-background p-4">
@@ -191,9 +232,10 @@ export function AskAriPanel({ programs, returnTo }: { programs: { id: string; na
                 Clear
               </Button>
             </div>
-            {state.access === "quick" && (
+            {/* Signed out, the sign-in card above is the one sign-in link; this is for a session the server didn't see. */}
+            {state.access === "quick" && mode !== "signed-out" && (
               <Link
-                href={`/sign-in?${new URLSearchParams({ redirect_url: returnTo })}`}
+                href={ariSignInHref(returnTo)}
                 className="w-fit text-sm font-medium text-primary underline underline-offset-4"
               >
                 Sign in for Ari&apos;s full take

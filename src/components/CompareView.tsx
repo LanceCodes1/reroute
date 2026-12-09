@@ -4,7 +4,10 @@ import { AskOutside } from "@/components/AskOutside";
 import { buttonVariants } from "@/components/ui/button";
 import { stackHref } from "@/lib/stack/stackFromIds";
 import { PrimaryLink, SecondaryLink, StateMessage } from "@/components/StateMessage";
-import { PathBuilder } from "@/components/PathBuilder";
+import { EffortRows, PathBuilder } from "@/components/PathBuilder";
+import { CompareDash } from "@/components/CompareDash";
+import { compareDash, countsSource } from "@/lib/compareDash";
+import { CountsSource } from "@/components/CountsSource";
 import type { PathBuilderData } from "@/lib/loadComparison";
 import { toAriInput } from "@/lib/ari/ariInput";
 import { ariHref } from "@/lib/ariPage";
@@ -176,8 +179,16 @@ export function CompareView({
         </ul>
       </section>
 
-      <PathBuilder data={projection} />
+      <PathBuilder data={projection} summary={<CompareDash boxes={compareDash(comparison, projection)} />} />
+      {/* Release 2: where the counts come from, right under the chart and always open (the details are folded). */}
+      <CountsSource source={countsSource(comparison, projection)} />
 
+      {/* U49: the detailed cards and the effort rows, folded so the boxes and the chart lead. */}
+      <details className="rounded-[20px] border bg-card">
+        <summary className="flex min-h-12 cursor-pointer items-center px-5 font-semibold text-primary underline underline-offset-4 md:px-6">
+          See all the details
+        </summary>
+        <div className="flex flex-col gap-5 border-t px-4 py-4 md:px-6">
       {/* One section per row, in comparePrograms order; every program's cell is labeled by name on small screens. */}
       {comparison.rows.map((row) => (
         <section key={row.key} className="flex flex-col gap-3">
@@ -198,6 +209,16 @@ export function CompareView({
           )}
         </section>
       ))}
+          {projection && (
+            <section aria-labelledby="effort-title" className="flex flex-col gap-3">
+              <h3 id="effort-title" className="font-heading text-lg leading-tight font-bold text-foreground">
+                Effort
+              </h3>
+              <EffortRows data={projection} />
+            </section>
+          )}
+        </div>
+      </details>
 
       <Link href="/programs" className="w-fit text-sm font-medium underline underline-offset-4">
         ← Change programs

@@ -42,6 +42,9 @@ async function lowestContrast(page: Page, el: Locator, inset?: { x: number; y: n
         return [...range.getClientRects()].filter((r) => r.width > 1 && r.height > 1).map((r) => ({ x: r.x, y: r.y, width: r.width, height: r.height }));
       });
   await el.evaluate((e) => e.setAttribute("data-measuring", ""));
+  // Vercel's preview toolbar (<vercel-live-feedback>, previews only, never production) can sit over the button at 390 px;
+  // hide only that element so the screenshot shows our page (Lance approved, Dec 8; see docs/logs/release-2.md).
+  await page.addStyleTag({ content: "vercel-live-feedback { display: none !important; }" });
   await page.addStyleTag({ content: "[data-measuring], [data-measuring] * { color: transparent !important; text-shadow: none !important; transition: none !important; }" });
   let lowest = Infinity;
   for (const clip of rects) {

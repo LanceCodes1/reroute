@@ -369,6 +369,18 @@
   }
 }
 
+/* U48: the "Sign in to ask Ari" button's soft amber glow. Used as motion-safe:animate-[ari-glow_1.8s_ease-in-out_3], so it
+   pulses 3 times, then rests, and never runs with Reduce Motion. Box-shadow only; the button's own shadow is kept. */
+@keyframes ari-glow {
+  0%,
+  100% {
+    box-shadow: var(--shadow-button);
+  }
+  50% {
+    box-shadow: var(--shadow-button), 0 0 0 6px rgb(255 191 71 / 0.35), 0 0 18px 4px rgb(255 191 71 / 0.45);
+  }
+}
+
 /* The words sit on a near-solid midnight scrim (SCRIM_ALPHA in src/lib/story/landingTheme.ts), so lines and glows
    passing behind never lower their contrast. Same color as the page, so it only shows where something is behind. */
 .story-copy {
@@ -381,6 +393,55 @@
 [data-scene-content]:has(:focus-visible) {
   opacity: 1 !important;
   transform: none !important;
+}
+
+/* U50 dark mode: the "dark" class on <html> applies the .dark tokens to the whole app; form controls and scrollbars follow. */
+html.dark {
+  color-scheme: dark;
+}
+
+/* U50 reusable lift for a card that holds a link (program cards, What's next cards): it rises about 2 px with the amber
+   glow on hover and while it holds keyboard focus; phones get a gentle press. Reduce Motion: the glow only. Never on
+   something that isn't clickable, and the same for every program (no card is singled out). */
+.lift-within {
+  transition-property: transform, box-shadow;
+  transition-duration: 140ms;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* The glow is added to the card's own ring (a selected card keeps its 2 px selected ring while it lifts). */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .lift-within:hover,
+  .lift-within:has(:focus-visible) {
+    transform: translateY(-2px);
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--shadow-lift);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: reduce) {
+  .lift-within:hover,
+  .lift-within:has(:focus-visible) {
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--shadow-lift);
+  }
+}
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+  .lift-within:active {
+    transform: scale(0.99);
+  }
+}
+
+/* U50 soft amber and teal glows behind a page title, kept subtle. Decoration only, never in the way of a tap. */
+.title-glow {
+  position: relative;
+  isolation: isolate;
+}
+.title-glow::before {
+  content: "";
+  position: absolute;
+  inset: -2rem 0 -1rem -1rem; /* never past the right edge: no sideways scroll */
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 70% at 12% 40%, rgb(255 191 71 / 0.14), transparent 70%),
+    radial-gradient(35% 60% at 55% 60%, rgb(31 181 167 / 0.1), transparent 70%);
 }
 
 /* U41: the landing's top bar is pinned (64 px). Keyboard focus and #anchor jumps stop below it, never under it. */
@@ -422,4 +483,14 @@ html:has(.landing-story) {
       linear-gradient(to bottom, transparent 75%, var(--background) 100%),
       linear-gradient(to right, rgb(16 24 32 / 0.86) 0%, rgb(16 24 32 / 0.7) 38%, rgb(16 24 32 / 0) 62%);
   }
+}
+
+/* U51 Build my stack: the two program panels and the result feel like the landing's Meet Ari panel (a teal-to-violet edge
+   and a soft teal glow), in both modes. The glow is only on the edge and outside, so text sits on the plain card color
+   (AA as checked for --card). The same for both panels; never on hover (they aren't clickable). */
+.stack-panel {
+  border-color: color-mix(in oklch, var(--teal-text) 55%, #8b7cf6);
+  background-color: var(--card);
+  color: var(--card-foreground);
+  box-shadow: var(--shadow-card), 0 0 36px -12px rgb(31 181 167 / 0.45);
 }

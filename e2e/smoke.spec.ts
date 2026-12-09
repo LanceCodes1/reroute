@@ -22,7 +22,10 @@ test("landing → browse → compare trio → Ask Ari about these → Ask Ari", 
   await expect(page.getByRole("heading", { name: /: where people stopped$/ })).toHaveCount(3);
 
   // The comparison is grid sections, not a <table>; check the "Where it led" row.
-  const outcomes = page.locator("section").filter({ has: page.getByRole("heading", { name: "Where it led" }) });
+  // U49 (Lance approved): the detail rows are folded under "See all the details"; open it first.
+  await page.getByText("See all the details", { exact: true }).filter({ visible: true }).click();
+  // Inside the fold: the box above the chart has a "Where it led" heading too.
+  const outcomes = page.locator("details section").filter({ has: page.getByRole("heading", { name: "Where it led" }) });
   for (const count of ["2 of 11", "8 of 10", "6 of 7"]) {
     await expect(outcomes).toContainText(`${count} got a job`);
   }
@@ -31,7 +34,7 @@ test("landing → browse → compare trio → Ask Ari about these → Ask Ari", 
   await page.getByRole("link", { name: "Ask Ari about these" }).filter({ visible: true }).click();
   await expect(page).toHaveURL(/\/ari\?ids=prog-cashout-crew,prog-gold-coast-solar,prog-big-rig-academy$/);
 
-  await page.getByText("Answer 3 quick questions (optional)").filter({ visible: true }).click(); // U44 (Lance approved): open the dropdown first
+  // U48 (Lance approved): signed out, the three questions are open in the quick-summary card (no dropdown).
   // Ari's three tap questions; tapping one shapes the (template) answer with summary-row wording.
   for (const q of [
     "Do you need money coming in this month?",
@@ -44,12 +47,12 @@ test("landing → browse → compare trio → Ask Ari about these → Ask Ari", 
   await needNow.check({ force: true }); // the radio is visually hidden inside its chip label
   await expect(needNow).toBeChecked();
 
-  await page.getByRole("button", { name: "Ask Ari" }).click();
+  await page.getByRole("button", { name: "Get my quick summary" }).click(); // U48 (Lance approved): signed-out button wording
   const heading = page.getByRole("heading", { level: 3, name: QUICK, exact: true });
   await expect(heading).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText(/^You said you need money coming in this month — Most today: /).filter({ visible: true })).toBeVisible();
-  // The sign-in link returns to this same Ask Ari page, with its ids.
-  const signIn = page.getByRole("link", { name: "Sign in for Ari's full take" });
+  // The sign-in link returns to this same Ask Ari page, with its ids. U48 (Lance approved): it is the sign-in card's button.
+  const signIn = page.getByRole("link", { name: "Sign in to ask Ari" });
   await expect(signIn).toHaveAttribute("href", /^\/sign-in\?redirect_url=%2Fari%3Fids%3D/);
 
   await page.getByRole("button", { name: "Clear" }).click();
