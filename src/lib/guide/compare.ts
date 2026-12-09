@@ -6,7 +6,7 @@ export const COMPARE_GUIDE: PageGuide = {
   steps: [
     { parts: [say("The "), control("Path Builder"), say(" chart shows each program's projected pay over time.")] },
     { parts: [say("Tap "), control("Ask Ari about these"), say(" to hear the trade-offs in plain words.")] },
-    { parts: [say("Open "), control("See all the details"), say(" for pay, where it led and effort.")] },
+    { parts: [say("Open "), control("Program details: pay, length, who verified"), say(" for pay, where it led and effort.")] },
   ],
   sources: ["src/components/CompareView.tsx", "src/components/PathBuilder.tsx"],
   empty: {
