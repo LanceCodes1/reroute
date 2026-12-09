@@ -21,3 +21,10 @@ tsc clean, lint clean, vitest 139 files / 1945 tests, build OK. Playwright (2 wo
 
 ## Preview smoke (PR #82 preview, SMOKE_REQUIRE_ARI=1, 2 workers)
 381 passed, 1 skipped, 0 failed (7.1 min). No retests needed. Preview: https://reroute-git-brand-kit-lance-codes-1.vercel.app
+
+## Logo tweaks (Dec 9)
+- Lockup 20px -> 23px (+15%) everywhere it shows (one component). Gap between R and "eroute" 0.14em -> 0.05em, so it reads as one word. Mark stays 0.7em (cap height).
+- Header unchanged at 56px (app, md+); landing bar >= 64px; no overlap with the Sample data label, theme switch or Sign in at 390, 1024, 1280; no sideways scroll. Tests written first (5 red), then green.
+- Header uses reroute-mark-on-dark.svg's road R: test asserts 2 cream paths + 28 amber dash paths. Browser favicon stays the kit's dash-free file (unchanged).
+- Screenshots (before/after, 2x): docs/design/references/brand-kit/{before,after}-{landing-1280,app-1280,phone-390}.png
+- Checks: tsc, lint, 1945 unit tests, build, 83 local specs pass.

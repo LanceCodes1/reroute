@@ -16,7 +16,7 @@ export function Lockup({ tone, className = "" }: { tone: "dark" | "light"; class
     <span
       aria-hidden
       data-lockup={tone}
-      className={`brand-lockup inline-flex items-center gap-[0.14em] font-wordmark text-xl leading-none font-bold ${className}`}
+      className={`brand-lockup inline-flex items-center gap-[0.05em] font-wordmark text-[23px] leading-none font-bold ${className}`}
     >
       {/* 0.7em is Poppins' cap height, so the mark is as tall as the capitals. */}
       <svg viewBox="734 672 596 708" className="h-[0.7em] w-auto shrink-0" focusable="false">

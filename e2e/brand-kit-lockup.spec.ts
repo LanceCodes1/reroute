@@ -81,3 +81,48 @@ test("header height at 1280 is 56px and the landing bar is at least 64px (unchan
   await page.goto("/");
   expect((await page.getByRole("banner").boundingBox())!.height).toBeGreaterThanOrEqual(64);
 });
+
+// Logo tweaks (Dec 9): about 15% larger (20px -> 23px), the mark tucked in close so it reads as one word.
+test.describe("logo tweaks: size, gap, no overlap", () => {
+  for (const [w, path] of [[1280, "/"], [1280, "/programs"], [1024, "/programs"], [390, "/programs"], [390, "/"]] as const) {
+    test(`${path} at ${w}: lockup is 23px, mark hugs the word, header height holds, nothing overlaps`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: 800 });
+      await page.goto(path);
+      const fs = await lockup(page).evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+      expect(fs).toBeGreaterThanOrEqual(22.5);
+      expect(fs).toBeLessThanOrEqual(23.5);
+      // gap between the R and the "e" is about a letter space: under 0.12em
+      const svg = (await lockup(page).locator("svg").boundingBox())!;
+      const text = (await lockup(page).locator("[data-lockup-text]").boundingBox())!;
+      const gap = text.x - (svg.x + svg.width);
+      expect(gap).toBeGreaterThanOrEqual(0);
+      expect(gap).toBeLessThanOrEqual(0.12 * fs);
+      // mark is still as tall as the capitals (0.7em)
+      expect(Math.abs(svg.height - 0.7 * fs)).toBeLessThan(1);
+      // header height unchanged: 56 on app pages from md up, the landing bar >= 64
+      const header = (await page.getByRole("banner").boundingBox())!;
+      if (path === "/programs" && w >= 768) expect(header.height).toBe(56);
+      if (path === "/") expect(header.height).toBeGreaterThanOrEqual(64);
+      // nothing overlaps the logo to its right
+      const l = (await logo(page).boundingBox())!;
+      for (const el of [
+        page.getByRole("banner").getByText("Sample data", { exact: false }).first(),
+        page.getByRole("banner").getByRole("link", { name: /Sign (in|out)/ }),
+        page.getByRole("banner").getByRole("button", { name: /dark|light|theme/i }),
+      ]) {
+        if (!(await el.count()) || !(await el.first().isVisible())) continue;
+        const b = (await el.first().boundingBox())!;
+        const sameRow = b.y < l.y + l.height && b.y + b.height > l.y;
+        if (sameRow) expect(b.x).toBeGreaterThanOrEqual(l.x + l.width + 4);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    });
+  }
+
+  test("the header lockup is the kit's on-dark road R: cream R plus the 28 amber dashes", async ({ page }) => {
+    await page.goto("/programs");
+    const fills = await lockup(page).locator("svg path").evaluateAll((ps) => ps.map((p) => p.getAttribute("fill")));
+    expect(fills.filter((f) => f === "#F5F1E8")).toHaveLength(2);
+    expect(fills.filter((f) => f === "#FFBF47")).toHaveLength(28);
+  });
+});
