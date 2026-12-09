@@ -155,9 +155,9 @@ for (const viewport of [
         await switchTo(page, mode);
         for (const [name, step] of [
           ["First program", "1"],
-          ["Second program (takes over)", "2"],
+          ["Second program", "2"], // U49: was "Second program (takes over)" (Lance approved)
         ] as const) {
-          const g = page.getByRole("group", { name }).filter({ visible: true });
+          const g = page.getByRole("group", { name, exact: true }).filter({ visible: true });
           await expect(g.locator("[data-step]")).toHaveText(step);
           expect(
             await g.evaluate((e) => getComputedStyle(e).boxShadow),

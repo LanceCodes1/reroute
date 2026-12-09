@@ -6,7 +6,8 @@ import { stackHref } from "@/lib/stack/stackFromIds";
 import { PrimaryLink, SecondaryLink, StateMessage } from "@/components/StateMessage";
 import { EffortRows, PathBuilder } from "@/components/PathBuilder";
 import { CompareDash } from "@/components/CompareDash";
-import { compareDash } from "@/lib/compareDash";
+import { compareDash, countsSource } from "@/lib/compareDash";
+import { CountsSource } from "@/components/CountsSource";
 import type { PathBuilderData } from "@/lib/loadComparison";
 import { toAriInput } from "@/lib/ari/ariInput";
 import { ariHref } from "@/lib/ariPage";
@@ -179,6 +180,8 @@ export function CompareView({
       </section>
 
       <PathBuilder data={projection} summary={<CompareDash boxes={compareDash(comparison, projection)} />} />
+      {/* Release 2: where the counts come from, right under the chart and always open (the details are folded). */}
+      <CountsSource source={countsSource(comparison, projection)} />
 
       {/* U49: the detailed cards and the effort rows, folded so the boxes and the chart lead. */}
       <details className="rounded-[20px] border bg-card">

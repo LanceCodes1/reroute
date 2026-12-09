@@ -108,3 +108,29 @@ test.describe("Reduce Motion", () => {
     expect(await first.evaluate((e) => [getComputedStyle(e).translate, getComputedStyle(e).transform])).toEqual(["none", "none"]);
   });
 });
+
+// Release 2 (Lance): where the counts come from, right under the chart and visible without opening anything.
+for (const s of [
+  { width: 390, height: 844 },
+  { width: 1280, height: 800 },
+]) {
+  test(`at ${s.width}: "Where these counts come from" sits right under the chart, open, with no counts repeated`, async ({ page }) => {
+    await page.setViewportSize(s);
+    await page.goto(TRIO);
+    const src = main(page).getByRole("region", { name: "Where these counts come from" });
+    await expect(src).toBeVisible();
+    await expect(src).toContainText("Navigator-approved reports from people who left at least 90 days ago.");
+    await expect(src).toContainText("Unknown answers aren't counted as no.");
+    await expect(src.locator("li")).toHaveCount(3);
+    await expect(src.locator("li").first()).toContainText("CashOut Crew");
+    await expect(src.locator("li").first()).toContainText("self-reported; most recent exit Jul 2026");
+    await expect(src).not.toContainText(/\d+ of \d+/);
+    // Right under the chart card, above the fold.
+    const chartCard = main(page).locator("svg[role=group]");
+    const fold = main(page).getByText("See all the details", { exact: true });
+    const y = (await src.boundingBox())!.y;
+    expect(y).toBeGreaterThan((await chartCard.boundingBox())!.y);
+    expect(y).toBeLessThan((await fold.boundingBox())!.y);
+    await expect(src.locator("xpath=ancestor::details")).toHaveCount(0);
+  });
+}

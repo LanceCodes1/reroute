@@ -149,7 +149,7 @@ describe("4. Build my stack: roomy panels with a soft glow, clear steps 1 and 2"
     expect(steps.map((m) => m && [m[1], m[2]])).toEqual([["1", "1"], ["2", "2"]]);
     for (const [, , inner] of fieldsets) expect(inner).toMatch(/<span aria-hidden="true"[^>]*data-step=/);
     const legends = fieldsets.map(([, , inner]) => plain(/<legend[^>]*>([\s\S]*?)<\/legend>/.exec(inner)![1].replace(/<span aria-hidden="true"[^>]*>\d<\/span>/, "")));
-    expect(legends).toEqual(["First program", "Second program (takes over)"]);
+    expect(legends).toEqual(["First program", "Second program"]); // U49: was "Second program (takes over)" (Lance approved)
   });
 
   it("the glow is the same for both panels and only on the edge: text stays on the plain card color (AA in both modes)", () => {

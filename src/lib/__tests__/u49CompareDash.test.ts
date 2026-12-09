@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { YEAR_ONE_NOTE, compareDash } from "@/lib/compareDash";
+import { YEAR_ONE_NOTE, compareDash, countsSource } from "@/lib/compareDash";
 import { toLongView } from "@/lib/ari/longViewInput";
 import { DEMO_IDS, HIDDEN_PAIR_IDS, seedComparison, seedProjection } from "./ariFixtures";
 
@@ -67,5 +67,38 @@ describe("compareDash", () => {
   it("9. nothing ranks: no %, no best/winner/most words anywhere", () => {
     const all = JSON.stringify(dash);
     expect(all).not.toMatch(/%|best|winner|most|top pick|#1/i);
+  });
+});
+
+// Release 2 (Lance): right under the chart, where the counts come from: who approved or verified the reports (existing
+// wording, without repeating any count), each program's most recent exit, and that unknown answers aren't counted as no.
+describe("countsSource", () => {
+  const comparison = seedComparison(DEMO_IDS);
+  const projection = seedProjection(DEMO_IDS);
+  const src = countsSource(comparison, projection);
+
+  it("10. the heading and the existing approval and unknown wording", () => {
+    expect(src.title).toBe("Where these counts come from");
+    expect(src.approved).toBe("Navigator-approved reports from people who left at least 90 days ago.");
+    expect(src.unknown).toBe("Unknown answers aren't counted as no.");
+  });
+
+  it("11. each program, in order with its marker: who verified (existing words, no numbers) and the most recent exit", () => {
+    expect(src.programs.map((p) => p.id)).toEqual(DEMO_IDS);
+    expect(src.programs.map((p) => p.marker)).toEqual([0, 1, 2]);
+    expect(src.programs.map((p) => p.text)).toEqual([
+      "self-reported; most recent exit Jul 2026",
+      "org-confirmed and self-reported; most recent exit Jul 2026",
+      "navigator-verified and self-reported; most recent exit Jul 2026",
+    ]);
+  });
+
+  it("12. never repeats a count: no digits except the exit year", () => {
+    for (const p of src.programs) expect(p.text.replace(/\b20\d\d\b/, "")).not.toMatch(/\d/);
+  });
+
+  it("13. too few reports: says so, with no verifier or date", () => {
+    const hidden = countsSource(seedComparison(HIDDEN_PAIR_IDS), seedProjection(HIDDEN_PAIR_IDS)).programs[0];
+    expect(hidden.text).toBe("not enough reports yet");
   });
 });

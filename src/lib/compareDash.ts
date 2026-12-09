@@ -2,6 +2,7 @@ import type { Comparison } from "@/lib/comparePrograms";
 import type { PathBuilderData } from "@/lib/loadComparison";
 import { toLongView } from "@/lib/ari/longViewInput";
 import { ifHiredNote } from "@/lib/pathChart/pathTypeNote";
+import { formatPacificDate } from "@/lib/formatPacificDate";
 
 // U49: the three boxes above the Compare chart. Every number comes from code that already exists (formatPay via the
 // comparison, the outcome counts, the long view's Year 1 total); this only arranges them. No ranking, no winner.
@@ -67,4 +68,44 @@ export function compareDash(comparison: Comparison, projection: PathBuilderData 
       }),
     },
   ];
+}
+
+// Release 2: the line right under the chart saying where the counts come from. Existing words only: the outcome card's
+// footnote, the source kinds from formatSourceLine (without their numbers, so no count is repeated) and the exit month.
+export interface CountsSource {
+  title: "Where these counts come from";
+  approved: string;
+  unknown: string;
+  programs: { id: string; name: string; marker: number; text: string }[];
+}
+
+const SOURCE_KINDS = [
+  ["navigatorVerified", "navigator-verified"],
+  ["orgConfirmed", "org-confirmed"],
+  ["selfReported", "self-reported"],
+] as const;
+
+function joinWords(words: string[]): string {
+  if (words.length <= 1) return words[0] ?? "";
+  return `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`;
+}
+
+export function countsSource(comparison: Comparison, projection: PathBuilderData | null): CountsSource {
+  const outcome = comparison.rows.find((r) => r.key === "outcome")?.cells ?? [];
+  return {
+    title: "Where these counts come from",
+    approved: "Navigator-approved reports from people who left at least 90 days ago.",
+    unknown: "Unknown answers aren't counted as no.",
+    programs: comparison.programs.map((p, index) => {
+      const i = projection?.paths.findIndex((x) => x.programId === p.id) ?? -1;
+      const o = outcome[index];
+      // Same rule as the outcome card and the Where it led box: no evidence shown when it's hidden or incomplete.
+      if (!o || o.hidden || o.jobCount === null || o.knownCount === null || !o.latestExitDate) {
+        return { id: p.id, name: p.name, marker: i >= 0 ? i : index, text: "not enough reports yet" };
+      }
+      const kinds = SOURCE_KINDS.filter(([k]) => (o.verification?.[k] ?? 0) > 0).map(([, w]) => w);
+      const who = kinds.length > 0 ? `${joinWords(kinds)}; ` : "";
+      return { id: p.id, name: p.name, marker: i >= 0 ? i : index, text: `${who}most recent exit ${formatPacificDate(o.latestExitDate, "month")}` };
+    }),
+  };
 }
