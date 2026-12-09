@@ -6,6 +6,7 @@ import { MotionProvider } from "@/components/motion-provider";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Suspense } from "react";
 import { AppShell, ShellFrame } from "@/components/AppShell";
+import { THEME_SCRIPT } from "@/lib/theme";
 
 // Two fonts (Lance, Dec 6): Manrope for headings, Atkinson Hyperlegible Next for body and numbers.
 // Each exposes a CSS variable that globals.css maps to --font-heading and --font-sans.
@@ -29,10 +30,16 @@ export const viewport: Viewport = { viewportFit: "cover" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
+    // U50: THEME_SCRIPT adds the "dark" class before the first paint when dark mode was chosen (no flash, no cookie, so
+    // static pages stay static); suppressHydrationWarning allows that class on <html>.
     <html
       lang="en"
       className={`${atkinsonSans.variable} ${manrope.variable} h-full`}
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="min-h-full flex flex-col antialiased font-sans">
         {/* Not `dynamic`: the provider reads no request data, so static pages stay static. */}
         <ClerkProvider signInUrl="/sign-in" afterSignOutUrl="/">

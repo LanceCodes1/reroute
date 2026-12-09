@@ -14,7 +14,7 @@ export default function RoutesPage() {
   return (
     <PageShell width="wide">
       <header className="flex flex-col gap-2">
-        <h1 className="font-heading text-[28px] leading-tight font-bold text-primary md:text-4xl">Routes</h1>
+        <h1 className="title-glow font-heading text-[28px] leading-tight font-bold text-primary md:text-4xl">Routes</h1>
         <p className="text-lg">Three fictional first years home, month by month. See where each road led before you pick yours.</p>
       </header>
       <RoutesView routes={SAMPLE_ROUTES} programNames={PROGRAM_NAMES} linkableIds={LINKABLE_IDS} />

@@ -52,7 +52,10 @@ describe("the Sample data label lives in the app header", () => {
     expect(cls).toMatch(/\btext-center\b/);
     expect(cls).toMatch(/md:left-1\/2/); // centered in the header from tablet up
     const header = frame("/programs").slice(0, frame("/programs").indexOf("</header>"));
-    expect(header).not.toMatch(/<button/);
+    // Changed Dec 8, 2026 (U50, Lance approved in chat: "Narrow to dismiss buttons"): the top bar now holds the Dark/Light
+    // mode switch. Same promise: the only button in the top bar is that switch; nothing can dismiss or close the label.
+    const buttons = [...header.matchAll(/<button[\s\S]*?<\/button>/g)].map((m) => m[0].replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim());
+    expect(buttons).toEqual(["Dark mode"]);
     expect(header).not.toMatch(/dismiss|close/i);
   });
 

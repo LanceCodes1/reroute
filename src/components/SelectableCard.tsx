@@ -12,7 +12,9 @@ export function SelectableCard({ id, children }: { id: string; children: ReactNo
     <Card
       as="article"
       selected={picks.includes(id)}
-      className="flex h-full flex-col gap-2 transition-[transform,box-shadow] motion-safe:hover:-translate-y-0.5 hover:shadow-md motion-safe:has-[a:focus-visible]:-translate-y-0.5 has-[a:focus-visible]:shadow-md has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-focus has-[a:focus-visible]:outline-offset-2"
+      // U50: the shared .lift-within (rises 2 px with the amber glow on hover and keyboard focus, a press on phones, the
+      // glow only under Reduce Motion). The same for every program card.
+      className="lift-within flex h-full flex-col gap-2 has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-focus has-[a:focus-visible]:outline-offset-2"
     >
       {children}
     </Card>

@@ -19,7 +19,7 @@ export default function StackPage() {
   return (
     <PageShell width="wide">
       <header className="flex flex-col gap-2">
-        <h1 className="font-heading text-3xl font-semibold text-primary">Build my stack</h1>
+        <h1 className="title-glow font-heading text-3xl font-semibold text-primary">Build my stack</h1>
         <p className="text-lg">Pick two programs, see your money month by month.</p>
       </header>
       <Suspense fallback={<p className="text-muted-foreground">Loading programs…</p>}>
