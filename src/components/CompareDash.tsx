@@ -13,7 +13,7 @@ export function CompareDash({ boxes }: { boxes: DashBox[] }) {
           role="group"
           aria-labelledby={`dash-${b}`}
           tabIndex={0}
-          className="flex flex-col gap-1 rounded-[16px] border bg-card px-4 py-2 text-card-foreground shadow-[var(--shadow-card)] transition-[transform,box-shadow] duration-150 ease-out motion-safe:hover:-translate-y-0.5 motion-safe:hover:shadow-[var(--shadow-lift)] motion-safe:focus-visible:-translate-y-0.5 motion-safe:focus-visible:shadow-[var(--shadow-lift)]"
+          className="flex flex-col gap-1 rounded-[16px] border bg-card px-4 py-2 text-card-foreground shadow-[var(--shadow-card)] transition-[translate,box-shadow] duration-150 ease-out motion-safe:hover:-translate-y-0.5 motion-safe:hover:shadow-[var(--shadow-lift)] motion-safe:focus-visible:-translate-y-0.5 motion-safe:focus-visible:shadow-[var(--shadow-lift)]"
         >
           <div>
             <h3 id={`dash-${b}`} className="font-heading text-base leading-tight font-bold text-foreground">

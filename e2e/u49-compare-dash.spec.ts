@@ -30,7 +30,7 @@ for (const s of [
     // One big figure each, from the existing code.
     await expect(box(page, "Where it led").locator("li").first()).toContainText("2 of 11");
     await expect(box(page, "Where it led")).toContainText("Got a job within 90 days");
-    await expect(box(page, "Projected Year 1")).toContainText("Projection from sample data — not a promise");
+    await expect(box(page, "Projected Year 1")).toContainText("Months 1 to 12, projected from sample data");
     await expect(box(page, "Projected Year 1").locator("li").nth(1)).toContainText("Overnight Resident Aide (if hired)");
     await expect(box(page, "Projected Year 1").locator("li").first()).toContainText(/\$\d/);
 
@@ -75,14 +75,25 @@ test("See all the details: closed at first; opening it shows the detail cards an
   await expect(m.locator("details").getByText(/hrs\/week/).first()).toBeVisible();
 });
 
+// Real keyboard focus (Tab), so :focus-visible applies.
+async function tabToBox(page: Page) {
+  await page.waitForTimeout(600); // let the page hydrate
+  for (let i = 0; i < 60; i++) {
+    await page.keyboard.press("Tab");
+    if (await page.evaluate(() => document.activeElement?.getAttribute("aria-labelledby") === "dash-0")) return;
+  }
+  throw new Error("Tab never reached the Pay now box");
+}
+
 test("boxes lift with a soft glow on keyboard focus", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto(TRIO);
   const first = boxes(page).first();
-  await first.focus();
+  await tabToBox(page);
   await page.waitForTimeout(300);
-  const s = await first.evaluate((e) => ({ t: getComputedStyle(e).transform, shadow: getComputedStyle(e).boxShadow }));
-  expect(s.t).not.toBe("none");
+  // Tailwind's translate utilities set the CSS translate property (not transform).
+  const s = await first.evaluate((e) => ({ t: getComputedStyle(e).translate, shadow: getComputedStyle(e).boxShadow }));
+  expect(s.t).toMatch(/-2px/);
   expect(s.shadow).not.toBe("none");
 });
 
@@ -92,8 +103,8 @@ test.describe("Reduce Motion", () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(TRIO);
     const first = boxes(page).first();
-    await first.focus();
+    await tabToBox(page);
     await page.waitForTimeout(300);
-    expect(await first.evaluate((e) => getComputedStyle(e).transform)).toBe("none");
+    expect(await first.evaluate((e) => [getComputedStyle(e).translate, getComputedStyle(e).transform])).toEqual(["none", "none"]);
   });
 });

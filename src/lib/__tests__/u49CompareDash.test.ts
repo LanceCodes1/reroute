@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { compareDash } from "@/lib/compareDash";
+import { YEAR_ONE_NOTE, compareDash } from "@/lib/compareDash";
 import { toLongView } from "@/lib/ari/longViewInput";
-import { PROJECTION_LABEL } from "@/lib/projection/types";
 import { DEMO_IDS, HIDDEN_PAIR_IDS, seedComparison, seedProjection } from "./ariFixtures";
 
 // U49: three boxes above the chart, each listing every picked program in the same order with its chart marker and one
@@ -45,7 +44,8 @@ describe("compareDash", () => {
   it("6. Projected Year 1 is the long view's Year 1 total, says it's a projection, and jobs keep 'if hired'", () => {
     const lv = toLongView(projection);
     expect(dash[2].items.map((i) => i.value)).toEqual(lv.paths.map((p) => p.year1Total ?? "Not enough info"));
-    expect(dash[2].note).toBe(PROJECTION_LABEL);
+    expect(dash[2].note).toBe(YEAR_ONE_NOTE);
+    expect(YEAR_ONE_NOTE).toMatch(/projected from sample data/);
     expect(dash[2].items[1].name).toBe("Overnight Resident Aide (if hired)");
     expect(dash[0].items[1].name).toBe("Overnight Resident Aide");
   });

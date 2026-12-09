@@ -2,7 +2,6 @@ import type { Comparison } from "@/lib/comparePrograms";
 import type { PathBuilderData } from "@/lib/loadComparison";
 import { toLongView } from "@/lib/ari/longViewInput";
 import { ifHiredNote } from "@/lib/pathChart/pathTypeNote";
-import { PROJECTION_LABEL } from "@/lib/projection/types";
 
 // U49: the three boxes above the Compare chart. Every number comes from code that already exists (formatPay via the
 // comparison, the outcome counts, the long view's Year 1 total); this only arranges them. No ranking, no winner.
@@ -22,6 +21,7 @@ export interface DashBox {
 }
 
 const NOT_ENOUGH_REPORTS = "Not enough reports yet.";
+export const YEAR_ONE_NOTE = "Months 1 to 12, projected from sample data";
 const NOT_ENOUGH_INFO = "Not enough info"; // the projection's word for unknown; never $0
 
 export function compareDash(comparison: Comparison, projection: PathBuilderData | null): DashBox[] {
@@ -56,7 +56,8 @@ export function compareDash(comparison: Comparison, projection: PathBuilderData 
     },
     {
       title: "Projected Year 1",
-      note: PROJECTION_LABEL,
+      // Says it's a projection; the chart right below carries the full "Projection from sample data — not a promise" label.
+      note: YEAR_ONE_NOTE,
       items: base.map((b) => {
         const total = longView?.paths.find((p) => p.id === b.id)?.year1Total ?? null;
         const note = ifHiredNote(projection?.pathTypes[b.id]);
