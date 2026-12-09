@@ -94,7 +94,14 @@ export function FlyerDrop({ action }: Props) {
             if (file) void read(file);
           }}
         />
-        <Button type="button" size="action" className="w-full sm:w-fit" disabled={phase === "reading"} onClick={() => input.current?.click()}>
+        {/* aria-disabled, not disabled, so keyboard focus stays on the button while the flyer is read (review fix). */}
+        <Button
+          type="button"
+          size="action"
+          className="w-full sm:w-fit aria-disabled:cursor-wait aria-disabled:opacity-80"
+          aria-disabled={phase === "reading"}
+          onClick={() => phase !== "reading" && input.current?.click()}
+        >
           <Camera aria-hidden="true" />
           {phase === "reading" ? "Reading the flyer…" : "Take or choose a photo"}
         </Button>

@@ -82,7 +82,7 @@ export function ProgramForm({ action, initialValues = {}, submitLabel, notice, i
   return (
     <form key={attempt} action={formAction} className="flex flex-col gap-5" noValidate>
       {notice && (
-        <p data-form-notice role="status" className="flex items-start gap-2 rounded-lg border-2 border-edge bg-muted px-4 py-3 font-semibold text-foreground">
+        <p data-form-notice className="flex items-start gap-2 rounded-lg border-2 border-edge bg-muted px-4 py-3 font-semibold text-foreground">
           <Sparkles aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
           {notice}
         </p>

@@ -67,14 +67,15 @@ async function signInAsNavigator(page: Page) {
 }
 
 // The stand-in for the photo route. Records what was uploaded; never reaches Claude.
-function standIn(page: Page, reply: { status: number; body: object } = { status: 200, body: DRAFT_BODY }) {
+// Awaited before any click, so a real Claude call can never slip through (review fix).
+async function standIn(page: Page, reply: { status: number; body: object } = { status: 200, body: DRAFT_BODY }) {
   const uploads: Buffer[] = [];
-  void page.route("**/api/flyer-drop", async (route: Route) => {
+  await page.route("**/api/flyer-drop", async (route: Route) => {
     uploads.push(route.request().postDataBuffer() ?? Buffer.alloc(0));
     await route.fulfill({ status: reply.status, contentType: "application/json", body: JSON.stringify(reply.body) });
   });
   // Any other server action (Save) is blocked, so nothing can be written even by mistake.
-  void page.route("**/navigator/programs/new**", async (route) => {
+  await page.route("**/navigator/programs/new**", async (route) => {
     if (route.request().method() === "POST") return route.abort();
     return route.fallback();
   });
@@ -89,7 +90,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 800 
 
     test("Add from a flyer → the photo picker opens → the draft fills the form with the banner; blanks stay blank", async ({ page }) => {
       await signInAsNavigator(page);
-      const uploads = standIn(page);
+      const uploads = await standIn(page);
       await main(page).getByRole("link", { name: "Add from a flyer" }).click();
       await expect(page).toHaveURL(/\/navigator\/programs\/new\?from=flyer$/);
       const pick = main(page).getByRole("button", { name: "Take or choose a photo" });
@@ -115,7 +116,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 800 
 
     test("a failure or timeout says so plainly, and the form still works by hand", async ({ page }) => {
       await signInAsNavigator(page);
-      standIn(page, { status: 504, body: { ok: false, reason: "timeout", message: "Reading the flyer took too long. Try again. You can still fill in the form by hand." } });
+      await standIn(page, { status: 504, body: { ok: false, reason: "timeout", message: "Reading the flyer took too long. Try again. You can still fill in the form by hand." } });
       await gotoWithClerkRetry(page, NEW_FROM_FLYER);
       const [chooser] = await Promise.all([page.waitForEvent("filechooser"), main(page).getByRole("button", { name: "Take or choose a photo" }).click()]);
       await chooser.setFiles({ name: "flyer.png", mimeType: "image/png", buffer: SAMPLE });
@@ -130,7 +131,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 800 
 test("phone size: a large photo is shrunk to 1,600 px (JPEG, under 4 MB) before upload", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await signInAsNavigator(page);
-  const uploads = standIn(page);
+  const uploads = await standIn(page);
   await gotoWithClerkRetry(page, NEW_FROM_FLYER);
   await main(page).getByRole("button", { name: "Take or choose a photo" }).waitFor();
   // A 4032 × 3024 noisy photo (like a phone camera's), made in the page and handed to the picker.
@@ -181,7 +182,7 @@ for (const theme of ["light", "dark"] as const) {
       await page.addInitScript((t) => window.localStorage.setItem("reroute.theme", t), theme);
       await page.setViewportSize(viewport);
       await signInAsNavigator(page);
-      standIn(page);
+      await standIn(page);
       await gotoWithClerkRetry(page, NEW_FROM_FLYER);
       const [chooser] = await Promise.all([page.waitForEvent("filechooser"), main(page).getByRole("button", { name: "Take or choose a photo" }).click()]);
       await chooser.setFiles({ name: "flyer.png", mimeType: "image/png", buffer: SAMPLE });

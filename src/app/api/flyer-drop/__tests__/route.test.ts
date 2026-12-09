@@ -79,6 +79,39 @@ describe("/api/flyer-drop route", () => {
     expect((await route.POST(post(null))).status).toBe(400);
   });
 
+  it("review fix: signed out or not a navigator is refused before the upload is read; an oversized upload is refused by its declared size", async () => {
+    const route = await import("../route");
+    const req = post();
+    const formData = vi.spyOn(req, "formData");
+    clerk.auth.mockResolvedValueOnce({ userId: null });
+    expect((await route.POST(req)).status).toBe(401);
+    expect(formData).not.toHaveBeenCalled();
+    const big = new Request("https://reroutenav.com/api/flyer-drop", {
+      method: "POST",
+      body: "x",
+      headers: { "content-length": String(5 * 1024 * 1024) },
+    });
+    const bigForm = vi.spyOn(big, "formData");
+    expect((await route.POST(big)).status).toBe(413);
+    expect(bigForm).not.toHaveBeenCalled();
+    expect(read).not.toHaveBeenCalled();
+  });
+
+  it("review fix: one flyer at a time per navigator; a second one while the first is read is refused (no second Claude call)", async () => {
+    const route = await import("../route");
+    let finish: (v: string) => void = () => {};
+    read.mockImplementationOnce(() => new Promise<string>((r) => (finish = r)));
+    const first = route.POST(post());
+    await vi.waitFor(() => expect(read).toHaveBeenCalledTimes(1));
+    const second = await route.POST(post());
+    expect(second.status).toBe(429);
+    expect((await second.json()).reason).toBe("busy");
+    finish(JSON.stringify({ name: "Pier Nine Kitchen Crew", orgName: "Pier Nine Community Kitchen" }));
+    expect((await first).status).toBe(200);
+    expect(read).toHaveBeenCalledTimes(1);
+    expect((await route.POST(post())).status).toBe(200); // free again afterwards
+  });
+
   it("only POST: other methods get 405", async () => {
     const route = await import("../route");
     expect((await route.GET()).status).toBe(405);
