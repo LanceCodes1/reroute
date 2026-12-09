@@ -15,3 +15,9 @@ Steps 0, 1 and the Lockup were done before the tag. `demo-safe-2026-12-09a` appe
 
 ## Checks
 tsc clean, lint clean, vitest 139 files / 1945 tests, build OK. Playwright (2 workers, own dev server): brand-kit-lockup, brand-kit-icons, u43-frame, u51-polish, landing-story, theme, smoke, bottom-nav, release2-contrast: 90 passed. Header height 56 px at 1280 unchanged; the link box does not move on hover.
+
+## Lance's decisions (Dec 9)
+- Keep the `appIcons.test.ts` change (Lance OK; the old test pinned the replaced icon).
+
+## Preview smoke (PR #82 preview, SMOKE_REQUIRE_ARI=1, 2 workers)
+381 passed, 1 skipped, 0 failed (7.1 min). No retests needed. Preview: https://reroute-git-brand-kit-lance-codes-1.vercel.app
