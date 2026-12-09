@@ -50,32 +50,50 @@ test("Path Builder with Reduce Motion: instant, no animation frames", async ({ p
   expect(times.length === 0 || times.at(-1)! - times[0] <= 50, `changes over ${times.length ? times.at(-1)! - times[0] : 0} ms`).toBe(true);
 });
 
-// U35 item 2: the demo trio's chart is on the first screen (Lance's goal: 300 px at 1280×800, 120 px at 1024×640).
-const CHART_GOALS: [Screen, number][] = [
-  [{ width: 1280, height: 800 }, 300],
-  [{ width: 1024, height: 640, sidebar: "closed" }, 120],
-];
-for (const [screen, goal] of CHART_GOALS) {
-  test(`Compare demo trio: at least ${goal} px of chart on the first screen at ${name(screen)}, summary still readable`, async ({ page }) => {
-    await openAt(page, screen, TRIO);
-    const svg = page.locator("main svg[role=group]").filter({ visible: true });
-    await expect(svg).toHaveCount(1);
-    const top = await svg.evaluate((e) => e.getBoundingClientRect().top);
-    expect(screen.height - top, "px of chart showing").toBeGreaterThanOrEqual(goal);
-    // The three summary cards keep their words and readable sizes (DESIGN-SYSTEM 2: 14 px labels, 16 px+ values).
-    const cards = page.locator("main dl").filter({ visible: true }).first().locator(":scope > div");
-    await expect(cards).toHaveCount(3);
-    await expect(cards.locator("dt")).toHaveText(["Most money now", "Most in year one", "Most long-term"]);
-    await expect(cards.locator("dd")).toHaveText(["CashOut Crew", "Overnight Resident Aide (if hired)", "Peer Support Specialist Scholarship"]);
-    const sizes = await cards.evaluateAll((els) =>
-      els.map((e) => [parseFloat(getComputedStyle(e.querySelector("dt")!).fontSize), parseFloat(getComputedStyle(e.querySelector("dd")!).fontSize)]),
-    );
-    for (const [dt, dd] of sizes) {
-      expect(dt).toBeGreaterThanOrEqual(14);
-      expect(dd).toBeGreaterThanOrEqual(16);
-    }
-  });
+// U35 item 2: the demo trio's chart is on the first screen. Changed Dec 8, 2026 (U49, Lance approved; reason: "I chose
+// numbers first"): the three boxes above the chart now list every program, so the goals are 200 px of chart at 1280×800
+// (was 300) and, at 1024×640 with the sidebar closed, all three boxes fully visible plus the Path Builder title (was 120 px
+// of chart). The checks of the old three summary cards now check the new boxes, with the same readable sizes.
+const boxes = (page: Page) => page.locator("main [role=group][aria-labelledby^=dash-]").filter({ visible: true });
+async function boxesReadable(page: Page) {
+  await expect(boxes(page)).toHaveCount(3);
+  await expect(boxes(page).locator("h3")).toHaveText(["Pay now", "Where it led", "Projected Year 1"]);
+  for (const box of await boxes(page).all()) {
+    await expect(box.locator("li")).toHaveCount(3);
+    await expect(box.locator("li").first()).toContainText("CashOut Crew");
+  }
+  await expect(boxes(page).nth(2).locator("li").nth(1)).toContainText("Overnight Resident Aide (if hired)");
+  // DESIGN-SYSTEM 2: 14 px labels (names), 16 px+ figures.
+  const sizes = await boxes(page).evaluateAll((els) =>
+    els.flatMap((e) =>
+      [...e.querySelectorAll("li")].map((li) => [
+        parseFloat(getComputedStyle(li.firstElementChild!).fontSize),
+        parseFloat(getComputedStyle(li.querySelector(".num")!).fontSize),
+      ]),
+    ),
+  );
+  for (const [label, figure] of sizes) {
+    expect(label).toBeGreaterThanOrEqual(14);
+    expect(figure).toBeGreaterThanOrEqual(16);
+  }
 }
+
+test("Compare demo trio: at least 200 px of chart on the first screen at 1280×800, boxes readable", async ({ page }) => {
+  await openAt(page, { width: 1280, height: 800 }, TRIO);
+  const svg = page.locator("main svg[role=group]").filter({ visible: true });
+  await expect(svg).toHaveCount(1);
+  const top = await svg.evaluate((e) => e.getBoundingClientRect().top);
+  expect(800 - top, "px of chart showing").toBeGreaterThanOrEqual(200);
+  await boxesReadable(page);
+});
+
+test("Compare demo trio at 1024×640 (sidebar collapsed): the Path Builder title and all three boxes fully on the first screen", async ({ page }) => {
+  await openAt(page, { width: 1024, height: 640, sidebar: "closed" }, TRIO);
+  await expect(page.getByRole("heading", { level: 2, name: "Path Builder" }).filter({ visible: true })).toBeInViewport({ ratio: 1 });
+  await expect(boxes(page)).toHaveCount(3);
+  for (const box of await boxes(page).all()) await expect(box).toBeInViewport({ ratio: 1 });
+  await boxesReadable(page);
+});
 
 // U35 item 4: chip org names wrap (up to 2 lines) instead of being cut off with "…".
 for (const screen of [{ width: 390, height: 844 }, { width: 1024, height: 640, sidebar: "closed" as const }, { width: 1280, height: 800 }]) {

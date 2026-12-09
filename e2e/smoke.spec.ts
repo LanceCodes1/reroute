@@ -22,7 +22,10 @@ test("landing → browse → compare trio → Ask Ari about these → Ask Ari", 
   await expect(page.getByRole("heading", { name: /: where people stopped$/ })).toHaveCount(3);
 
   // The comparison is grid sections, not a <table>; check the "Where it led" row.
-  const outcomes = page.locator("section").filter({ has: page.getByRole("heading", { name: "Where it led" }) });
+  // U49 (Lance approved): the detail rows are folded under "See all the details"; open it first.
+  await page.getByText("See all the details", { exact: true }).filter({ visible: true }).click();
+  // Inside the fold: the box above the chart has a "Where it led" heading too.
+  const outcomes = page.locator("details section").filter({ has: page.getByRole("heading", { name: "Where it led" }) });
   for (const count of ["2 of 11", "8 of 10", "6 of 7"]) {
     await expect(outcomes).toContainText(`${count} got a job`);
   }

@@ -17,9 +17,10 @@ test("compare: selected programs as chips with a labeled Remove", async ({ page 
 
 test("compare: summary labels, the AI-explainer label, and the note open on /ari", async ({ page }) => {
   await page.goto(TRIO);
-  // Lance's wording (Dec 6).
-  for (const label of ["Most money now", "Most in year one", "Most long-term"]) {
-    await expect(page.getByText(label, { exact: true }).filter({ visible: true })).toBeVisible();
+  // U49 (Lance approved): the three summary boxes are now Pay now, Where it led and Projected Year 1 (were "Most money now",
+  // "Most in year one", "Most long-term"); jobs keep "(if hired)".
+  for (const label of ["Pay now", "Where it led", "Projected Year 1"]) {
+    await expect(page.getByRole("heading", { level: 3, name: label, exact: true }).filter({ visible: true })).toBeVisible();
   }
   await expect(page.getByText("Overnight Resident Aide (if hired)").filter({ visible: true }).first()).toBeVisible();
 
