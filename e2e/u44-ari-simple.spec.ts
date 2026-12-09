@@ -17,11 +17,14 @@ async function hydrated(page: Page) {
   await page.waitForTimeout(600);
 }
 
+// U48 (Lance approved): signed out, /ari shows two cards instead of the note box. This test keeps the U44 page checks
+// (order, centering, small names, the kept notes, 44 px, no sideways scroll) on the signed-out cards. The note-box half
+// (box open, Ask Ari right under it, the questions folded, the privacy note) runs signed in in u48-ari-clear.spec.ts.
 for (const s of [
   { width: 390, height: 844 },
   { width: 1280, height: 800 },
 ]) {
-  test(`/ari at ${s.width}: heading, one line, small names, the open situation box, Ask Ari right under it, then the folded questions`, async ({ page }) => {
+  test(`/ari at ${s.width}: heading, one line, small names, then the sign-in card and the quick-summary card`, async ({ page }) => {
     await page.setViewportSize(s);
     await page.goto(ARI);
     await hydrated(page);
@@ -29,11 +32,10 @@ for (const s of [
     const h1 = m.getByRole("heading", { level: 1, name: "Ask Ari" });
     const intro = m.getByText(INTRO, { exact: true });
     const names = m.getByRole("listitem").filter({ hasText: "CashOut Crew" });
-    const note = m.getByRole("textbox", { name: "Your situation (optional)" });
-    const ask = m.getByRole("button", { name: "Ask Ari", exact: true });
-    const fold = m.getByText(QUESTIONS, { exact: true });
-    await expect(note).toBeVisible(); // open without a click
-    const order = [await top(page, h1), await top(page, intro), await top(page, names), await top(page, note), await top(page, ask), await top(page, fold)];
+    const signIn = m.getByRole("link", { name: "Sign in to ask Ari", exact: true });
+    const quick = m.getByRole("button", { name: "Get my quick summary", exact: true });
+    await expect(signIn).toBeVisible();
+    const order = [await top(page, h1), await top(page, intro), await top(page, names), await top(page, signIn), await top(page, quick)];
     expect(order).toEqual([...order].sort((a, b) => a - b));
 
     // Centered column, centered heading and line.
@@ -41,36 +43,20 @@ for (const s of [
     const [left, right] = await m.evaluate((e) => [getComputedStyle(e).marginLeft, getComputedStyle(e).marginRight]);
     expect(left).toBe(right);
 
-    // Nothing but the note's own hints sits between the box and the button; the questions are folded and closed.
-    const noteBottom = (await note.boundingBox())!.y + (await note.boundingBox())!.height;
-    expect((await ask.boundingBox())!.y - noteBottom).toBeLessThan(140);
-    await expect(m.getByRole("group", { name: "Do you need money coming in this month?" })).toBeHidden();
-    await expect(m.locator("details").filter({ hasText: QUESTIONS })).not.toHaveAttribute("open", /.*/);
-
-    // Still there: the access line, the AI-explainer note and the privacy note.
+    // Still there: the access line and the AI-explainer note. (The privacy note now sits only by the typing box.)
     await expect(m.getByText("Signed out: a quick summary. Signed in: live answers from Ari.")).toBeVisible();
     await expect(m.getByText("Ari is an AI explainer, not a case manager.")).toBeVisible();
-    await expect(m.getByText("When you're signed in, your note goes to Ari (made by Anthropic) to answer you. Reroute doesn't save it.")).toBeVisible();
+    await expect(m.getByText(QUESTIONS)).toHaveCount(0);
 
     // Program names are small (14 px), tap targets 44 px+, no sideways scroll.
     expect(parseFloat(await names.evaluate((e) => getComputedStyle(e).fontSize))).toBeLessThanOrEqual(14);
-    for (const control of [ask, fold]) expect((await control.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    for (const control of [signIn, quick]) expect((await control.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 }
 
-test("folded answers still count: answered, folded again, the quick summary uses them", async ({ page }) => {
-  await page.goto(ARI);
-  await hydrated(page);
-  const m = main(page);
-  await m.getByText(QUESTIONS, { exact: true }).click();
-  await m.getByRole("radio", { name: "Yes, this month" }).check({ force: true });
-  await m.getByText(QUESTIONS, { exact: true }).click(); // fold it again
-  await expect(m.getByRole("radio", { name: "Yes, this month" })).toBeHidden();
-  await m.getByRole("button", { name: "Ask Ari", exact: true }).click();
-  await expect(page.getByRole("heading", { level: 3, name: "Quick summary", exact: true })).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByText(/^You said you need money coming in this month — /).filter({ visible: true })).toBeVisible();
-});
+// U48 (Lance approved): "folded answers still count" moved to u48-ari-clear.spec.ts. Signed out the questions are no longer
+// folded, so it runs signed in there, with the ask blocked and its body checked for the folded answer.
 
 test("Ask another AI: three choices, the first selected; each opens with its own question typed in; it says it leaves Reroute", async ({ page }) => {
   await page.goto(COMPARE);

@@ -7,7 +7,7 @@ const DEMO = "/ari?ids=prog-cashout-crew,prog-night-aide,prog-peer-support";
 
 test("each program in the answer shows its rule word for word", async ({ page }) => {
   await page.goto(DEMO);
-  await page.getByRole("button", { name: "Ask Ari" }).click();
+  await page.getByRole("button", { name: "Get my quick summary" }).click(); // U48 (Lance approved): signed out, the quick-summary button is "Get my quick summary"
   const answer = page.locator("article").filter({ has: page.getByRole("heading", { level: 3, name: "Quick summary" }) });
   await expect(answer).toBeVisible({ timeout: 20_000 });
 

@@ -1,8 +1,8 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { ARI_INVITE_LINE, ariSignInHref, askAriButtonVariant, showAriInvite } from "@/lib/ariInvite";
-import { AriSignInInvite } from "@/components/AriSignInInvite";
+import { ariSignInHref, askAriButtonVariant, ariPanelMode } from "@/lib/ariInvite";
+import { AriSignInCard } from "@/components/AriSignInCard";
 
 // U5: a clear invite to Ari's full take for signed-out visitors on /compare.
 describe("ariSignInHref", () => {
@@ -19,34 +19,34 @@ describe("ariSignInHref", () => {
   });
 });
 
-describe("showAriInvite", () => {
-  it("3. shows only once Clerk has loaded and the visitor is signed out", () => {
-    expect(showAriInvite({ isLoaded: true, isSignedIn: false, resultAccess: null })).toBe(true);
-    expect(showAriInvite({ isLoaded: false, isSignedIn: false, resultAccess: null })).toBe(false);
-    expect(showAriInvite({ isLoaded: true, isSignedIn: true, resultAccess: null })).toBe(false);
+// U48 (Lance approved, signed-out wording and buttons): the invite became the sign-in card, which stays put signed out
+// (the quick summary no longer carries its own sign-in link, so there is still exactly one). Same checks, new words.
+describe("ariPanelMode (was showAriInvite)", () => {
+  it("3. the sign-in card shows only once Clerk has loaded and the visitor is signed out", () => {
+    expect(ariPanelMode({ isLoaded: true, isSignedIn: false, waitedTooLong: false })).toBe("signed-out");
+    expect(ariPanelMode({ isLoaded: false, isSignedIn: false, waitedTooLong: false })).toBe("loading");
+    expect(ariPanelMode({ isLoaded: true, isSignedIn: true, waitedTooLong: false })).toBe("signed-in");
   });
 
-  it("4. steps aside while a quick summary shows its own sign-in link (no duplicate), and comes back after", () => {
-    expect(showAriInvite({ isLoaded: true, isSignedIn: false, resultAccess: "quick" })).toBe(false);
-    expect(showAriInvite({ isLoaded: true, isSignedIn: false, resultAccess: "live" })).toBe(true);
+  it("4. one sign-in link with a quick summary showing: the card's (the summary has none; see e2e ari-invite)", () => {
+    expect(ariPanelMode({ isLoaded: true, isSignedIn: false, waitedTooLong: true })).toBe("signed-out");
   });
 });
 
-describe("AriSignInInvite", () => {
-  const html = renderToStaticMarkup(createElement(AriSignInInvite, { href: "/sign-in?redirect_url=%2Fcompare" }));
+describe("AriSignInCard (was AriSignInInvite)", () => {
+  const html = renderToStaticMarkup(createElement(AriSignInCard, { href: "/sign-in?redirect_url=%2Fcompare" }));
 
   it("5. one short line on what Ari adds", () => {
-    expect(ARI_INVITE_LINE).toBe("Sign in to get Ari's take: your answers explained in plain words.");
-    expect(html).toContain("Sign in to get Ari&#x27;s take: your answers explained in plain words.");
+    expect(html).toContain("Ask your own question and get an answer about these programs.");
   });
 
-  it("6. a primary 'Sign in for Ari's full take' link to the given href", () => {
-    expect(html).toMatch(/<a[^>]*href="\/sign-in\?redirect_url=%2Fcompare"[^>]*>Sign in for Ari&#x27;s full take<\/a>/);
+  it("6. a primary 'Sign in to ask Ari' link to the given href", () => {
+    expect(html).toMatch(/<a[^>]*href="\/sign-in\?redirect_url=%2Fcompare"[^>]*>Sign in to ask Ari<\/a>/);
     expect(html).toContain("bg-action");
   });
 });
 
-// Lance's tweak (Dec 6): signed out, the invite is the only primary (amber) button; "Ask Ari" (quick summary) is outline.
+// Lance's tweak (Dec 6): signed out, the invite is the only primary (amber) button; the quick-summary button is outline.
 describe("askAriButtonVariant", () => {
   it("7. signed out: outline, so the invite is the one primary button", () => {
     expect(askAriButtonVariant({ isLoaded: true, isSignedIn: false })).toBe("outline");

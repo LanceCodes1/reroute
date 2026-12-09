@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openAriSignedIn } from "./helpers/ariSignedIn";
 
 // U24 Compare facelift (layout only; no Ari call, no database writes). Text matches are visible-only (Next keeps a
 // hidden copy of earlier pages).
@@ -24,13 +25,14 @@ test("compare: summary labels, the AI-explainer label, and the note open on /ari
   await expect(page.getByText("Overnight Resident Aide (if hired)").filter({ visible: true }).first()).toBeVisible();
 
   // U39 (Lance approved): the Ask Ari panel moved to its own page, with the same programs.
-  await page.goto(TRIO.replace("/compare", "/ari"));
+  // U48 (Lance approved): the note box and its privacy line show only signed in, so this half signs in (no ask is sent).
+  await openAriSignedIn(page, TRIO.replace("/compare", "/ari"));
   await expect(page.getByText("Ari is an AI explainer, not a case manager.").filter({ visible: true })).toBeVisible();
   // Privacy line (Lance, Dec 6; "When you're signed in" added so it matches the code: signed out, the note isn't sent).
   await expect(
     page.getByText("When you're signed in, your note goes to Ari (made by Anthropic) to answer you. Reroute doesn't save it.").filter({ visible: true }),
   ).toBeVisible();
-  const note = page.getByRole("textbox", { name: "Your situation (optional)" });
+  const note = page.getByRole("textbox", { name: "What do you want to ask Ari?" }); // U48 (Lance approved): new label
   // U44 (Lance approved): the note is open already (it was folded before).
   await expect(note).toBeVisible();
 });

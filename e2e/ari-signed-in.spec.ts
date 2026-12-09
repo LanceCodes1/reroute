@@ -36,6 +36,7 @@ test("signed in → /ari trio → Ask Ari gives Ari's take", async ({ page }) =>
   if (await overLimit.isVisible()) throw new Error("smoke user over today's limit");
   await expect(heading, "signed in but got the quick summary (session not seen by the server)").not.toHaveText(QUICK);
   await expect(page.getByRole("link", { name: "Sign in for Ari's full take" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Sign in to ask Ari" })).toHaveCount(0); // U48: the signed-out card is gone too
   if (requireAri) await expect(heading, "SMOKE_REQUIRE_ARI=1 but the backup answer showed").toHaveText(ARI);
   // U33: heading renamed from "What fits your answers" (Lance OK).
   await expect(page.getByRole("heading", { name: "What to weigh" })).toBeVisible();

@@ -31,9 +31,9 @@ test("/ari?ids= shows the picked programs, a link back to that comparison, the l
   await expect(m.getByText("Ari is an AI explainer, not a case manager.")).toBeVisible();
   await expect(m).not.toContainText("numbers above");
   await expect(m.getByText(ACCESS)).toBeVisible();
-  await m.getByText("Answer 3 quick questions (optional)").filter({ visible: true }).click(); // U44 (Lance approved): open the dropdown first
+  // U48 (Lance approved): signed out, the questions are open in the quick-summary card, with its own button.
   await expect(m.getByRole("group", { name: "Do you need money coming in this month?" })).toBeVisible();
-  await expect(m.getByRole("button", { name: "Ask Ari" })).toBeVisible();
+  await expect(m.getByRole("button", { name: "Get my quick summary" })).toBeVisible();
 });
 
 test("/ari signed out: the access line sits above the form, and there is one main (amber) button", async ({ page }) => {
@@ -41,16 +41,16 @@ test("/ari signed out: the access line sits above the form, and there is one mai
   await hydrated(page);
   const m = main(page);
   const line = (await m.getByText(ACCESS).boundingBox())!;
-  await m.getByText("Answer 3 quick questions (optional)").filter({ visible: true }).click(); // U44 (Lance approved): open the dropdown first
+  // U48 (Lance approved): signed out, the questions are open (no dropdown to open).
   const firstQuestion = (await m.getByRole("group", { name: "Do you need money coming in this month?" }).boundingBox())!;
   expect(line.y).toBeLessThan(firstQuestion.y);
-  await expect(m.getByRole("link", { name: "Sign in for Ari's full take" })).toBeVisible();
+  await expect(m.getByRole("link", { name: "Sign in to ask Ari" })).toBeVisible(); // U48 (Lance approved): new wording
   await expect(m.locator("a.bg-action, button.bg-action")).toHaveCount(1);
 });
 
 test("signing in from /ari returns to the same /ari address with its ids", async ({ page }) => {
   await page.goto(ARI);
-  const signIn = main(page).getByRole("link", { name: "Sign in for Ari's full take" });
+  const signIn = main(page).getByRole("link", { name: "Sign in to ask Ari" }); // U48 (Lance approved): new wording
   const href = (await signIn.getAttribute("href"))!;
   expect(href.startsWith("/sign-in?redirect_url=")).toBe(true);
   expect(new URL(href, "http://x").searchParams.get("redirect_url")).toBe(`/ari?ids=${IDS.join("%2C")}`);
@@ -62,9 +62,10 @@ test("/ari with no ids and nothing picked: the demo trio, labeled as an example,
   await expect(m.getByText(/^Example:/)).toBeVisible();
   for (const name of NAMES) await expect(m.getByRole("listitem").filter({ hasText: name })).toHaveCount(1);
   await expect(m.getByRole("link", { name: "Choose programs" })).toHaveAttribute("href", "/programs");
-  await expect(m.getByRole("button", { name: "Ask Ari" })).toBeVisible();
+  // U48 (Lance approved): signed out, the quick-summary button is "Get my quick summary".
+  await expect(m.getByRole("button", { name: "Get my quick summary" })).toBeVisible();
   // Asking works on the example too (quick summary, no model call).
-  await m.getByRole("button", { name: "Ask Ari" }).click();
+  await m.getByRole("button", { name: "Get my quick summary" }).click();
   await expect(page.getByRole("heading", { level: 3, name: "Quick summary", exact: true })).toBeVisible({ timeout: 20_000 });
 });
 
@@ -120,8 +121,8 @@ for (const s of SCREENS) {
     await hydrated(page);
     const m = main(page);
     for (const control of [
-      m.getByRole("button", { name: "Ask Ari" }),
-      m.getByRole("link", { name: "Sign in for Ari's full take" }),
+      m.getByRole("button", { name: "Get my quick summary" }), // U48 (Lance approved): signed-out wording
+      m.getByRole("link", { name: "Sign in to ask Ari" }),
       m.getByRole("link", { name: "Back to this comparison" }),
     ]) {
       expect((await control.boundingBox())!.height).toBeGreaterThanOrEqual(44);

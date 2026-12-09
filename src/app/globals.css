@@ -369,6 +369,18 @@
   }
 }
 
+/* U48: the "Sign in to ask Ari" button's soft amber glow. Used as motion-safe:animate-[ari-glow_1.8s_ease-in-out_3], so it
+   pulses 3 times, then rests, and never runs with Reduce Motion. Box-shadow only; the button's own shadow is kept. */
+@keyframes ari-glow {
+  0%,
+  100% {
+    box-shadow: var(--shadow-button);
+  }
+  50% {
+    box-shadow: var(--shadow-button), 0 0 0 6px rgb(255 191 71 / 0.35), 0 0 18px 4px rgb(255 191 71 / 0.45);
+  }
+}
+
 /* U37 landing story: a gentle snap (proximity, never mandatory) to each scene's top; the footer's end is a snap point too,
    so the bottom of the page is never pulled away. Reduce Motion: no snap. */
 html:has(.landing-story) {
