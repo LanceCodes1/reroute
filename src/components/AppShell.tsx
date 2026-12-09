@@ -8,7 +8,9 @@ import { Compass, Ellipsis, GitCompare, House, Info, Layers, PanelLeftClose, Pan
 import type { LucideIcon } from "lucide-react";
 import { AuthLink } from "@/components/AuthLink";
 import { HomeLogo } from "@/components/HomeLogo";
+import { PageGuide } from "@/components/PageGuide";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { guideFor } from "@/lib/guide";
 import { isNavigator } from "@/lib/isNavigator";
 import {
   EXTRA_NAV,
@@ -164,6 +166,7 @@ export function ShellFrame({ pathname, children }: { pathname: string | null; ch
   const phone = mobileNav(isAdmin);
   const active = pathname === null ? null : activeKey(pathname);
   const moreIsActive = moreOpen || (pathname !== null && moreActive(pathname));
+  const guide = pathname === null ? null : guideFor(pathname); // Round 2: "Show me how" on five pages, by route
 
   function toggle() {
     const next: SidebarState = collapsed ? "open" : "closed";
@@ -192,31 +195,38 @@ export function ShellFrame({ pathname, children }: { pathname: string | null; ch
       </header>
 
       <div className="flex min-h-0 flex-1">
-        <aside
-          aria-label="Sidebar"
-          className={`dark hidden shrink-0 flex-col gap-3 overflow-y-auto border-r bg-background p-2 text-foreground md:sticky md:top-0 md:flex md:h-[calc(100dvh-3.5rem)] md:self-start ${collapsed ? "w-16" : "w-56"}`}
-        >
-          <nav aria-label="Main">
-            <NavList items={[HOME_ITEM, ...items]} active={active} collapsed={collapsed} />
-            {DIVIDER}
-            <NavList items={EXTRA_NAV} active={active} collapsed={collapsed} />
-          </nav>
-          <button
-            type="button"
-            onClick={toggle}
-            aria-expanded={!collapsed}
-            title="Sidebar"
-            className={`${ROW} mt-auto cursor-pointer text-muted-foreground hover:bg-muted`}
+        {/* Round 2 (Lance, Dec 8): a navy column as tall as the page holds the sticky sidebar. The header scrolls away and the
+            sidebar is one header shorter than the screen, so without it the page color showed under the sidebar. */}
+        <div data-sidebar-column className="dark hidden shrink-0 border-r bg-background md:block">
+          <aside
+            aria-label="Sidebar"
+            className={`dark hidden shrink-0 flex-col gap-3 overflow-y-auto bg-background p-2 text-foreground md:sticky md:top-0 md:flex md:h-[calc(100dvh-3.5rem)] md:self-start ${collapsed ? "w-16" : "w-56"}`}
           >
-            {/* Fixed name; aria-expanded carries the state, so screen readers don't hear it twice. */}
-            {collapsed ? <PanelLeftOpen aria-hidden className="size-5" /> : <PanelLeftClose aria-hidden className="size-5" />}
-            <span className={collapsed ? "sr-only" : undefined}>Sidebar</span>
-          </button>
-        </aside>
+            <nav aria-label="Main">
+              <NavList items={[HOME_ITEM, ...items]} active={active} collapsed={collapsed} />
+              {DIVIDER}
+              <NavList items={EXTRA_NAV} active={active} collapsed={collapsed} />
+            </nav>
+            <button
+              type="button"
+              onClick={toggle}
+              aria-expanded={!collapsed}
+              title="Sidebar"
+              className={`${ROW} mt-auto cursor-pointer text-muted-foreground hover:bg-muted`}
+            >
+              {/* Fixed name; aria-expanded carries the state, so screen readers don't hear it twice. */}
+              {collapsed ? <PanelLeftOpen aria-hidden className="size-5" /> : <PanelLeftClose aria-hidden className="size-5" />}
+              <span className={collapsed ? "sr-only" : undefined}>Sidebar</span>
+            </button>
+          </aside>
+        </div>
 
         {/* min-w-0 lets wide content (tables, charts) scroll inside its own box instead of stretching the page.
-            The bottom padding keeps the last lines of a page clear of the phone bottom nav. */}
-        <div className="flex min-w-0 flex-1 flex-col pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0">{children}</div>
+            The bottom padding keeps the last lines of a page clear of the phone bottom nav. `relative` anchors the page guide. */}
+        <div className="relative flex min-w-0 flex-1 flex-col pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0">
+          {guide && pathname !== null && <PageGuide guide={guide} pathname={pathname} />}
+          {children}
+        </div>
       </div>
 
       {/* Phone bottom nav: Explore, Compare, Routes, Ask Ari, More. Only one "Main" nav is visible at a time (this one is

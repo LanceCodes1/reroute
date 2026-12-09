@@ -46,15 +46,15 @@ async function AriFor({ raw, example }: { raw: string | string[]; example: boole
       <NotesBox notes={comparisonNotes(loaded.missingCount, loaded.extraCount, false)} />
       {/* U44: the program names, kept small and centered under the intro. */}
       <section aria-labelledby="ari-programs-title" className="flex flex-col items-center gap-2 text-center">
-        {example && (
-          <p className="text-sm font-semibold text-foreground">Example: you haven&apos;t picked programs yet, so Ari will talk about these three.</p>
-        )}
         <h2 id="ari-programs-title" className="text-sm text-muted-foreground">
           Asking about {programs.length} programs
         </h2>
+        {/* R2: one plain line saying where these came from. */}
+        <p className="text-sm text-foreground">{example ? "Example: you haven't picked programs yet." : "The programs you picked"}</p>
+        {/* R2: flat labels, not buttons: a quiet fill, no outline, no pill, no shadow. */}
         <ul className="flex flex-wrap justify-center gap-2">
           {programs.map((p) => (
-            <li key={p.id} className="rounded-full border border-edge bg-card px-3 py-1 text-sm font-semibold text-foreground">
+            <li key={p.id} className="rounded-md bg-muted px-2.5 py-1 text-sm font-medium text-foreground">
               {p.name}
             </li>
           ))}
