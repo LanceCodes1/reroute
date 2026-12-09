@@ -194,7 +194,7 @@ export function CompareView({
           instantly: no new motion), and one tile per program with its chart marker. Existing data and words only. */}
       <details data-program-details className="group rounded-[20px] border bg-card">
         <summary className="flex min-h-12 w-full cursor-pointer list-none items-center justify-between gap-3 rounded-[20px] px-5 font-semibold text-foreground hover:bg-muted md:px-6 [&::-webkit-details-marker]:hidden">
-          Program details: length, requirements, who verified
+          Program details: pay, length, who verified
           <ChevronDown aria-hidden="true" className="size-5 shrink-0 transition-none group-open:rotate-180" />
         </summary>
         <div className="flex flex-col gap-3 border-t px-4 py-4 md:px-6">

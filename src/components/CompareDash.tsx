@@ -1,4 +1,5 @@
 import { PathSwatch, pathColor } from "@/components/PathSwatch";
+import { cn } from "@/lib/utils";
 import type { DashBox, DashItem } from "@/lib/compareDash";
 
 // R2: one small person per counted report, filled in the program's chart color for "got a job within 90 days", an
@@ -49,12 +50,13 @@ export function CompareDash({ boxes }: { boxes: DashBox[] }) {
           {/* One line per program when it fits: name (with the chart's marker) on the left, the figure on the right. */}
           <ul className="flex flex-col gap-0.5">
             {box.items.map((item) => (
-              <li key={item.id} className="flex flex-wrap items-baseline justify-between gap-x-3">
+              // With a people row, the name wraps in its own column so the figure and people stay beside it (saves a line).
+              <li key={item.id} className={cn("flex items-baseline justify-between gap-x-3", item.people ? "flex-nowrap" : "flex-wrap")}>
                 <span className="flex min-w-0 items-center gap-1.5 self-center text-sm text-muted-foreground">
                   <PathSwatch index={item.marker} />
                   {item.name}
                 </span>
-                <span className="ml-auto flex flex-col items-end text-right text-foreground">
+                <span className="ml-auto flex shrink-0 flex-col items-end text-right text-foreground">
                   <span>
                     <span className="num text-lg leading-snug font-bold">{item.value}</span>
                     {/* The box's note says it once on screen; each line keeps the whole phrase for screen readers. */}

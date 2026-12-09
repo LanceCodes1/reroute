@@ -23,9 +23,9 @@ test("landing → browse → compare trio → Ask Ari about these → Ask Ari", 
 
   // The comparison is grid sections, not a <table>; check the "Where it led" row.
   // U49 (Lance approved): the detail rows are folded under "See all the details"; open it first.
-  // R2 Compare (Lance approved, Dec 8): the fold is now "Program details: length, requirements, who verified", with one
+  // R2 Compare (Lance approved, Dec 8): the fold is now "Program details: pay, length, who verified", with one
   // tile per program; each program's tile carries its own "Where it led" count.
-  await page.getByText("Program details: length, requirements, who verified", { exact: true }).filter({ visible: true }).click();
+  await page.getByText("Program details: pay, length, who verified", { exact: true }).filter({ visible: true }).click();
   const tiles = page.locator("details[data-program-details] [data-program-tile]").filter({ visible: true });
   await expect(tiles).toHaveCount(3);
   for (const [i, count] of ["2 of 11", "8 of 10", "6 of 7"].entries()) {

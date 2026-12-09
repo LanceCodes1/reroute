@@ -6,7 +6,7 @@ import { contrastFailures } from "./helpers/contrast";
 const TRIO = "/compare?ids=prog-cashout-crew,prog-night-aide,prog-peer-support";
 const HIDDEN_PAIR = "/compare?ids=prog-next-level-tech,prog-gold-coast-solar";
 const NAMES = ["CashOut Crew", "Overnight Resident Aide", "Peer Support Specialist Scholarship"];
-const FOLD = "Program details: length, requirements, who verified";
+const FOLD = "Program details: pay, length, who verified";
 const SCREENS = [
   { width: 390, height: 844 },
   { width: 1280, height: 800 },
@@ -56,7 +56,7 @@ for (const s of SCREENS) {
 
   test(`at ${s.width}: Where it led draws one person per counted report, filled in the chart color for a job; words for screen readers`, async ({ page }) => {
     await open(page, s);
-    await expect(led(page)).toContainText("Each person is one approved report.");
+    await expect(led(page)).toContainText("Each person is one report with a known answer.");
     const rows = led(page).locator("li");
     const want = [
       [2, 11, "var(--path-1)"],

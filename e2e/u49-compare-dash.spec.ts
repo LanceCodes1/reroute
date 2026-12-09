@@ -2,9 +2,9 @@ import { expect, test, type Page } from "@playwright/test";
 
 // U49: the Compare dashboard. Three boxes above the chart (Pay now, Where it led, Projected Year 1), the chart, then the
 // detail cards and effort rows folded under "See all the details". No Ari call, no database writes. Visible-only matches.
-// R2 Compare (Lance approved, Dec 8): the fold is renamed "Program details: length, requirements, who verified" and holds
+// R2 Compare (Lance approved, Dec 8; name changed Dec 9): the fold is renamed "Program details: pay, length, who verified" and holds
 // one tile per program (the same labels as <dt>, not one <h3> section per row).
-const FOLD = "Program details: length, requirements, who verified";
+const FOLD = "Program details: pay, length, who verified";
 const TRIO = "/compare?ids=prog-cashout-crew,prog-night-aide,prog-peer-support";
 const HIDDEN_PAIR = "/compare?ids=prog-next-level-tech,prog-gold-coast-solar";
 const NAMES = ["CashOut Crew", "Overnight Resident Aide", "Peer Support Specialist Scholarship"];

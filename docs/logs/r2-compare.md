@@ -89,3 +89,33 @@ Left for Lance:
 - **MEDIUM: the people row has no ceiling.** Seed data has Y ≤ 11 (one line). With many real reports (Y around 60) the row wraps to several lines, the box grows, and the 200 px chart rule could break. Option: above some number (24?), show the words only.
 - **LOW: legend wording.** "Each person is one approved report." is a little broad, since unknown answers aren't drawn. Keep it, or say "one approved report with a known answer"?
 - The fold's name says "requirements", but the comparison has no requirements row. The only requirements shown are the pay line's "(conditions apply)". Existing data only, so nothing was added.
+
+## Lance's decisions (Dec 9)
+
+**Prompt (Lance):**
+1. "Where it led": if more than 24 people would show (reports with a known answer), show words only (for example "7 of 31"), with no icons. 24 or fewer keep the icons.
+2. Legend: "Each person is one report with a known answer."
+3. Rename the fold "Program details: pay, length, who verified".
+
+Lance approved updating the tests that check these strings. Add a test for the 24/25 cutoff.
+
+**Changes**
+- `compareDash.ts`: `MAX_PEOPLE = 24`. Above it the item keeps "X of Y" and the screen-reader words, with `people: null`.
+- The legend uses the new words, and it is left out when no program in the box shows people. A legend with nothing to explain would confuse; I added this (test 11).
+- The fold bar uses the new name. The projection-failure message still says "Program details", so it is unchanged.
+
+**Tests (tests first: 3 red, then green)**
+- `r2Compare.test.ts`:
+  - Test 4 now expects the new legend.
+  - New tests: 8 (24 known answers → 24 people), 9 (25 → words only), 10 ("7 of 31", words only), 11 (no people → no legend).
+- **Reason for the string updates (Lance approved, Dec 9):** the fold name in `smoke.spec.ts`, `u49-compare-dash.spec.ts`, `r2-compare.spec.ts` and the `stateMessages.test.ts` comment, and the legend in `r2-compare.spec.ts`. Only the strings changed; every assertion is the same.
+
+**Layout fix (found by the specs)**
+- The longer legend wraps to 2 lines in the box at 1280. The first run had 193.75 px of chart, and `compare-demo` and `demo-polish` failed, needing 200.
+- Fix, with no change to words or sizes: in rows that have people, the program name wraps inside its own column, and the figure and people column doesn't shrink (`flex-nowrap`, `shrink-0`). The last row ("Peer Support Specialist Scholarship") no longer drops its figure to a second line.
+- Back to **211 px** of chart at 1280×800. At 1024×640 the boxes end at 546 px.
+
+**Checks**
+- tsc and lint clean. Vitest **1,899 passed**. Build OK.
+- Affected specs on a local production build (2 workers): **178 passed, 1 skipped, 0 failed**.
+- Reference screenshots refreshed (`R2_SHOTS=1`).
