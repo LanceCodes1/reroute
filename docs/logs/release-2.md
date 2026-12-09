@@ -100,3 +100,11 @@ Left as is (for Lance):
 - **Why the test changed:** Lane C proved that on previews Vercel's toolbar (`<vercel-live-feedback>`, z-index 2147483647) draws a dark bubble over the right end of "Explore programs" at 390 px. The test screenshots the button, so it measured Vercel's bubble (1.01), not our page. Production has no toolbar.
 - **The change:** one style rule added inside `lowestContrast`, just before the screenshots: `vercel-live-feedback { display: none !important; }`. The 4.5 threshold and everything else are unchanged.
 - **Proof it still catches real problems:** a temporary dark round box of our own (36 px, `#111`, the toolbar's spot over the button) was added after load, then the test was run at 390 on the release-2 preview. It **failed** ("Explore programs … lowest 1.02, needs 4.5"). The temporary code was removed (diff checked: only the 3 lines above remain). Run again: it **passed**, with "Explore programs" at 10.90, the same score Lane C measured on reroutenav.com.
+- **Hero spec on the rebuilt preview (63da48c), 5 runs alone:** 13 passed each time (5/5). **On reroutenav.com, once:** 13 passed ("Explore programs" 10.90 at 390).
+- **Preview smoke** (once, `SMOKE_REQUIRE_ARI=1`, 2 workers): **307 passed, 1 skipped, 0 failed**. `ari-signed-in` passed with Ari's live answer.
+- **Shipped:** PR #77 merged with a merge commit, `9a12b29`. The Vercel production deploy succeeded, and reroutenav.com shows "Where these counts come from".
+- **Production smoke** (once, `SMOKE_REQUIRE_ARI=1`, 2 workers): **306 passed, 1 skipped, 1 failed**. `ari-signed-in` passed live.
+  - Failed: `u43-frame.spec.ts:91` (390 px, every app page). `boundingBox()` returned null: the label or logo wasn't laid out yet, during the shell's hydration swap. That is slow loading, so the retest rule applies.
+  - Run alone 5 times on reroutenav.com: **5/5 passed** (3.7 to 4.3 s).
+- **Tagged** `demo-safe-2026-12-08g` on the merge commit `9a12b29`. Only the tag was pushed.
+- Note: this log entry lives on `b-release-2` after the merge, so it reaches main with the next PR.
