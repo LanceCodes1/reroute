@@ -159,9 +159,10 @@ for (const viewport of [
         ] as const) {
           const g = page.getByRole("group", { name, exact: true }).filter({ visible: true });
           await expect(g.locator("[data-step]")).toHaveText(step);
+          // R2 part C (Lance approved "the stack panel's look"): the glow is soft amber now (was teal), on the site's card style.
           expect(
             await g.evaluate((e) => getComputedStyle(e).boxShadow),
-          ).toMatch(/31, 181, 167/);
+          ).toMatch(/255, 191, 71/);
           expect(
             await g.evaluate((e) => parseFloat(getComputedStyle(e).paddingTop)),
           ).toBeGreaterThanOrEqual(24);
