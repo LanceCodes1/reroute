@@ -1,4 +1,5 @@
 import type { Comparison } from "@/lib/comparePrograms";
+import type { OutcomeSummary } from "@/lib/programOutcomes";
 import type { PathBuilderData } from "@/lib/loadComparison";
 import { toLongView } from "@/lib/ari/longViewInput";
 import { ifHiredNote } from "@/lib/pathChart/pathTypeNote";
@@ -13,17 +14,44 @@ export interface DashItem {
   marker: number; // the chart's path index, for the same color and shape
   value: string; // the one big figure
   detail: string | null; // small words after it, if any
+  people: { filled: number; total: number } | null; // R2: Where it led only: one person per counted answer (X filled of Y)
 }
 
 export interface DashBox {
   title: "Pay now" | "Where it led" | "Projected Year 1";
   note: string | null; // shown once under the title
+  legend: string | null; // R2: one line explaining the people row (Where it led only)
   items: DashItem[];
 }
 
 const NOT_ENOUGH_REPORTS = "Not enough reports yet.";
+export const MAX_PEOPLE = 24; // Lance, Dec 9: more than 24 known answers → words only ("7 of 31"), no people row
+const PEOPLE_LEGEND = "Each person is one report with a known answer.";
 export const YEAR_ONE_NOTE = "Months 1 to 12, projected from sample data";
 const NOT_ENOUGH_INFO = "Not enough info"; // the projection's word for unknown; never $0
+
+function whereItLed(base: { id: string; name: string; marker: number }[], outcome: (OutcomeSummary | undefined)[]): DashBox {
+  const items: DashItem[] = base.map((b, i) => {
+    const o = outcome[i];
+    // Same rule as the outcome card: hidden or incomplete evidence shows no count.
+    if (!o || o.hidden || o.jobCount === null || o.knownCount === null || !o.latestExitDate) {
+      return { ...b, value: NOT_ENOUGH_REPORTS, detail: null, people: null };
+    }
+    // Y people, X filled: unknown answers aren't drawn, so an empty person always means a known "no".
+    return {
+      ...b,
+      value: `${o.jobCount} of ${o.knownCount}`,
+      detail: "got a job within 90 days of leaving",
+      people: o.knownCount <= MAX_PEOPLE ? { filled: o.jobCount, total: o.knownCount } : null,
+    };
+  });
+  return {
+    title: "Where it led",
+    note: "Got a job within 90 days of leaving",
+    legend: items.some((i) => i.people) ? PEOPLE_LEGEND : null, // no people drawn → nothing to explain
+    items,
+  };
+}
 
 export function compareDash(comparison: Comparison, projection: PathBuilderData | null): DashBox[] {
   const pay = comparison.rows.find((r) => r.key === "pay")?.cells ?? [];
@@ -41,30 +69,21 @@ export function compareDash(comparison: Comparison, projection: PathBuilderData 
     {
       title: "Pay now",
       note: null,
-      items: base.map((b, i) => ({ ...b, value: pay[i] ?? "Not specified", detail: null })),
+      legend: null,
+      items: base.map((b, i) => ({ ...b, value: pay[i] ?? "Not specified", detail: null, people: null })),
     },
-    {
-      title: "Where it led",
-      note: "Got a job within 90 days of leaving",
-      items: base.map((b, i) => {
-        const o = outcome[i];
-        // Same rule as the outcome card: hidden or incomplete evidence shows no count.
-        if (!o || o.hidden || o.jobCount === null || o.knownCount === null || !o.latestExitDate) {
-          return { ...b, value: NOT_ENOUGH_REPORTS, detail: null };
-        }
-        return { ...b, value: `${o.jobCount} of ${o.knownCount}`, detail: "got a job within 90 days of leaving" };
-      }),
-    },
+    whereItLed(base, outcome as OutcomeSummary[]),
     {
       title: "Projected Year 1",
       // Says it's a projection; the chart right below carries the full "Projection from sample data — not a promise" label.
       note: YEAR_ONE_NOTE,
+      legend: null,
       items: base.map((b) => {
         // A failed projection is a failure, not missing data, so it isn't called "Not enough info".
-        if (!longView) return { ...b, value: "Not available right now", detail: null };
+        if (!longView) return { ...b, value: "Not available right now", detail: null, people: null };
         const total = longView.paths.find((p) => p.id === b.id)?.year1Total ?? null;
         const note = ifHiredNote(projection?.pathTypes[b.id]);
-        return { ...b, name: note ? `${b.name} (${note})` : b.name, value: total ?? NOT_ENOUGH_INFO, detail: null };
+        return { ...b, name: note ? `${b.name} (${note})` : b.name, value: total ?? NOT_ENOUGH_INFO, detail: null, people: null };
       }),
     },
   ];
