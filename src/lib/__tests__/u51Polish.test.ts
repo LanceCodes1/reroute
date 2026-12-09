@@ -65,7 +65,9 @@ describe("1. landing: flyers and the road at night", () => {
     for (const m of road().matchAll(/<a[^>]*data-lit="([^"]*)"/g)) expect(m[1]).toBe("true");
     const src = readFileSync("src/components/story/Road.tsx", "utf8");
     expect(src).toMatch(/data-road-light/);
-    expect(src).toMatch(/animate && <RoadLight/);
+    expect(src).toMatch(/light && <RoadLight/);
+    expect(src).toMatch(/light=\{animate && !wide\}/);
+    expect(src).toMatch(/light=\{animate && wide\}/);
   });
 
   it("same four stops, words and links", () => {

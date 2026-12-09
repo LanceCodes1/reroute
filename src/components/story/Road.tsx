@@ -56,7 +56,7 @@ function RoadLight({ pathRef, drawn }: { pathRef: RefObject<SVGPathElement | nul
 // U51: one layout's road at night, bottom to top: a soft amber glow and the amber edges (both lit as you scroll, over a
 // faint always-visible edge track), the dark pavement, a dashed center line, a marker at each stop (a hollow ring,
 // filled in when lit: shape, not color alone) and the travelling light. Decoration only: the links carry the meaning.
-function RoadSvg({ road, drawn, animate, lit, className }: { road: RoadShape; drawn: MotionValue<number>; animate: boolean; lit: number; className: string }) {
+function RoadSvg({ road, drawn, animate, light, lit, className }: { road: RoadShape; drawn: MotionValue<number>; animate: boolean; light: boolean; lit: number; className: string }) {
   const pathRef = useRef<SVGPathElement>(null);
   const pave = road.width >= 100 ? 30 : 22; // phones get a narrower road in their 48 px column
   const drawStyle = animate ? { pathLength: drawn } : undefined;
@@ -80,7 +80,8 @@ function RoadSvg({ road, drawn, animate, lit, className }: { road: RoadShape; dr
           <circle cx={s.x} cy={s.y} r={8} fill={AMBER} className="transition-opacity duration-200" style={{ opacity: i < lit ? 1 : 0 }} />
         </g>
       ))}
-      {animate && <RoadLight pathRef={pathRef} drawn={drawn} />}
+      {/* Only on the road that is showing (review fix: never measures the hidden one). */}
+      {light && <RoadLight pathRef={pathRef} drawn={drawn} />}
     </svg>
   );
 }
@@ -106,8 +107,8 @@ export function Road() {
 
   return (
     <div data-road="" ref={ref} className="relative">
-      <RoadSvg road={PHONE_ROAD} drawn={drawn} animate={animate} lit={lit} className="left-0 md:hidden" />
-      <RoadSvg road={WIDE_ROAD} drawn={drawn} animate={animate} lit={lit} className="left-1/2 hidden -translate-x-1/2 md:block" />
+      <RoadSvg road={PHONE_ROAD} drawn={drawn} animate={animate} light={animate && !wide} lit={lit} className="left-0 md:hidden" />
+      <RoadSvg road={WIDE_ROAD} drawn={drawn} animate={animate} light={animate && wide} lit={lit} className="left-1/2 hidden -translate-x-1/2 md:block" />
       <ol className="relative flex flex-col md:grid md:grid-cols-[minmax(0,1fr)_200px_minmax(0,1fr)] md:grid-rows-[repeat(4,minmax(130px,auto))]">
         {ROAD_STOPS.map((stop, i) => {
           const on = i < lit;
