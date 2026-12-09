@@ -39,7 +39,9 @@ for (const s of SCREENS) {
       expect(box.height, `${name} height`).toBeGreaterThanOrEqual(44);
     }
     await v(page, "button", "Try an example").click();
-    await expect(page.getByText(/takes over from Month/).filter({ visible: true })).toBeVisible();
+    // Changed Dec 8, 2026 (U46, Lance approved: "takes over" wording in overlap months): the new example overlaps in Month 2,
+    // so its sentence says "starts in Month 2, while … is still running". Same promise: the result's hand-off sentence shows.
+    await expect(page.getByText(/takes over from Month|starts in Month \d+, while/).filter({ visible: true })).toBeVisible();
     expect(await noSideways(page)).toBe(true);
   });
 }
@@ -116,17 +118,20 @@ test("keyboard: Tab reaches Add to compare with a visible focus ring, and Enter 
   throw new Error("Tab never reached Add to compare");
 });
 
+// Changed Dec 8, 2026 (U46, Lance approved: tests naming the old example pair, and "takes over" in overlap months): the example
+// is now CashOut Crew from Month 1 and Peer Support Specialist Scholarship from Month 2, which overlap in Month 2. Same
+// checks: two real programs and start months, never "best", changeable, clearable.
 test("Try an example fills two real programs and start months, never called best; it can be changed and cleared", async ({ page }) => {
   await page.goto("/stack");
   await hydrated(page);
   const first = page.getByRole("group", { name: "First program" }).filter({ visible: true });
   const second = page.getByRole("group", { name: "Second program (takes over)" }).filter({ visible: true });
   await v(page, "button", "Try an example").click();
-  await expect(first.getByLabel("Program")).toHaveValue("prog-gold-coast-solar");
+  await expect(first.getByLabel("Program")).toHaveValue("prog-cashout-crew");
   await expect(first.getByLabel(/Start month/)).toHaveValue("1");
-  await expect(second.getByLabel("Program")).toHaveValue("prog-chw-fellowship");
-  await expect(second.getByLabel(/Start month/)).toHaveValue("4");
-  await expect(page.getByText("Community Health Worker Fellowship takes over from Month 4.").filter({ visible: true })).toBeVisible();
+  await expect(second.getByLabel("Program")).toHaveValue("prog-peer-support");
+  await expect(second.getByLabel(/Start month/)).toHaveValue("2");
+  await expect(page.getByText("Peer Support Specialist Scholarship starts in Month 2, while CashOut Crew is still running.").filter({ visible: true })).toBeVisible();
   await expect(page.locator("main").filter({ visible: true })).not.toContainText(/\bbest\b/i);
   await expect(v(page, "button", "Try an example")).toHaveCount(0); // only offered while the stack is empty
   // Keyboard focus isn't lost when the button goes away: it lands on the first program.
@@ -134,7 +139,7 @@ test("Try an example fills two real programs and start months, never called best
 
   // Still theirs to change.
   await second.getByLabel(/Start month/).selectOption({ label: "Month 5" });
-  await expect(page.getByText("Community Health Worker Fellowship takes over from Month 5.").filter({ visible: true })).toBeVisible();
+  await expect(page.getByText("Peer Support Specialist Scholarship takes over from Month 5.").filter({ visible: true })).toBeVisible(); // no overlap now
 
   await v(page, "button", "Clear").click();
   await expect(page.getByText("Pick two programs to see your money line.").filter({ visible: true })).toBeVisible();
@@ -153,6 +158,8 @@ test.describe("Reduce Motion", () => {
     await page.goto("/stack");
     await hydrated(page);
     await v(page, "button", "Try an example").click();
-    await expect(page.getByText(/takes over from Month/).filter({ visible: true })).toBeVisible();
+    // Changed Dec 8, 2026 (U46, Lance approved: "takes over" wording in overlap months): the new example overlaps in Month 2,
+    // so its sentence says "starts in Month 2, while … is still running". Same promise: the result's hand-off sentence shows.
+    await expect(page.getByText(/takes over from Month|starts in Month \d+, while/).filter({ visible: true })).toBeVisible();
   });
 });

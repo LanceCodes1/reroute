@@ -20,13 +20,15 @@ describe("Build my stack example", () => {
   const active = SEED_PROGRAMS.filter((p) => p.status !== "retired");
   const DEMO_TRIO = ["prog-cashout-crew", "prog-night-aide", "prog-peer-support"];
 
-  it("is two different real, active sample programs, not the demo trio", () => {
+  // Changed Dec 8, 2026 (U46, Lance approved: tests naming the old example pair): Lance chose a new example pair,
+  // CashOut Crew then Peer Support Specialist Scholarship, which are both in the demo trio. Still two different real,
+  // active sample programs; "not the demo trio" is replaced by exactly the pair he named.
+  it("is two different real, active sample programs: CashOut Crew, then Peer Support Specialist Scholarship", () => {
     const ids = [STACK_EXAMPLE.a.programId, STACK_EXAMPLE.b.programId];
     expect(new Set(ids).size).toBe(2);
-    for (const id of ids) {
-      expect(active.map((p) => p.id)).toContain(id);
-      expect(DEMO_TRIO).not.toContain(id);
-    }
+    for (const id of ids) expect(active.map((p) => p.id)).toContain(id);
+    expect(ids).toEqual(["prog-cashout-crew", "prog-peer-support"]);
+    expect(ids.every((id) => DEMO_TRIO.includes(id))).toBe(true);
   });
   it("starts the second program after the first, within months 1 to 12", () => {
     expect(STACK_EXAMPLE.a.startMonth).toBeGreaterThanOrEqual(1);

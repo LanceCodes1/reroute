@@ -8,7 +8,9 @@ import { formatMoneyCents } from "@/lib/pathChart/formatMoney";
 import { combineStack, firstPaidLabel } from "@/lib/stack/combineStack";
 import { STACK_STORAGE_KEY, clearStack, readStack, writeStack, type SavedStack } from "@/lib/stack/stackStorage";
 import { payerSpans } from "@/lib/stack/payerSpans";
-import { stackExample } from "@/lib/stack/stackExample";
+import { STACK_EXAMPLE, stackExample } from "@/lib/stack/stackExample";
+import { stackFromIds } from "@/lib/stack/stackFromIds";
+import { AFTER_TRAINING_NOTE, EXAMPLE_LINE, endLine, handOffLine, overlapLines, zeroStretchLines } from "@/lib/stack/stackWords";
 
 type Form = { aId: string; aStart: number; bId: string; bStart: number };
 const EMPTY: Form = { aId: "", aStart: 1, bId: "", bStart: 4 };
@@ -67,15 +69,20 @@ function ProgramName({ option, tap = false }: { option: StackOption; tap?: boole
 
 const monthsLabel = (from: number, to: number) => (from === to ? `Month ${from}` : `Months ${from}–${to}`);
 
-export function StackBuilder({ options }: { options: StackOption[] }) {
+export function StackBuilder({ options, initialIds = [] }: { options: StackOption[]; initialIds?: string[] }) {
   const ids = options.map((o) => o.id);
   const raw = useSyncExternalStore(subscribe, rawSaved, () => null);
   // `draft` is this visit's edits; it also keeps working when storage is blocked.
   const [draft, setDraft] = useState<Form | null>(null);
+  const [chosen, setChosen] = useState<string[]>([]);
   const saved = raw ? readStack({ getItem: () => raw }, ids) : null;
-  const form = draft ?? (saved ? toForm(saved) : EMPTY);
+  // U46: programs sent from Compare (/stack?ids=…) are shown first, but nothing is saved until the person changes something.
+  const fromUrl = stackFromIds(initialIds, options);
+  const form = draft ?? (fromUrl.kind === "pair" ? toForm(fromUrl.stack) : saved ? toForm(saved) : EMPTY);
 
   const byId = new Map(options.map((o) => [o.id, o]));
+  // U46: each program's length (the shared rule), so overlapping program pay is added.
+  const lengths = Object.fromEntries(options.map((o) => [o.id, o.length]));
   const a = byId.get(form.aId);
   const b = byId.get(form.bId);
   const result =
@@ -84,6 +91,7 @@ export function StackBuilder({ options }: { options: StackOption[] }) {
           { programId: a.id, startMonth: form.aStart },
           { programId: b.id, startMonth: form.bStart },
           [a.projection, b.projection],
+          lengths,
         )
       : null;
 
@@ -94,6 +102,7 @@ export function StackBuilder({ options }: { options: StackOption[] }) {
           { programId: next.aId, startMonth: next.aStart },
           { programId: next.bId, startMonth: next.bStart },
           options.map((o) => o.projection),
+          lengths,
         )
       : null;
     // Only a valid stack is saved: ids and start months, never money.
@@ -114,6 +123,27 @@ export function StackBuilder({ options }: { options: StackOption[] }) {
   const empty = !form.aId && !form.bId;
 
   const nameOf = (o: StackOption) => (o.ifHired ? `${o.name} (if hired)` : o.name);
+  const isExample =
+    form.aId === STACK_EXAMPLE.a.programId && form.aStart === STACK_EXAMPLE.a.startMonth && form.bId === STACK_EXAMPLE.b.programId && form.bStart === STACK_EXAMPLE.b.startMonth;
+
+  // U46: Swap puts the second program first; the new second starts the month after the new first ends.
+  function swap() {
+    if (!a || !b) return;
+    const next = stackFromIds([b.id, a.id], options);
+    if (next.kind === "pair") update(toForm(next.stack));
+  }
+
+  // U46: three sent from Compare: they choose two (kept in Compare's order).
+  function choose(id: string) {
+    if (fromUrl.kind !== "choose") return;
+    const next = chosen.includes(id) ? chosen.filter((x) => x !== id) : [...chosen, id].slice(-2);
+    setChosen(next);
+    if (next.length === 2) {
+      const pick = stackFromIds(fromUrl.ids.filter((x) => next.includes(x)), options);
+      if (pick.kind === "pair") update(toForm(pick.stack));
+    }
+  }
+  const showChooser = fromUrl.kind === "choose" && draft === null;
   const top = result?.ok ? Math.max(0, ...result.months.map((m) => m.mid ?? 0)) : 0;
 
   return (
@@ -121,6 +151,21 @@ export function StackBuilder({ options }: { options: StackOption[] }) {
       <h2 id="stack-picks" className="sr-only">
         Your two programs
       </h2>
+      {showChooser && fromUrl.kind === "choose" && (
+        <fieldset className="flex min-w-0 flex-col gap-2 rounded-[20px] border bg-card p-5 shadow-[var(--shadow-card)]">
+          <legend className="px-1 font-heading font-bold">Choose two to stack</legend>
+          <p className="text-sm text-muted-foreground">You picked three on Compare. A stack is two programs: choose the two you want to see together.</p>
+          {fromUrl.ids.map((id) => {
+            const o = byId.get(id)!;
+            return (
+              <label key={id} className="flex min-h-11 cursor-pointer items-center gap-3">
+                <input type="checkbox" className="size-5" checked={chosen.includes(id)} onChange={() => choose(id)} />
+                {nameOf(o)}
+              </label>
+            );
+          })}
+        </fieldset>
+      )}
       <div className="grid gap-4 sm:grid-cols-2">
         {(["a", "b"] as const).map((slot) => {
           const idKey = slot === "a" ? "aId" : "bId";
@@ -167,6 +212,7 @@ export function StackBuilder({ options }: { options: StackOption[] }) {
 
       <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
         <p>Saved on this device only.</p>
+        {empty && example && <p className="text-foreground">{EXAMPLE_LINE}</p>}
         {empty && example && (
           <Button
             type="button"
@@ -182,6 +228,11 @@ export function StackBuilder({ options }: { options: StackOption[] }) {
             Try an example
           </Button>
         )}
+        {a && b && (
+          <Button type="button" variant="outline" size="action" className="lift" onClick={swap}>
+            Swap
+          </Button>
+        )}
         <Button type="button" variant="outline" size="action" className="lift" onClick={clear}>
           Clear
         </Button>
@@ -195,10 +246,22 @@ export function StackBuilder({ options }: { options: StackOption[] }) {
           <h2 id="stack-result" className="font-heading text-[22px] leading-tight font-bold md:text-[26px]">
             Your first year: <ProgramName option={a} />, then <ProgramName option={b} />
           </h2>
+          {isExample && <p className="text-sm text-muted-foreground">{EXAMPLE_LINE}</p>}
           <p>
-            {nameOf(b)} takes over from Month {result.handOffMonth}.
+            {handOffLine(nameOf(a), nameOf(b), result.handOffMonth, result.overlap)}
             {form.aStart > 1 && ` Before Month ${form.aStart}, neither program has started ($0).`}
           </p>
+          {/* U46: when each one ends, the overlap (check the schedules; never says they fit), and the hand-off note. */}
+          <ul className="flex flex-col gap-1">
+            <li>{endLine(nameOf(a), result.aEnds)}</li>
+            <li>{endLine(nameOf(b), result.bEnds)}</li>
+            {overlapLines(result.overlap, a.projection.effort.hoursPerWeek, b.projection.effort.hoursPerWeek).map((line) => (
+              <li key={line} className="font-medium">
+                {line}
+              </li>
+            ))}
+            {result.note && <li className="text-muted-foreground">{result.note}</li>}
+          </ul>
 
           {/* U40: the three big figures first, so the result reads at a glance. */}
           {/* Big, tabular figures; one per row on phones so each stays readable. */}
@@ -247,13 +310,30 @@ export function StackBuilder({ options }: { options: StackOption[] }) {
               <li key={span.from} className="min-w-0 border-t-2 border-foreground/40 pt-1 [overflow-wrap:anywhere]" style={{ flexGrow: span.count, flexBasis: 0 }}>
                 <span className="num font-semibold">{monthsLabel(span.from, span.to)}</span>
                 {": "}
-                {span.source === "none" ? "Not started yet" : <ProgramName option={span.source === a.id ? a : b} tap />}
+                {span.source === "none" ? (
+                  "Not started yet"
+                ) : span.also ? (
+                  <>
+                    <ProgramName option={span.also === a.id ? a : b} tap /> + <ProgramName option={span.source === a.id ? a : b} tap />
+                  </>
+                ) : (
+                  <ProgramName option={span.source === a.id ? a : b} tap />
+                )}
               </li>
             ))}
           </ul>
           <p className="text-sm text-muted-foreground">
-            Month since coming home. Dashed = $0. Hatched = not enough info. The line marks where the second program takes over.
+            Month since coming home. Dashed = $0. Hatched = not enough info. The line marks where the second program{" "}
+            {result.overlap ? "starts" : "takes over"}.
           </p>
+          {/* U46: $0 months in plain words, and what the money after training is (a projection, not a paycheck). */}
+          {zeroStretchLines(result.months, lengths).map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+          {result.months.some((m) => {
+            const len = lengths[m.source];
+            return m.mid !== null && m.programMonth !== null && typeof len === "number" && m.programMonth > len;
+          }) && <p className="text-sm">{AFTER_TRAINING_NOTE}</p>}
 
 
           <ul className="flex flex-col gap-1 text-sm">
@@ -281,7 +361,11 @@ export function StackBuilder({ options }: { options: StackOption[] }) {
                     <tr key={m.month} className="border-t">
                       <td className="py-1 pr-4">Month {m.month}</td>
                       <td className="py-1 pr-4">
-                        {m.source === "none" ? "Not started yet" : nameOf(m.source === a.id ? a : b)}
+                        {m.source === "none"
+                          ? "Not started yet"
+                          : m.alsoFrom
+                            ? `${nameOf(m.alsoFrom.programId === a.id ? a : b)} + ${nameOf(m.source === a.id ? a : b)}`
+                            : nameOf(m.source === a.id ? a : b)}
                       </td>
                       <td className="py-1">{formatMoneyCents(m.mid)}</td>
                     </tr>

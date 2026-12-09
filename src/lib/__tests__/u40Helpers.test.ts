@@ -56,6 +56,16 @@ describe("payerSpans", () => {
     expect(spans.reduce((n, s) => n + s.count, 0)).toBe(3);
   });
 
+  // U46: an overlap month (A's program pay added to B's) is its own run, naming both programs.
+  it("overlap months are their own run and name both programs", () => {
+    const months = [m(1, "a"), { month: 2, source: "b", alsoFrom: { programId: "a" } }, m(3, "b"), m(4, "b")];
+    expect(payerSpans(months)).toEqual([
+      { source: "a", from: 1, to: 1, count: 1 },
+      { source: "b", from: 2, to: 2, count: 1, also: "a" },
+      { source: "b", from: 3, to: 4, count: 2 },
+    ]);
+  });
+
   it("no months: no spans", () => {
     expect(payerSpans([])).toEqual([]);
   });
