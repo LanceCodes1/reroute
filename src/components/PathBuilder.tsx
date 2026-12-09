@@ -1,6 +1,6 @@
 import { PathChart } from "@/components/PathChart";
 import { PathSwatch } from "@/components/PathSwatch";
-import { formatEffort } from "@/lib/pathChart/effortText";
+import { EFFORT_KEY, formatEffort } from "@/lib/pathChart/effortText";
 import { formatMoneyCents } from "@/lib/pathChart/formatMoney";
 import { summaryItems } from "@/lib/pathChart/summaryText";
 import { formatMonthLabel, stopTableLine } from "@/lib/pathChart/stopLabels";
@@ -120,6 +120,8 @@ export function PathBuilder({ data }: { data: PathBuilderData | null }) {
       <div className="flex flex-col gap-2 rounded-[20px] border bg-card p-4 text-card-foreground shadow-[var(--shadow-card)] md:px-6 md:pt-3 md:pb-6">
         <p className="w-fit rounded-full border px-3 py-1 text-sm text-foreground">{PROJECTION_LABEL}</p>
         <PathChart paths={data.paths} pathTypes={data.pathTypes} />
+        {/* U44: what Light, Medium and Heavy on the chart mean (the code's own cutoffs). */}
+        <p className="text-sm text-muted-foreground">{EFFORT_KEY}</p>
         {hidden.map((p) => (
           <p key={p.programId} className="text-sm text-muted-foreground">
             {p.name}: Not enough reports yet.{" "}

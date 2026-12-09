@@ -31,7 +31,8 @@ test("landing → browse → compare trio → Ask Ari about these → Ask Ari", 
   await page.getByRole("link", { name: "Ask Ari about these" }).filter({ visible: true }).click();
   await expect(page).toHaveURL(/\/ari\?ids=prog-cashout-crew,prog-gold-coast-solar,prog-big-rig-academy$/);
 
-  // Ari's three tap questions show first; tapping one shapes the (template) answer with summary-row wording.
+  await page.getByText("Answer 3 quick questions (optional)").filter({ visible: true }).click(); // U44 (Lance approved): open the dropdown first
+  // Ari's three tap questions; tapping one shapes the (template) answer with summary-row wording.
   for (const q of [
     "Do you need money coming in this month?",
     "Could you go a few months earning $0 while you train?",

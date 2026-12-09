@@ -84,14 +84,17 @@ test.describe("Build my stack", () => {
       expect(totals.y).toBeLessThan(bars.y);
       await expect(result.locator("dt")).toHaveText(["Over Year 1", "Months at $0", "First paid month"]);
       // Who pays which months, in words under the bars (never color alone).
+      // Changed Dec 8, 2026 (U46, Lance approved: tests naming the old example pair): the example is now CashOut Crew
+      // (Month 1) and Peer Support Specialist Scholarship (Month 2). Same checks: both named in words with their months,
+      // and both linked.
       const band = result.locator("[data-payer-band]");
-      await expect(band).toContainText("Gold Coast Solar Fellowship");
-      await expect(band).toContainText("Community Health Worker Fellowship");
-      await expect(band).toContainText("Months 1–3");
-      await expect(band).toContainText("Months 4–12");
+      await expect(band).toContainText("CashOut Crew");
+      await expect(band).toContainText("Peer Support Specialist Scholarship");
+      await expect(band).toContainText("Month 1");
+      await expect(band).toContainText("Months 3–12");
       // Program names link to their pages.
-      await expect(result.getByRole("link", { name: "Gold Coast Solar Fellowship" }).first()).toHaveAttribute("href", "/programs/prog-gold-coast-solar");
-      await expect(result.getByRole("link", { name: /Community Health Worker Fellowship/ }).first()).toHaveAttribute("href", "/programs/prog-chw-fellowship");
+      await expect(result.getByRole("link", { name: "CashOut Crew" }).first()).toHaveAttribute("href", "/programs/prog-cashout-crew");
+      await expect(result.getByRole("link", { name: /Peer Support Specialist Scholarship/ }).first()).toHaveAttribute("href", "/programs/prog-peer-support");
       await expect(page.locator("main").filter({ visible: true })).not.toContainText(/\bbest\b|\bwinner\b|\brank/i);
       expect(await noSideways(page)).toBe(true);
     });

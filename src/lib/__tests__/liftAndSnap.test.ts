@@ -52,19 +52,19 @@ describe(".lift (cards and secondary buttons)", () => {
   });
 });
 
+// Changed Dec 8, 2026 (U41 item 1, Lance approved): the landing's scroll snap is removed. Same promise, stronger: nobody gets
+// stuck or pulled; now nothing snaps at all, with or without Reduce Motion.
 describe("landing scroll snap", () => {
-  it("is proximity (gentle), never mandatory, and only on the landing page", () => {
-    expect(css).not.toMatch(/scroll-snap-type:[^;]*mandatory/);
-    expect(css).toMatch(/html:has\(\.landing-story\)\s*\{[^}]*scroll-snap-type:\s*y proximity/);
+  it("is gone: no snap type, never mandatory", () => {
+    expect(css).not.toMatch(/scroll-snap-type/);
   });
 
-  it("each scene snaps to its top, and the footer's end is a snap point too, so the page bottom is never pulled away", () => {
-    expect(css).toMatch(/\.story-scene\s*\{[^}]*scroll-snap-align:\s*start/);
-    expect(css).toMatch(/\.landing-story footer\s*\{[^}]*scroll-snap-align:\s*end/);
+  it("no snap points either, so the page bottom is never pulled away", () => {
+    expect(css).not.toMatch(/scroll-snap-align/);
   });
 
-  it("Reduce Motion turns the snap off", () => {
-    expect(rulesIn(/prefers-reduced-motion:\s*reduce/, "html:has(.landing-story)").join("")).toMatch(/scroll-snap-type:\s*none/);
+  it("Reduce Motion: nothing to turn off", () => {
+    expect(rulesIn(/prefers-reduced-motion:\s*reduce/, "html:has(.landing-story)").join("")).not.toMatch(/scroll-snap/);
   });
 });
 

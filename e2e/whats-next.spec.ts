@@ -106,7 +106,9 @@ for (const width of [360, 1280]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/");
     const links = page.locator("footer a").filter({ visible: true });
-    await expect(links).toHaveCount(3);
+    // Changed Dec 8, 2026 (U41 item 1, Lance approved in chat): the public "Admin · Navigator sign-in" link is removed, so
+    // the footer has 2 links (About Reroute, What's next). Every other check is unchanged.
+    await expect(links).toHaveCount(2);
     const boxes = await links.evaluateAll((els) =>
       els.map((e) => {
         const r = e.getBoundingClientRect();

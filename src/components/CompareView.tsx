@@ -2,12 +2,13 @@ import Link from "next/link";
 import { Sparkles, X } from "lucide-react";
 import { AskOutside } from "@/components/AskOutside";
 import { buttonVariants } from "@/components/ui/button";
+import { stackHref } from "@/lib/stack/stackFromIds";
 import { PrimaryLink, SecondaryLink, StateMessage } from "@/components/StateMessage";
 import { PathBuilder } from "@/components/PathBuilder";
 import type { PathBuilderData } from "@/lib/loadComparison";
 import { toAriInput } from "@/lib/ari/ariInput";
 import { ariHref } from "@/lib/ariPage";
-import { buildOutsideQuestion } from "@/lib/askOutside";
+import { OUTSIDE_CHOICES, buildOutsideQuestion } from "@/lib/askOutside";
 import { formatPacificDate } from "@/lib/formatPacificDate";
 import { formatSourceLine } from "@/lib/formatSourceLine";
 import type { Comparison, ComparisonRow } from "@/lib/comparePrograms";
@@ -98,11 +99,13 @@ export function CompareView({
 }) {
   const columns = GRID_COLUMNS[comparison.programs.length];
   // C5: the "Ask another AI" question is built here on the server from the same computed facts Ari gets.
-  let outsideQuestion: string | null = null;
+  // U44: three questions on the same facts; nothing personal goes in.
+  let outsideChoices: { key: string; label: string; question: string }[] | null = null;
   try {
-    outsideQuestion = buildOutsideQuestion(toAriInput(comparison, projection));
+    const input = toAriInput(comparison, projection);
+    outsideChoices = OUTSIDE_CHOICES.map((c) => ({ key: c.key, label: c.label, question: buildOutsideQuestion(input, c.key) }));
   } catch {
-    outsideQuestion = null; // the box is left out; the rest of the page still works
+    outsideChoices = null; // the box is left out; the rest of the page still works
   }
 
   return (
@@ -130,6 +133,11 @@ export function CompareView({
               <Sparkles aria-hidden="true" />
               Ask Ari about these
             </span>
+          </Link>
+          {/* U46: an outline button beside Ask Ari (which stays the main button): stack the picked programs. Same 44 px tap
+              area with a 36 px pill, so the row (and the chart below it) keeps its place. */}
+          <Link href={stackHref(comparison.programs.map((p) => p.id))} className="inline-flex min-h-11 w-full items-center rounded-[16px] sm:-my-3 sm:w-auto">
+            <span className={cn(buttonVariants({ variant: "outline", size: "action" }), "lift h-9 w-full sm:w-auto")}>Stack these</span>
           </Link>
         </div>
         <NotesBox notes={comparisonNotes(missingCount, extraCount, comparison.anyHidden)} />
@@ -195,7 +203,7 @@ export function CompareView({
         ← Change programs
       </Link>
 
-      {outsideQuestion && <AskOutside question={outsideQuestion} />}
+      {outsideChoices && <AskOutside choices={outsideChoices} />}
     </div>
   );
 }
