@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { cn } from "cn";
+import { ALT_OUTLINE_CLASS, buttonVariants } from "@/components/ui/button";
 import { OUTSIDE_LEAVES_LINE, outsideHref } from "@/lib/askOutside";
 
 // C5 "Ask another AI", U44: pick one of three server-built questions, then open Claude or ChatGPT in a new tab with it
@@ -79,7 +81,7 @@ export function AskOutside({ choices }: { choices: OutsideChoiceView[] }) {
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => copy(t.name)}
-            className="flex min-h-12 items-center rounded-[16px] bg-alt px-5 text-base font-semibold text-alt-foreground shadow-[var(--shadow-button)] hover:bg-[color-mix(in_oklch,var(--alt),var(--foreground)_10%)]"
+            className={cn(buttonVariants({ variant: "outline", size: "action-lg" }), ALT_OUTLINE_CLASS)}
           >
             {t.label}
           </a>

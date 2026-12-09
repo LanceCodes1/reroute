@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { askAriAction, type AskAriState } from "@/app/compare/actions";
 import { AriStatusNote } from "@/components/AriStatusNote";
 import { AriSignInCard } from "@/components/AriSignInCard";
-import { Button } from "@/components/ui/button";
+import { ALT_OUTLINE_CLASS, Button } from "@/components/ui/button";
 import {
   ARI_AUTH_WAIT_MS,
   ARI_NOTE_LABEL,
@@ -155,7 +155,7 @@ export function AskAriPanel({ programs, returnTo }: { programs: { id: string; na
                   size="action-lg"
                   variant="outline"
                   disabled={pending}
-                  className="w-full border-alt-text text-alt-text hover:bg-alt/10 aria-expanded:bg-alt/10 sm:w-fit"
+                  className={`w-full sm:w-fit ${ALT_OUTLINE_CLASS}`}
                 >
                   {pending ? "Getting your summary…" : ARI_QUICK_BUTTON}
                 </Button>

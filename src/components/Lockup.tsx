@@ -19,7 +19,9 @@ export function Lockup({ tone, className = "" }: { tone: "dark" | "light"; class
       className={`brand-lockup inline-flex items-center gap-[0.05em] font-wordmark text-[23px] leading-none font-bold ${className}`}
     >
       {/* 0.7em is Poppins' cap height, so the mark is as tall as the capitals. */}
-      <svg viewBox="734 672 596 708" className="h-[0.7em] w-auto shrink-0" focusable="false">
+      {/* mr: spaced by the ink, not the box. The R's bowl sits high and its leg sweeps away, so the box gap read as a hole;
+          pulling the mark in by 0.087em makes the closest R-to-e clearance equal the e-to-r one (measured in the e2e spec). */}
+      <svg viewBox="734 672 596 708" className="mr-[-0.087em] h-[0.7em] w-auto shrink-0" focusable="false">
         <BrandMarkPaths cream={c.mark} amber={DASH_AMBER} />
       </svg>
       <span data-lockup-text className="tracking-tight">

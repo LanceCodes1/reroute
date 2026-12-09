@@ -13,3 +13,19 @@ Preview: https://reroute-git-c-release-4-lance-codes-1.vercel.app
 
 ## After "ship it" (not done yet)
 Production smoke on reroutenav.com, then tag demo-safe-2026-12-09b.
+
+## Two fixes after Lance's preview review (Dec 9)
+
+### 1. Ask another AI buttons
+"Open in Claude ↗" / "Open in ChatGPT ↗" were solid teal-green; now the same look as "Get my quick summary": teal-green outline and text, deeper `alt/10` tint on hover and keyboard focus, 44+ px (action-lg: 56 phone / 52 desktop), same in light and dark. One shared class, `ALT_OUTLINE_CLASS` in `src/components/ui/button.tsx`, now used by both, so they cannot drift (unit test checks both files use it). "Ask Ari about these" is still the only amber button (the R3 test still asserts it).
+- Quick-summary button gained the same keyboard-focus tint (it only had hover before), so the two match exactly.
+- Note: the quick-summary button's resting fill is the card color, not a tint, so "match exactly" means the Open buttons rest on the card color too; the tint appears on hover and focus. Say if you want a resting tint on both.
+- Test changed (Lance OK): `e2e/r3-polish.spec.ts` "Ask another AI ..." pinned the SOLID style (`background-color` = #2EC4A0 with midnight text). Reason: the solid style was too loud and Lance asked for the quick-summary look. It now asserts teal-green text and border, 1px border, 16px radius, no solid fill, no amber, and a different background on hover and on keyboard focus. Everything else in that test (44 px, choices, no logos, AA, one amber button) is unchanged. The unused MIDNIGHT constant was removed.
+
+### 2. Logo spacing by ink
+Measured on a 2x screenshot at 23 px (`e2e/helpers/inkGaps.ts`): the plain left-to-right ink gaps were already R-e 3 px vs e-r 2 px, but the closest same-row clearance was R-e 6 px vs e-r 2 px, because the R's bowl sits high and its leg sweeps away. That is why it read apart. Fix: `mr-[-0.087em]` on the mark (`Lockup.tsx`). Now both gaps and the closest clearance match within 1 px at the landing bar, app header and phone header; R and e share a baseline (±2 px); header 56 px; link still "Reroute home". Only the mark moves, nothing else.
+- Test changed (my own, from the earlier logo tweak): the "mark hugs the word" box-gap check required a non-negative gap; it now allows the mark's box to tuck up to 0.1em under the word, since spacing is by ink.
+- Screenshots (2x): docs/design/references/brand-kit/before-r4-{landing-1280,app-1280,phone-390}.png and after-r4-{landing-1280,app-1280,phone-390}.png; buttons: after-r4-ask-another-ai-{light,dark}.png.
+
+### Checks
+tsc, lint, 1958 unit tests, build clean. 121 affected specs pass on a production build (2 workers). On the dev server the keyboard-motion specs failed only because of Next's dev overlay (`NEXTJS-PORTAL`), so verification used the production build.

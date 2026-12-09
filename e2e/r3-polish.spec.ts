@@ -6,7 +6,6 @@ import { contrastFailures } from "./helpers/contrast";
 const TRIO = "/compare?ids=prog-cashout-crew,prog-night-aide,prog-peer-support";
 const ARI = "/ari?ids=prog-cashout-crew,prog-night-aide,prog-peer-support";
 const AMBER = "rgb(255, 191, 71)";
-const MIDNIGHT = "rgb(16, 24, 32)";
 const GREEN_FILL = "rgb(46, 196, 160)"; // --alt, both modes
 const GREEN = { light: "rgb(0, 121, 111)", dark: "rgb(46, 196, 160)" }; // --path-3 and --alt-text
 const OLD_PINK = ["rgb(162, 59, 114)", "rgb(204, 121, 167)"];
@@ -90,7 +89,7 @@ for (const width of [390, 1280]) {
         expect(await css(signIn, "background-color")).toBe(AMBER);
       });
 
-      test("Ask another AI: quieter 44 px choices (first selected); solid teal-green Open buttons, dark text, no logos; one amber button", async ({ page }) => {
+      test("Ask another AI: quieter 44 px choices (first selected); Open buttons styled like Get my quick summary (teal-green outline and text, deeper tint on hover and focus), no logos; one amber button", async ({ page }) => {
         await open(page, TRIO, mode, width);
         const box = main(page).getByRole("region", { name: "Ask another AI" });
         await box.scrollIntoViewIfNeeded();
@@ -108,8 +107,23 @@ for (const width of [390, 1280]) {
 
         for (const name of ["Open in Claude ↗", "Open in ChatGPT ↗"]) {
           const link = box.getByRole("link", { name, exact: true });
-          expect(await css(link, "background-color")).toBe(GREEN_FILL);
-          expect(await css(link, "color")).toBe(MIDNIGHT);
+          // Brand-fix (Lance, Dec 9): the solid fill was too loud. Same look as the quick-summary button: teal-green
+          // outline and text, never solid, and a deeper tint on hover and on keyboard focus.
+          expect(await css(link, "color")).toBe(GREEN[mode]);
+          expect(await css(link, "border-top-color")).toBe(GREEN[mode]);
+          expect(await css(link, "border-top-width")).toBe("1px");
+          expect(await css(link, "border-top-left-radius")).toBe("16px");
+          expect(await css(link, "background-color")).not.toBe(GREEN_FILL);
+          expect(await css(link, "background-color")).not.toBe(AMBER);
+          const rest = await css(link, "background-color");
+          await link.hover();
+          await expect.poll(() => css(link, "background-color")).not.toBe(rest);
+          await page.mouse.move(0, 0);
+          await link.focus();
+          await page.keyboard.press("Shift+Tab");
+          await page.keyboard.press("Tab");
+          await expect(link).toBeFocused();
+          await expect.poll(() => css(link, "background-color")).not.toBe(rest);
           expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
           await expect(link.locator("svg, img")).toHaveCount(0);
         }

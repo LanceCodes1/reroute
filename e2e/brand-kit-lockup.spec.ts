@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { measureInk } from "./helpers/inkGaps";
 
 const rgb = (hex: string) => {
   const n = parseInt(hex.slice(1), 16);
@@ -95,7 +96,8 @@ test.describe("logo tweaks: size, gap, no overlap", () => {
       const svg = (await lockup(page).locator("svg").boundingBox())!;
       const text = (await lockup(page).locator("[data-lockup-text]").boundingBox())!;
       const gap = text.x - (svg.x + svg.width);
-      expect(gap).toBeGreaterThanOrEqual(0);
+      // Brand-fix 2: spaced by ink, so the mark's box now tucks up to 0.1em under the word's box (negative margin).
+      expect(gap).toBeGreaterThanOrEqual(-0.1 * fs);
       expect(gap).toBeLessThanOrEqual(0.12 * fs);
       // mark is still as tall as the capitals (0.7em)
       expect(Math.abs(svg.height - 0.7 * fs)).toBeLessThan(1);
@@ -125,4 +127,25 @@ test.describe("logo tweaks: size, gap, no overlap", () => {
     expect(fills.filter((f) => f === "#F5F1E8")).toHaveLength(2);
     expect(fills.filter((f) => f === "#FFBF47")).toHaveLength(28);
   });
+});
+
+// Brand-fix 2 (Dec 9): space the mark by its ink. On a 2x screenshot at 23 px the empty pixels between the R's ink and the
+// "e" must equal the gap between the "e" and the "r", within 1 px (both the plain left-to-right gap and the closest
+// same-row clearance, which is the one the eye reads because the R's bowl sits high and its leg sweeps away).
+test.describe("logo spacing by ink (2x screenshot)", () => {
+  test.use({ deviceScaleFactor: 2 });
+  for (const [w, path, where] of [[1280, "/", "landing top bar"], [1280, "/programs", "app header"], [390, "/programs", "phone header"]] as const) {
+    test(`${where} (${path} at ${w}): R to e matches e to r, ±1 px; nothing else moves`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: 800 });
+      await page.goto(path);
+      await expect(logo(page)).toHaveCount(1);
+      await page.waitForTimeout(500); // fonts settled
+      const ink = await measureInk(page, lockup(page));
+      expect(Math.abs(ink.gaps[0] - ink.gaps[1]), `plain gaps ${ink.gaps}`).toBeLessThanOrEqual(1);
+      expect(Math.abs(ink.clearance[0] - ink.clearance[1]), `closest clearance ${ink.clearance}`).toBeLessThanOrEqual(1);
+      expect(Math.abs(ink.bottoms[0] - ink.bottoms[1]), "R and e share a baseline").toBeLessThanOrEqual(2);
+      if (path === "/programs" && w >= 768) expect((await page.getByRole("banner").boundingBox())!.height).toBe(56);
+      await expect(page.getByRole("link", { name: "Reroute home" }).filter({ visible: true })).toHaveCount(1);
+    });
+  }
 });
