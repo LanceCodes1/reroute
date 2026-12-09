@@ -21,8 +21,10 @@ const section = (key: string) => {
 };
 
 describe("AboutView", () => {
-  it("carries the site-wide Sample data label", () => {
-    expect(html).toContain("Sample data, not real opportunities.");
+  // Changed Dec 8, 2026 (U43, Lance approved label-location changes): the label moved from the page into the app header,
+  // which shows it on every app page (appFrame.test.ts proves that). The page must not repeat it.
+  it("is labeled Sample data by the app header, not by a copy of its own", () => {
+    expect(html).not.toContain("Sample data, not real opportunities.");
   });
 
   it("has one h1, 'Why Reroute', and one h2 per section after Why", () => {

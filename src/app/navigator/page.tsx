@@ -198,9 +198,6 @@ async function NavigatorGate({ searchParams }: { searchParams: Promise<{ saved?:
 export default function NavigatorPage({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
   return (
     <PageShell width="reading">
-      <p className="rounded-lg border bg-card px-4 py-2 text-sm text-muted-foreground">
-        Sample data, not real opportunities.
-      </p>
       <h1 className="font-heading text-3xl font-semibold text-primary">Admin · Navigator</h1>
       <p className="text-sm text-muted-foreground">
         <span className="font-medium text-foreground">Role-based access:</span> only admins can add, edit, confirm,

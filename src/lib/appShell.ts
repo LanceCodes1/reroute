@@ -1,10 +1,13 @@
 import { ARI_PAGE_HREF } from "@/lib/ariPage";
-import { ABOUT_HREF, EXAMPLE_COMPARE_HREF, ROUTES_HREF } from "@/lib/siteLinks";
+import { ABOUT_HREF, CREATOR_HREF, EXAMPLE_COMPARE_HREF, ROUTES_HREF, WHATS_NEXT_HREF } from "@/lib/siteLinks";
 
 export type NavItem = { key: string; label: string; href: string; admin?: boolean };
 export type SidebarState = "open" | "closed";
 
 export const SIDEBAR_STORAGE_KEY = "reroute.sidebar";
+
+// U43 (Lance, Dec 8): shown once, in the app header, on every app page. Pages don't repeat it.
+export const SAMPLE_DATA_LABEL = "Sample data, not real opportunities.";
 
 // The landing page keeps its own look; every other page gets the shell.
 export function showShell(pathname: string): boolean {
@@ -20,8 +23,8 @@ export function navItems(isAdmin: boolean): NavItem[] {
   const items: NavItem[] = [
     { key: "browse", label: "Browse", href: "/programs" },
     { key: "compare", label: "Compare", href: EXAMPLE_COMPARE_HREF },
+    { key: "ask", label: "Ask Ari", href: ARI_PAGE_HREF }, // U39: Ari has its own page; U43: right under Compare
     { key: "stack", label: "Build my stack", href: "/stack" },
-    { key: "ask", label: "Ask Ari", href: ARI_PAGE_HREF }, // U39: Ari has its own page
     { key: "routes", label: "Sample routes", href: ROUTES_HREF },
     { key: "about", label: "About", href: ABOUT_HREF },
   ];
@@ -46,13 +49,22 @@ export function mobileNav(isAdmin: boolean): { primary: NavItem[]; more: NavItem
   return { primary, more };
 }
 
+// U43: drawn after a divider, below Admin (or last, for non-admins), in both the sidebar and the phone's More sheet.
+export const EXTRA_NAV: NavItem[] = [
+  { key: "whatsnext", label: "What's next", href: WHATS_NEXT_HREF },
+  { key: "creator", label: "Meet the creator", href: CREATOR_HREF },
+];
+
+// First match wins, so the creator page is checked before the rest of /about.
 const SECTIONS: [prefix: string, key: string][] = [
   ["/programs", "browse"],
   ["/compare", "compare"],
   ["/ari", "ask"],
   ["/stack", "stack"],
   ["/routes", "routes"],
+  [CREATOR_HREF, "creator"],
   ["/about", "about"],
+  [WHATS_NEXT_HREF, "whatsnext"],
   ["/navigator", "admin"],
 ];
 
@@ -81,7 +93,7 @@ export function writeSidebarState(storage: Pick<Storage, "setItem"> | null, stat
   }
 }
 
-const MORE_KEYS = new Set(["stack", "about", "admin"]);
+const MORE_KEYS = new Set(["stack", "about", "admin", "whatsnext", "creator"]);
 
 // More is the highlighted bottom-nav item while you are on one of the pages inside it.
 export function moreActive(pathname: string): boolean {

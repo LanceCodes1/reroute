@@ -17,8 +17,10 @@ describe("Routes page intro", () => {
   const html = renderToStaticMarkup(createElement(RoutesPage));
   const text = clean(html);
 
-  it("keeps the Sample data label and the footer line", () => {
-    expect(text).toContain("Sample data, not real opportunities. Fictional routes.");
+  // Changed Dec 8, 2026 (U43, Lance approved label-location changes): "Sample data, not real opportunities." moved into the
+  // app header (appFrame.test.ts). "Fictional" is still said on the page, in the footer line below.
+  it("is labeled Sample data by the app header, and keeps the footer line", () => {
+    expect(text).not.toContain("Sample data, not real opportunities.");
     expect(text).toContain("Fictional routes built from sample data. Not a promise.");
   });
 

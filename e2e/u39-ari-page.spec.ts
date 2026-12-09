@@ -23,7 +23,8 @@ test("/ari?ids= shows the picked programs, a link back to that comparison, the l
   await page.goto(ARI);
   const m = main(page);
   await expect(page.getByRole("heading", { level: 1, name: "Ask Ari" }).filter({ visible: true })).toBeVisible();
-  await expect(m.getByText("Sample data, not real opportunities.")).toBeVisible();
+  // Changed Dec 8, 2026 (U43, Lance approved label-location changes): the label moved from the page into the app header.
+  await expect(page.getByRole("banner").getByText("Sample data, not real opportunities.", { exact: true })).toBeVisible();
   for (const name of NAMES) await expect(m.getByRole("listitem").filter({ hasText: name })).toHaveCount(1);
   await expect(m.getByRole("link", { name: "Back to this comparison" })).toHaveAttribute("href", COMPARE);
   await expect(m.getByText(/example/i)).toHaveCount(0); // real picks are not labeled as an example

@@ -23,8 +23,10 @@ const section = (key: string) => {
 const items = (key: string) => [...section(key).matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((m) => plain(m[1]));
 
 describe("WhatsNextView", () => {
-  it("carries the Sample data label and one h1, 'What's next'", () => {
-    expect(text).toContain("Sample data, not real opportunities.");
+  // Changed Dec 8, 2026 (U43, Lance approved label-location changes): the label lives in the app header on every app page
+  // (appFrame.test.ts), so the page no longer repeats it.
+  it("is labeled Sample data by the app header (not its own copy), and has one h1, 'What's next'", () => {
+    expect(text).not.toContain("Sample data, not real opportunities.");
     expect((html.match(/<h1[ >]/g) ?? []).length).toBe(1);
     expect(html).toMatch(/<h1[^>]*>What&#x27;s next<\/h1>/);
   });

@@ -13,9 +13,6 @@ const LINKABLE_IDS = SEED_PROGRAMS.filter((p) => p.status === "active").map((p) 
 export default function RoutesPage() {
   return (
     <PageShell width="wide">
-      <p className="rounded-lg border bg-card px-4 py-2 text-sm text-muted-foreground">
-        Sample data, not real opportunities. Fictional routes.
-      </p>
       <header className="flex flex-col gap-2">
         <h1 className="font-heading text-[28px] leading-tight font-bold text-primary md:text-4xl">Routes</h1>
         <p className="text-lg">Three fictional first years home, month by month. See where each road led before you pick yours.</p>
