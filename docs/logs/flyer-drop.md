@@ -125,3 +125,12 @@ Fixed (tests first):
 Left for Lance:
 - LOW: a flyer that tricks the model into "$99/hr" still makes a valid draft. Validation allows it, and the banner plus the navigator's check are the guard. An optional "check pay" hint above some hourly amount is possible.
 - Noted: a HEIC photo the browser can't redraw goes up as is and gets "Use a JPG, PNG or WebP photo."
+
+## PR and preview smoke
+
+- PR #84 to main. Vercel preview: https://reroute-git-b-flyer-drop-lance-codes-1.vercel.app (built: success, `9c6d0ae`).
+- Preview smoke, once, `SMOKE_REQUIRE_ARI=1`, 2 workers: **366 passed, 10 skipped, 0 failed**. No retests were needed.
+  - `ari-signed-in` passed with Ari's live answer.
+  - The Flyer Drop signed-out checks passed on the preview: the real route refuses with 401 and makes no Claude call.
+  - The 10 skipped are the 9 navigator Flyer Drop tests (no `E2E_CLERK_NAVIGATOR_EMAIL`) and the usual one.
+- **STOPPED** before merge. The cut line (Thu Dec 10, 6 PM) is not reached. What's left is running the 9 navigator browser tests with the navigator test email set.
