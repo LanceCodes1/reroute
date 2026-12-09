@@ -125,7 +125,7 @@ test("Try an example fills two real programs and start months, never called best
   await page.goto("/stack");
   await hydrated(page);
   const first = page.getByRole("group", { name: "First program" }).filter({ visible: true });
-  const second = page.getByRole("group", { name: "Second program (takes over)" }).filter({ visible: true });
+  const second = page.getByRole("group", { name: "Second program", exact: true }).filter({ visible: true }); // U49: the label was "Second program (takes over)" (Lance approved)
   await v(page, "button", "Try an example").click();
   await expect(first.getByLabel("Program")).toHaveValue("prog-cashout-crew");
   await expect(first.getByLabel(/Start month/)).toHaveValue("1");

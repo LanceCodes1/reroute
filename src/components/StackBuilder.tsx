@@ -170,7 +170,7 @@ export function StackBuilder({ options, initialIds = [] }: { options: StackOptio
         {(["a", "b"] as const).map((slot) => {
           const idKey = slot === "a" ? "aId" : "bId";
           const startKey = slot === "a" ? "aStart" : "bStart";
-          const title = slot === "a" ? "First program" : "Second program (takes over)";
+          const title = slot === "a" ? "First program" : "Second program";
           // min-w-0: a fieldset is as wide as its widest option by default, which pushed the page 14 px sideways at 390 px.
           return (
             // U51: roomy panels with the same soft glow as the landing's Meet Ari panel, and a clear step number. Not

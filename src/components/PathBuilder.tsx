@@ -2,15 +2,15 @@ import { PathChart } from "@/components/PathChart";
 import { PathSwatch } from "@/components/PathSwatch";
 import { EFFORT_KEY, formatEffort } from "@/lib/pathChart/effortText";
 import { formatMoneyCents } from "@/lib/pathChart/formatMoney";
-import { summaryItems } from "@/lib/pathChart/summaryText";
 import { formatMonthLabel, stopTableLine } from "@/lib/pathChart/stopLabels";
 import { ifHiredNote } from "@/lib/pathChart/pathTypeNote";
 import type { PathBuilderData } from "@/lib/loadComparison";
 import { TryAgainButton } from "@/components/TryAgainButton";
 import { PROJECTION_LABEL } from "@/lib/projection/types";
+import type { ReactNode } from "react";
 
-// Effort per path, under the chart. Stacks on phones.
-function EffortRows({ data }: { data: PathBuilderData }) {
+// Effort per path. U49: shown on Compare inside "See all the details". Stacks on phones.
+export function EffortRows({ data }: { data: PathBuilderData }) {
   return (
     <ul className="grid gap-3 md:grid-cols-3">
       {data.paths.map((p, i) => (
@@ -87,12 +87,13 @@ function ChartTable({ data }: { data: PathBuilderData }) {
   );
 }
 
-// Path Builder: summary row, chart, effort. All numbers were computed on the server.
-export function PathBuilder({ data }: { data: PathBuilderData | null }) {
+// Path Builder: the summary boxes (U49: passed in by Compare), then the chart. All numbers were computed on the server.
+export function PathBuilder({ data, summary }: { data: PathBuilderData | null; summary?: ReactNode }) {
   if (!data) {
     return (
       <section aria-labelledby="path-builder-title" className="flex flex-col gap-2 rounded-[20px] border bg-card p-5 md:p-6">
         <h2 id="path-builder-title" className="font-heading text-[22px] leading-tight font-bold md:text-[26px]">Path Builder</h2>
+        {summary}
         <p className="text-muted-foreground">The projection isn&apos;t available right now. The comparison below still works. Refresh the page to try again.</p>
         <TryAgainButton />
       </section>
@@ -108,14 +109,8 @@ export function PathBuilder({ data }: { data: PathBuilderData | null }) {
         <p className="text-sm text-muted-foreground">Earnings per month, month by month in Year 1, then Years 2, 3 and 5.</p>
       </div>
 
-      <dl className="grid gap-3 sm:grid-cols-3">
-        {summaryItems(data.summary, data.paths, data.pathTypes).map((item) => (
-          <div key={item.label} className="flex flex-col gap-0.5 rounded-[16px] border bg-card px-4 py-2 text-card-foreground">
-            <dt className="text-sm text-muted-foreground">{item.label}</dt>
-            <dd className="font-heading text-base leading-snug font-bold text-foreground">{item.value}</dd>
-          </div>
-        ))}
-      </dl>
+      {/* U49: Pay now, Where it led, Projected Year 1 (replaces the "Most …" summary row). */}
+      {summary}
 
       <div className="flex flex-col gap-2 rounded-[20px] border bg-card p-4 text-card-foreground shadow-[var(--shadow-card)] md:px-6 md:pt-3 md:pb-6">
         <p className="w-fit rounded-full border px-3 py-1 text-sm text-foreground">{PROJECTION_LABEL}</p>
@@ -132,7 +127,6 @@ export function PathBuilder({ data }: { data: PathBuilderData | null }) {
         ))}
       </div>
 
-      <EffortRows data={data} />
       <ChartTable data={data} />
     </section>
   );
