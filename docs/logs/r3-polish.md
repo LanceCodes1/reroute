@@ -84,3 +84,7 @@
   - In light mode, path 3 is exactly Route Teal, the color the doc gives to outcome indicators. In "Where it led", path 3's "got a job" people are now filled green, which can read as "good". Shapes and words are unchanged.
   - The "Getting your summary…" pending label is at 50% opacity, so it's below AA. This was already true before Round 3; WCAG exempts disabled controls.
 - **Checks after the fixes:** tsc and lint clean, 1,951 unit tests pass, build clean. The new spec plus the Compare, Ask another AI, Ari and theme specs (7 files), 2 workers: 63 passed, 0 failed.
+
+## Preview smoke
+- Branch preview at af4e352, full suite, `SMOKE_REQUIRE_ARI=1`, 2 workers: **376 passed, 0 failed, 1 skipped** (navigator CRUD, gated on `E2E_NAVIGATOR`, never set). 7.1 min. No retests.
+- Includes the live signed-in Ari ask, which used one of the test user's daily answers.
