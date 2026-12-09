@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { SignIn } from "@clerk/nextjs";
-import { SIGN_IN_APPEARANCE, SIGN_IN_INTRO } from "@/lib/signInAppearance";
+import { ThemedSignIn } from "@/components/ThemedSignIn";
+import { SIGN_IN_INTRO } from "@/lib/signInAppearance";
 
 export const metadata: Metadata = { title: "Sign in | Reroute" };
 
@@ -12,7 +12,7 @@ export default function SignInPage() {
       <p className="w-full text-base text-foreground">{SIGN_IN_INTRO}</p>
       {/* <SignIn> reads the URL (usePathname), which cacheComponents only allows inside Suspense. */}
       <Suspense fallback={<p className="text-muted-foreground">Loading sign-in…</p>}>
-        <SignIn fallbackRedirectUrl="/" signUpFallbackRedirectUrl="/" appearance={SIGN_IN_APPEARANCE} />
+        <ThemedSignIn fallbackRedirectUrl="/" signUpFallbackRedirectUrl="/" />
       </Suspense>
     </main>
   );

@@ -15,6 +15,7 @@ import { splitByStatus } from "@/lib/lifecycleConfirm";
 import { JOB_ANSWER_LABEL } from "@/lib/reports/reportLabels";
 import { PendingReportRow } from "@/components/PendingReportRow";
 import { PageShell } from "@/components/PageShell";
+import { AdminGuide } from "@/components/AdminGuide";
 import { ADMIN_SIGN_IN_HREF } from "@/lib/signInReturn";
 
 export const metadata: Metadata = { title: "Admin · Navigator | Reroute" };
@@ -118,6 +119,8 @@ async function NavigatorGate({ searchParams }: { searchParams: Promise<{ saved?:
           {SAVED_MESSAGES[saved]}
         </p>
       )}
+      {/* U51: admins only (after the role check above). */}
+      <AdminGuide />
       <h2 className="font-heading text-xl font-semibold">Pending reports</h2>
       <p className="text-sm text-muted-foreground">
         Reports from the public form. Only approved reports count in outcome numbers.

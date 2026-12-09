@@ -62,10 +62,8 @@ export function Flyers({ cards }: { cards: ProgramCard[] }) {
               <motion.div data-drift="" className="flex w-full" style={moving ? { y: drift } : undefined}>
                 <Link
                   href={`/programs/${card.id}`}
-                  className="lift relative flex w-full flex-col gap-3 rounded-[20px] border bg-card p-5 pt-7 text-card-foreground shadow-[var(--shadow-card)] md:p-6 md:pt-8"
+                  className="lift relative flex w-full flex-col gap-3 rounded-[20px] border bg-card p-5 text-card-foreground shadow-[var(--shadow-card)] md:p-6"
                 >
-                  {/* A pin at the top, so it reads as a flyer on a board. */}
-                  <span aria-hidden="true" className="absolute top-3 left-1/2 size-3 -translate-x-1/2 rounded-full bg-action ring-4 ring-background" />
                   <span className="text-sm text-muted-foreground">{card.orgName}</span>
                   <h3 className="font-heading text-2xl leading-tight font-bold text-primary">{card.name}</h3>
                   <span className="flex flex-col items-start gap-1">
