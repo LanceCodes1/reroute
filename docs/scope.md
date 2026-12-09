@@ -39,5 +39,6 @@ Doors, route sharing, status taps, Flyer Drop, Reroute Inside, mixed pay types, 
 
 Meanings (Lance, Dec 7, 2026; shown on /whats-next tagged "Coming soon", no dates):
 - **Reroute Inside:** plan your route before release, with lessons learned from people already home.
-- **Flyer Drop:** snap a photo of a program flyer, and Reroute turns it into a listing for a navigator to approve.
+- **Flyer Drop:** paste a program flyer, and Reroute drafts a listing for a navigator to approve (Lance's new wording, Dec 8, U45; was "snap a photo").
+- **My Route (preview only, U45):** save the routes you're weighing and come back to them.
 - **Route sharing:** share your route to help the next person coming home. No names, and a navigator approves it first.
