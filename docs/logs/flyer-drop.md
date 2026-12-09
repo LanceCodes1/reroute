@@ -134,3 +134,9 @@ Left for Lance:
   - The Flyer Drop signed-out checks passed on the preview: the real route refuses with 401 and makes no Claude call.
   - The 10 skipped are the 9 navigator Flyer Drop tests (no `E2E_CLERK_NAVIGATOR_EMAIL`) and the usual one.
 - **STOPPED** before merge. The cut line (Thu Dec 10, 6 PM) is not reached. What's left is running the 9 navigator browser tests with the navigator test email set.
+
+## Navigator browser tests (Lance, Dec 9)
+
+- Lance ran `e2e/flyer-drop.spec.ts` himself on the PR #84 preview, signed in with the navigator test account (its email isn't recorded here): **11 passed, 0 failed, 0 skipped** (51 s).
+- Those 11 are the 2 signed-out checks plus the 9 navigator tests that had skipped here: the picker and draft fill, the failure message, the phone-size shrink, and AA in light and dark at 390 and 1280.
+- **Every Flyer Drop test has now run in a browser.**
