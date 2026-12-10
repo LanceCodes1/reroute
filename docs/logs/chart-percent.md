@@ -83,3 +83,15 @@ https://reroute-git-b-chart-percent-lance-codes-1.vercel.app (2 workers): 31 pas
   chart-percent changed (u49's keyboard tests tab to the Pay now box).
 - Code: `CompareDash.tsx`: `tabIndex` is left off for the Where it led box only.
 - Local: chart-percent, u49-compare-dash, r2-compare, keyboard-motion: 50 passed. Units 2044/2044, tsc, lint, build.
+- Local full e2e on the new build: 427 passed, 18 skipped, 4 failed (theme:80 and u39-ari-page:40 60 s page-load
+  timeouts; u39-ari-page:21 element never appeared; u48-ari-clear:132 Clerk "Too Many Requests"). Each run alone 5 times,
+  15 s apart: 5/5 for all four.
+
+## Full preview smoke (`c018594`, Vercel success, SMOKE_REQUIRE_ARI=1, 2 workers)
+- 430 passed, 18 skipped, 1 failed. `ari-signed-in` gave Ari's take (10.0 s): no backup.
+- The failure: `u43-frame.spec.ts:19` at 1280 on /stack: the gap between the label and the theme switch measured
+  25.5 px (limit 24). This is NOT slow loading, a dropped connection or an Ari backup, so the retest rule does not
+  cover it, and it is not counted as passed. This branch changes neither the header nor /stack.
+- For information only, run alone 5 times, 15 s apart, on the same preview: 5/5 passed. Likely a font-loading timing
+  measurement; Lance decides.
+- Stopped before merge.
