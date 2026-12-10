@@ -35,3 +35,4 @@ Removed the folded "What Reroute is, and isn't" panel from the landing page; the
 - landing.spec.ts: the is/isn't test now expects 0 <details>, no "What Reroute is, and isn't" text, and the three strip lines visible (no click needed).
 - round-3.spec.ts (my own): order check is now line → strip → "Why we built Reroute"; 0 <details>.
 The old "Reroute is" list (three lines) is gone with the panel; the strip carries the "isn't" side only, as asked.
+- After the fold removal: main already merged (09c is still the latest tag). tsc, lint clean; vitest 2024 passed; build clean; affected specs (2 workers) 101 passed. Preview smoke, SMOKE_REQUIRE_ARI=1, 2 workers: 436 tests, 433 passed, 0 failed, 3 skipped (by design). No retests needed.
