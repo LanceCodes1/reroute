@@ -478,23 +478,34 @@ function pathNames(input: AriInput): Map<string, string[]> {
 }
 
 // Dollar amounts stay with their path: in a path's lines, only its own; in shared sentences, a named path's or the summary row's.
-function hasMisplacedAmount(answer: AriAnswer, input: AriInput): boolean {
+// Returns the first field where that happens ("paths[0].longView", "tradeoff", "questions[1]"), or null. Dec 9: the
+// field is only for the log; the decision (any misplaced amount → reject) is the same as before.
+function misplacedAmountField(answer: AriAnswer, input: AriInput): string | null {
   const own = pathDollars(input);
-  for (const p of answer.paths) {
+  for (const [i, p] of answer.paths.entries()) {
     const mine = own.get(p.id) ?? new Set<number>();
-    if ([p.longView, p.stops, p.effort].some((t) => dollarsIn(t).some((n) => !mine.has(n)))) return true;
+    for (const key of ["longView", "stops", "effort"] as const) {
+      if (dollarsIn(p[key]).some((n) => !mine.has(n))) return `paths[${i}].${key}`;
+    }
   }
   const names = pathNames(input);
   const summaryRow = summaryDollars(input);
   // Questions that name a path are shared sentences too (U28 review M2, round 3 option (a)); unnamed ones as on main.
-  const namedQuestions = answer.questions.filter((q) => [...names.values()].some((al) => al.some((a) => q.toLowerCase().includes(a))));
-  for (const sentence of [...sentences(answer.summary), ...sentences(answer.tradeoff), ...namedQuestions.flatMap(sentences)]) {
-    const lower = sentence.toLowerCase();
-    const ok = new Set(summaryRow);
-    for (const [id, aliases] of names) if (aliases.some((a) => lower.includes(a))) own.get(id)?.forEach((n) => ok.add(n));
-    if (dollarsIn(sentence).some((n) => !ok.has(n))) return true;
+  const named = (q: string) => [...names.values()].some((al) => al.some((a) => q.toLowerCase().includes(a)));
+  const shared: [string, string][] = [
+    ["summary", answer.summary],
+    ["tradeoff", answer.tradeoff],
+    ...answer.questions.flatMap((q, i): [string, string][] => (named(q) ? [[`questions[${i}]`, q]] : [])),
+  ];
+  for (const [field, text] of shared) {
+    for (const sentence of sentences(text)) {
+      const lower = sentence.toLowerCase();
+      const ok = new Set(summaryRow);
+      for (const [id, aliases] of names) if (aliases.some((a) => lower.includes(a))) own.get(id)?.forEach((n) => ok.add(n));
+      if (dollarsIn(sentence).some((n) => !ok.has(n))) return field;
+    }
   }
-  return false;
+  return null;
 }
 
 // Code owns the facts: reject anything Ari writes that isn't backed by the server's input.
@@ -508,8 +519,25 @@ export function safeLongDraft(raw: string, input: AriInput): AriAnswer | null {
   return loose.ok ? loose.answer : null;
 }
 
-// `sentenceSlack` is only for safeLongDraft; every caller that decides what to show uses the default 0.
-export function checkAriAnswer(raw: string, input: AriInput, sentenceSlack = 0): AriCheck {
+// For the log only (Dec 9, Lance): where a misplaced_amount was found and which kind, never any text:
+// "tradeoff: amount" (a dollar amount on the wrong path) or "paths[0].longView: timing" (a "$0" / "pays from Month 1"
+// phrase that doesn't fit its path). Null when the draft isn't rejected for misplaced_amount.
+export function misplacedDetail(raw: string, input: AriInput): string | null {
+  const found: CheckDetail = {};
+  const r = checkAriAnswer(raw, input, 0, found);
+  return !r.ok && r.reason === "misplaced_amount" ? found.misplaced ?? null : null;
+}
+type CheckDetail = { misplaced?: string };
+
+// For the log only (Dec 9): a too-long draft may also fail another check, which the strict check never reaches because
+// it stops at the length. Returns that other reason (any length allowed), or null if length is the only problem.
+export function otherProblem(raw: string, input: AriInput): string | null {
+  const any = checkAriAnswer(raw, input, Number.POSITIVE_INFINITY);
+  return any.ok ? null : any.reason;
+}
+
+// `sentenceSlack` is only for safeLongDraft and otherProblem; every caller that decides what to show uses the default 0.
+export function checkAriAnswer(raw: string, input: AriInput, sentenceSlack = 0, found?: CheckDetail): AriCheck {
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
@@ -590,28 +618,40 @@ export function checkAriAnswer(raw: string, input: AriInput, sentenceSlack = 0):
     firstPaid: new Map(lvPaths.map((p) => [p.id, p.firstPaidMonth])),
   };
   let phraseMismatch = false;
-  const settle = (text: string, resolve: Resolver) => {
+  let mismatchField: string | null = null; // the first field with a mismatch, for the log only
+  const settle = (text: string, resolve: Resolver, field: string) => {
     const out = settlePathPhrases(text, resolve, facts);
-    if (out === null) phraseMismatch = true;
+    if (out === null) {
+      phraseMismatch = true;
+      mismatchField ??= field;
+    }
     return out ?? text;
   };
-  const settleShared = (text: string) => sentences(text).map((sn) => settle(sn, describedIn(sn, names))).join(" ");
+  const settleShared = (text: string, field: string) => sentences(text).map((sn) => settle(sn, describedIn(sn, names), field)).join(" ");
   const namesAPath = (text: string) => [...names.values()].some((aliases) => aliases.some((a) => text.toLowerCase().includes(a)));
   const cleaned: AriAnswer = {
-    summary: settleShared(answer.summary),
-    paths: answer.paths.map((p) => {
+    summary: settleShared(answer.summary, "summary"),
+    paths: answer.paths.map((p, i) => {
       const own: Resolver = () => [p.id];
-      return { id: p.id, longView: settle(p.longView, own), stops: settle(p.stops, own), effort: settle(p.effort, own) };
+      return {
+        id: p.id,
+        longView: settle(p.longView, own, `paths[${i}].longView`),
+        stops: settle(p.stops, own, `paths[${i}].stops`),
+        effort: settle(p.effort, own, `paths[${i}].effort`),
+      };
     }),
-    tradeoff: settleShared(answer.tradeoff),
+    tradeoff: settleShared(answer.tradeoff, "tradeoff"),
     // U28 review (M2), round 3 option (a): only a question that NAMES a path gets the per-path "$0" / "pays from
     // Month 1" check; a question naming none is handled exactly as on main.
-    questions: answer.questions.map((q) => (namesAPath(q) ? settleShared(q) : q)),
+    questions: answer.questions.map((q, i) => (namesAPath(q) ? settleShared(q, `questions[${i}]`) : q)),
   };
   const cleanTexts = [cleaned.summary, ...cleaned.paths.flatMap((p) => [p.longView, p.stops, p.effort]), cleaned.tradeoff, ...cleaned.questions];
 
   // A "$0" or "pays from Month 1" phrase that doesn't fit the path it describes.
-  if (phraseMismatch) return { ok: false, reason: "misplaced_amount" };
+  if (phraseMismatch) {
+    if (found) found.misplaced = `${mismatchField}: timing`;
+    return { ok: false, reason: "misplaced_amount" };
+  }
 
   const allowed = allowedNumbers(input);
   const months = allowedMonths(input);
@@ -625,7 +665,11 @@ export function checkAriAnswer(raw: string, input: AriInput, sentenceSlack = 0):
   // never create one.
   if ([...cleanTexts, ...texts].some((t) => hasUnknownPair(t, pairs, input.programCount))) return { ok: false, reason: "unknown_pair" };
 
-  if (hasMisplacedAmount(cleaned, input)) return { ok: false, reason: "misplaced_amount" };
+  const amountField = misplacedAmountField(cleaned, input);
+  if (amountField !== null) {
+    if (found) found.misplaced = `${amountField}: amount`;
+    return { ok: false, reason: "misplaced_amount" };
+  }
 
   if (texts.some((t) => BANNED.some((re) => re.test(t)))) return { ok: false, reason: "banned_word" };
 
