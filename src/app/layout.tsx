@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Atkinson_Hyperlegible_Next, Manrope } from "next/font/google";
+import { Atkinson_Hyperlegible_Next, Manrope, Poppins } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
 import { MotionProvider } from "@/components/motion-provider";
@@ -20,6 +20,13 @@ const manrope = Manrope({
   subsets: ["latin"],
 });
 
+// Brand kit (Lance approved this one exception, Dec 9): Poppins Bold for the logo wordmark only, never for page text.
+const poppinsWordmark = Poppins({
+  variable: "--font-poppins-wordmark",
+  subsets: ["latin"],
+  weight: "700",
+});
+
 export const metadata: Metadata = {
   title: "Reroute | See where paid programs lead",
   description: "Compare paid learn-and-earn programs by where people who went before actually landed.",
@@ -34,7 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     // static pages stay static); suppressHydrationWarning allows that class on <html>.
     <html
       lang="en"
-      className={`${atkinsonSans.variable} ${manrope.variable} h-full`}
+      className={`${atkinsonSans.variable} ${manrope.variable} ${poppinsWordmark.variable} h-full`}
       suppressHydrationWarning
     >
       <head>

@@ -112,3 +112,14 @@ Earlier entries moved unchanged to [docs/logs/](logs/):
 - A rejected answer that took more than 13 s gets no retry (not enough of the 20 s left).
 - Each retry is a second model call (cost), but still one ask against the daily limit.
 - No `maxDuration` in the repo: the worst case (about 20 s plus DB calls) relies on the Vercel project's default function time limit.
+
+## Wed Dec 9 (W12) — Creative Studio: logo + closing shot
+Goal: lock the logo, fill the video's closing shot.
+Shipped: brand kit v1 (road-R mark #3 + "eroute" lockup, favicon set); logo in video (v6); AI closing shot locked (v8).
+How: Higgsfield Recraft vector for logo concepts; Soul ID trained on 13 of my photos; Soul 2.0 stills; Seedream edits (swap skyline, remove ring, soften smile, profile pose); Kling 3.0 with locked start + end frames.
+What I changed and why: dropped the head-turn-away take (back of head looked off); switched to profile → camera turn in the same scene.
+Verified: zoomed hands at 5 points (no ring), checked frames for drift, watched in context in v8.
+Decisions locked: logo #3; closing shot = rooftop profile turn; disclosure line on end card.
+Lessons: edit > regenerate; lock start/end frames for motion; check every result before review.
+Open: real app recording when the app is final.
+Next: Build HQ — brand kit into Lane C; finish app; then the app recording.

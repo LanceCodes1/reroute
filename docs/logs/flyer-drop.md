@@ -284,3 +284,14 @@ Left for Lance:
 - **Reason for the test change:** `flyerDrop.test.ts` test 2 (this branch's own test) listed `conditionsSource` among the fields that stay blank. It was removed from that list, because code now fills it.
 - `e2e/flyer-drop.spec.ts` (this branch's own spec): the navigator draft test now also checks the field shows "Program flyer" and is editable. Before, it didn't check this field.
 - **Checks:** tsc and lint clean; Vitest **1,999 passed**; build OK. Affected specs (flyer-drop, flyer-drop-live, navigator, navigator-regular-user, smoke), 2 workers: **9 passed, 17 skipped, 0 failed**. The skipped are the navigator-only and live tests.
+
+## Release 5 prep (Dec 9)
+
+- Waited for `demo-safe-2026-12-09b` (Release 4, Lane C). It appeared on origin at 16:20 on `b3b6414`, which is also origin/main.
+- Merged origin/main into `b-flyer-drop` (`fea93c7`) with **no conflicts**. `globals.css` braces balance (74/74).
+- **Checks:** tsc and lint clean; Vitest **2,017 passed**; build OK.
+- **Full local Playwright** (production build, 2 workers): **406 passed, 18 skipped, 0 failed**. No retests were needed.
+- **Preview smoke**, once, `SMOKE_REQUIRE_ARI=1`, 2 workers, on https://reroute-git-b-flyer-drop-lance-codes-1.vercel.app (`fea93c7`): **406 passed, 18 skipped, 0 failed**. `ari-signed-in` passed with Ari's live answer.
+- The 18 skipped are the navigator-only tests (they need the navigator test account), the 2 opt-in live Flyer Drop tests, and the usual one.
+- **STOPPED** before merge, waiting for "ship it". After that: the production smoke on reroutenav.com, then the tag `demo-safe-2026-12-09c`.
+- **Navigator run after the Release 4 merge (Lance):** `e2e/flyer-drop.spec.ts` on the PR #84 preview, signed in with the navigator test account (its email isn't recorded here): **all passed, 0 failed**.

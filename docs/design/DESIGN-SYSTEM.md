@@ -34,7 +34,9 @@ Two derived values the brief did not name (needed so dark mode passes):
 
 Error (the brief has no red; this is a gap): light error text **`#B3261E`** (5.99:1 on Canvas), dark error text **`#FF8A80`** (7.84:1 on Midnight). The current light destructive token (~`#EF4444`) is only 3.45–3.76:1, so error text is under AA today. Errors always come with an icon and words.
 
-Path Builder chart colors **stay exactly as they are** (`--path-1..3`, Okabe-Ito family). Re-checked: all six values pass 3:1 against the new light and dark surfaces (lowest: 4.43:1 light, 4.59:1 dark).
+Path Builder chart colors (`--path-1..3`, Okabe-Ito family) pass 3:1 against the light and dark surfaces. Paths 1 and 2 are unchanged since Phase 0; path 3 changed in Round 3 (below).
+
+**Round 3 (Lance, Dec 9): color roles.** Amber = main action, teal-green = the other option, violet = Ari's look only. `--path-3` changed from pink to teal-green: `#00796F` light (Route Teal), `#2EC4A0` dark (6.37:1 on the card). New tokens: `--alt` `#2EC4A0` (solid "other option" fill, both modes, Midnight label 8.11:1), `--alt-foreground` `#101820`, `--alt-text` `#00796F` / `#2EC4A0` (text and outline). Color-blind check and numbers: `docs/logs/r3-polish.md`.
 
 ### 1.2 Contrast results (52 pairs checked; the script is run from `/tmp`, not committed)
 
@@ -97,13 +99,15 @@ Phase 1 keeps today's token **names** (shadcn names, used across 40+ files) and 
 | `--input` | = `--edge` | = `--edge` | |
 | `--ring` / **`--focus` (new)** | `#101820` | `#FFBF47` | Solid, not translucent. |
 | `--destructive` | `#B3261E` | `#FF8A80` | Text and icons. |
-| `--chart-*`, `--path-*` | unchanged | unchanged | |
+| `--chart-*`, `--path-*` | unchanged (`--path-3` teal-green since Round 3) | unchanged (`--path-3` teal-green since Round 3) | |
 
 ---
 
 ## 2. Type
 
 Fonts (Lance, Dec 6): **Manrope** for headings and display, **Atkinson Hyperlegible Next** for body, controls and numbers. Two fonts, both through `next/font/google`. They replace Space Grotesk and Atkinson Hyperlegible Mono (nothing used the mono font). Atkinson Hyperlegible Next has tabular numerals (`tnum`, checked in the font file), so money lines up. Not Inter.
+
+**Font exception (Lance, Dec 9): Poppins Bold for the logo wordmark only.** Loaded with `next/font/google` (weight 700, `--font-poppins-wordmark`, utility `font-wordmark`) and used only inside `Lockup` ("e" + "route"). Never for headings, body or buttons. The lockup is the kit's R mark (height 0.7em, Poppins' cap height) plus the wordmark: on midnight, cream mark and "e" with amber "route"; on cream/white, navy mark and "e" with deep gold #C47A00 "route". The top bar and sidebar are midnight in both themes, so today only the on-dark version shows. Brand files: `public/brand/`; notes: `docs/design/brand/README.md`. Hover and keyboard focus add a soft amber glow and a 1 px lift (glow only under Reduce Motion), CSS block at the end of `globals.css`.
 
 Money, pay figures and counts use **tabular numerals** (the `.num` utility) (`font-variant-numeric: tabular-nums`, a `.num` utility). Body line height about 1.5. Headings 1.15 to 1.25.
 
