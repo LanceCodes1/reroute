@@ -64,7 +64,7 @@ describe("the frame", () => {
   it("7. the layout turns it on from the off switches, for the frame and its loading copy", () => {
     const layout = readFileSync("src/app/layout.tsx", "utf8");
     expect(layout).toContain("flyerParticipantsEnabled(");
-    expect(layout).toContain("<ShellFrame pathname={null} flyerNav={flyerNav}>");
-    expect(layout).toContain("<AppShell header={<SiteHeader />} flyerNav={flyerNav}>");
+    expect(layout).toContain("<ShellFrame pathname={null} storyHref={storyHref} flyerNav={flyerNav}>");
+    expect(layout).toContain("<AppShell header={<SiteHeader />} storyHref={storyHref} flyerNav={flyerNav}>");
   });
 });

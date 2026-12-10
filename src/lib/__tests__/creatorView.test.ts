@@ -46,18 +46,22 @@ describe("CreatorView", () => {
   });
 
   it("4. no photo: a neutral placeholder circle with 'LG'; no image", () => {
-    expect(html).toMatch(/rounded-full[^"]*"[^>]*>LG</);
-    expect(html).not.toContain("<img");
+    // Round 3 (Lance approved): defaults now include the photo, so this case passes photo "" explicitly.
+    const noPhoto = render({ photo: "" });
+    expect(noPhoto).toMatch(/rounded-full[^"]*"[^>]*>LG</);
+    expect(noPhoto).not.toContain("<img");
   });
 
-  it("5. with a photo: the image has alt 'Lance Gonzalez' and the placeholder is gone", () => {
+  it("5. with a photo: the image has alt 'Lance Gonzalez, creator of Reroute.' and the placeholder is gone", () => {
+    // Round 3 (Lance approved): alt text is now the longer wording.
     const withPhoto = render({ photo: "/creator.jpg" });
-    expect(withPhoto).toMatch(/<img[^>]*alt="Lance Gonzalez"/);
+    expect(withPhoto).toMatch(/<img[^>]*alt="Lance Gonzalez, creator of Reroute\."/);
     expect(withPhoto).not.toMatch(/>LG</);
   });
 
   it("6. empty links: no Portfolio or LinkedIn button", () => {
-    expect(html).not.toMatch(/Portfolio|LinkedIn/);
+    // Round 3 (Lance approved): defaults now include Portfolio, so this case passes empty links explicitly.
+    expect(render({ links: { portfolio: "", linkedin: "" } })).not.toMatch(/Portfolio|LinkedIn/);
   });
 
   it("7. set links: buttons that open in a new tab with rel noopener noreferrer", () => {

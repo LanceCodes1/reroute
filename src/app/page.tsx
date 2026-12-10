@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronDown, Sparkles } from "lucide-react";
+import { Briefcase, Scale, Sparkles, UserRound } from "lucide-react";
 import { Flyers } from "@/components/story/Flyers";
 import { HeroArt } from "@/components/story/HeroArt";
 import { HeroBackdrop } from "@/components/story/HeroBackdrop";
@@ -13,17 +13,12 @@ import { ABOUT_HREF, EXAMPLE_COMPARE_HREF } from "@/lib/siteLinks";
 import { FLYER_COMPARE_HREF, flyerCards } from "@/lib/story/flyers";
 import { GLOWS, glowGradient } from "@/lib/story/landingTheme";
 import { ASK_ARI_HREF } from "@/lib/story/roadGeometry";
+import { currentStoryVideo } from "@/lib/storyVideo";
 
-const IS = [
-  "A way to compare paid programs by where people actually ended up.",
-  "Pay shown first, in the unit the program uses.",
-  "All sample data. None of these are real opportunities.",
-];
-
-const ISNT = [
-  "Not a job board. You can't apply here.",
-  "Not a ranking. No scores, no \"best program.\"",
-  "Ari explains the numbers but doesn't pick for you.",
+const NOT_STRIP = [
+  { title: "Not a job board", line: "You can't apply here. It shows where programs led.", Icon: Briefcase },
+  { title: "Doesn't rank or pick for you", line: "No scores, no 'best program.' You decide.", Icon: Scale },
+  { title: "Not a case manager", line: "Use it with your navigator, not instead.", Icon: UserRound },
 ];
 
 // One main (amber) button per section; it already lifts and presses, .glow adds the soft glow. Secondary actions lift.
@@ -46,6 +41,7 @@ const SAMPLE_SITUATION: Record<string, string> = { money: "this_month", zeroPay:
 // enter, after hydration only (Reveal, Flyers). Static: every word is in the first HTML. The .dark wrapper scopes the
 // midnight tokens to this page.
 export default function LandingPage() {
+  const story = currentStoryVideo();
   const flyers = flyerCards(landingPreview(SEED_PROGRAMS, SEED_REPORTS, PREVIEW_AS_OF));
   return (
     <div className="dark landing-story relative flex flex-1 flex-col overflow-x-clip bg-background text-foreground">
@@ -126,27 +122,26 @@ export default function LandingPage() {
             {/* U41: the road. Four stops on one amber line that draws as you scroll; every stop is a link. */}
             <Road />
             <p className="text-lg font-medium text-foreground">No rankings. No pressure. You decide.</p>
-            <details className="group rounded-[20px] border bg-card text-card-foreground">
-              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-[20px] px-5 py-3 font-heading text-lg font-semibold [&::-webkit-details-marker]:hidden">
-                What Reroute is, and isn&apos;t
-                <ChevronDown aria-hidden className="size-5 shrink-0 transition-transform duration-150 group-open:rotate-180" />
-              </summary>
-              <div className="grid gap-4 px-5 pb-5 sm:grid-cols-2">
-                {[
-                  { title: "Reroute is", items: IS },
-                  { title: "Reroute isn't", items: ISNT },
-                ].map(({ title, items }) => (
-                  <div key={title}>
-                    <h3 className="mb-2 font-heading text-base font-semibold text-primary">{title}</h3>
-                    <ul className="flex list-disc flex-col gap-1.5 pl-5 text-foreground/85">
-                      {items.map((item) => (
-                        <li key={item}>{item}</li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            </details>
+            {/* Round 3: what Reroute isn't, three cards in the road-stop cards' style (always visible; replaces the old folded panel).
+                Stacked on phones, three columns from md. Static: they are not links, so they never lift, glow or take focus.
+                The icon sits in a soft neutral circle. */}
+            <p aria-hidden className="text-sm font-semibold tracking-wide text-muted-foreground">
+              What Reroute isn&apos;t
+            </p>
+            <ul aria-label="What Reroute isn't" className="grid gap-4 md:grid-cols-3">
+              {NOT_STRIP.map(({ title, line, Icon }) => (
+                <li
+                  key={title}
+                  className="flex flex-col gap-3 rounded-[20px] border bg-card p-4 text-card-foreground shadow-[var(--shadow-card)]"
+                >
+                  <span data-icon-circle aria-hidden className="flex size-11 items-center justify-center rounded-full bg-muted text-foreground">
+                    <Icon className="size-5" />
+                  </span>
+                  <h3 className="font-heading text-lg leading-6 font-semibold">{title}</h3>
+                  <p className="text-foreground/85">{line}</p>
+                </li>
+              ))}
+            </ul>
             <div>
               <Link href={ABOUT_HREF} className={MAIN}>
                 Why we built Reroute
@@ -198,6 +193,26 @@ export default function LandingPage() {
             </Reveal>
           </div>
         </section>
+
+        {story && (
+          <section data-scene="story" id="story-card" aria-labelledby="story-video-title" className={SECTION}>
+            <div data-scene-content className="mx-auto w-full max-w-4xl">
+              <Reveal>
+                <div className="flex flex-col gap-4 rounded-[24px] border bg-card p-5 text-card-foreground sm:p-8">
+                  <h2 id="story-video-title" className={H2}>
+                    {story.title}
+                  </h2>
+                  <p className={LEAD}>A short story about why Reroute exists.</p>
+                  <div>
+                    <Link href={story.href} className={SECOND}>
+                      <span aria-hidden="true">▶</span> Watch the story
+                    </Link>
+                  </div>
+                </div>
+              </Reveal>
+            </div>
+          </section>
+        )}
 
         <section data-scene="start" aria-labelledby="story-start" className={SECTION}>
           <div data-scene-content className="mx-auto w-full max-w-3xl">

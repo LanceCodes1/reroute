@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { RoadLine } from "@/components/RoadLine";
 import { Card } from "@/components/ui/card";
+import { StoryPlayer } from "@/components/StoryPlayer";
 import { EXAMPLE_COMPARE_HREF } from "@/lib/siteLinks";
+import { currentStoryVideo } from "@/lib/storyVideo";
 
 // The page's words are Lance's, kept exactly as he wrote them (one change he approved: "the numbers on the page").
 export const ABOUT_SECTIONS = ["why", "who", "how", "isnt", "ari"] as const;
@@ -16,6 +18,7 @@ const STEPS = [
 ];
 
 export function AboutView() {
+  const story = currentStoryVideo();
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-3">
@@ -32,6 +35,15 @@ export function AboutView() {
           before you to the people who&apos;ll walk it after you, so you can pick the one that&apos;s worth your time.
         </p>
       </section>
+
+      {story && (
+        <section id="story" data-section="story" aria-labelledby="about-story" className="flex scroll-mt-20 flex-col gap-3">
+          <h2 id="about-story" className={H2}>
+            {story.title}
+          </h2>
+          <StoryPlayer embedUrl={story.embedUrl} title={story.title} />
+        </section>
+      )}
 
       <section data-section="who" aria-labelledby="about-who" className="flex flex-col gap-2">
         <h2 id="about-who" className={H2}>Who it&apos;s for</h2>

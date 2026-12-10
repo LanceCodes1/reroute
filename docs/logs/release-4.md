@@ -35,3 +35,8 @@ Merged into c-release-4 with no conflicts. Both edits to `AskOutside.tsx` landed
 - Local (production build, 2 workers): tsc clean, `eslint src e2e` clean, 1958 unit tests, build OK, 121 affected specs passed. (Plain `npm run lint` also scans the gitignored `test-results/` Playwright traces and flags 2 errors in them; not source.)
 - Preview smoke (SHA 4bf3244, SMOKE_REQUIRE_ARI=1, 2 workers): 402 passed, 1 skipped (navigator-crud, needs E2E_NAVIGATOR=1), 0 failed. No retests needed.
 - An earlier smoke on c055048 had 2 failures (ari-deadline "signed in: a hung Ask Ari", compare-demo "longest names at 1280×800"); it overlapped my push and redeploy of the preview, so it is not counted. Those two passed in the 402 above.
+
+## Shipped (Dec 9, Lance: "ship it")
+PR #85 merged with a merge commit: b3b6414. Production deployed (Vercel success). reroutenav.com serves the new lockup (`data-lockup="dark"`, `brand-lockup-link`) and `/icon.png` (200).
+Production smoke (https://reroutenav.com, SMOKE_REQUIRE_ARI=1, 2 workers): 402 passed, 1 skipped (navigator-crud, needs E2E_NAVIGATOR=1), 0 failed (6.4 min). No retests needed.
+Tagged b3b6414 `demo-safe-2026-12-09b` and pushed only the tag.

@@ -14,6 +14,7 @@ import { guideFor } from "@/lib/guide";
 import { isNavigator } from "@/lib/isNavigator";
 import {
   EXTRA_NAV,
+  extraNav,
   HOME_ITEM,
   SAMPLE_DATA_LABEL,
   activeKey,
@@ -66,7 +67,8 @@ function NavList({
         const Icon = ICONS[item.key];
         const label = (
           <>
-            <Icon aria-hidden className="size-5 shrink-0" />
+            {/* The story row's ▶ is the icon; screen readers skip it. */}
+            {Icon ? <Icon aria-hidden className="size-5 shrink-0" /> : <span aria-hidden className="w-5 shrink-0 text-center">▶</span>}
             <span className={collapsed ? "sr-only" : undefined}>{item.label}</span>
           </>
         );
@@ -121,7 +123,7 @@ const TAB =
 
 // The visible chrome. `pathname` is null only in the Suspense fallback, which has no active highlight yet.
 // flyerNav: the layout's server-side read of the Flyer Drop participant switches (off unless passed).
-export function ShellFrame({ pathname, children, flyerNav = false }: { pathname: string | null; children: React.ReactNode; flyerNav?: boolean }) {
+export function ShellFrame({ pathname, storyHref = null, children, flyerNav = false }: { pathname: string | null; storyHref?: string | null; children: React.ReactNode; flyerNav?: boolean }) {
   const { isLoaded, user } = useUser();
   const collapsed = useSyncExternalStore(subscribeSidebar, sidebarClosed, () => false);
   // The More sheet is open only on the page it was opened from, so navigating (even Back) closes it.
@@ -207,7 +209,7 @@ export function ShellFrame({ pathname, children, flyerNav = false }: { pathname:
             <nav aria-label="Main">
               <NavList items={[HOME_ITEM, ...items]} active={active} collapsed={collapsed} />
               {DIVIDER}
-              <NavList items={EXTRA_NAV} active={active} collapsed={collapsed} />
+              <NavList items={extraNav(storyHref)} active={active} collapsed={collapsed} />
             </nav>
             <button
               type="button"
@@ -302,7 +304,7 @@ export function ShellFrame({ pathname, children, flyerNav = false }: { pathname:
 
 // App pages get the sidebar; the landing page keeps its own header and look. Admin is display-only here:
 // /navigator and its actions still check the role on the server.
-export function AppShell({ header, children, flyerNav = false }: { header: React.ReactNode; children: React.ReactNode; flyerNav?: boolean }) {
+export function AppShell({ header, storyHref = null, children, flyerNav = false }: { header: React.ReactNode; storyHref?: string | null; children: React.ReactNode; flyerNav?: boolean }) {
   const pathname = usePathname();
   if (!showShell(pathname)) {
     return (
@@ -313,7 +315,7 @@ export function AppShell({ header, children, flyerNav = false }: { header: React
     );
   }
   return (
-    <ShellFrame pathname={pathname} flyerNav={flyerNav}>
+    <ShellFrame pathname={pathname} storyHref={storyHref} flyerNav={flyerNav}>
       {children}
     </ShellFrame>
   );

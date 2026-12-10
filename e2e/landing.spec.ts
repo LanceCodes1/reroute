@@ -27,18 +27,19 @@ test.describe("phone (390 px)", () => {
 });
 
 // Changed Dec 8, 2026 (U41 item 1, Lance approved): the three steps became the road's four stops. Same checks.
-test("the road's four stops and the line under them, with is/isn't folded away until opened", async ({ page }) => {
+// Changed Dec 9, 2026 (Round 3, Lance approved): the folded is/isn't panel is gone; the "What Reroute isn't" strip is always visible.
+test("the road's four stops and the line under them, with the isn't strip always visible and no fold", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
-  await expect(page.locator("details")).toHaveCount(1); // the shell briefly renders the page twice while it hydrates
+  await expect(page.locator("details")).toHaveCount(0);
   for (const step of ["See what each program pays.", "Put two or three side by side.", "Get the trade-offs in plain words.", "See your money month by month."]) {
     await expect(page.getByText(step, { exact: true }).filter({ visible: true })).toBeVisible();
   }
   await expect(page.getByText("No rankings. No pressure. You decide.", { exact: true }).filter({ visible: true })).toBeVisible();
-  const isnt = page.getByText("Not a job board. You can't apply here.").filter({ visible: true });
-  await expect(isnt).toBeHidden();
-  await page.getByText("What Reroute is, and isn't").filter({ visible: true }).click();
-  await expect(isnt).toBeVisible();
+  await expect(page.getByText("What Reroute is, and isn't")).toHaveCount(0);
+  for (const line of ["Not a job board", "Doesn't rank or pick for you", "Not a case manager"]) {
+    await expect(page.getByRole("list", { name: "What Reroute isn't" }).getByText(line, { exact: true }).filter({ visible: true })).toBeVisible();
+  }
 });
 
 test("Explore programs opens the programs list", async ({ page }) => {

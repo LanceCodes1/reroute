@@ -130,3 +130,8 @@
 - Migration file checked before any database command: only `ALTER TYPE "ProgramStatus" ADD VALUE 'pending';` and `ALTER TABLE "Program" ADD COLUMN "submittedBy" TEXT;` (nullable). Nothing else.
 - **Lance's OK, then applied:** `migrate status` showed 5 applied and only `20261210002307_add_pending_program_submission` waiting. `migrate deploy` applied it, and the second `migrate status` said "Database schema is up to date!" (6 of 6). No other database command ran.
 - Next: merge origin/main, then browser tests (new first), then a preview for Lance's check. Never merge to main.
+
+## Merge of origin/main (b45cf14, Round 3) — Dec 10
+- Two conflicts, the same shape: `layout.tsx` and `AppShell.tsx`. Round 3 added `storyHref` to the same lines where this branch added `flyerNav`. Resolved by keeping both props, with nothing else changed.
+- My new `flyerNav.test.ts` #7 matched the old exact lines; its two expected strings now carry both props (still exact matches; the test is new on this branch, not a pinned main test).
+- Full run: `fallbackAnswer` #14 timed out once at 5.5 s (5 s limit) under parallel load; it passes alone (16/16). It isn't touched by this branch: flagged, not changed.
