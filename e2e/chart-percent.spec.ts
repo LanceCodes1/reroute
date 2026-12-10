@@ -79,6 +79,41 @@ test("keyboard: Tab onto the figure shows it, Escape hides it, Tab away hides it
   await expect(tip(page)).toHaveCount(1); // only one open at a time
 });
 
+// Review fixes (Dec 10): hoverable tip, Enter keeps it, screen-reader announcement, one tip at a time.
+test("mouse: moving from the figure onto the tip keeps it open (WCAG 1.4.13)", async ({ page }) => {
+  await open(page, { width: 1280, height: 800 });
+  const t = (await triggers(page).first().boundingBox())!;
+  await page.mouse.move(t.x + t.width / 2, t.y + t.height / 2);
+  await expectOpen(page, 0);
+  const tb = (await tip(page).boundingBox())!;
+  await page.mouse.move(tb.x + tb.width / 2, tb.y + tb.height / 2, { steps: 8 });
+  await expectOpen(page, 0);
+});
+
+test("keyboard: Enter on an open tip keeps it open; the status line announces it and is empty when closed", async ({ page }) => {
+  await open(page, { width: 1280, height: 800 });
+  const status = led(page).getByRole("status").first();
+  await expect(status).toHaveText("");
+  await led(page).focus();
+  await page.keyboard.press("Tab");
+  await expectOpen(page, 0);
+  await page.keyboard.press("Enter");
+  await expectOpen(page, 0);
+  await expect(status).toHaveText(WANT[0]);
+  await page.keyboard.press("Escape");
+  await expect(status).toHaveText("");
+});
+
+test("one tip at a time: a keyboard-opened tip closes when the mouse opens another", async ({ page }) => {
+  await open(page, { width: 1280, height: 800 });
+  await led(page).focus();
+  await page.keyboard.press("Tab");
+  await expectOpen(page, 0);
+  await triggers(page).nth(2).hover();
+  await expect(main(page).getByRole("tooltip")).toHaveCount(1);
+  await expect(tip(page)).toHaveText(WANT[2]);
+});
+
 test.describe("phone", () => {
   test.use({ hasTouch: true, isMobile: true });
 
