@@ -294,3 +294,4 @@ Left for Lance:
 - **Preview smoke**, once, `SMOKE_REQUIRE_ARI=1`, 2 workers, on https://reroute-git-b-flyer-drop-lance-codes-1.vercel.app (`fea93c7`): **406 passed, 18 skipped, 0 failed**. `ari-signed-in` passed with Ari's live answer.
 - The 18 skipped are the navigator-only tests (they need the navigator test account), the 2 opt-in live Flyer Drop tests, and the usual one.
 - **STOPPED** before merge, waiting for "ship it". After that: the production smoke on reroutenav.com, then the tag `demo-safe-2026-12-09c`.
+- **Navigator run after the Release 4 merge (Lance):** `e2e/flyer-drop.spec.ts` on the PR #84 preview, signed in with the navigator test account (its email isn't recorded here): **all passed, 0 failed**.
