@@ -309,3 +309,15 @@ Left for Lance:
   - Flyer Drop doesn't touch Ari's code, prompt, limits or numbers (`src/lib/ari/**` unchanged).
   - The `[ari] backup answer: <reason code>` lines in the production logs at those times would say why.
 - Note: this log entry is on `b-flyer-drop` after the merge, so it reaches main with the next PR.
+
+### Lance's retest instruction (Dec 9) and the record
+
+- **The kill:** Lane C's broad `pkill -f "playwright test"` (now banned by Lance) ended the first production smoke partway, at about test 210 of 424. It was not a test result.
+- **The backup:** in that killed run, `ari-signed-in` showed "Backup answer (Ari is unavailable right now)" with `SMOKE_REQUIRE_ARI=1`.
+- **Lance's rule for it:** after a full production rerun, run `e2e/ari-signed-in.spec.ts` alone 5 times on reroutenav.com (`SMOKE_REQUIRE_ARI=1`, one worker, about 15 s apart). Tag only if the rerun has 0 other failures and all 5 give Ari's take.
+- **All results:**
+  - Full production rerun: **406 passed, 18 skipped, 0 failed**. `ari-signed-in` gave Ari's take.
+  - `ari-signed-in` alone, 5 runs, one worker, `SMOKE_REQUIRE_ARI=1`. They ran right after the rerun, **back to back (not 15 s apart)**, because Lance's spacing arrived after they had run.
+  - Results: run 1 Ari's take · **run 2 backup answer** · run 3 Ari's take · run 4 Ari's take · run 5 Ari's take → **4/5**.
+- **Decision:** the condition isn't met, so **no tag** (`demo-safe-2026-12-09c` not created) and no rollback.
+- I did **not** run a second set of 5. Re-running because the first set failed would be retrying until it passes. A fresh, spaced set is Lance's call.
