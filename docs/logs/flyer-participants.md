@@ -135,3 +135,21 @@
 - Two conflicts, the same shape: `layout.tsx` and `AppShell.tsx`. Round 3 added `storyHref` to the same lines where this branch added `flyerNav`. Resolved by keeping both props, with nothing else changed.
 - My new `flyerNav.test.ts` #7 matched the old exact lines; its two expected strings now carry both props (still exact matches; the test is new on this branch, not a pinned main test).
 - Full run: `fallbackAnswer` #14 timed out once at 5.5 s (5 s limit) under parallel load; it passes alone (16/16). It isn't touched by this branch: flagged, not changed.
+
+## Browser tests (Dec 10, local production build on port 3107; my own server, stopped by port)
+- **New `e2e/flyer-participants.spec.ts` (21 tests), written first. It never makes a Claude call and never writes:**
+  - Signed out:
+    - the participant route returns 401 with no-store, and GET returns 405
+    - `/flyer-drop` shows the sign-in line plus a Sign in link back to the page
+    - the Browse link (teal-green outline) opens `/flyer-drop`
+    - no public page shows the participant label
+  - The nav item: in the 1280 sidebar and in More at 390; it highlights correctly.
+  - A participant at 390 and 1280:
+    - the stand-in draft fills the form, with no conditions picker
+    - Send to a navigator posts once and is blocked
+    - the Sent panel lines (2 left, 0 left, odd address)
+  - A navigator, read only: "Waiting for you" sits above Pending reports. Nothing is clicked.
+  - AA in light and dark at 390 and 1280.
+- **Bug found and fixed (tests first):** at 390 px the Browse flyer link's one-line text was 381 px inside a 356 px button, so `/programs` scrolled sideways (398 px). It was caught by the existing `programs-layout` and `u43-frame` checks. A new 390 test failed first; the link now wraps and grows from 52 px. Then it passed.
+- **Result:** the new spec plus `navigator`, `navigator-regular-user`, `flyer-drop`, `u43-frame`, `programs-layout`, `bottom-nav`, `round-3`, `r3-polish`, `smoke`, `states` and `whats-next` all passed, 101 of 101. Unit tests: 2,136 pass; tsc, lint and the build are clean.
+- My own new-test fix: the queue test's section locator pointed back at `main`; it now uses the "Waiting for you" region.

@@ -35,12 +35,13 @@ export function FlyerSent({ lines }: { lines: string[] }) {
 }
 
 // Under the Browse list: the other option (teal-green outline, Round 3 colour roles), never an amber main button.
+// The line wraps on phones (it is wider than 390 px on one line); the height grows from 52 px.
 export function BrowseFlyerLink({ enabled }: { enabled: boolean }) {
   if (!enabled) return null;
   return (
     <Link
       href="/flyer-drop"
-      className={cn(buttonVariants({ variant: "outline", size: "action" }), "mt-6 w-full border-alt-text text-alt-text hover:bg-alt/10 sm:w-fit")}
+      className={cn(buttonVariants({ variant: "outline", size: "action" }), "mt-6 h-auto min-h-[52px] w-full whitespace-normal py-3 text-center border-alt-text text-alt-text hover:bg-alt/10 sm:w-fit")}
     >
       <Camera aria-hidden="true" />
       {BROWSE_FLYER_LINE}

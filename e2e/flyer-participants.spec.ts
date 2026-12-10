@@ -110,6 +110,16 @@ test.describe("signed out (the real route; it refuses before any Claude call)", 
     await expect(page).toHaveURL(/\/flyer-drop$/);
   });
 
+  test("390: the Browse flyer link wraps inside the screen (no sideways scroll), at least 44 px tall", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/programs");
+    const link = main(page).getByRole("link", { name: BROWSE_FLYER_LINE });
+    await link.scrollIntoViewIfNeeded();
+    expect(await link.evaluate((a) => a.scrollWidth <= a.clientWidth)).toBe(true);
+    expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+
   test("public pages never show the participant label", async ({ page }) => {
     for (const path of ["/programs", "/compare", "/routes", "/stack"]) {
       await page.goto(path);
