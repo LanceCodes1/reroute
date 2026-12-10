@@ -60,7 +60,8 @@ describe("mapFlyerAnswer: Claude's answer → the existing form fields", () => {
     const r = mapFlyerAnswer(JSON.stringify({ ...ANSWER, payType: null, payAmount: null, area: null, duration: null }));
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    for (const k of ["area", "duration", "payAmount", "payMaxAmount", "payPeriod", "payMilestones", "payItems", "payExtras", "conditionsSource", "hoursPerWeek", "credentialEarned", "whatYouDo"]) {
+    // Dec 9 (Lance): conditionsSource left this list: code now fills it with "Program flyer" (test 30).
+    for (const k of ["area", "duration", "payAmount", "payMaxAmount", "payPeriod", "payMilestones", "payItems", "payExtras", "hoursPerWeek", "credentialEarned", "whatYouDo"]) {
       expect(r.values[k], k).toBe("");
     }
     expect(r.values.payType).toBe("not_specified");
@@ -167,6 +168,17 @@ describe("Dec 9 (Lance): hours, credential, what you do; bare web addresses", ()
     expect(FLYER_SYSTEM_PROMPT).toMatch(/whatYouDo/);
     expect(FLYER_SYSTEM_PROMPT).toMatch(/credentialEarned/);
     expect(FLYER_SYSTEM_PROMPT).toMatch(/exactly as printed/i);
+  });
+});
+
+describe("Dec 9 (Lance): where the navigator learned it", () => {
+  it("30. code (never the AI) sets 'Where you learned this' to 'Program flyer'; an answer can't change it; the form accepts it", () => {
+    expect(Object.keys(FLYER_ANSWER_SCHEMA.properties)).not.toContain("conditionsSource");
+    const r = mapFlyerAnswer(JSON.stringify(ANSWER));
+    expect(r.ok && r.values.conditionsSource).toBe("Program flyer");
+    const sneaky = mapFlyerAnswer(JSON.stringify({ ...ANSWER, conditionsSource: "The program director, in person" }));
+    expect(sneaky.ok && sneaky.values.conditionsSource).toBe("Program flyer");
+    expect(r.ok && r.errors.conditionsSource).toBeUndefined();
   });
 });
 

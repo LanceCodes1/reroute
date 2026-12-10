@@ -3,6 +3,7 @@ import { validateProgramInput, type ProgramErrors, type RawProgramInput } from "
 // Flyer Drop: Claude's structured answer → the existing Add program form fields. Code owns the rules: only these
 // fields, anything unsure stays blank, conditions status is always Unknown, and the existing validation decides.
 export const FLYER_DRAFT_BANNER = "AI draft from a flyer: check every field.";
+export const FLYER_SOURCE = "Program flyer";
 
 const TEXT_FIELDS = [
   "name", "orgName", "area", "shortDescription", "infoUrl", "duration", "payAmount", "payMaxAmount", "payMilestones", "conditionsNote",
@@ -79,6 +80,8 @@ export function mapFlyerAnswer(text: string): FlyerMapResult {
   if (typeof a.payPeriod === "string" && a.payPeriod.trim()) values.payPeriod = a.payPeriod.trim();
   values.conditionsStatus = "unknown"; // the navigator decides; the AI never does
   if (values.infoUrl) values.infoUrl = withScheme(values.infoUrl); // code adds the scheme, never the AI
+  // Dec 9 (Lance): where the navigator learned this is the flyer itself. Set by code, never the AI; still editable.
+  if (!values.conditionsSource) values.conditionsSource = FLYER_SOURCE;
   if (used === 0) return { ok: false };
 
   // The existing validation decides: any filled value it rejects is cleared (never "fixed"), then checked again.

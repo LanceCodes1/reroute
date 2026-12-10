@@ -109,6 +109,9 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 800 
       await expect(field(page, "Pay amount (dollars)")).toHaveValue("18.50");
       await expect(field(page, "How long it lasts")).toHaveValue(""); // the flyer doesn't say
       await expect(field(page, "Are there conditions to get paid?")).toHaveValue("unknown"); // always Unknown in a draft
+      // Dec 9 (Lance): code fills "Where you learned this" with "Program flyer"; the navigator can still change it.
+      await expect(field(page, "Where you learned this")).toHaveValue("Program flyer");
+      await expect(field(page, "Where you learned this")).toBeEditable();
       await expect(main(page).getByRole("button", { name: "Add program" })).toBeEnabled(); // nothing saved until pressed
       expect(uploads).toHaveLength(1);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

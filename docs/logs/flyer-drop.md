@@ -276,3 +276,11 @@ Left for Lance:
 
 - Lance reran `e2e/flyer-drop-live.spec.ts` on the PR #84 preview at `4c47711`, signed in with the navigator test account (its email isn't recorded here): **2 passed, 0 failed** (22.8 s, 2 real Claude calls).
 - "Bridgeway: all fields as expected" · "Harbor Lights: all fields as expected".
+
+## "Where you learned this" = "Program flyer" (Lance, Dec 9)
+
+- **What changed:** when the form is filled from a flyer, code (never the AI) sets "Where you learned this" (`conditionsSource`) to **"Program flyer"** if it's empty (`FLYER_SOURCE` in `flyerFields.ts`). The field isn't in Claude's answer schema, and an answer that includes it is ignored. It stays an ordinary editable field.
+- **Tests first** (1 red, then green): `flyerDrop.test.ts` test 30 checks that code sets it, that an answer can't change it, and that the form accepts it.
+- **Reason for the test change:** `flyerDrop.test.ts` test 2 (this branch's own test) listed `conditionsSource` among the fields that stay blank. It was removed from that list, because code now fills it.
+- `e2e/flyer-drop.spec.ts` (this branch's own spec): the navigator draft test now also checks the field shows "Program flyer" and is editable. Before, it didn't check this field.
+- **Checks:** tsc and lint clean; Vitest **1,999 passed**; build OK. Affected specs (flyer-drop, flyer-drop-live, navigator, navigator-regular-user, smoke), 2 workers: **9 passed, 17 skipped, 0 failed**. The skipped are the navigator-only and live tests.
