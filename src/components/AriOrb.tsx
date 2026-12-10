@@ -100,6 +100,7 @@ export function AriOrb() {
     setOpen(true);
     if (wantKey.current !== key || data?.value.kind === "unavailable") {
       wantKey.current = key;
+      setData(null); // never show the old programs (or a live Ask form for them) while the new ones load
       const done = (value: OrbPrograms) => {
         if (wantKey.current === key) setData({ key, value });
       };
@@ -168,7 +169,7 @@ export function AriOrb() {
     <>
       {/* The orb. While the phone More sheet or the page guide is open it steps aside. */}
       <div
-        className="ari-orb"
+        className={landing ? "ari-orb dark" : "ari-orb"}
         data-frame={framed}
         hidden={overlayOpen}
         style={{ "--orb-lift": lift } as React.CSSProperties}

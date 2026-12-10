@@ -38,7 +38,7 @@ describe("the orb at rest", () => {
 
   it("3. app pages sit above the phone bottom nav; the landing page (no bottom nav) doesn't", () => {
     expect(render("/programs")).toMatch(/class="ari-orb"[^>]*data-frame="true"/);
-    expect(render("/")).toMatch(/class="ari-orb"[^>]*data-frame="false"/);
+    expect(render("/")).toMatch(/class="ari-orb dark"[^>]*data-frame="false"/);
   });
 
   it("4. nothing at all on /ari, /sign-in and /navigator/*", () => {

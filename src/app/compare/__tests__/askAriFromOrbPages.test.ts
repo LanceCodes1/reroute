@@ -17,6 +17,7 @@ const h = vi.hoisted(() => ({
   count: vi.fn(),
   update: vi.fn(),
   complete: vi.fn(),
+  extra: {} as Record<string, string>,
   afterTasks: [] as (() => unknown)[],
 }));
 
@@ -25,7 +26,7 @@ vi.mock("@clerk/nextjs/server", () => ({
   clerkClient: async () => ({ authenticateRequest: (req: Request, opts: unknown) => h.authenticate(req, opts) }),
 }));
 vi.mock("next/headers", () => ({
-  headers: async () => new Headers({ host: "reroutenav.com", "x-forwarded-proto": "https", cookie: "__session=stand-in" }),
+  headers: async () => new Headers({ host: "reroutenav.com", "x-forwarded-proto": "https", cookie: "__session=stand-in", ...h.extra }),
 }));
 vi.mock("next/server", () => ({ after: (task: () => unknown) => void h.afterTasks.push(task) }));
 vi.mock("@/lib/prisma", () => ({
@@ -49,6 +50,7 @@ beforeEach(() => {
   h.afterTasks.length = 0;
   h.load.mockReset().mockResolvedValue(OK_LOAD);
   h.authenticate.mockReset();
+  h.extra = {};
   h.create.mockReset().mockResolvedValue({ id: "ask-1" });
   h.count.mockReset().mockResolvedValue(0);
   h.update.mockReset().mockResolvedValue({});
@@ -83,5 +85,13 @@ describe("askAriAction on a page without Clerk's middleware (the orb)", () => {
     const state = await askAriAction(null, form());
     expect(state).toMatchObject({ ok: true, result: { source: "quick" } });
     expect(h.complete).not.toHaveBeenCalled();
+  });
+
+  it("4. a proxy's comma list in the forwarded headers uses the first value (it must not break the sign-in check)", async () => {
+    h.extra = { "x-forwarded-host": "reroutenav.com, edge.internal", "x-forwarded-proto": "https,http" };
+    h.authenticate.mockResolvedValue({ isSignedIn: true, toAuth: () => ({ userId: "user_orb4" }) });
+    const state = await askAriAction(null, form());
+    expect(state).toMatchObject({ ok: true, access: "live", result: { source: "ari" } });
+    expect((h.authenticate.mock.calls[0][0] as Request).url).toBe("https://reroutenav.com/");
   });
 });

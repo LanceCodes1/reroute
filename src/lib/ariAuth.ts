@@ -22,9 +22,10 @@ export async function resolveUserId(deps: AuthDeps): Promise<string | null> {
 
 async function userIdFromRequest(): Promise<string | null> {
   const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host");
+  const first = (v: string | null) => v?.split(",")[0].trim() || null; // a proxy may send "a, b": use the first
+  const host = first(h.get("x-forwarded-host")) ?? h.get("host");
   if (!host) return null;
-  const request = new Request(`${h.get("x-forwarded-proto") ?? "https"}://${host}/`, { headers: new Headers(h) });
+  const request = new Request(`${first(h.get("x-forwarded-proto")) ?? "https"}://${host}/`, { headers: new Headers(h) });
   const state = await (await clerkClient()).authenticateRequest(request, { acceptsToken: "session_token" });
   return state.isSignedIn ? state.toAuth().userId : null;
 }
