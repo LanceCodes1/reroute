@@ -1,4 +1,6 @@
+import type { ReactNode } from "react";
 import { PathSwatch, pathColor } from "@/components/PathSwatch";
+import { PercentTip } from "@/components/PercentTip";
 import { cn } from "@/lib/utils";
 import type { DashBox, DashItem } from "@/lib/compareDash";
 
@@ -24,6 +26,15 @@ function People({ people, marker }: { people: NonNullable<DashItem["people"]>; m
         );
       })}
     </span>
+  );
+}
+
+function MaybePercentTip({ item, children }: { item: DashItem; children: ReactNode }) {
+  if (!item.share) return <>{children}</>;
+  return (
+    <PercentTip value={item.value} count={item.share.count} total={item.share.total}>
+      {children}
+    </PercentTip>
   );
 }
 
@@ -57,12 +68,15 @@ export function CompareDash({ boxes }: { boxes: DashBox[] }) {
                   {item.name}
                 </span>
                 <span className="ml-auto flex shrink-0 flex-col items-end text-right text-foreground">
-                  <span>
-                    <span className="num text-lg leading-snug font-bold">{item.value}</span>
-                    {/* The box's note says it once on screen; each line keeps the whole phrase for screen readers. */}
-                    {item.detail && <span className="sr-only"> {item.detail}</span>}
-                  </span>
-                  {item.people && <People people={item.people} marker={item.marker} />}
+                  {/* Dec 10: Where it led's figure and people show "X of Y · about N%" on hover, tap or focus. */}
+                  <MaybePercentTip item={item}>
+                    <span>
+                      <span className="num text-lg leading-snug font-bold">{item.value}</span>
+                      {/* The box's note says it once on screen; each line keeps the whole phrase for screen readers. */}
+                      {item.detail && <span className="sr-only"> {item.detail}</span>}
+                    </span>
+                    {item.people && <People people={item.people} marker={item.marker} />}
+                  </MaybePercentTip>
                 </span>
               </li>
             ))}
