@@ -18,3 +18,9 @@ export function flyerCapCheck(privateMetadata: unknown, now: Date): { allowed: b
 export function flyerDropEnabled(disabled: string | undefined): boolean {
   return disabled?.trim() !== "1";
 }
+
+// Flyer Drop v2 (participants): its own off switch. FLYER_DROP_PARTICIPANTS_DISABLED=1 hides the participant page and
+// entry points and closes the participant route; FLYER_DROP_DISABLED=1 (the whole feature) turns it off too.
+export function flyerParticipantsEnabled(env: { FLYER_DROP_DISABLED?: string; FLYER_DROP_PARTICIPANTS_DISABLED?: string }): boolean {
+  return flyerDropEnabled(env.FLYER_DROP_DISABLED) && flyerDropEnabled(env.FLYER_DROP_PARTICIPANTS_DISABLED);
+}
