@@ -154,3 +154,23 @@
 - **Result:** the new spec plus `navigator`, `navigator-regular-user`, `flyer-drop`, `u43-frame`, `programs-layout`, `bottom-nav`, `round-3`, `r3-polish`, `smoke`, `states` and `whats-next` all passed, 101 of 101. Unit tests: 2,136 pass; tsc, lint and the build are clean.
 - My own new-test fix: the queue test's section locator pointed back at `main`; it now uses the "Waiting for you" region.
 - **Preview (b9293e8):** `reroute-git-a-flyer-participants-lance-codes-1.vercel.app`. The Vercel build succeeded. Read-only run there of `flyer-participants`, `u43-frame` and `programs-layout`: 32 of 32 passed. Waiting for Lance's preview check (two accounts). No PR opened and nothing merged.
+
+## Lance's preview check: passed (Dec 10, driven in his Chrome while he watched)
+- A participant uploaded a fictional sample flyer, and every field filled correctly. Code added `https://` to the link.
+- **Send worked:** "2 more today". The flyer stayed off Browse while it waited.
+- It showed under "Waiting for you" with no Approve for its own sender ("You sent this one…").
+- Reject moved it to Retired.
+
+## Back door closed: un-retire of your own rejected flyer (Lance, Dec 10; tests first)
+- **The question:** a rejected participant flyer sits in Retired. Can its sender, even a navigator, make it public with Un-retire, or by editing it and then un-retiring? The rule should match Approve: only someone other than the sender, checked on the server.
+- **Result: already closed on the server; now proven, with a clearer message.**
+  - **Un-retire** is one conditional write (`unretireWhere`): retired only, and `submittedBy` is null or not the caller. The sender's Un-retire changes nothing.
+  - **Edit:** the form parser keeps only program fields, and the edit writes only the validated data. Posting `status=active`, an empty `submittedBy`, `verificationStatus=VERIFIED` or `lastConfirmedAt` gets nothing through. So after an edit, Un-retire is still refused.
+  - **Approve after a rejection** does nothing for anyone; only pending flyers can be approved.
+  - **Another navigator** can still Un-retire it, which is the same rule as Approve. Programs with no sender (added by a navigator) un-retire as before.
+- **Tests:**
+  - `flyerUnretireDoor.test.ts` (6): the core sequence on an in-memory table that applies the real filters with SQL NULL rules
+  - `flyerUnretireActions.test.ts` (4): the real server actions with Prisma stand-ins that record the arguments
+- **Red first:** 1 failed, because the sender's refused Un-retire showed the generic "Couldn't update that program." The fix: the action now shows the same line as Approve ("You sent this one. Another navigator has to approve it.", `saved=flyer_own`). The other 9 passed from the start; they prove the door was already shut.
+- **Checks:** 2,146 unit tests pass; tsc and lint are clean.
+- **Note (by design, not a door):** v1 still lets any navigator add a program straight to live with Add program (Lance's decision). The rule above stops a participant flyer from skipping review, not a navigator typing a listing by hand.

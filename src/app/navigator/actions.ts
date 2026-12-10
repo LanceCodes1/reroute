@@ -151,6 +151,8 @@ async function finish(id: string, run: () => Promise<LifecycleResult>, saved: st
     revalidatePath(`/programs/${id}`);
     redirect(`/navigator?saved=${saved}`);
   }
+  // Un-retire on your own flyer: refused on the server; say why, with the same line as Approve.
+  if (result && "ownSubmission" in result) redirect("/navigator?saved=flyer_own");
   redirect("/navigator?saved=failed");
 }
 
