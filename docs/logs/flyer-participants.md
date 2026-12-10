@@ -124,3 +124,9 @@
   - `e2e/u43-frame.spec.ts`: the exact sidebar list and the exact More list each gain "Send a flyer" under Build my stack
   - these run in the browser tomorrow with the rest
   - the unit pins (`appShell.test.ts`, `appFrame.test.ts`) needed no change: they render with the feature off, the default
+
+## Migration day (Dec 10)
+- **Restore point:** Lance created the Neon backup branch `backup-before-flyer-dec10` (full copy of production, Dec 10, 3:01 PM PT; never auto-deletes).
+- Migration file checked before any database command: only `ALTER TYPE "ProgramStatus" ADD VALUE 'pending';` and `ALTER TABLE "Program" ADD COLUMN "submittedBy" TEXT;` (nullable). Nothing else.
+- **Lance's OK, then applied:** `migrate status` showed 5 applied and only `20261210002307_add_pending_program_submission` waiting. `migrate deploy` applied it, and the second `migrate status` said "Database schema is up to date!" (6 of 6). No other database command ran.
+- Next: merge origin/main, then browser tests (new first), then a preview for Lance's check. Never merge to main.
