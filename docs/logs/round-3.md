@@ -27,3 +27,11 @@ Never run a broad `pkill` like `pkill -f "playwright test"`: it killed Lane B's 
 - Tag demo-safe-2026-12-09c appeared (8c66d02); merged origin/main into c-round-3, no conflicts. tsc, lint clean; vitest 2024 passed; build clean; affected specs on the merged build (2 workers): 88 passed.
 - PR #86 (not merged). Preview: https://reroute-git-c-round-3-lance-codes-1.vercel.app
 - Preview smoke, SMOKE_REQUIRE_ARI=1, 2 workers: 436 tests, 433 passed, 0 failed, 3 skipped (2 opt-in Flyer Drop live tests, navigator CRUD, which are skipped by design). Nothing needed a retest. The story video is off on the preview (empty ID), so the empty-ID test is the one that ran there.
+
+## Fold removed (Lance approved, Dec 9)
+Removed the folded "What Reroute is, and isn't" panel from the landing page; the always-visible "What Reroute isn't" strip replaces it. "No rankings. No pressure. You decide." and the "Why we built Reroute" button stay. Tests first (2 red, then green). Approved test changes, reason: they pinned the fold, and the fold is gone. Same strength: they now check the strip's three lines are visible and that no <details> exists.
+- landingRoad.test.ts "keeps the 'No rankings' line, the is/isn't fold…": now expects no <details> and the strip's <ul>.
+- landingView.test.ts "folds the is / isn't…": now "has no fold; the isn't strip lists its three lines".
+- landing.spec.ts: the is/isn't test now expects 0 <details>, no "What Reroute is, and isn't" text, and the three strip lines visible (no click needed).
+- round-3.spec.ts (my own): order check is now line → strip → "Why we built Reroute"; 0 <details>.
+The old "Reroute is" list (three lines) is gone with the panel; the strip carries the "isn't" side only, as asked.

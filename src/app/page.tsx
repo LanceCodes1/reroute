@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Briefcase, ChevronDown, Scale, Sparkles, UserRound } from "lucide-react";
+import { Briefcase, Scale, Sparkles, UserRound } from "lucide-react";
 import { Flyers } from "@/components/story/Flyers";
 import { HeroArt } from "@/components/story/HeroArt";
 import { HeroBackdrop } from "@/components/story/HeroBackdrop";
@@ -15,23 +15,10 @@ import { GLOWS, glowGradient } from "@/lib/story/landingTheme";
 import { ASK_ARI_HREF } from "@/lib/story/roadGeometry";
 import { currentStoryVideo } from "@/lib/storyVideo";
 
-
-const IS = [
-  "A way to compare paid programs by where people actually ended up.",
-  "Pay shown first, in the unit the program uses.",
-  "All sample data. None of these are real opportunities.",
-];
-
 const NOT_STRIP = [
   { text: "Not a job board", Icon: Briefcase },
   { text: "Doesn't rank or pick for you", Icon: Scale },
   { text: "Not a case manager", Icon: UserRound },
-];
-
-const ISNT = [
-  "Not a job board. You can't apply here.",
-  "Not a ranking. No scores, no \"best program.\"",
-  "Ari explains the numbers but doesn't pick for you.",
 ];
 
 // One main (amber) button per section; it already lifts and presses, .glow adds the soft glow. Secondary actions lift.
@@ -144,27 +131,6 @@ export default function LandingPage() {
                 </li>
               ))}
             </ul>
-            <details className="group rounded-[20px] border bg-card text-card-foreground">
-              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-[20px] px-5 py-3 font-heading text-lg font-semibold [&::-webkit-details-marker]:hidden">
-                What Reroute is, and isn&apos;t
-                <ChevronDown aria-hidden className="size-5 shrink-0 transition-transform duration-150 group-open:rotate-180" />
-              </summary>
-              <div className="grid gap-4 px-5 pb-5 sm:grid-cols-2">
-                {[
-                  { title: "Reroute is", items: IS },
-                  { title: "Reroute isn't", items: ISNT },
-                ].map(({ title, items }) => (
-                  <div key={title}>
-                    <h3 className="mb-2 font-heading text-base font-semibold text-primary">{title}</h3>
-                    <ul className="flex list-disc flex-col gap-1.5 pl-5 text-foreground/85">
-                      {items.map((item) => (
-                        <li key={item}>{item}</li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            </details>
             <div>
               <Link href={ABOUT_HREF} className={MAIN}>
                 Why we built Reroute

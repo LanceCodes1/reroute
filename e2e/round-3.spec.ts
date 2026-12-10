@@ -51,16 +51,16 @@ for (const size of SIZES) {
         const tops = await strip.getByRole("listitem").evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
         if (size.width >= 640) expect(new Set(tops).size).toBe(1);
         else expect(new Set(tops).size).toBe(3);
-        // Above the folded panel, below the "No rankings" line.
+        // Below the "No rankings" line, above the "Why we built Reroute" button; no fold anywhere.
         const order = await page.evaluate(() => {
           const line = [...document.querySelectorAll("p")].find((p) => p.textContent === "No rankings. No pressure. You decide.")!;
           const ul = document.querySelector('ul[aria-label="What Reroute isn\'t"]')!;
-          const details = ul.parentElement!.querySelector("details")!;
-          return [line.compareDocumentPosition(ul), ul.compareDocumentPosition(details)];
+          const why = [...document.querySelectorAll("a")].find((a) => a.textContent === "Why we built Reroute")!;
+          return [line.compareDocumentPosition(ul), ul.compareDocumentPosition(why)];
         });
         expect(order[0] & 4).toBeTruthy();
         expect(order[1] & 4).toBeTruthy();
-        expect(await page.locator("details").first().evaluate((d: HTMLDetailsElement) => d.open)).toBe(false);
+        await expect(page.locator("details")).toHaveCount(0);
         expect(await noSideScroll(page)).toBe(true);
       });
 
