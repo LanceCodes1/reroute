@@ -49,3 +49,13 @@ In plain words: **Ari put a pay figure, or a "when pay starts" phrase, on the wr
   - `hasMisplacedAmount` became `misplacedAmountField` (the same checks in the same order; it returns the field instead of true).
 - **Tests first:** `ariReliability.test.ts` tests 8 and 10 were red, then green. They cover amount and timing in a path line, the tradeoff and a question, a clean draft (null), and the `askAri` log lines with no text.
 - **Checks:** tsc and lint clean; Vitest **2,027 passed**; build OK.
+
+## PR and preview smoke
+
+- PR #87. Vercel preview: https://reroute-git-b-ari-reliability-lance-codes-1.vercel.app (built: success, `f69f351`).
+- Preview smoke, once, `SMOKE_REQUIRE_ARI=1`, 2 workers: **406 passed, 18 skipped, 0 failed**.
+  - `ari-signed-in` gave **Ari's take** (18.2 s). That may have included a retry; that test can't tell.
+  - No Ari backup, so the retest rule (5 runs alone, 15 s apart) didn't apply.
+  - The 18 skipped are the navigator-only tests, the 2 opt-in live Flyer Drop tests and the usual one.
+- No broad `pkill` was used.
+- **STOPPED** before merge.
