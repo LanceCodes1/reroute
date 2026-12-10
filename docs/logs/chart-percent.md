@@ -1,0 +1,69 @@
+# b-chart-percent: "about N%" on the Compare Where it led figure (Thu Dec 10, 2026, W12)
+
+## Ask (Lance, Dec 10)
+On the Compare icon arrays ("2 of 11"), show the percentage on hover, tap and keyboard focus, like "2 of 11 · about 18%".
+One shared helper computes it from the same counts the chart uses; unit tests first (rounding, 0 of 0, "not enough
+reports"). Always "about". No new colors, no ranking words. Phone tap, proper aria. Sample data labels kept.
+
+## Decisions (Lance, plan approval)
+1. Spec exception added, dated, to `docs/scope.md` and `docs/design/DESIGN-SYSTEM.md`: hover/tap/focus only, never on
+   screen by default, never sent to Ari.
+2. Above 24 known answers (words only, no people row) the figure still shows the percent.
+3. Honest edges: a nonzero count that rounds to 0 says "under 1%"; a count below the total that rounds to 100 says
+   "over 99%". Unit tests for both.
+
+## What was built
+- `src/lib/aboutPercent.ts`: `aboutPercent(count, total)`. Whole numbers, halves up, integer math (no float drift at
+  12.5 or 99.5). `null` for 0 of 0 and bad counts.
+- `src/lib/compareDash.ts`: each Where it led item carries `share: { count, total }`, the same `jobCount`/`knownCount`
+  that build "X of Y" and the people row; `null` for "Not enough reports yet." and in the other two boxes.
+- `src/components/PercentTip.tsx` (client): the figure and its people become one `<button type="button">`, named by its
+  words ("2 of 11 got a job within 90 days of leaving"). Mouse hover, keyboard focus (`:focus-visible`) or a tap opens
+  a `role="tooltip"` linked by `aria-describedby`, with `aria-expanded`. Escape, a tap outside, blur or a second tap
+  closes it. The tip is in the page only while open. Popover colors (the chart tooltip's), no motion.
+
+## Deviation from the plan (flag)
+The plan put the "about 18%" string in the dash data. Existing test `u49CompareDash.test.ts` #9 ("no % anywhere" in the
+dash JSON) failed. The test was not changed: the dash carries the counts instead, and the tip calls `aboutPercent` at
+display time. Same single helper, same counts.
+
+## Tests
+- Unit, tests first (watched fail: module missing), then green: `aboutPercent.test.ts`, 10 tests (rounding and halves,
+  exact 0%/100%, "under 1%", "over 99%", 0 of 0 and bad counts, no ranking words, counts match X of Y, not enough
+  reports, above 24, other boxes and Ari input carry no percent).
+- E2E `e2e/chart-percent.spec.ts`, 12 tests (9, plus 3 from the review): closed by default (no % on screen, button names, Sample data label), mouse
+  hover, keyboard Tab/Escape/Enter/Tab, phone tap/second tap/tap outside (touch, 390 px, stays on screen), not enough
+  reports has no trigger, open tip AA plus popover colors in light and dark at 390 and 1280.
+- Local, port 3005, production build, before the review fixes: full e2e 427 passed, 18 skipped, 0 failed. Units 2044/2044,
+  tsc and lint clean.
+
+## Fresh review (no HIGH)
+Fixed (commit `61ec8b8`, no existing assertion changed; three new e2e checks added):
+- MEDIUM 1, tip not hoverable (WCAG 1.4.13): hover now tracked on the wrapper (figure and tip), and the 4 px gap is
+  padding, not margin. New check: moving the mouse from the figure onto the tip keeps it open.
+- MEDIUM 2, screen readers likely never heard the percent (`aria-describedby` attached after focus): a `role="status"`
+  line, empty while closed, now says "2 of 11 · about 18%" when the tip opens. New check.
+- LOW 4, Tab then Enter hid the tip: Enter/Space now show it (Escape hides it; a second tap still hides it on a phone).
+- LOW 5, two tips could be open (keyboard on one, mouse on another): one at a time. New check.
+- LOW 6, misleading comment: fixed. LOW 8: tip `z-20`; screenshots at 1280 and 390 with the 3rd item open, the tip draws
+  over the box's legend and the next card, nothing clipped.
+Flagged for Lance, not changed:
+- LOW 3: `aria-expanded` on a tooltip trigger is unusual (screen readers may say "collapsed"). Kept because the tap
+  makes it a toggle; dropping it would change this branch's own e2e assertions.
+- LOW 7: the Where it led box is a `tabIndex=0` group and now holds a button: two tab stops in one box (DESIGN-SYSTEM
+  says no nested interactive controls inside a card; the box is a group, not a control). Option: drop the box's
+  `tabIndex` for Where it led only.
+
+## Regression caught and fixed
+Full run after the review fixes: 428 passed, 18 skipped, 2 failed: `r2-compare.spec.ts:57` at 390 and 1280. The new
+status line used the `sr-only` class, so the row's `.sr-only` locator matched two elements. Fixed in the code, not the
+test: the status line is hidden the same way without that class name.
+
+## Final local run (port 3005, production build with all fixes)
+- Full e2e: 425 passed, 18 skipped, 5 failed. Failures: `brand-kit-lockup:78` (landing bar measured 56, needs at least
+  64), `u49-compare-dash:20` at 390 and 1280 (the page never loaded; 0 boxes after 5 s), `u46-stack:91` and
+  `u48-ari-clear:86` (60 s page-load timeouts). None touch this change.
+- Retest rule (slow loading): each failing test run alone 5 times: brand-kit-lockup:78 5/5, u49-compare-dash:20 5/5
+  (both sizes), u46-stack:91 5/5, u48-ari-clear:86 5/5. Then r2-compare, chart-percent and u49-compare-dash together:
+  31 passed.
+- Units 2044/2044, tsc and lint clean, build OK.

@@ -45,6 +45,7 @@ After Demo Day (not planned now): manual dark/light toggle, Path Builder time ho
 - Dec 6 (Lance approved): colors (Balanced Slate `#5F6B76` / `#8D9AA4`, teal text `#1FB5A7`, teal fill on dark `#00A496`, errors `#B3261E` / `#FF8A80`); mobile bottom nav = 5 items (Explore, Compare, Routes, Ask Ari, More; More = Build my stack, About, Admin if authorized); fonts = **Manrope for headings + Atkinson Hyperlegible Next for body and numbers (tabular), two fonts, not Inter**; program card keeps its current checkbox pattern, selected = outline + checkmark; scope.md (route renames) and motion.md updated; CLAUDE.md pointer added; Phase 1 pulled forward from Tue Dec 8 to Sun Dec 6.
 - Dec 6: smoke runs against a remote site (preview, production) use 2 Playwright workers instead of Playwright's default (5 on a 10-core Mac); local runs keep the default. Reason: Clerk Development rate limit tripped on the L3 production smoke.
 - Dec 6 (Lance): U21's key-moment pin rules replace the ones first planned (see the U21 section).
+- Dec 10 (Lance): Compare Where it led may show "about N%" on hover, tap or keyboard focus only (never by default, never to Ari); edges "under 1%" / "over 99%"; popover colors. Exception noted in scope.md and DESIGN-SYSTEM.md. Branch b-chart-percent, log docs/logs/chart-percent.md.
 
 ---
 

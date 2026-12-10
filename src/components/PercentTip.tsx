@@ -64,7 +64,8 @@ export function PercentTip({ value, count, total, children }: { value: string; c
         {children}
       </button>
       {/* Screen readers hear the percent when it opens (the description alone is attached too late to be read on focus). */}
-      <span role="status" className="sr-only">
+      {/* Visually hidden like sr-only, but not that class: each row keeps exactly one .sr-only (its words). */}
+      <span role="status" className="absolute -m-px h-px w-px overflow-hidden border-0 p-0 whitespace-nowrap [clip-path:inset(50%)]">
         {open ? text : ""}
       </span>
       {open && (

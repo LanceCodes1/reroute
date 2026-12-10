@@ -123,3 +123,10 @@ Decisions locked: logo #3; closing shot = rooftop profile turn; disclosure line 
 Lessons: edit > regenerate; lock start/end frames for motion; check every result before review.
 Open: real app recording when the app is final.
 Next: Build HQ — brand kit into Lane C; finish app; then the app recording.
+
+## b-chart-percent: "about N%" on Compare's Where it led (Thu Dec 10, 2026, W12)
+Goal: show the share behind "2 of 11" on hover, tap and keyboard focus, as "2 of 11 · about 18%".
+Decisions (Lance): dated exception to "no percentages" (hover/tap/focus only, never to Ari); percent above 24 reports too; honest edges "under 1%" / "over 99%".
+How: tests first for `aboutPercent` (integer math, halves up); the dash carries counts, not "%" (an existing no-% test stays untouched); a small client tip with a button, tooltip and status line.
+Verified: units, tsc, lint, build, full local e2e; fresh review, no HIGH; medium fixes applied with new checks.
+Open: two LOW flags for Lance (aria-expanded on a tooltip; two tab stops in the Where it led box). Log: docs/logs/chart-percent.md.
