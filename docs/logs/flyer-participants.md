@@ -110,3 +110,17 @@
 
 ## After Demo Day (not planned now)
 - Store who approved or rejected a flyer (for example `reviewedBy` / `reviewedAt` on Program). That needs another additive migration and Lance's OK.
+
+## Nav item: "Send a flyer" (Lance approved, Dec 9 night; tests first)
+- **Sidebar:** "Send a flyer" with a camera icon, right under Build my stack.
+- **Phone:** the same item in the More sheet under Build my stack. The bottom bar is unchanged.
+- **Highlighting:** highlighted on `/flyer-drop`, and More is active there on phones.
+- **Shown only when the participant feature is on.** The layout reads `FLYER_DROP_DISABLED` and `FLYER_DROP_PARTICIPANTS_DISABLED` on the server and passes `flyerNav` to the frame and its loading copy. `navItems` and `mobileNav` take `{ flyer }`, off by default, so a missing flag hides the item.
+- **Note:** pages built ahead of time read the switches at build time, so flipping a switch needs a redeploy (as with any Vercel env change).
+- **Tests:**
+  - new `flyerNav.test.ts`: the lists on and off, the More sheet only, highlighting, the rendered sidebar (position, camera icon, current page) and the layout wiring
+  - red first (5 failed), then 2,119 pass; tsc, lint and build clean
+- **Pinned tests changed (Lance approved: sidebar and More lists; same strength; reason dated in the file):**
+  - `e2e/u43-frame.spec.ts`: the exact sidebar list and the exact More list each gain "Send a flyer" under Build my stack
+  - these run in the browser tomorrow with the rest
+  - the unit pins (`appShell.test.ts`, `appFrame.test.ts`) needed no change: they render with the feature off, the default

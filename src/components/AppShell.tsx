@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useUser } from "@clerk/nextjs";
-import { Compass, Ellipsis, GitCompare, House, Info, Layers, PanelLeftClose, PanelLeftOpen, Route, ShieldCheck, Signpost, Sparkles, UserRound, X } from "lucide-react";
+import { Camera, Compass, Ellipsis, GitCompare, House, Info, Layers, PanelLeftClose, PanelLeftOpen, Route, ShieldCheck, Signpost, Sparkles, UserRound, X } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { AuthLink } from "@/components/AuthLink";
 import { HomeLogo } from "@/components/HomeLogo";
@@ -32,6 +32,7 @@ const ICONS: Record<string, LucideIcon> = {
   browse: Compass,
   compare: GitCompare,
   stack: Layers,
+  flyer: Camera, // Flyer Drop v2: Send a flyer
   ask: Sparkles,
   routes: Route,
   about: Info,
@@ -119,7 +120,8 @@ const TAB =
   "flex min-h-12 min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl px-0.5 py-1 text-sm leading-none transition-colors duration-150";
 
 // The visible chrome. `pathname` is null only in the Suspense fallback, which has no active highlight yet.
-export function ShellFrame({ pathname, children }: { pathname: string | null; children: React.ReactNode }) {
+// flyerNav: the layout's server-side read of the Flyer Drop participant switches (off unless passed).
+export function ShellFrame({ pathname, children, flyerNav = false }: { pathname: string | null; children: React.ReactNode; flyerNav?: boolean }) {
   const { isLoaded, user } = useUser();
   const collapsed = useSyncExternalStore(subscribeSidebar, sidebarClosed, () => false);
   // The More sheet is open only on the page it was opened from, so navigating (even Back) closes it.
@@ -162,8 +164,8 @@ export function ShellFrame({ pathname, children }: { pathname: string | null; ch
   }, [moreOpen]);
 
   const isAdmin = isLoaded && isNavigator(user?.publicMetadata);
-  const items = navItems(isAdmin);
-  const phone = mobileNav(isAdmin);
+  const items = navItems(isAdmin, { flyer: flyerNav });
+  const phone = mobileNav(isAdmin, { flyer: flyerNav });
   const active = pathname === null ? null : activeKey(pathname);
   const moreIsActive = moreOpen || (pathname !== null && moreActive(pathname));
   const guide = pathname === null ? null : guideFor(pathname); // Round 2: "Show me how" on five pages, by route
@@ -300,7 +302,7 @@ export function ShellFrame({ pathname, children }: { pathname: string | null; ch
 
 // App pages get the sidebar; the landing page keeps its own header and look. Admin is display-only here:
 // /navigator and its actions still check the role on the server.
-export function AppShell({ header, children }: { header: React.ReactNode; children: React.ReactNode }) {
+export function AppShell({ header, children, flyerNav = false }: { header: React.ReactNode; children: React.ReactNode; flyerNav?: boolean }) {
   const pathname = usePathname();
   if (!showShell(pathname)) {
     return (
@@ -310,5 +312,9 @@ export function AppShell({ header, children }: { header: React.ReactNode; childr
       </>
     );
   }
-  return <ShellFrame pathname={pathname}>{children}</ShellFrame>;
+  return (
+    <ShellFrame pathname={pathname} flyerNav={flyerNav}>
+      {children}
+    </ShellFrame>
+  );
 }

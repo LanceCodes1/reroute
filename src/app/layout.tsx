@@ -6,6 +6,7 @@ import { MotionProvider } from "@/components/motion-provider";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Suspense } from "react";
 import { AppShell, ShellFrame } from "@/components/AppShell";
+import { flyerParticipantsEnabled } from "@/lib/flyer/flyerCap";
 import { THEME_SCRIPT } from "@/lib/theme";
 
 // Two fonts (Lance, Dec 6): Manrope for headings, Atkinson Hyperlegible Next for body and numbers.
@@ -36,6 +37,11 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { viewportFit: "cover" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  // Flyer Drop v2: "Send a flyer" in the nav only while the participant feature is on (read on the server).
+  const flyerNav = flyerParticipantsEnabled({
+    FLYER_DROP_DISABLED: process.env.FLYER_DROP_DISABLED,
+    FLYER_DROP_PARTICIPANTS_DISABLED: process.env.FLYER_DROP_PARTICIPANTS_DISABLED,
+  });
   return (
     // U50: THEME_SCRIPT adds the "dark" class before the first paint when dark mode was chosen (no flash, no cookie, so
     // static pages stay static); suppressHydrationWarning allows that class on <html>.
@@ -52,8 +58,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ClerkProvider signInUrl="/sign-in" afterSignOutUrl="/">
           <MotionProvider>
             {/* usePathname needs Suspense on dynamic routes; the fallback is the same frame, so nothing jumps. */}
-            <Suspense fallback={<ShellFrame pathname={null}>{children}</ShellFrame>}>
-              <AppShell header={<SiteHeader />}>{children}</AppShell>
+            <Suspense fallback={<ShellFrame pathname={null} flyerNav={flyerNav}>{children}</ShellFrame>}>
+              <AppShell header={<SiteHeader />} flyerNav={flyerNav}>{children}</AppShell>
             </Suspense>
           </MotionProvider>
         </ClerkProvider>

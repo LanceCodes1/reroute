@@ -18,13 +18,19 @@ export function showShell(pathname: string): boolean {
 // existing lists (and their tests) are unchanged.
 export const HOME_ITEM: NavItem = { key: "home", label: "Home", href: "/" };
 
+// Flyer Drop v2 (Lance, Dec 9): the participant page. Shown only when the feature is on (the layout reads the off
+// switches on the server and passes { flyer }); off by default, so a missing flag hides it.
+export const FLYER_ITEM: NavItem = { key: "flyer", label: "Send a flyer", href: "/flyer-drop" };
+export type NavOptions = { flyer?: boolean };
+
 // Admin is shown only to admins. This is display only: /navigator re-checks the role on the server.
-export function navItems(isAdmin: boolean): NavItem[] {
+export function navItems(isAdmin: boolean, opts: NavOptions = {}): NavItem[] {
   const items: NavItem[] = [
     { key: "browse", label: "Browse", href: "/programs" },
     { key: "compare", label: "Compare", href: EXAMPLE_COMPARE_HREF },
     { key: "ask", label: "Ask Ari", href: ARI_PAGE_HREF }, // U39: Ari has its own page; U43: right under Compare
     { key: "stack", label: "Build my stack", href: "/stack" },
+    ...(opts.flyer ? [FLYER_ITEM] : []), // right under Build my stack
     { key: "routes", label: "Sample routes", href: ROUTES_HREF },
     { key: "about", label: "About", href: ABOUT_HREF },
   ];
@@ -34,7 +40,7 @@ export function navItems(isAdmin: boolean): NavItem[] {
 
 // Phone bottom nav (Lance, Dec 6): Explore, Compare, Routes, Ask Ari, and a More button holding Build my stack, About and
 // (admins only, display only) Admin. Keys match navItems, so the active highlight is shared with the sidebar.
-export function mobileNav(isAdmin: boolean): { primary: NavItem[]; more: NavItem[] } {
+export function mobileNav(isAdmin: boolean, opts: NavOptions = {}): { primary: NavItem[]; more: NavItem[] } {
   const primary: NavItem[] = [
     { key: "browse", label: "Explore", href: "/programs" },
     { key: "compare", label: "Compare", href: EXAMPLE_COMPARE_HREF },
@@ -43,6 +49,7 @@ export function mobileNav(isAdmin: boolean): { primary: NavItem[]; more: NavItem
   ];
   const more: NavItem[] = [
     { key: "stack", label: "Build my stack", href: "/stack" },
+    ...(opts.flyer ? [FLYER_ITEM] : []), // in More, never the bottom bar
     { key: "about", label: "About", href: ABOUT_HREF },
   ];
   if (isAdmin) more.push({ key: "admin", label: "Admin", href: "/navigator", admin: true });
@@ -61,6 +68,7 @@ const SECTIONS: [prefix: string, key: string][] = [
   ["/compare", "compare"],
   ["/ari", "ask"],
   ["/stack", "stack"],
+  ["/flyer-drop", "flyer"],
   ["/routes", "routes"],
   [CREATOR_HREF, "creator"],
   ["/about", "about"],
@@ -93,7 +101,7 @@ export function writeSidebarState(storage: Pick<Storage, "setItem"> | null, stat
   }
 }
 
-const MORE_KEYS = new Set(["stack", "about", "admin", "whatsnext", "creator"]);
+const MORE_KEYS = new Set(["stack", "flyer", "about", "admin", "whatsnext", "creator"]);
 
 // More is the highlighted bottom-nav item while you are on one of the pages inside it.
 export function moreActive(pathname: string): boolean {
