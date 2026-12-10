@@ -65,7 +65,7 @@ export function AriOrb() {
   const orb = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
-  const wantKey = useRef("");
+  const wantKey = useRef<string | null>(null); // null until the first open: "no ids" is a real key (the example trio)
 
   // One short greeting per visit, landing page only.
   useEffect(() => {
@@ -100,9 +100,10 @@ export function AriOrb() {
     setOpen(true);
     if (wantKey.current !== key || data?.value.kind === "unavailable") {
       wantKey.current = key;
-      void ariOrbPrograms(ids).then((value) => {
+      const done = (value: OrbPrograms) => {
         if (wantKey.current === key) setData({ key, value });
-      });
+      };
+      ariOrbPrograms(ids).then(done, () => done({ kind: "unavailable" }));
     }
   }, [pathname, data]);
 
