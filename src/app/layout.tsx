@@ -7,6 +7,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { Suspense } from "react";
 import { AppShell, ShellFrame } from "@/components/AppShell";
 import { THEME_SCRIPT } from "@/lib/theme";
+import { currentStoryVideo } from "@/lib/storyVideo";
 
 // Two fonts (Lance, Dec 6): Manrope for headings, Atkinson Hyperlegible Next for body and numbers.
 // Each exposes a CSS variable that globals.css maps to --font-heading and --font-sans.
@@ -36,6 +37,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { viewportFit: "cover" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  const storyHref = currentStoryVideo()?.href ?? null;
   return (
     // U50: THEME_SCRIPT adds the "dark" class before the first paint when dark mode was chosen (no flash, no cookie, so
     // static pages stay static); suppressHydrationWarning allows that class on <html>.
@@ -52,8 +54,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ClerkProvider signInUrl="/sign-in" afterSignOutUrl="/">
           <MotionProvider>
             {/* usePathname needs Suspense on dynamic routes; the fallback is the same frame, so nothing jumps. */}
-            <Suspense fallback={<ShellFrame pathname={null}>{children}</ShellFrame>}>
-              <AppShell header={<SiteHeader />}>{children}</AppShell>
+            <Suspense fallback={<ShellFrame pathname={null} storyHref={storyHref}>{children}</ShellFrame>}>
+              <AppShell header={<SiteHeader />} storyHref={storyHref}>{children}</AppShell>
             </Suspense>
           </MotionProvider>
         </ClerkProvider>

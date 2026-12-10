@@ -26,10 +26,12 @@ describe("the road replaces the three steps", () => {
     expect(html).not.toContain("data-route-line");
   });
 
-  it("keeps the 'No rankings' line, the is/isn't fold and the scene's one main button", () => {
+  // Round 3 (Lance approved, Dec 9): the folded panel is gone; the always-visible "What Reroute isn't" strip replaces it.
+  it("keeps the 'No rankings' line, the visible isn't strip (no fold) and the scene's one main button", () => {
     const h = how();
     expect(clean(h)).toContain("No rankings. No pressure. You decide.");
-    expect(h).toMatch(/<details/);
+    expect(h).not.toMatch(/<details/);
+    expect(h).toMatch(/<ul[^>]*aria-label="What Reroute isn&#x27;t"/);
     expect([...h.matchAll(/<a[^>]*class="[^"]*\bbg-action\b[^"]*"[^>]*>([^<]*)<\/a>/g)].map((m) => m[1].trim())).toEqual(["Why we built Reroute"]);
   });
 });

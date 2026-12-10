@@ -55,6 +55,13 @@ export const EXTRA_NAV: NavItem[] = [
   { key: "creator", label: "Meet the creator", href: CREATOR_HREF },
 ];
 
+// Round 3: "Watch the story" sits between What's next and Meet the creator, only when a story video is set (storyHref non-null).
+export function extraNav(storyHref: string | null): NavItem[] {
+  if (!storyHref) return EXTRA_NAV;
+  const [whatsNext, ...rest] = EXTRA_NAV;
+  return [whatsNext, { key: "story", label: "Watch the story", href: storyHref }, ...rest];
+}
+
 // First match wins, so the creator page is checked before the rest of /about.
 const SECTIONS: [prefix: string, key: string][] = [
   ["/programs", "browse"],

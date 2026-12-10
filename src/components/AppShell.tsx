@@ -14,6 +14,7 @@ import { guideFor } from "@/lib/guide";
 import { isNavigator } from "@/lib/isNavigator";
 import {
   EXTRA_NAV,
+  extraNav,
   HOME_ITEM,
   SAMPLE_DATA_LABEL,
   activeKey,
@@ -65,7 +66,8 @@ function NavList({
         const Icon = ICONS[item.key];
         const label = (
           <>
-            <Icon aria-hidden className="size-5 shrink-0" />
+            {/* The story row's ▶ is the icon; screen readers skip it. */}
+            {Icon ? <Icon aria-hidden className="size-5 shrink-0" /> : <span aria-hidden className="w-5 shrink-0 text-center">▶</span>}
             <span className={collapsed ? "sr-only" : undefined}>{item.label}</span>
           </>
         );
@@ -119,7 +121,7 @@ const TAB =
   "flex min-h-12 min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl px-0.5 py-1 text-sm leading-none transition-colors duration-150";
 
 // The visible chrome. `pathname` is null only in the Suspense fallback, which has no active highlight yet.
-export function ShellFrame({ pathname, children }: { pathname: string | null; children: React.ReactNode }) {
+export function ShellFrame({ pathname, storyHref = null, children }: { pathname: string | null; storyHref?: string | null; children: React.ReactNode }) {
   const { isLoaded, user } = useUser();
   const collapsed = useSyncExternalStore(subscribeSidebar, sidebarClosed, () => false);
   // The More sheet is open only on the page it was opened from, so navigating (even Back) closes it.
@@ -205,7 +207,7 @@ export function ShellFrame({ pathname, children }: { pathname: string | null; ch
             <nav aria-label="Main">
               <NavList items={[HOME_ITEM, ...items]} active={active} collapsed={collapsed} />
               {DIVIDER}
-              <NavList items={EXTRA_NAV} active={active} collapsed={collapsed} />
+              <NavList items={extraNav(storyHref)} active={active} collapsed={collapsed} />
             </nav>
             <button
               type="button"
@@ -300,7 +302,7 @@ export function ShellFrame({ pathname, children }: { pathname: string | null; ch
 
 // App pages get the sidebar; the landing page keeps its own header and look. Admin is display-only here:
 // /navigator and its actions still check the role on the server.
-export function AppShell({ header, children }: { header: React.ReactNode; children: React.ReactNode }) {
+export function AppShell({ header, storyHref = null, children }: { header: React.ReactNode; storyHref?: string | null; children: React.ReactNode }) {
   const pathname = usePathname();
   if (!showShell(pathname)) {
     return (
@@ -310,5 +312,5 @@ export function AppShell({ header, children }: { header: React.ReactNode; childr
       </>
     );
   }
-  return <ShellFrame pathname={pathname}>{children}</ShellFrame>;
+  return <ShellFrame pathname={pathname} storyHref={storyHref}>{children}</ShellFrame>;
 }
