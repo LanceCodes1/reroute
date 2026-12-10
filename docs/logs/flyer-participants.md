@@ -174,3 +174,11 @@
 - **Red first:** 1 failed, because the sender's refused Un-retire showed the generic "Couldn't update that program." The fix: the action now shows the same line as Approve ("You sent this one. Another navigator has to approve it.", `saved=flyer_own`). The other 9 passed from the start; they prove the door was already shut.
 - **Checks:** 2,146 unit tests pass; tsc and lint are clean.
 - **Note (by design, not a door):** v1 still lets any navigator add a program straight to live with Add program (Lance's decision). The rule above stops a participant flyer from skipping review, not a navigator typing a listing by hand.
+
+## PR #89 and the preview smoke (Dec 10, da6d87c)
+- PR #89 is open. GitHub checks pass (Vercel and Vercel Preview Comments).
+- **Full preview smoke, `SMOKE_REQUIRE_ARI=1`, 2 workers:** 450 passed, 4 failed, 3 skipped (the opt-in specs).
+- **Retest rule (each alone, 5 runs, 15 s apart): all 4 passed 5 of 5.**
+  - Two failed at sign-in with Clerk's "Too Many Requests": `flyer-drop` AA light 1280 and `flyer-participants` navigator queue 390.
+  - Two `demo-polish` Compare demo trio checks (1280×800 and 1024×640) couldn't find an element during the busy full run.
+- Not merged. Waiting for "ship it".
