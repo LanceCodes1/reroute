@@ -1,6 +1,7 @@
 import { ARI_GUIDE } from "./ari";
 import { BROWSE_GUIDE } from "./browse";
 import { COMPARE_GUIDE } from "./compare";
+import { NAVIGATOR_GUIDE } from "./navigator";
 import { ROUTES_GUIDE } from "./routes";
 import { STACK_GUIDE } from "./stack";
 import type { PageGuide } from "./types";
@@ -12,7 +13,8 @@ export const GUIDE_BUTTON_LABEL = "Show me how";
 export const GUIDE_CLOSE_LABEL = "Got it";
 export const GUIDE_TITLE = "How this page works";
 
-export const GUIDES: PageGuide[] = [BROWSE_GUIDE, COMPARE_GUIDE, ARI_GUIDE, STACK_GUIDE, ROUTES_GUIDE];
+// Dec 9: Admin · Navigator added (Lance), for Flyer Drop.
+export const GUIDES: PageGuide[] = [BROWSE_GUIDE, COMPARE_GUIDE, ARI_GUIDE, STACK_GUIDE, ROUTES_GUIDE, NAVIGATOR_GUIDE];
 
 export function guideFor(pathname: string): PageGuide | null {
   return GUIDES.find((g) => g.path === pathname) ?? null;

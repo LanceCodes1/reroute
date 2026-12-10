@@ -1,13 +1,15 @@
+import Link from "next/link";
 import { Card } from "@/components/ui/card";
+import { buttonVariants } from "@/components/ui/button";
 import { BackToWhatsNext, OffButton, PREVIEW_H1, PREVIEW_H2, PreviewBanner } from "@/components/PreviewParts";
-import { BLANK, FLYER_DROP_LINE, type DraftRow } from "@/lib/previews";
+import { BLANK, FLYER_DROP_LINE, FLYER_LIVE_BANNER, type DraftRow } from "@/lib/previews";
 
 // U45 Flyer Drop preview: a pasted flyer on one side, the Add Program fields a draft would fill on the other.
 // Takes the flyer and rows as props so the real feature can pass a live draft later.
 export function FlyerDropPreview({ flyer, rows }: { flyer: { title: string; text: string }; rows: DraftRow[] }) {
   return (
     <div className="flex flex-col gap-6">
-      <PreviewBanner />
+      <PreviewBanner text={FLYER_LIVE_BANNER} />
       <BackToWhatsNext />
       <header className="flex flex-col gap-2">
         <h1 className={PREVIEW_H1}>Flyer Drop</h1>
@@ -24,7 +26,10 @@ export function FlyerDropPreview({ flyer, rows }: { flyer: { title: string; text
             <p className="font-heading text-xl font-bold">{flyer.title}</p>
             <p className="whitespace-pre-line break-words text-foreground/85">{flyer.text}</p>
           </Card>
-          <OffButton>Draft the listing</OffButton>
+          {/* Flyer Drop v1: the real feature. Admin · Navigator asks visitors to sign in; navigators see "Add from a flyer". */}
+          <Link href="/navigator" className={buttonVariants({ size: "action" }) + " w-full sm:w-fit"}>
+            Try it: Add from a flyer, in Admin · Navigator →
+          </Link>
         </section>
 
         <section data-draft-fields aria-labelledby="flyer-draft" className="flex flex-col gap-3">

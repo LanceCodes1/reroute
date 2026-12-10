@@ -10,7 +10,7 @@ import {
   DRAFT_FIELDS,
   FLYER_DROP_LINE,
   MY_ROUTE_LINE,
-  PREVIEW_BANNER,
+  FLYER_LIVE_BANNER, PREVIEW_BANNER,
   SAMPLE_DRAFT,
   SAMPLE_FLYER,
   SAVED_ROUTES,
@@ -36,11 +36,13 @@ describe("Lance's words", () => {
 });
 
 describe("both preview pages", () => {
-  for (const [name, html] of [["Flyer Drop", flyer], ["My Route", myRoute]] as const) {
+  // Changed Dec 9, 2026 (Flyer Drop v1, Lance approved updating the U45 preview tests): Flyer Drop is live for
+  // navigators, so its page's banner says that (same place, same look) instead of "coming soon".
+  for (const [name, html, banner] of [["Flyer Drop", flyer, FLYER_LIVE_BANNER], ["My Route", myRoute, PREVIEW_BANNER]] as const) {
     it(`${name}: the banner comes first, before the h1, bold, and says it out loud (role=note)`, () => {
       expect(html).toContain("data-preview-banner");
       expect(html.indexOf("data-preview-banner")).toBeLessThan(html.indexOf("<h1"));
-      expect(plain(html)).toContain(PREVIEW_BANNER);
+      expect(plain(html)).toContain(banner);
       const tag = /<[^>]*data-preview-banner[^>]*>/.exec(html)![0];
       expect(tag).toMatch(/font-bold/);
       expect(tag).toMatch(/role="note"/);
@@ -73,6 +75,11 @@ describe("both preview pages", () => {
 
 describe("Flyer Drop preview", () => {
   const text = plain(flyer);
+
+  it("points at the real feature: a link to Admin · Navigator, where navigators find Add from a flyer (Flyer Drop v1)", () => {
+    expect(FLYER_LIVE_BANNER).toBe("Flyer Drop is live for navigators. This page shows an example; the real one is in Admin · Navigator.");
+    expect(flyer).toMatch(/<a [^>]*href="\/navigator"[^>]*>Try it: Add from a flyer, in Admin · Navigator →<\/a>/);
+  });
 
   it("says the plain line, and the flyer is labeled Sample data", () => {
     expect(text).toContain(FLYER_DROP_LINE);

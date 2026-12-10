@@ -3,6 +3,8 @@ import { expect, test, type Page } from "@playwright/test";
 // U45 preview pages (Lance, Dec 8). Read only: no database, sign-in or AI. Visible-only matches: the app keeps hidden
 // copies of earlier pages.
 const BANNER = "Preview: coming soon. This page doesn't save or send anything yet.";
+// Flyer Drop v1 (Dec 9, Lance approved updating these tests): Flyer Drop is live for navigators; its page says so.
+const LIVE_BANNER = "Flyer Drop is live for navigators. This page shows an example; the real one is in Admin · Navigator.";
 const main = (page: Page) => page.locator("main").filter({ visible: true }).filter({ has: page.locator("h1") });
 const noSideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 
@@ -10,20 +12,22 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 800 
   test.describe(`${viewport.width} px`, () => {
     test.use({ viewport });
 
-    test("Flyer Drop: banner on top, flyer labeled Sample data, blank pay and length, buttons off", async ({ page }) => {
+    test("Flyer Drop: live banner on top, flyer labeled Sample data, blank pay and length, a link to the real feature", async ({ page }) => {
       await page.goto("/whats-next/flyer-drop");
       const m = main(page);
-      const banner = m.getByRole("note").filter({ hasText: BANNER });
+      const banner = m.getByRole("note").filter({ hasText: LIVE_BANNER });
       await expect(banner).toBeVisible();
       expect((await banner.boundingBox())!.y).toBeLessThan((await m.locator("h1").boundingBox())!.y);
       await expect(m.getByText("Paste a flyer. AI drafts the listing. A navigator checks it before anyone sees it.")).toBeVisible();
       await expect(m.getByText("Sample data: a made-up flyer")).toBeVisible();
       await expect(m.getByText("Blank: the flyer doesn't say.")).toHaveCount(4); // length, pay, conditions, conditions note
-      for (const name of ["Draft the listing", "Send to a navigator"]) {
-        const b = m.getByRole("button", { name });
-        await expect(b).toBeDisabled();
-        await expect(b).toHaveAccessibleDescription("Not working yet");
-      }
+      // "Draft the listing" became a link to the real feature (Admin · Navigator); "Send to a navigator" is still off.
+      const tryIt = m.getByRole("link", { name: "Try it: Add from a flyer, in Admin · Navigator →" });
+      await expect(tryIt).toHaveAttribute("href", "/navigator");
+      expect((await tryIt.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      const b = m.getByRole("button", { name: "Send to a navigator" });
+      await expect(b).toBeDisabled();
+      await expect(b).toHaveAccessibleDescription("Not working yet");
       await expect(m.locator("form")).toHaveCount(0);
       expect(await noSideways(page)).toBe(true);
       // the current page is What's next's child, so What's next is highlighted (sidebar) or More is (phone)

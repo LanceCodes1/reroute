@@ -6,6 +6,8 @@ import { DEMO_TRIO } from "@/data/seedData";
 // U45 (Lance, Dec 8): words and sample content for the Flyer Drop and My Route preview pages. Nothing here saves,
 // sends or calls AI; the pages are real components that get wired up later.
 export const PREVIEW_BANNER = "Preview: coming soon. This page doesn't save or send anything yet.";
+// Flyer Drop v1 (Dec 9): the real feature is live for navigators, so its page says so and points there.
+export const FLYER_LIVE_BANNER = "Flyer Drop is live for navigators. This page shows an example; the real one is in Admin · Navigator.";
 export const FLYER_DROP_LINE = "Paste a flyer. AI drafts the listing. A navigator checks it before anyone sees it.";
 export const MY_ROUTE_LINE = "Save the routes you're weighing and come back to them.";
 export const BLANK = "Blank: the flyer doesn't say.";
