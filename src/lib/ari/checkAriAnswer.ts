@@ -508,7 +508,14 @@ export function safeLongDraft(raw: string, input: AriInput): AriAnswer | null {
   return loose.ok ? loose.answer : null;
 }
 
-// `sentenceSlack` is only for safeLongDraft; every caller that decides what to show uses the default 0.
+// For the log only (Dec 9): a too-long draft may also fail another check, which the strict check never reaches because
+// it stops at the length. Returns that other reason (any length allowed), or null if length is the only problem.
+export function otherProblem(raw: string, input: AriInput): string | null {
+  const any = checkAriAnswer(raw, input, Number.POSITIVE_INFINITY);
+  return any.ok ? null : any.reason;
+}
+
+// `sentenceSlack` is only for safeLongDraft and otherProblem; every caller that decides what to show uses the default 0.
 export function checkAriAnswer(raw: string, input: AriInput, sentenceSlack = 0): AriCheck {
   let parsed: unknown;
   try {

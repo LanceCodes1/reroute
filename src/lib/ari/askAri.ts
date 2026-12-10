@@ -1,4 +1,4 @@
-import { checkAriAnswer, safeLongDraft, sentenceOverrun, shapeProblem, type AriAnswer } from "@/lib/ari/checkAriAnswer";
+import { checkAriAnswer, otherProblem, safeLongDraft, sentenceOverrun, shapeProblem, type AriAnswer } from "@/lib/ari/checkAriAnswer";
 import { correctionNote } from "@/lib/ari/correctionNote";
 import { fallbackAnswer } from "@/lib/ari/fallbackAnswer";
 import type { AriInput } from "@/lib/ari/ariInput";
@@ -40,9 +40,15 @@ export function quickAnswer(input: AriInput): AriResult {
   return { source: "quick", answer: fallbackAnswer(input, "quick") };
 }
 
-// Why a check failed, with the field and counts for a too-long answer (never the text).
-function rejectDetail(reason: string, raw: string): string {
-  const detail = reason === "too_many_sentences" ? sentenceOverrun(raw) : reason === "bad_shape" ? shapeProblem(raw) : null;
+// Why a check failed, with the field and counts for a too-long answer (never the text). Dec 9: a too-long answer also
+// names any other check it fails ("; also misplaced_amount"), so "too_many_sentences" never hides a second problem.
+function rejectDetail(reason: string, raw: string, input: AriInput): string {
+  if (reason === "too_many_sentences") {
+    const other = otherProblem(raw, input);
+    const parts = [sentenceOverrun(raw), other ? `also ${other}` : null].filter(Boolean);
+    return parts.length ? `${reason} (${parts.join("; ")})` : reason;
+  }
+  const detail = reason === "bad_shape" ? shapeProblem(raw) : null;
   return detail ? `${reason} (${detail})` : reason;
 }
 
@@ -84,7 +90,7 @@ export async function askAri(
     }
     const first = checkAriAnswer(raw, input);
     if (first.ok) return { source: "ari", answer: first.answer };
-    const firstReason = rejectDetail(first.reason, raw);
+    const firstReason = rejectDetail(first.reason, raw, input);
     // PR #58: only too long (≤2 over in any field) and clean on every other check; shown if the retry fails.
     const kept = safeLongDraft(raw, input);
     const keep = (why: string): AriResult => {
@@ -112,8 +118,15 @@ export async function askAri(
       console.warn(`[ari] retry: ${firstReason} → ok`);
       return { source: "ari", answer: second.answer };
     }
-    const secondReason = rejectDetail(second.reason, retryRaw);
+    const secondReason = rejectDetail(second.reason, retryRaw, input);
     if (kept) return keep(secondReason);
+    // Dec 9: the Dec 7 rule keeps a draft whose only problem is length (at most 2 over); the retry can be that draft
+    // too. Same slack, every other check in full. A kept first draft still wins (above).
+    const keptRetry = safeLongDraft(retryRaw, input);
+    if (keptRetry) {
+      console.warn(`[ari] retry: ${firstReason} → kept_long_draft: retry ${secondReason}`);
+      return { source: "ari", answer: keptRetry };
+    }
     console.warn(`[ari] retry: ${firstReason} → backup: ${secondReason}`);
     return backup(input, secondReason);
   } finally {
