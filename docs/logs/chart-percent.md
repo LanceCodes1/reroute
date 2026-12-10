@@ -67,3 +67,7 @@ test: the status line is hidden the same way without that class name.
   (both sizes), u46-stack:91 5/5, u48-ari-clear:86 5/5. Then r2-compare, chart-percent and u49-compare-dash together:
   31 passed.
 - Units 2044/2044, tsc and lint clean, build OK.
+
+## Preview
+PR #88. Vercel preview (`e589751`): success. chart-percent, r2-compare and u49-compare-dash against
+https://reroute-git-b-chart-percent-lance-codes-1.vercel.app (2 workers): 31 passed. Stopped for Lance's preview check.
