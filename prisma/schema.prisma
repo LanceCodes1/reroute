@@ -33,9 +33,12 @@ enum ConditionsStatus {
   unknown
 }
 
+// pending (Flyer Drop v2): a participant's flyer waiting for a navigator. Hidden from every public page (they show
+// "active" only) until a navigator approves it; rejected = retired. Never hard-deleted.
 enum ProgramStatus {
   active
   retired
+  pending
 }
 
 // Whether a navigator has checked the program's projection inputs (pay, hours, wages after). Shown on Path Builder.
@@ -132,6 +135,7 @@ model Program {
   verificationStatus ProgramVerification @default(UNVERIFIED)
   verifiedAt         DateTime?
   status             ProgramStatus       @default(active) // retire, never hard-delete
+  submittedBy        String? // Flyer Drop v2: Clerk user id of the participant who sent it; null for navigator-added programs. Never shown publicly.
   lastConfirmedAt    DateTime?
   isSample           Boolean             @default(true) // fictional data, labeled "Sample data"
   createdAt          DateTime            @default(now())
