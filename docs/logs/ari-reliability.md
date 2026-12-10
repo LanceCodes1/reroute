@@ -37,3 +37,15 @@ In plain words: **Ari put a pay figure, or a "when pay starts" phrase, on the wr
 - New `src/lib/__tests__/ariReliability.test.ts` (7 tests, stand-in for Claude, no real calls). It reproduced (a) and (b) red first; both are green after the fix.
 - tsc and lint clean; Vitest **2,024 passed**; build OK.
 - Ari-related specs, run locally (ari-deadline, ari-invite, ari-outcomes, ari-rules, compare-layout, form-edges, r2-ari, smoke, u39, u44, u48), 2 workers: **61 passed, 0 failed**. `ari-signed-in` was not run, because it makes a real Claude call.
+
+## misplaced_amount log detail (Lance approved the next step, Dec 9)
+
+- **What changed:** the `misplaced_amount` reason in the log now names the **field and the kind**, never any text:
+  - `misplaced_amount (tradeoff: amount)`: a dollar amount on the wrong path.
+  - `misplaced_amount (paths[0].longView: timing)`: a "$0" or "pays from Month 1" phrase that doesn't fit its path.
+  - Field names match the sentence-count detail: `summary`, `tradeoff`, `paths[i].longView/stops/effort`, `questions[i]`.
+- **How:** `checkAriAnswer` takes an optional detail object, used only by `misplacedDetail()` for the log, and records the first field it finds.
+  - The decision is unchanged: the same drafts are rejected, the same good draft passes (test 9, which passed before and after).
+  - `hasMisplacedAmount` became `misplacedAmountField` (the same checks in the same order; it returns the field instead of true).
+- **Tests first:** `ariReliability.test.ts` tests 8 and 10 were red, then green. They cover amount and timing in a path line, the tradeoff and a question, a clean draft (null), and the `askAri` log lines with no text.
+- **Checks:** tsc and lint clean; Vitest **2,027 passed**; build OK.

@@ -3,7 +3,7 @@
 // (no real calls) and never log answer text. No limit is loosened: the strict check and the 2-over slack are unchanged.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { askAri, type AriClient } from "@/lib/ari/askAri";
-import { checkAriAnswer, safeLongDraft, type AriAnswer } from "@/lib/ari/checkAriAnswer";
+import { checkAriAnswer, misplacedDetail, safeLongDraft, type AriAnswer } from "@/lib/ari/checkAriAnswer";
 import { toAriInput } from "@/lib/ari/ariInput";
 import { withServerLines } from "@/lib/ari/serverLines";
 import { TRIO_IDS, seedComparison, seedProjection } from "./ariFixtures";
@@ -103,5 +103,42 @@ describe("misplaced_amount: a dollar amount or a pay-timing phrase put on the wr
   it("7. example 2: 'pays from Month 1' said about a path that has months at $0", () => {
     const wrongTiming = draft((a) => (a.tradeoff = "Big Rig Academy pays from Month 1, so there is no wait."));
     expect(checkAriAnswer(wrongTiming, withLongView)).toEqual({ ok: false, reason: "misplaced_amount" });
+  });
+});
+
+// Lance, Dec 9 (approved next step): the misplaced_amount log line names the field and the kind, never any text.
+describe("misplaced_amount log detail: field and kind only", () => {
+  const withLongView = toAriInput(seedComparison(TRIO_IDS), seedProjection(TRIO_IDS));
+  const AMOUNT_IN_LINE = draft((a) => (a.paths[0].longView = "CashOut Crew pays $25/hr while you train."));
+  const TIMING_IN_TRADEOFF = draft((a) => (a.tradeoff = "Big Rig Academy pays from Month 1, so there is no wait."));
+  const TIMING_IN_LINE = draft((a) => (a.paths[2].longView = "Big Rig Academy pays from Month 1."));
+  const AMOUNT_IN_QUESTION = draft((a) => (a.questions = ["When does the first payment arrive?", "Does Big Rig Academy pay $25/hr after week two?"]));
+  const AMOUNT_IN_TRADEOFF = draft((a) => (a.tradeoff = "Gold Coast Solar Fellowship pays $22–$28/hr."));
+
+  it("8. names the field and whether it was an amount or a pay-timing phrase", () => {
+    expect(misplacedDetail(AMOUNT_IN_LINE, trio)).toBe("paths[0].longView: amount");
+    expect(misplacedDetail(TIMING_IN_TRADEOFF, withLongView)).toBe("tradeoff: timing");
+    expect(misplacedDetail(TIMING_IN_LINE, withLongView)).toBe("paths[2].longView: timing");
+    expect(misplacedDetail(AMOUNT_IN_QUESTION, trio)).toBe("questions[1]: amount");
+    expect(misplacedDetail(AMOUNT_IN_TRADEOFF, trio)).toBe("tradeoff: amount");
+    expect(misplacedDetail(JSON.stringify(valid()), trio)).toBeNull();
+  });
+
+  it("9. the check's answer is unchanged: the same drafts are rejected for misplaced_amount, the same good draft passes", () => {
+    for (const [raw, input] of [[AMOUNT_IN_LINE, trio], [TIMING_IN_TRADEOFF, withLongView], [TIMING_IN_LINE, withLongView], [AMOUNT_IN_QUESTION, trio], [AMOUNT_IN_TRADEOFF, trio]] as const) {
+      expect(checkAriAnswer(raw, input)).toEqual({ ok: false, reason: "misplaced_amount" });
+    }
+    expect(checkAriAnswer(JSON.stringify(valid()), trio).ok).toBe(true);
+  });
+
+  it("10. askAri logs it with the detail and no text", async () => {
+    const spy = warnings();
+    const r = await askAri(trio, "", scripted(AMOUNT_IN_LINE, AMOUNT_IN_LINE).client);
+    expect(r.source).toBe("backup");
+    expect(logged(spy)).toEqual([
+      "[ari] retry: misplaced_amount (paths[0].longView: amount) → backup: misplaced_amount (paths[0].longView: amount)",
+      "[ari] backup answer: misplaced_amount (paths[0].longView: amount)",
+    ]);
+    for (const l of logged(spy)) expect(l).not.toMatch(/CashOut|Gold Coast|Big Rig|\$/);
   });
 });

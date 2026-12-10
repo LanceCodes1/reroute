@@ -1,4 +1,4 @@
-import { checkAriAnswer, otherProblem, safeLongDraft, sentenceOverrun, shapeProblem, type AriAnswer } from "@/lib/ari/checkAriAnswer";
+import { checkAriAnswer, misplacedDetail, otherProblem, safeLongDraft, sentenceOverrun, shapeProblem, type AriAnswer } from "@/lib/ari/checkAriAnswer";
 import { correctionNote } from "@/lib/ari/correctionNote";
 import { fallbackAnswer } from "@/lib/ari/fallbackAnswer";
 import type { AriInput } from "@/lib/ari/ariInput";
@@ -48,7 +48,8 @@ function rejectDetail(reason: string, raw: string, input: AriInput): string {
     const parts = [sentenceOverrun(raw), other ? `also ${other}` : null].filter(Boolean);
     return parts.length ? `${reason} (${parts.join("; ")})` : reason;
   }
-  const detail = reason === "bad_shape" ? shapeProblem(raw) : null;
+  // Dec 9 (Lance): misplaced_amount names its field and kind ("tradeoff: amount", "paths[0].longView: timing").
+  const detail = reason === "bad_shape" ? shapeProblem(raw) : reason === "misplaced_amount" ? misplacedDetail(raw, input) : null;
   return detail ? `${reason} (${detail})` : reason;
 }
 
