@@ -51,22 +51,38 @@ describe("isConfirmed", () => {
   });
 });
 
+// Changed Dec 9 (Flyer Drop v2, Lance approved): three groups. Pending flyers wait in their own list, so they are never
+// shown beside Un-retire (which would put them live with no approval). Same checks, plus the pending ones.
 describe("splitByStatus", () => {
   const p = (id: string, status: string) => ({ id, status });
 
-  it("splits active and retired, keeping input order", () => {
-    const { active, retired } = splitByStatus([p("a", "active"), p("r1", "retired"), p("b", "active"), p("r2", "retired")]);
+  it("splits active, waiting (pending) and retired, keeping input order", () => {
+    const { active, waiting, retired } = splitByStatus([
+      p("a", "active"),
+      p("w1", "pending"),
+      p("r1", "retired"),
+      p("b", "active"),
+      p("r2", "retired"),
+      p("w2", "pending"),
+    ]);
     expect(active.map((x) => x.id)).toEqual(["a", "b"]);
+    expect(waiting.map((x) => x.id)).toEqual(["w1", "w2"]);
     expect(retired.map((x) => x.id)).toEqual(["r1", "r2"]);
   });
 
   it("handles an empty list", () => {
-    expect(splitByStatus([])).toEqual({ active: [], retired: [] });
+    expect(splitByStatus([])).toEqual({ active: [], waiting: [], retired: [] });
   });
 
   it("never shows an unknown status in the active list", () => {
-    const { active, retired } = splitByStatus([p("x", "archived"), p("a", "active")]);
+    const { active, waiting, retired } = splitByStatus([p("x", "archived"), p("a", "active")]);
     expect(active.map((x) => x.id)).toEqual(["a"]);
+    expect(waiting).toEqual([]);
     expect(retired.map((x) => x.id)).toEqual(["x"]);
+  });
+
+  it("never puts a pending program in the retired list (where Un-retire lives)", () => {
+    const { retired } = splitByStatus([p("w", "pending")]);
+    expect(retired).toEqual([]);
   });
 });

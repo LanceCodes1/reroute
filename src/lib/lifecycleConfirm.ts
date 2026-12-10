@@ -14,10 +14,12 @@ export function isConfirmed(formData: FormData): boolean {
   return values.length === 1 && values[0] === "yes";
 }
 
-// Only "active" goes in the public-facing list; anything else lands in the retired section.
-export function splitByStatus<T extends { status: string }>(programs: T[]): { active: T[]; retired: T[] } {
+// Three lists on Admin · Navigator. Only "active" is public. "pending" (a participant's flyer) waits in its own list
+// and is never shown beside Un-retire (Flyer Drop v2). Anything else, including an unknown status, is retired.
+export function splitByStatus<T extends { status: string }>(programs: T[]): { active: T[]; waiting: T[]; retired: T[] } {
   const active: T[] = [];
+  const waiting: T[] = [];
   const retired: T[] = [];
-  for (const p of programs) (p.status === "active" ? active : retired).push(p);
-  return { active, retired };
+  for (const p of programs) (p.status === "active" ? active : p.status === "pending" ? waiting : retired).push(p);
+  return { active, waiting, retired };
 }
