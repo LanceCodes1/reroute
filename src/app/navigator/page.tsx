@@ -19,6 +19,10 @@ import { AdminGuide } from "@/components/AdminGuide";
 import { ADMIN_SIGN_IN_HREF } from "@/lib/signInReturn";
 import { flyerDropEnabled } from "@/lib/flyer/flyerCap";
 import { FlyerDropCard } from "@/components/FlyerDropCard";
+import { PARTICIPANT_LABEL, WaitingFlyers } from "@/components/WaitingFlyers";
+import { toWaitingRows } from "@/lib/flyer/waitingRows";
+import { OWN_FLYER_LINE } from "@/lib/flyer/reviewFlyer";
+import { approveFlyerAction, rejectFlyerAction } from "./flyerActions";
 
 export const metadata: Metadata = { title: "Admin · Navigator | Reroute" };
 
@@ -68,6 +72,10 @@ const SAVED_MESSAGES: Record<string, string> = {
   rejected: "Report rejected. It won't count.",
   failed: "Couldn't update that program. Please try again.",
   unconfirmed: "Nothing changed: that action needs the \"Yes\" step to confirm.",
+  // Flyer Drop v2 (words flagged for Lance's OK in docs/logs/flyer-participants.md).
+  flyer_approved: "Flyer approved. It's live on the public pages now.",
+  flyer_rejected: "Flyer rejected. It's in Retired programs.",
+  flyer_own: OWN_FLYER_LINE,
 };
 
 async function NavigatorGate({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
@@ -100,9 +108,12 @@ async function NavigatorGate({ searchParams }: { searchParams: Promise<{ saved?:
   }
 
   const { saved } = await searchParams;
-  const programs = await prisma.program.findMany({ orderBy: { name: "asc" } });
-  // Retired programs live in their own section, so Un-retire is never where Retire was.
-  const { active, retired } = splitByStatus(programs);
+  // Admin only: submittedBy is asked for by name (it's left out by default) to mark participants' flyers and your own.
+  // It's used on the server only; the page shows labels, never the id.
+  const programs = await prisma.program.findMany({ orderBy: { name: "asc" }, omit: { submittedBy: false } });
+  // Three lists: active, waiting (participants' flyers) and retired, so Un-retire is never where Retire was, and a
+  // waiting flyer is never beside Un-retire.
+  const { active, waiting, retired } = splitByStatus(programs);
   // Oldest first, so nothing waits forever at the bottom of the queue.
   const pending = await prisma.outcomeReport.findMany({
     where: { status: "pending" },
@@ -125,6 +136,12 @@ async function NavigatorGate({ searchParams }: { searchParams: Promise<{ saved?:
       {flyerDropEnabled(process.env.FLYER_DROP_DISABLED) && <FlyerDropCard />}
       {/* U51: admins only (after the role check above). */}
       <AdminGuide />
+      {/* Flyer Drop v2: participants' flyers, oldest first. Nothing here is on a public page until approved. */}
+      <WaitingFlyers
+        rows={toWaitingRows(waiting, userId)}
+        approve={(id) => approveFlyerAction.bind(null, id)}
+        reject={(id) => rejectFlyerAction.bind(null, id)}
+      />
       <h2 className="font-heading text-xl font-semibold">Pending reports</h2>
       <p className="text-sm text-muted-foreground">
         Reports from the public form. Only approved reports count in outcome numbers.
@@ -181,14 +198,22 @@ async function NavigatorGate({ searchParams }: { searchParams: Promise<{ saved?:
           <ul className="mt-3 flex flex-col gap-3">
             {retired.map((p) => (
               <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4">
-                <ProgramSummary program={p} />
+                <div className="min-w-0">
+                  <ProgramSummary program={p} />
+                  {p.submittedBy && <p className="text-sm text-muted-foreground">{PARTICIPANT_LABEL}</p>}
+                </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <EditLink id={p.id} name={p.name} />
-                  <LifecycleButton
-                    kind="unretire"
-                    programName={p.name}
-                    action={unretireProgramAction.bind(null, p.id)}
-                  />
+                  {/* Your own rejected flyer can't come back through you (the server refuses it too). */}
+                  {p.submittedBy === userId ? (
+                    <p className="text-sm text-muted-foreground">{OWN_FLYER_LINE}</p>
+                  ) : (
+                    <LifecycleButton
+                      kind="unretire"
+                      programName={p.name}
+                      action={unretireProgramAction.bind(null, p.id)}
+                    />
+                  )}
                 </div>
               </li>
             ))}
