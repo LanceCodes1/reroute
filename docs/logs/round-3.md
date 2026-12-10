@@ -22,3 +22,8 @@ Branch c-round-3 from origin/main b3b6414 (tag demo-safe-2026-12-09b), plus cher
 
 ## Process rule (Lance, Dec 9)
 Never run a broad `pkill` like `pkill -f "playwright test"`: it killed Lane B's production smoke mid-run. I ran exactly that once in this round while stopping the mistaken port-3000 run. Only stop what I started: by my own port or a saved PID. Added to CLAUDE.md under "Lane rules".
+
+## Ship steps
+- Tag demo-safe-2026-12-09c appeared (8c66d02); merged origin/main into c-round-3, no conflicts. tsc, lint clean; vitest 2024 passed; build clean; affected specs on the merged build (2 workers): 88 passed.
+- PR #86 (not merged). Preview: https://reroute-git-c-round-3-lance-codes-1.vercel.app
+- Preview smoke, SMOKE_REQUIRE_ARI=1, 2 workers: 436 tests, 433 passed, 0 failed, 3 skipped (2 opt-in Flyer Drop live tests, navigator CRUD, which are skipped by design). Nothing needed a retest. The story video is off on the preview (empty ID), so the empty-ID test is the one that ran there.
