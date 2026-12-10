@@ -45,5 +45,8 @@ Design (Reroute 2.0): the rules are in docs/design/DESIGN-SYSTEM.md and the stat
 - Branch per task (e.g. f5-…). Push the branch, check its Vercel preview URL, and merge via PR only when the task is Done. Never push directly to main.
 - At each natural commit point, stop and propose the commit message; don't wait to be asked.
 
+## Lane rules
+- Lanes share one machine. Never run a broad `pkill` (e.g. `pkill -f "playwright test"`): it can kill another lane's run (it killed Lane B's production smoke mid-run, Dec 9). Stop only processes you started: by your own port (`pkill -f "next start -p 3100"`) or by a PID you saved. Use your own port, not 3000.
+
 ## Before deploy
 npx tsc --noEmit → npm test → npm run build → check the live URL.
