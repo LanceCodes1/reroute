@@ -39,3 +39,66 @@
 3. `npx prisma migrate deploy --config prisma7.config.ts`.
 4. `migrate status` again: all applied.
 5. Then: visibility (public filter tests, plus a global omit of `submittedBy`), submit and review cores, limits, the AI check, the navigator queue, the participant page and the Browse link, review, smoke.
+
+## Night, part 2 (Dec 9): everything that doesn't need the database (tests first, stand-ins only)
+- **Merged `origin/main`** once tag `demo-safe-2026-12-09c` appeared (11f0032). No conflicts.
+- **Visibility:** the tests now cover all 7 public program queries, MCP included, with a pending row in the fake table. `PROGRAM_OMIT` leaves `submittedBy` out of every program row by default in both Prisma clients. Only the navigator page and the actions ask for it by name.
+- **Submit core** (`submitFlyerDraft`):
+  - order: off switch, sign-in, the form's validation, one waiting per person, 3 sends a Pacific day (counted in the database), then one create
+  - the server sets pending, the sender, conditions Unknown, `UNVERIFIED` and no confirm date
+- **Review core** (`reviewFlyer`):
+  - approve = active, reject = retired
+  - pending only, in one conditional write
+  - approving your own is refused; rejecting your own is allowed
+- **AI kind check:**
+  - `kind` (program_flyer / not_a_flyer / abusive) is required in the schema, and the prompt explains it
+  - code refuses anything else with Lance's words, and also refuses an answer with neither a name nor an organization
+  - a refused read still counts
+- **Participant reads:** `/api/flyer-drop/participant` takes any signed-in person, 3 a Pacific day under its own count key (`flyerDropParticipant`), one at a time, off switches first. The navigator route is unchanged.
+- **Actions:**
+  - `src/app/navigator/flyerActions.ts` (approve and reject, two-step)
+  - `src/app/flyer-drop/actions.ts` (send, one at a time)
+  - Both are gate-tested in `flyerActionsGate.test.ts`. They sit in their own files, so the existing `navigatorActionsGate` guard list didn't need editing. Each new file has its own "exports only these" guard.
+- **Navigator queue:** "Waiting for you" above Pending reports, oldest first.
+  - Each row: name, organization and pay, "Submitted by a participant", the date sent, Edit, Approve, Reject.
+  - Your own flyer shows "You sent this one. Another navigator has to approve it." instead of Approve.
+  - Rejected participant flyers are labeled in Retired, and your own has no Un-retire. The sender id never reaches the page (render-tested).
+- **Participant page `/flyer-drop`:**
+  - signed out: "Sign in to send a flyer." and Sign in, which returns to the page
+  - signed in: v1's photo panel, then the draft, then **Send to a navigator**
+  - after sending: "Sent. A navigator will check it before it shows up." and "You can send N more today."
+- **Browse link:** "Know a paid program that's missing? Send its flyer." under the list, as a teal-green outline. It's hidden when the participant switch is off.
+- **Proxy matcher:** adds `/flyer-drop` and `/api/flyer-drop/participant`.
+- **Small type change:** `toPayInfo` takes just the pay fields. Type only; every caller is unchanged.
+
+**Existing test changes (all on Lance's approved list, reasons dated in each file):**
+- `programVisibility.test.ts`: a pending row, and all 7 files listed.
+- `flyerDrop.test.ts`: `ANSWER` gains `kind: "program_flyer"`, for the schema test.
+- `homeAndFirstStop.test.ts`: two more matcher entries.
+- Nothing else changed.
+
+**Checks:**
+- `tsc` and lint clean, 2,109 unit tests pass, build clean.
+- No database command, no local server, no browser test.
+
+### Flags for Lance
+1. **New words, not in the approved plan:**
+   - cap: "You've sent 3 flyers today. You can send more tomorrow."
+   - the participant intro on `/flyer-drop`
+   - "Flyer approved. It's live on the public pages now." and "Flyer rejected. It's in Retired programs."
+   - "Yes, reject", "Approving…", "Rejecting…"
+   - "Sent {date}" on queue rows
+   - "Back to programs"
+   - "Still sending your last flyer. Try again in a moment."
+   - "Something went wrong sending. Please try again."
+2. **An AI answer with no `kind`** falls back to the code check instead of being refused, so the existing `route.test.ts` and injection stand-ins (which have no `kind`) didn't need changing. Real answers always have `kind`, because structured output requires it.
+3. **The participant form still shows the conditions picker** (the v1 form). The server always saves Unknown, so a participant's pick is ignored. Hiding it there would be a small form change.
+4. **Who approved or rejected isn't stored**: no column, per the one-change plan.
+5. Participant flyers get `isSample = true` (the default).
+
+### After the migration (each step with Lance's OK)
+1. Lance makes the restore point; then `migrate status`, `migrate deploy`, and `migrate status` again.
+2. A local production build: e2e for the queue, `/flyer-drop`, the Browse link and the existing navigator and Flyer Drop specs, at 390 and 1280, light and dark. New e2e tests first. Nothing that writes to the database runs without Lance's OK.
+3. A fresh reviewer, fixing any high issues.
+4. Lance's two-account run on the preview with the fictional flyer.
+5. What's next wording (approved in the plan) at ship time, then the preview smoke.
