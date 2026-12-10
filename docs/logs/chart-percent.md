@@ -71,3 +71,15 @@ test: the status line is hidden the same way without that class name.
 ## Preview
 PR #88. Vercel preview (`e589751`): success. chart-percent, r2-compare and u49-compare-dash against
 https://reroute-git-b-chart-percent-lance-codes-1.vercel.app (2 workers): 31 passed. Stopped for Lance's preview check.
+
+## Decision 1 (Lance, Dec 10, after the preview check): Where it led box is no longer a tab stop
+- Lance: preview check passed. Remove the Where it led box's own tab stop (that box only). Keep `aria-expanded`. Keep
+  "under 1%" / "over 99%".
+- Test first: new e2e "the Where it led box is not a tab stop" (no tabindex on it; Pay now and Projected Year 1 keep
+  `tabindex="0"`; Tab goes Pay now box → the three figures → Projected Year 1 box; Shift+Tab back). Watched it fail on
+  the old build (Tab from Pay now landed on the box).
+- This branch's own keyboard tests started from `led(page).focus()`, which no longer gives focus, so they now start from
+  the Pay now box (`focusBeforeLed`). This follows Lance's decision; no assertion was loosened. No test outside
+  chart-percent changed (u49's keyboard tests tab to the Pay now box).
+- Code: `CompareDash.tsx`: `tabIndex` is left off for the Where it led box only.
+- Local: chart-percent, u49-compare-dash, r2-compare, keyboard-motion: 50 passed. Units 2044/2044, tsc, lint, build.

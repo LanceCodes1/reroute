@@ -15,6 +15,10 @@ const main = (page: Page) => page.locator("main").filter({ visible: true }).filt
 const led = (page: Page) => main(page).getByRole("group", { name: "Where it led", exact: true });
 const triggers = (page: Page) => led(page).locator("[data-percent-trigger]");
 const tip = (page: Page) => main(page).getByRole("tooltip").filter({ hasText: " · " });
+const payNow = (page: Page) => main(page).getByRole("group", { name: "Pay now", exact: true });
+const yearOne = (page: Page) => main(page).getByRole("group", { name: "Projected Year 1", exact: true });
+// Keyboard start: the Pay now box (a tab stop); the next Tab lands on the first Where it led figure.
+const focusBeforeLed = (page: Page) => payNow(page).focus();
 
 async function open(page: Page, size: { width: number; height: number }, theme?: "light" | "dark", url = TRIO) {
   if (theme) await page.addInitScript((t) => window.localStorage.setItem("reroute.theme", t), theme);
@@ -65,7 +69,7 @@ test("mouse: hover shows it, moving away hides it", async ({ page }) => {
 
 test("keyboard: Tab onto the figure shows it, Escape hides it, Tab away hides it", async ({ page }) => {
   await open(page, { width: 1280, height: 800 });
-  await led(page).focus();
+  await focusBeforeLed(page);
   await page.keyboard.press("Tab");
   await expect(triggers(page).first()).toBeFocused();
   await expectOpen(page, 0);
@@ -94,7 +98,7 @@ test("keyboard: Enter on an open tip keeps it open; the status line announces it
   await open(page, { width: 1280, height: 800 });
   const status = led(page).getByRole("status").first();
   await expect(status).toHaveText("");
-  await led(page).focus();
+  await focusBeforeLed(page);
   await page.keyboard.press("Tab");
   await expectOpen(page, 0);
   await page.keyboard.press("Enter");
@@ -106,12 +110,31 @@ test("keyboard: Enter on an open tip keeps it open; the status line announces it
 
 test("one tip at a time: a keyboard-opened tip closes when the mouse opens another", async ({ page }) => {
   await open(page, { width: 1280, height: 800 });
-  await led(page).focus();
+  await focusBeforeLed(page);
   await page.keyboard.press("Tab");
   await expectOpen(page, 0);
   await triggers(page).nth(2).hover();
   await expect(main(page).getByRole("tooltip")).toHaveCount(1);
   await expect(tip(page)).toHaveText(WANT[2]);
+});
+
+// Lance, Dec 10 (PR #88 decision 1): the Where it led box is not a tab stop itself; keyboard users land on each figure.
+test("keyboard: the Where it led box is not a tab stop; Tab goes Pay now box, the three figures, then the Projected Year 1 box", async ({ page }) => {
+  await open(page, { width: 1280, height: 800 });
+  await expect(led(page)).not.toHaveAttribute("tabindex", /.*/);
+  await expect(payNow(page)).toHaveAttribute("tabindex", "0");
+  await expect(yearOne(page)).toHaveAttribute("tabindex", "0");
+  await payNow(page).focus();
+  for (let i = 0; i < 3; i++) {
+    await page.keyboard.press("Tab");
+    await expect(triggers(page).nth(i)).toBeFocused();
+  }
+  await page.keyboard.press("Tab");
+  await expect(yearOne(page)).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(triggers(page).nth(2)).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(triggers(page).nth(1)).toBeFocused();
 });
 
 test.describe("phone", () => {
@@ -148,7 +171,7 @@ for (const theme of ["light", "dark"] as const) {
   for (const s of SCREENS) {
     test(`${theme} at ${s.width}: the open tip meets AA and uses the popover colors`, async ({ page }) => {
       await open(page, s, theme);
-      await led(page).focus();
+      await focusBeforeLed(page);
       await page.keyboard.press("Tab");
       await expectOpen(page, 0);
       const r = await contrastFailures(page, "[data-percent-tip]");
