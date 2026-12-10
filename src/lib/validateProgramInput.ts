@@ -19,6 +19,10 @@ export type ProgramData = {
   conditionsNote: string | null;
   conditionsSource: string | null;
   duration: string | null;
+  // Dec 9 (Lance): optional, saved to existing columns. Blank = null / no bullets, as before these fields existed.
+  hoursPerWeek: number | null;
+  credentialEarned: string | null;
+  whatYouDo: string[];
 };
 
 export type ProgramErrors = Partial<Record<keyof RawProgramInput & string, string>>;
@@ -30,6 +34,8 @@ export type ValidationResult =
 const MAX_DOLLARS = 1_000_000;
 const MAX_LIST_ITEMS = 10;
 const MAX_ITEM_LENGTH = 80;
+const MAX_WHAT_YOU_DO = 5;
+const MAX_HOURS_PER_WEEK = 80;
 
 const PAY_TYPES = Object.values(PayType) as string[];
 const PAY_PERIODS = Object.values(PayPeriod) as string[];
@@ -79,6 +85,20 @@ export function validateProgramInput(raw: RawProgramInput): ValidationResult {
   const duration = text("duration", "Duration", 80);
   const conditionsNote = text("conditionsNote", "Conditions note", 300);
   const conditionsSource = text("conditionsSource", "Conditions source", 200);
+  const credentialEarned = text("credentialEarned", "Credential earned", 120);
+
+  // Hours per week: a whole number from 1 to 80, or blank (unknown, never 0).
+  let hoursPerWeek: number | null = null;
+  const hoursText = get("hoursPerWeek");
+  if (hoursText) {
+    if (/^\d+$/.test(hoursText) && Number(hoursText) >= 1 && Number(hoursText) <= MAX_HOURS_PER_WEEK) hoursPerWeek = Number(hoursText);
+    else errors.hoursPerWeek = `Enter whole hours a week, from 1 to ${MAX_HOURS_PER_WEEK}.`;
+  }
+
+  // What you do: up to 5 short bullets, one per line.
+  const whatYouDo = splitLines(raw.whatYouDo ?? "");
+  if (whatYouDo.length > MAX_WHAT_YOU_DO) errors.whatYouDo = `List at most ${MAX_WHAT_YOU_DO} things, one per line.`;
+  else if (whatYouDo.some((s) => s.length > MAX_ITEM_LENGTH)) errors.whatYouDo = `Each line must be ${MAX_ITEM_LENGTH} characters or fewer.`;
 
   let infoUrl = text("infoUrl", "Info link", 300);
   if (infoUrl) {
@@ -180,6 +200,9 @@ export function validateProgramInput(raw: RawProgramInput): ValidationResult {
       conditionsNote,
       conditionsSource,
       duration,
+      hoursPerWeek,
+      credentialEarned,
+      whatYouDo,
     },
   };
 }

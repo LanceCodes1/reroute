@@ -16,15 +16,16 @@ const LIVE_TODAY = [
   { title: "Ask Ari", body: "Ari explains the numbers and the trade-offs. You make the decision." },
   { title: "Navigator approval", body: "Reports from people who went through a program count only after a navigator approves them." },
   { title: "Reroute in Claude", body: "Add Reroute to Claude to look up programs, pay and outcomes. It only reads and can't change anything." },
+  // Flyer Drop v1 (Dec 9): live for navigators; Lance's sentence from docs/scope.md, word for word.
+  {
+    title: "Flyer Drop",
+    body: "Snap a photo of a program flyer, and Reroute turns it into a listing for a navigator to approve.",
+    preview: "/whats-next/flyer-drop",
+  },
 ];
 
 const COMING_NEXT = [
   { title: "Reroute Inside", body: "Plan your route before release, with lessons learned from people already home." },
-  {
-    title: "Flyer Drop",
-    body: "Paste a program flyer, and Reroute drafts a listing for a navigator to approve.",
-    preview: "/whats-next/flyer-drop", // U45
-  },
   { title: "Route sharing", body: "Share your route to help the next person coming home. No names, and a navigator approves it first." },
   { title: "My Route", body: "Save the routes you're weighing and come back to them.", preview: "/whats-next/my-route" }, // U45
 ];

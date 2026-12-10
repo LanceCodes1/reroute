@@ -5,6 +5,7 @@ export const PROGRAM_FIELDS = [
   "name", "orgName", "area", "shortDescription", "infoUrl", "duration",
   "payType", "payAmount", "payMaxAmount", "payPeriod", "payMilestones", "payItems", "payExtras",
   "conditionsStatus", "conditionsNote", "conditionsSource",
+  "hoursPerWeek", "credentialEarned", "whatYouDo", // Dec 9 (Lance): optional, existing columns
 ] as const;
 
 export function formDataToRaw(formData: FormData): RawProgramInput {
@@ -34,5 +35,9 @@ export function programToFormValues(p: Program): RawProgramInput {
     conditionsStatus: p.conditionsStatus,
     conditionsNote: p.conditionsNote ?? "",
     conditionsSource: p.conditionsSource ?? "",
+    // Loaded back so saving an edit keeps them (Path Builder reads hoursPerWeek).
+    hoursPerWeek: p.hoursPerWeek === null ? "" : String(p.hoursPerWeek),
+    credentialEarned: p.credentialEarned ?? "",
+    whatYouDo: p.whatYouDo.join("\n"),
   };
 }
