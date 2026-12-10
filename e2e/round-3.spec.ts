@@ -66,7 +66,9 @@ for (const size of SIZES) {
         await expect(portfolio).toHaveAttribute("target", "_blank");
         await expect(page.getByRole("link", { name: "LinkedIn" })).toHaveCount(0);
         await expect(page.locator("figcaption")).toHaveCount(0);
-        expect(await contrastFailures(page, "header")).toEqual([]);
+        const cf = await contrastFailures(page, "header");
+        expect(cf.fails).toEqual([]);
+        expect(cf.perRoot.every((n) => n > 0)).toBe(true);
         // Story text below stays left-aligned.
         const align = await page.getByText("Lance Gonzalez is an AI practitioner and reentry technologist.", { exact: false }).first().evaluate((e) => getComputedStyle(e).textAlign);
         expect(["start", "left"]).toContain(align);
@@ -133,7 +135,9 @@ for (const size of SIZES) {
         expect(order[0] & 4).toBeTruthy();
         expect(order[1] & 4).toBeTruthy();
         await expect(page.locator("details")).toHaveCount(0);
-        expect(await contrastFailures(page, 'ul[aria-label="What Reroute isn\'t"]')).toEqual([]);
+        const cf = await contrastFailures(page, 'ul[aria-label="What Reroute isn\'t"]');
+        expect(cf.fails).toEqual([]);
+        expect(cf.perRoot[0]).toBeGreaterThan(0);
 
         // Keyboard focus: the same lift and glow as the other landing cards.
         const first = cards.first();
