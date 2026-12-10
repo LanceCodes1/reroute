@@ -123,8 +123,8 @@ export default function LandingPage() {
             <Road />
             <p className="text-lg font-medium text-foreground">No rankings. No pressure. You decide.</p>
             {/* Round 3: what Reroute isn't, three cards in the road-stop cards' style (always visible; replaces the old folded panel).
-                Stacked on phones, three columns from md. The cards lift and glow on hover and keyboard focus (rise-card), no motion
-                under Reduce Motion. The icon sits in a soft neutral circle. */}
+                Stacked on phones, three columns from md. Static: they are not links, so they never lift, glow or take focus.
+                The icon sits in a soft neutral circle. */}
             <p aria-hidden className="text-sm font-semibold tracking-wide text-muted-foreground">
               What Reroute isn&apos;t
             </p>
@@ -132,8 +132,7 @@ export default function LandingPage() {
               {NOT_STRIP.map(({ title, line, Icon }) => (
                 <li
                   key={title}
-                  tabIndex={0}
-                  className="rise-card flex flex-col gap-3 rounded-[20px] border bg-card p-4 text-card-foreground shadow-[var(--shadow-card)] outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  className="flex flex-col gap-3 rounded-[20px] border bg-card p-4 text-card-foreground shadow-[var(--shadow-card)]"
                 >
                   <span data-icon-circle aria-hidden className="flex size-11 items-center justify-center rounded-full bg-muted text-foreground">
                     <Icon className="size-5" />

@@ -64,6 +64,8 @@ describe("landing page", () => {
     expect(html).not.toContain("<summary");
     const m = html.match(/<ul[^>]*aria-label="What Reroute isn&#x27;t"[^>]*>([\s\S]*?)<\/ul>/);
     expect(m).not.toBeNull();
+    // Static cards (Lance, Dec 9: lift was asked for by mistake): not links, so no tab stop and no lift or glow class.
+    expect(m![0]).not.toMatch(/tabindex|lift|rise-card|glow/);
     const plain = (x: string) => x.replace(/<[^>]*>/g, "").replace(/&#x27;/g, "'");
     const cards = [...m![1].matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((x) => ({
       title: plain(x[1].match(/<h3[^>]*>([\s\S]*?)<\/h3>/)![1]),

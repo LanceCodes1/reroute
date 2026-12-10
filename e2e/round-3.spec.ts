@@ -78,7 +78,7 @@ for (const size of SIZES) {
 
       // Round 3 design fix (Lance approved Dec 9): the strip became three cards (label above, 3-column grid, stacked on phones),
       // in the road-stop cards' style, each with an icon in a neutral circle, a title and one line. Was: a plain row of three items.
-      test("landing: 'What Reroute isn't' is a label and three cards, with a lift on hover and focus, AA", async ({ page }) => {
+      test("landing: 'What Reroute isn't' is a label and three cards, static (no lift, no focus), AA", async ({ page }) => {
         await open(page, "/", theme);
         const strip = page.getByRole("list", { name: "What Reroute isn't" });
         await strip.scrollIntoViewIfNeeded();
@@ -139,22 +139,21 @@ for (const size of SIZES) {
         expect(cf.fails).toEqual([]);
         expect(cf.perRoot[0]).toBeGreaterThan(0);
 
-        // Keyboard focus: the same lift and glow as the other landing cards.
-        const first = cards.first();
-        const rest = await first.evaluate((e) => getComputedStyle(e).boxShadow);
-        await first.focus();
-        await expect.poll(() => first.evaluate((e) => getComputedStyle(e).boxShadow)).not.toBe(rest);
-        expect(await first.evaluate((e) => getComputedStyle(e).outlineStyle)).not.toBe("none");
+        // Static cards: not links, so no tab stop, no lift, no glow, no movement on hover (only clickable things lift).
+        // Changed Dec 9 (Lance: HQ asked for lift by mistake): was "lift and glow on hover and keyboard focus".
+        for (const c of await cards.all()) await expect(c).not.toHaveAttribute("tabindex", /.*/);
+        const rest = await cards.nth(1).evaluate((e) => ({ t: getComputedStyle(e).transform, s: getComputedStyle(e).boxShadow }));
         if (size.width >= 768) {
-          // Hover (mouse only): rises 2 px; Reduce Motion: glow but no movement.
-          await page.locator("body").focus();
           await cards.nth(1).hover();
-          await expect.poll(() => cards.nth(1).evaluate((e) => getComputedStyle(e).transform)).not.toBe("none");
-          await page.emulateMedia({ reducedMotion: "reduce" });
-          await page.mouse.move(0, 0);
-          await cards.nth(2).hover();
-          await expect.poll(() => cards.nth(2).evaluate((e) => getComputedStyle(e).boxShadow)).not.toBe(rest);
-          expect(await cards.nth(2).evaluate((e) => getComputedStyle(e).transform)).toBe("none");
+          await page.waitForTimeout(300);
+          expect(await cards.nth(1).evaluate((e) => ({ t: getComputedStyle(e).transform, s: getComputedStyle(e).boxShadow }))).toEqual(rest);
+          expect(rest.t).toBe("none");
+        }
+        // Tab never stops on a card.
+        await page.locator("body").focus();
+        for (let i = 0; i < 60; i++) {
+          await page.keyboard.press("Tab");
+          expect(await page.evaluate(() => !!document.activeElement?.closest('ul[aria-label="What Reroute isn\'t"]'))).toBe(false);
         }
         expect(await noSideScroll(page)).toBe(true);
       });

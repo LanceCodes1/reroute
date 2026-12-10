@@ -44,3 +44,6 @@ The old "Reroute is" list (three lines) is gone with the panel; the strip carrie
 - One more test edit, flagged: landingView.test.ts "has no fold; the isn't strip…" (written in this round for the plain-list strip) now reads each card's title and line. creatorView tests needed no change.
 - Merged origin/main (tag demo-safe-2026-12-09d, Ari fix). tsc, lint clean; vitest 2034 passed; build clean; affected specs (2 workers) 117 passed.
 - Preview smoke after the design fixes (SMOKE_REQUIRE_ARI=1, 2 workers): 436 tests, 433 passed, 0 failed, 3 skipped (by design). No retests needed.
+
+## Cards made static (Lance, Dec 9)
+The three "What Reroute isn't" cards are not links, so they no longer lift, glow or take focus (landing rule: only clickable things lift). Removed tabindex, the hover/focus lift and glow (and the `.rise-card` CSS); kept the card style, icon circle and text. Reason for the test change: Lance's HQ asked for lift by mistake. Tests first (landingView unit test red, then green): landingView.test.ts and round-3.spec.ts now assert the cards have no tabindex, no lift or glow class, no transform or shadow change on hover, and Tab never lands on a card. Same strength, different rule.
