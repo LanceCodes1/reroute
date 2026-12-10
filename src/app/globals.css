@@ -11,6 +11,7 @@
   --font-sans: var(--font-atkinson-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace; /* unused today; no mono font is loaded */
   --font-heading: var(--font-manrope), var(--font-atkinson-sans), sans-serif;
+  --font-wordmark: var(--font-poppins-wordmark), var(--font-manrope), sans-serif; /* logo wordmark only (brand kit) */
   --color-action: var(--action);
   --color-action-foreground: var(--action-foreground);
   --color-teal-text: var(--teal-text);
@@ -314,16 +315,15 @@
   }
 }
 
-/* Path Builder line colors (Okabe-Ito family, no red/green). Light uses darker orange/purple so lines clear 3:1 on cards. */
+/* Path Builder line colors (Okabe-Ito family; never a red-and-green pair). Light uses a darker orange so lines clear 3:1 on cards.
+   --path-3 (teal-green) lives in the Round 3 block at the end of this file. */
 :root {
   --path-1: #0072b2;
   --path-2: #b35900;
-  --path-3: #a23b72;
 }
 .dark {
   --path-1: #56b4e9;
   --path-2: #e69f00;
-  --path-3: #cc79a7;
 }
 
 /* Path Builder: until hydration, hide the marks that will animate. Reduced-motion users see the final chart from first paint. */
@@ -483,4 +483,48 @@ html:has(.landing-story) {
       linear-gradient(to bottom, transparent 75%, var(--background) 100%),
       linear-gradient(to right, rgb(16 24 32 / 0.86) 0%, rgb(16 24 32 / 0.7) 38%, rgb(16 24 32 / 0) 62%);
   }
+}
+
+/* ===== BRAND KIT v1: logo lockup hover and keyboard focus (Dec 9) =====
+   A soft amber glow and a 1px lift on the lockup inside the Home link. Transform and filter never change layout, so the
+   header height holds. The solid 3px focus ring above stays; this only adds the glow. Reduce Motion: glow only, no lift. */
+.brand-lockup {
+  transition: transform 160ms ease, filter 160ms ease;
+}
+.brand-lockup-link:hover .brand-lockup,
+.brand-lockup-link:focus-visible .brand-lockup {
+  transform: translateY(-1px);
+  filter: drop-shadow(0 0 8px rgb(255 191 71 / 0.55));
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-lockup-link:hover .brand-lockup,
+  .brand-lockup-link:focus-visible .brand-lockup {
+    transform: none;
+  }
+}
+
+/* ==========================================================================================================================
+   Round 3 polish (Lance, Dec 9). Color roles: amber = main action, teal-green = the other option, violet = Ari's look only.
+   --path-3: the third Path Builder path, teal-green from the Okabe-Ito "bluish green" family. Light reuses Route Teal
+     (#00796F, = --teal-text): 5.30:1 on the card. Dark is brighter (#2EC4A0): 6.37:1 on the card. Shapes stay the
+     second cue. Checked distinct from the blue and orange lines under protanopia and deuteranopia (r3Polish.test.ts).
+   --alt: the solid "other option" fill, the same in both modes (like amber), always with a dark label (8.1:1).
+   --alt-text: teal-green text and outline on the page or a card (AA in both modes).
+   ========================================================================================================================== */
+@theme inline {
+  --color-alt: var(--alt);
+  --color-alt-foreground: var(--alt-foreground);
+  --color-alt-text: var(--alt-text);
+}
+:root {
+  --path-3: #00796F;
+  --alt: #2EC4A0;
+  --alt-foreground: #101820;
+  --alt-text: #00796F;
+}
+.dark {
+  --path-3: #2EC4A0;
+  --alt: #2EC4A0;
+  --alt-foreground: #101820;
+  --alt-text: #2EC4A0;
 }

@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { askAriAction, type AskAriState } from "@/app/compare/actions";
 import { AriStatusNote } from "@/components/AriStatusNote";
 import { AriSignInCard } from "@/components/AriSignInCard";
-import { Button } from "@/components/ui/button";
+import { ALT_OUTLINE_CLASS, Button } from "@/components/ui/button";
 import {
   ARI_AUTH_WAIT_MS,
   ARI_NOTE_LABEL,
@@ -149,8 +149,14 @@ export function AskAriPanel({ programs, returnTo }: { programs: { id: string; na
                 {ids}
                 <p className="text-sm text-muted-foreground">Skipping one is the same as &quot;Not sure.&quot;</p>
                 {taps}
-                {/* Outline, so the sign-in button stays the one main button. */}
-                <Button type="submit" size="action-lg" variant="outline" disabled={pending} className="w-full sm:w-fit">
+                {/* Round 3: teal-green outline and text (the other option), so the amber sign-in button stays the one main button. */}
+                <Button
+                  type="submit"
+                  size="action-lg"
+                  variant="outline"
+                  disabled={pending}
+                  className={`w-full sm:w-fit ${ALT_OUTLINE_CLASS}`}
+                >
                   {pending ? "Getting your summary…" : ARI_QUICK_BUTTON}
                 </Button>
               </form>

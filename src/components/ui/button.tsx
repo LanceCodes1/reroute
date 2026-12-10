@@ -45,6 +45,11 @@ const buttonVariants = cva(
   }
 )
 
+// Round 3 "other option" look, shared by "Get my quick summary" and the Ask another AI "Open in" links so they cannot drift:
+// teal-green outline and text (AA in both modes), a deeper tint on hover and keyboard focus, never a solid fill.
+export const ALT_OUTLINE_CLASS =
+  "border-alt-text text-alt-text hover:bg-alt/10 focus-visible:bg-alt/10 aria-expanded:bg-alt/10"
+
 function Button({
   className,
   variant = "default",
