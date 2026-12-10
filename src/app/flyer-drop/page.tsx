@@ -20,7 +20,16 @@ async function Gate({ searchParams }: { searchParams: Promise<{ sent?: string }>
   if (!userId) return <FlyerSignedOut />;
   const { sent } = await searchParams;
   if (sent !== undefined) return <FlyerSent lines={sentLines(sent)} />;
-  return <FlyerDrop action={sendFlyerAction} endpoint={PARTICIPANT_ENDPOINT} submitLabel={SEND_LABEL} title={FLYER_PAGE_TITLE} intro={PARTICIPANT_INTRO} />;
+  return (
+    <FlyerDrop
+      hideConditions
+      action={sendFlyerAction}
+      endpoint={PARTICIPANT_ENDPOINT}
+      submitLabel={SEND_LABEL}
+      title={FLYER_PAGE_TITLE}
+      intro={PARTICIPANT_INTRO}
+    />
+  );
 }
 
 export default function FlyerDropPage({ searchParams }: { searchParams: Promise<{ sent?: string }> }) {

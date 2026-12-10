@@ -16,6 +16,7 @@ type Props = {
   submitLabel?: string;
   title?: string;
   intro?: string;
+  hideConditions?: boolean; // participants: the server always saves Unknown
 };
 const NAVIGATOR_INTRO =
   "Take or choose a photo of a program flyer. AI fills in the form below from what the flyer says, and leaves the rest blank. Check every field before you save. The photo isn't kept.";
@@ -39,7 +40,7 @@ async function shrinkPhoto(file: File): Promise<Blob> {
 
 // Flyer Drop: a navigator photographs a flyer; the server's AI draft pre-fills the existing Add program form. Nothing is
 // saved until the navigator presses Add program (the same save and checks as typing it by hand).
-export function FlyerDrop({ action, endpoint = "/api/flyer-drop", submitLabel = "Add program", title = "Add from a flyer", intro = NAVIGATOR_INTRO }: Props) {
+export function FlyerDrop({ action, endpoint = "/api/flyer-drop", submitLabel = "Add program", title = "Add from a flyer", intro = NAVIGATOR_INTRO, hideConditions = false }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const [phase, setPhase] = useState<"idle" | "reading">("idle");
   const [message, setMessage] = useState<string | null>(null);
@@ -126,6 +127,7 @@ export function FlyerDrop({ action, endpoint = "/api/flyer-drop", submitLabel = 
         key={formKey}
         action={action}
         submitLabel={submitLabel}
+        hideConditions={hideConditions}
         initialValues={draft?.values}
         initialErrors={draft?.errors}
         notice={draft?.banner}

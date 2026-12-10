@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -74,5 +75,28 @@ describe("Browse link", () => {
 
   it("9. hidden when the participant switch is off (no dead link)", () => {
     expect(renderToStaticMarkup(createElement(BrowseFlyerLink, { enabled: false }))).toBe("");
+  });
+});
+
+// Lance, Dec 9: the server always saves conditions as Unknown for a participant, so their form doesn't offer the picker.
+describe("conditions picker", () => {
+  it("10. participant form: no conditions picker (the note and source fields stay)", () => {
+    const h = renderToStaticMarkup(
+      createElement(FlyerDrop, { action: noop, endpoint: PARTICIPANT_ENDPOINT, submitLabel: SEND_LABEL, title: "Send a flyer", intro: "x", hideConditions: true }),
+    );
+    expect(h).not.toContain('name="conditionsStatus"');
+    expect(h).not.toContain("Are there conditions to get paid?");
+    expect(h).toContain('name="conditionsNote"');
+    expect(h).toContain('name="conditionsSource"');
+  });
+
+  it("11. navigator form unchanged: the picker with its three choices", () => {
+    const h = renderToStaticMarkup(createElement(FlyerDrop, { action: noop }));
+    expect(h).toContain('name="conditionsStatus"');
+    for (const option of ["Unknown", "Reported by someone, not checked", "Confirmed by the program"]) expect(h).toContain(option);
+  });
+
+  it("12. the /flyer-drop page turns it off", () => {
+    expect(readFileSync("src/app/flyer-drop/page.tsx", "utf8")).toMatch(/<FlyerDrop[^>]*\bhideConditions\b/);
   });
 });

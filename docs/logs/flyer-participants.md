@@ -102,3 +102,11 @@
 3. A fresh reviewer, fixing any high issues.
 4. Lance's two-account run on the preview with the fictional flyer.
 5. What's next wording (approved in the plan) at ship time, then the preview smoke.
+
+## Lance's calls on the flags (Dec 9, night)
+- **Approved:** every new word in the flag list, as written; the `kind` fallback; `isSample` left at its default.
+- **"Who approved or rejected" is not stored in v1.** It moves to the after-Demo-Day list below.
+- **Changed (tests first):** the participant form on `/flyer-drop` no longer shows the conditions picker, since the server always saves Unknown. `ProgramForm` and `FlyerDrop` take `hideConditions` (off by default), and only `/flyer-drop` turns it on. The conditions note and "Where you learned this" stay. The navigator form is exactly as before; a render test checks the picker and its three choices. Red first (2 failed), then 2,112 pass. tsc and lint clean, build clean.
+
+## After Demo Day (not planned now)
+- Store who approved or rejected a flyer (for example `reviewedBy` / `reviewedAt` on Program). That needs another additive migration and Lance's OK.
