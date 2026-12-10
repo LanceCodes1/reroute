@@ -55,3 +55,8 @@ The three "What Reroute isn't" cards are not links, so they no longer lift, glow
 - Failing specs: brand-kit-lockup (11; the logo's route text renders in Atkinson, expected Poppins; no hover glow), r3-polish (12; teal-green third path, quick-summary button, Ask another AI), theme (4; dark midnight, card hover lift), landing-flow (1), landing-road (2) and landing-story (2) (scroll/anchor checks), r2-bugs (1; card lift), u48-ari-clear (1; sign-in glow).
 - Pattern: all are checks of earlier releases' styling (brand-kit font and glow, R3-polish colors, hover glow). They passed on the PR #86 preview (same code) and in the production smoke after Release 4. The failures look like production serving the right HTML but older or missing CSS/font assets (e.g. Poppins wordmark font absent, `--shadow-lift` glow absent). Not yet diagnosed: I did not compare production's CSS to the preview's (the preview is protected; no secret read).
 - Per the rule: no tag (demo-safe-2026-12-09e NOT created), no rollback. STOPPED.
+
+## Production smoke, second run (Dec 10): PASSED, tagged
+- Cause of the earlier 34 failures: stale Vercel build cache (production served the new HTML with old CSS/font assets). Fix: Lance redeployed production without build cache; HQ verified the live CSS.
+- Production smoke (https://reroutenav.com, SMOKE_REQUIRE_ARI=1, 2 workers, run once): 436 tests, 433 passed, 0 failed, 3 skipped (2 opt-in Flyer Drop live, navigator CRUD; by design) (7.2 min). No retests needed.
+- Tagged b45cf14 (merge of PR #86) as demo-safe-2026-12-09e; only the tag was pushed.
