@@ -16,19 +16,31 @@ const PAY_PERIODS = ["week", "two_weeks", "month"];
 // Structured output: every field is required, with no union types (the API allows at most 16 "or null" fields; we
 // had 17, and Claude refused the request). "The flyer doesn't say" is an empty string, an empty list, or
 // payType "not_specified"; the mapping below reads all of those (and a stray null) as blank.
+// Flyer Drop v2: the AI first says what the photo is. Code refuses anything but a program flyer (Lance's words below).
+export const FLYER_KINDS = ["program_flyer", "not_a_flyer", "abusive"] as const;
+export type FlyerRefusal = "not_a_flyer" | "abusive";
+export const FLYER_KIND_MESSAGES: Record<FlyerRefusal, string> = {
+  not_a_flyer: "That doesn't look like a program flyer. Try a clear photo of the flyer itself.",
+  abusive: "We can't use that photo. Try a photo of a program flyer.",
+};
+
 export const FLYER_ANSWER_SCHEMA = {
   type: "object",
   additionalProperties: false,
   properties: {
+    kind: { type: "string", enum: [...FLYER_KINDS] },
     ...Object.fromEntries(TEXT_FIELDS.map((k) => [k, { type: "string" }])),
     payType: { type: "string", enum: PAY_TYPES },
     payPeriod: { type: "string", enum: [...PAY_PERIODS, ""] },
     ...Object.fromEntries(LIST_FIELDS.map((k) => [k, { type: "array", items: { type: "string" } }])),
   },
-  required: [...TEXT_FIELDS, "payType", "payPeriod", ...LIST_FIELDS],
+  required: ["kind", ...TEXT_FIELDS, "payType", "payPeriod", ...LIST_FIELDS],
 } as const;
 
-export type FlyerMapResult = { ok: true; values: RawProgramInput; errors: ProgramErrors } | { ok: false };
+export type FlyerMapResult =
+  | { ok: true; values: RawProgramInput; errors: ProgramErrors }
+  | { ok: false }
+  | { ok: false; refused: FlyerRefusal };
 
 const ALL_FIELDS = [
   "name", "orgName", "area", "shortDescription", "infoUrl", "duration",
@@ -55,6 +67,9 @@ export function mapFlyerAnswer(text: string): FlyerMapResult {
   }
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return { ok: false };
   const a = parsed as Record<string, unknown>;
+  // v2: anything but "program_flyer" is refused whole. Structured output always sends kind; an answer without it (older
+  // stand-ins) falls through to the code check below (a program name or an organization must be there).
+  if ("kind" in a && a.kind !== "program_flyer") return { ok: false, refused: a.kind === "abusive" ? "abusive" : "not_a_flyer" };
 
   // Start blank; copy only well-typed values. Unknown keys are never read.
   const values: RawProgramInput = Object.fromEntries(ALL_FIELDS.map((k) => [k, ""]));
@@ -83,6 +98,8 @@ export function mapFlyerAnswer(text: string): FlyerMapResult {
   // Dec 9 (Lance): where the navigator learned this is the flyer itself. Set by code, never the AI; still editable.
   if (!values.conditionsSource) values.conditionsSource = FLYER_SOURCE;
   if (used === 0) return { ok: false };
+  // v2 code check: a flyer names its program or the organization running it.
+  if (!values.name && !values.orgName) return { ok: false, refused: "not_a_flyer" };
 
   // The existing validation decides: any filled value it rejects is cleared (never "fixed"), then checked again.
   let result = validateProgramInput(values);

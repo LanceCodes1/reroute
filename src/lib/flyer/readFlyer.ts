@@ -1,7 +1,7 @@
 import { isNavigator } from "@/lib/isNavigator";
 import type { ProgramErrors, RawProgramInput } from "@/lib/validateProgramInput";
-import { FLYER_DAILY_CAP, flyerCapCheck, type FlyerCount } from "@/lib/flyer/flyerCap";
-import { FLYER_DRAFT_BANNER, mapFlyerAnswer } from "@/lib/flyer/flyerFields";
+import { NAVIGATOR_POLICY, flyerCapCheck, type FlyerCount, type FlyerPolicy } from "@/lib/flyer/flyerCap";
+import { FLYER_DRAFT_BANNER, FLYER_KIND_MESSAGES, mapFlyerAnswer } from "@/lib/flyer/flyerFields";
 import { MAX_FLYER_BYTES, sniffImageType, type FlyerMediaType } from "@/lib/flyer/flyerImage";
 import { FLYER_SYSTEM_PROMPT, FLYER_USER_TEXT } from "@/lib/flyer/flyerPrompt";
 
@@ -29,6 +29,8 @@ export interface FlyerDeps {
   client: FlyerClient | null;
   now(): Date;
   timeoutMs?: number;
+  // Flyer Drop v2: who may read and how many a day. Default: navigators, 20 (v1, unchanged).
+  policy?: FlyerPolicy;
 }
 
 export type FlyerBody =
@@ -47,17 +49,18 @@ export async function readFlyer(deps: FlyerDeps, file: { bytes: Uint8Array } | n
   if (deps.disabled) return fail(404, "off", "Flyer Drop is off right now.");
 
   const caller = await deps.getCaller();
-  if (!caller) return fail(401, "signed_out", "Sign in to use Admin · Navigator tools.");
-  if (!isNavigator(caller.metadata)) return fail(403, "forbidden", "You don't have Admin · Navigator access.");
+  const policy = deps.policy ?? NAVIGATOR_POLICY;
+  if (!caller) return fail(401, "signed_out", policy.navigatorOnly ? "Sign in to use Admin · Navigator tools." : "Sign in to send a flyer.");
+  if (policy.navigatorOnly && !isNavigator(caller.metadata)) return fail(403, "forbidden", "You don't have Admin · Navigator access.");
 
   if (!file || file.bytes.length === 0) return fail(400, "no_photo", "Choose a photo of the flyer.");
   if (file.bytes.length > MAX_FLYER_BYTES) return fail(413, "too_big", "That photo is too big. Try a smaller one (under 4 MB).");
   const mediaType = sniffImageType(file.bytes);
   if (!mediaType) return fail(415, "bad_type", "Use a JPG, PNG or WebP photo.");
 
-  const cap = flyerCapCheck(caller.privateMetadata, deps.now());
+  const cap = flyerCapCheck(caller.privateMetadata, deps.now(), policy);
   if (!cap.allowed) {
-    return fail(429, "cap", `You've read ${FLYER_DAILY_CAP} flyers today. Back tomorrow. ${BY_HAND}`);
+    return fail(429, "cap", `You've read ${policy.cap} flyers today. Back tomorrow. ${BY_HAND}`);
   }
   if (!deps.client) return fail(503, "unavailable", `Flyer Drop isn't available right now. ${BY_HAND}`);
 
@@ -91,6 +94,7 @@ export async function readFlyer(deps: FlyerDeps, file: { bytes: Uint8Array } | n
   if (answer === "timeout") return fail(504, "timeout", `Reading the flyer took too long. Try again. ${BY_HAND}`);
 
   const mapped = mapFlyerAnswer(answer);
+  if (!mapped.ok && "refused" in mapped) return fail(422, mapped.refused, FLYER_KIND_MESSAGES[mapped.refused]);
   if (!mapped.ok) return fail(422, "unreadable", `We couldn't read that flyer. Try a clearer photo. ${BY_HAND}`);
   return { status: 200, body: { ok: true, values: mapped.values, errors: mapped.errors, banner: FLYER_DRAFT_BANNER } };
 }
