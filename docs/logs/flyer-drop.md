@@ -321,3 +321,12 @@ Left for Lance:
   - Results: run 1 Ari's take · **run 2 backup answer** · run 3 Ari's take · run 4 Ari's take · run 5 Ari's take → **4/5**.
 - **Decision:** the condition isn't met, so **no tag** (`demo-safe-2026-12-09c` not created) and no rollback.
 - I did **not** run a second set of 5. Re-running because the first set failed would be retrying until it passes. A fresh, spaced set is Lance's call.
+
+### Tagged with Lance's approval (Dec 9)
+
+- **Lance approved tagging despite the 4/5.** His reason: the production logs show both backups were Ari's own checks rejecting a draft, not an API, timeout or Flyer Drop failure:
+  - 17:04: `too_many_sentences` (tradeoff: 5 > 3).
+  - 17:14: `misplaced_amount`.
+- The full production rerun was 406 passed, 18 skipped, 0 failed.
+- **Tagged** `demo-safe-2026-12-09c` on the merge commit `11f0032`. Only the tag was pushed.
+- Follow-up: `b-ari-reliability` looks at both checks.
