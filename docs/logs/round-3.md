@@ -43,3 +43,4 @@ The old "Reroute is" list (three lines) is gone with the panel; the strip carrie
 - Approved test changes, reasons: creator.test.ts 1b (now 800x1000, 4:5, under 200 KB; was ~800 square); round-3.spec.ts strip and creator checks (layout and size checks for the new design). Same strength or stronger (adds hover/focus lift, Reduce Motion, neutral circle, same-look-as-road-card, AA via the contrast helper).
 - One more test edit, flagged: landingView.test.ts "has no fold; the isn't strip…" (written in this round for the plain-list strip) now reads each card's title and line. creatorView tests needed no change.
 - Merged origin/main (tag demo-safe-2026-12-09d, Ari fix). tsc, lint clean; vitest 2034 passed; build clean; affected specs (2 workers) 117 passed.
+- Preview smoke after the design fixes (SMOKE_REQUIRE_ARI=1, 2 workers): 436 tests, 433 passed, 0 failed, 3 skipped (by design). No retests needed.
