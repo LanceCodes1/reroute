@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronDown, Sparkles } from "lucide-react";
+import { Briefcase, ChevronDown, Scale, Sparkles, UserRound } from "lucide-react";
 import { Flyers } from "@/components/story/Flyers";
 import { HeroArt } from "@/components/story/HeroArt";
 import { HeroBackdrop } from "@/components/story/HeroBackdrop";
@@ -13,11 +13,19 @@ import { ABOUT_HREF, EXAMPLE_COMPARE_HREF } from "@/lib/siteLinks";
 import { FLYER_COMPARE_HREF, flyerCards } from "@/lib/story/flyers";
 import { GLOWS, glowGradient } from "@/lib/story/landingTheme";
 import { ASK_ARI_HREF } from "@/lib/story/roadGeometry";
+import { currentStoryVideo } from "@/lib/storyVideo";
+
 
 const IS = [
   "A way to compare paid programs by where people actually ended up.",
   "Pay shown first, in the unit the program uses.",
   "All sample data. None of these are real opportunities.",
+];
+
+const NOT_STRIP = [
+  { text: "Not a job board", Icon: Briefcase },
+  { text: "Doesn't rank or pick for you", Icon: Scale },
+  { text: "Not a case manager", Icon: UserRound },
 ];
 
 const ISNT = [
@@ -46,6 +54,7 @@ const SAMPLE_SITUATION: Record<string, string> = { money: "this_month", zeroPay:
 // enter, after hydration only (Reveal, Flyers). Static: every word is in the first HTML. The .dark wrapper scopes the
 // midnight tokens to this page.
 export default function LandingPage() {
+  const story = currentStoryVideo();
   const flyers = flyerCards(landingPreview(SEED_PROGRAMS, SEED_REPORTS, PREVIEW_AS_OF));
   return (
     <div className="dark landing-story relative flex flex-1 flex-col overflow-x-clip bg-background text-foreground">
@@ -126,6 +135,15 @@ export default function LandingPage() {
             {/* U41: the road. Four stops on one amber line that draws as you scroll; every stop is a link. */}
             <Road />
             <p className="text-lg font-medium text-foreground">No rankings. No pressure. You decide.</p>
+            {/* Round 3: what Reroute isn't, always visible (the folded panel below says more). One row from sm up, stacked on phones. */}
+            <ul aria-label="What Reroute isn't" className="flex flex-col gap-2 text-foreground/85 sm:flex-row sm:flex-wrap sm:gap-x-6">
+              {NOT_STRIP.map(({ text, Icon }) => (
+                <li key={text} className="flex items-center gap-2">
+                  <Icon aria-hidden className="size-5 shrink-0 text-muted-foreground" />
+                  {text}
+                </li>
+              ))}
+            </ul>
             <details className="group rounded-[20px] border bg-card text-card-foreground">
               <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-[20px] px-5 py-3 font-heading text-lg font-semibold [&::-webkit-details-marker]:hidden">
                 What Reroute is, and isn&apos;t
@@ -198,6 +216,26 @@ export default function LandingPage() {
             </Reveal>
           </div>
         </section>
+
+        {story && (
+          <section data-scene="story" id="story-card" aria-labelledby="story-video-title" className={SECTION}>
+            <div data-scene-content className="mx-auto w-full max-w-4xl">
+              <Reveal>
+                <div className="flex flex-col gap-4 rounded-[24px] border bg-card p-5 text-card-foreground sm:p-8">
+                  <h2 id="story-video-title" className={H2}>
+                    {story.title}
+                  </h2>
+                  <p className={LEAD}>A short story about why Reroute exists.</p>
+                  <div>
+                    <Link href={story.href} className={SECOND}>
+                      <span aria-hidden="true">▶</span> Watch the story
+                    </Link>
+                  </div>
+                </div>
+              </Reveal>
+            </div>
+          </section>
+        )}
 
         <section data-scene="start" aria-labelledby="story-start" className={SECTION}>
           <div data-scene-content className="mx-auto w-full max-w-3xl">

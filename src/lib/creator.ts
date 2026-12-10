@@ -1,7 +1,7 @@
 // U19 "Meet the creator": the page's links and photo live here, in one place.
 // Fill in a URL to show its button; leave it "" to hide the button. The photo is a path in /public (e.g. "/creator.jpg").
-export const CREATOR_LINKS = { portfolio: "", linkedin: "" };
-export const CREATOR_PHOTO = ""; // path in /public, empty for now
+export const CREATOR_LINKS = { portfolio: "https://lance-gonzalez-portfolio.vercel.app/", linkedin: "" };
+export const CREATOR_PHOTO = "/creator/lance.jpg"; // path in /public, 800x800 JPEG
 
 export type CreatorLinks = typeof CREATOR_LINKS;
 export type CreatorButton = { key: keyof CreatorLinks; label: string; href: string };

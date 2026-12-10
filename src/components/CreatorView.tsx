@@ -32,9 +32,18 @@ export function CreatorView({ links = CREATOR_LINKS, photo = CREATOR_PHOTO }: { 
         <h1 className="font-heading text-[28px] leading-9 font-extrabold text-primary md:text-[36px] md:leading-10">
           Meet the creator
         </h1>
-        <div className="flex items-center gap-4">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:gap-6">
           {photo ? (
-            <Image src={photo} alt="Lance Gonzalez" width={96} height={96} className="size-24 shrink-0 rounded-full object-cover" />
+            // Rounded-square slot: full width up to 280 px on phones, 240 px beside the name from md up.
+            <div className="relative aspect-square w-full max-w-[280px] shrink-0 overflow-hidden rounded-2xl border border-edge md:w-60 md:max-w-none">
+              <Image
+                src={photo}
+                alt="Lance Gonzalez, creator of Reroute."
+                fill
+                sizes="(min-width: 768px) 240px, (min-width: 312px) 280px, calc(100vw - 32px)"
+                className="object-cover"
+              />
+            </div>
           ) : (
             // Neutral placeholder until a photo is set; the name is right beside it, so the circle is decorative.
             <div

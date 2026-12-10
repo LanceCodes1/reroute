@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AuthLink } from "@/components/AuthLink";
 import { HomeLogo } from "@/components/HomeLogo";
 import { EXAMPLE_COMPARE_HREF, ROUTES_HREF } from "@/lib/siteLinks";
+import { currentStoryVideo } from "@/lib/storyVideo";
 
 const LINK =
   "rounded-sm px-1 py-3 text-sm text-foreground underline-offset-4 outline-none hover:underline";
@@ -9,6 +10,7 @@ const LINK =
 // Static server component, dark like the landing page it sits on. On phones Compare example is hidden (the page's
 // secondary button is that same link), so the bar stays one line at 390 px; Routes stays, because the landing page has no phone nav.
 export function SiteHeader() {
+  const story = currentStoryVideo();
   return (
     // U41: pinned and solid at all times (sticky, opaque, above the page). The landing's scroll-padding keeps focused
     // links and #anchors out from under it.
@@ -27,6 +29,11 @@ export function SiteHeader() {
         <Link href={ROUTES_HREF} className={LINK}>
           Routes
         </Link>
+        {story && (
+          <Link href={story.href} className={`${LINK} hidden sm:inline`}>
+            <span aria-hidden="true">▶</span> Story
+          </Link>
+        )}
         <AuthLink className={`${LINK} cursor-pointer`} />
       </nav>
     </header>

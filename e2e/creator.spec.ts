@@ -1,9 +1,9 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
-// U19 "Meet the creator". Visible-only text matches: the app keeps hidden copies of earlier pages.
-const visible = (page: Page, text: string | RegExp, exact = true) => page.getByText(text, { exact }).filter({ visible: true });
+// U19 "Meet the creator".
 
-test("About → Meet the creator: heading, the three section headings, and the LG placeholder", async ({ page }) => {
+// Round 3 (Lance approved): the LG placeholder is replaced by the headshot with alt text.
+test("About → Meet the creator: heading, the three section headings, and the headshot", async ({ page }) => {
   await page.goto("/about");
   await page.getByRole("link", { name: "Meet the creator →" }).click();
   await expect(page).toHaveURL(/\/about\/creator$/);
@@ -12,13 +12,14 @@ test("About → Meet the creator: heading, the three section headings, and the L
   for (const name of ["The road home", "Since coming home", "What's next"]) {
     await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
   }
-  await expect(visible(page, "LG")).toBeVisible();
+  await expect(page.getByRole("img", { name: "Lance Gonzalez, creator of Reroute." })).toBeVisible();
 });
 
-test("with the links empty, no Portfolio or LinkedIn button renders", async ({ page }) => {
+// Round 3 (Lance approved): was "with the links empty"; Portfolio is now set, LinkedIn is still empty.
+test("Portfolio shows, LinkedIn doesn't", async ({ page }) => {
   await page.goto("/about/creator");
   await expect(page.getByRole("heading", { level: 1, name: "Meet the creator" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Portfolio" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Portfolio" })).toHaveCount(1);
   await expect(page.getByRole("link", { name: "LinkedIn" })).toHaveCount(0);
 });
 
