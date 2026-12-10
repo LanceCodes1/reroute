@@ -7,6 +7,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { Suspense } from "react";
 import { AppShell, ShellFrame } from "@/components/AppShell";
 import { THEME_SCRIPT } from "@/lib/theme";
+import { AriOrbMount } from "@/components/AriOrbMount";
 import { currentStoryVideo } from "@/lib/storyVideo";
 
 // Two fonts (Lance, Dec 6): Manrope for headings, Atkinson Hyperlegible Next for body and numbers.
@@ -57,6 +58,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Suspense fallback={<ShellFrame pathname={null} storyHref={storyHref}>{children}</ShellFrame>}>
               <AppShell header={<SiteHeader />} storyHref={storyHref}>{children}</AppShell>
             </Suspense>
+            <AriOrbMount />
           </MotionProvider>
         </ClerkProvider>
       </body>
