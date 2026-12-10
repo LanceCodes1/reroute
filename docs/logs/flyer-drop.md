@@ -295,3 +295,17 @@ Left for Lance:
 - The 18 skipped are the navigator-only tests (they need the navigator test account), the 2 opt-in live Flyer Drop tests, and the usual one.
 - **STOPPED** before merge, waiting for "ship it". After that: the production smoke on reroutenav.com, then the tag `demo-safe-2026-12-09c`.
 - **Navigator run after the Release 4 merge (Lance):** `e2e/flyer-drop.spec.ts` on the PR #84 preview, signed in with the navigator test account (its email isn't recorded here): **all passed, 0 failed**.
+
+## Shipped, but not tagged (Lance: "ship it", Dec 9)
+
+- PR #84 merged with a merge commit: **`11f0032`**. The Vercel production deploy succeeded.
+- **reroutenav.com/whats-next:** Live today lists Compare programs, Path Builder, Ask Ari, Navigator approval, Reroute in Claude and **Flyer Drop**. Coming next lists Reroute Inside, Route sharing and My Route.
+- **Production smoke, first try:** killed partway (about test 210 of 424, exit 144). Another session on this machine (another lane's scratchpad) ran `pkill -f "playwright test"`. Before the kill, `ari-signed-in` had failed with "SMOKE_REQUIRE_ARI=1 but the backup answer showed".
+- **Production smoke, complete rerun** (once, `SMOKE_REQUIRE_ARI=1`, 2 workers; started as `playwright  test` so that `pkill` pattern couldn't match it): **406 passed, 18 skipped, 0 failed**. `ari-signed-in` passed with Ari's live answer.
+- **Retest rule for the Ari backup:** `ari-signed-in` run alone 5 times on reroutenav.com: passed, **failed (backup answer showed)**, passed, passed, passed. **Not 5/5**, so it does not pass.
+- **Result:** per Lance's instruction, **no tag** (`demo-safe-2026-12-09c` not created), **no rollback**, STOPPED.
+- **What this points to** (not checked: the reason code is in the server logs, which I can't see):
+  - Ari's own live call intermittently fell back to its backup on production: 2 of 7 signed-in asks today on the new deploy.
+  - Flyer Drop doesn't touch Ari's code, prompt, limits or numbers (`src/lib/ari/**` unchanged).
+  - The `[ari] backup answer: <reason code>` lines in the production logs at those times would say why.
+- Note: this log entry is on `b-flyer-drop` after the merge, so it reaches main with the next PR.
