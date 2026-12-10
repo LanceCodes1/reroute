@@ -59,3 +59,13 @@ In plain words: **Ari put a pay figure, or a "when pay starts" phrase, on the wr
   - The 18 skipped are the navigator-only tests, the 2 opt-in live Flyer Drop tests and the usual one.
 - No broad `pkill` was used.
 - **STOPPED** before merge.
+
+## Shipped (Lance: "ship it", Dec 9)
+
+- PR #87 merged with a merge commit: **`e5d9bfd`**. The Vercel production deploy succeeded.
+- **Production smoke** (once, reroutenav.com, `SMOKE_REQUIRE_ARI=1`, 2 workers): **406 passed, 18 skipped, 0 failed**.
+  - `ari-signed-in` gave **Ari's take** (9.7 s).
+  - No Ari backup, so the 5-run retest didn't apply, and there was no `[ari]` reason to look up.
+- **Tagged** `demo-safe-2026-12-09d` on `e5d9bfd`. Only the tag was pushed.
+- No broad `pkill` was used.
+- Note: this log entry is on `b-ari-reliability` after the merge, so it reaches main with the next PR.
