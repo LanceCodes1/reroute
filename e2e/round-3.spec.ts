@@ -58,8 +58,8 @@ for (const size of SIZES) {
           const details = ul.parentElement!.querySelector("details")!;
           return [line.compareDocumentPosition(ul), ul.compareDocumentPosition(details)];
         });
-        expect(order[0] & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-        expect(order[1] & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(order[0] & 4).toBeTruthy();
+        expect(order[1] & 4).toBeTruthy();
         expect(await page.locator("details").first().evaluate((d: HTMLDetailsElement) => d.open)).toBe(false);
         expect(await noSideScroll(page)).toBe(true);
       });
