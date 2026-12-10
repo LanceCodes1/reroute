@@ -58,13 +58,22 @@ describe("landing page", () => {
 
   // Round 3 (Lance approved, Dec 9): was "folds the is / isn't into an expandable section, closed at first". The fold is gone;
   // the strip shows the three "isn't" lines, always visible, in a list with no <details> anywhere.
-  it("has no fold; the isn't strip lists its three lines, always visible", () => {
+  // Round 3 design fix (Lance approved Dec 9): the strip is now three cards; each has a title (h3) and one line.
+  it("has no fold; the isn't strip is three cards (title and one line), always visible", () => {
     expect(html).not.toContain("<details");
     expect(html).not.toContain("<summary");
     const m = html.match(/<ul[^>]*aria-label="What Reroute isn&#x27;t"[^>]*>([\s\S]*?)<\/ul>/);
     expect(m).not.toBeNull();
-    const items = [...m![1].matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((x) => x[1].replace(/<[^>]*>/g, "").replace(/&#x27;/g, "'"));
-    expect(items).toEqual(["Not a job board", "Doesn't rank or pick for you", "Not a case manager"]);
+    const plain = (x: string) => x.replace(/<[^>]*>/g, "").replace(/&#x27;/g, "'");
+    const cards = [...m![1].matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((x) => ({
+      title: plain(x[1].match(/<h3[^>]*>([\s\S]*?)<\/h3>/)![1]),
+      line: plain(x[1].match(/<p(?:\s[^>]*)?>([\s\S]*?)<\/p>/)![1]),
+    }));
+    expect(cards).toEqual([
+      { title: "Not a job board", line: "You can't apply here. It shows where programs led." },
+      { title: "Doesn't rank or pick for you", line: "No scores, no 'best program.' You decide." },
+      { title: "Not a case manager", line: "Use it with your navigator, not instead." },
+    ]);
   });
 
   // Changed Dec 8, 2026 (U41 item 1, Lance approved): the public "Admin · Navigator sign-in" footer link is removed, so the

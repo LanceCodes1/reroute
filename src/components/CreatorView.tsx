@@ -28,45 +28,45 @@ export function CreatorView({ links = CREATOR_LINKS, photo = CREATOR_PHOTO }: { 
         ← Back to About
       </Link>
 
-      <header className="flex flex-col gap-5">
+      {/* Round 3 design fix: a centered header. 4:5 portrait (280 px wide, up to 280 on phones), then name, title and the
+          Portfolio pill. The story below stays left-aligned. */}
+      <header className="flex flex-col items-center gap-5 text-center">
         <h1 className="font-heading text-[28px] leading-9 font-extrabold text-primary md:text-[36px] md:leading-10">
           Meet the creator
         </h1>
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:gap-6">
-          {photo ? (
-            // Rounded-square slot: full width up to 280 px on phones, 240 px beside the name from md up.
-            <div className="relative aspect-square w-full max-w-[280px] shrink-0 overflow-hidden rounded-2xl border border-edge md:w-60 md:max-w-none">
-              <Image
-                src={photo}
-                alt="Lance Gonzalez, creator of Reroute."
-                fill
-                sizes="(min-width: 768px) 240px, (min-width: 312px) 280px, calc(100vw - 32px)"
-                className="object-cover"
-              />
-            </div>
-          ) : (
-            // Neutral placeholder until a photo is set; the name is right beside it, so the circle is decorative.
-            <div
-              aria-hidden="true"
-              className="flex size-24 shrink-0 items-center justify-center rounded-full border border-edge bg-muted font-heading text-2xl font-bold text-foreground"
-            >
-              LG
-            </div>
-          )}
-          <div className="flex flex-col gap-1">
-            <p className="font-heading text-xl leading-tight font-bold text-foreground">Lance Gonzalez</p>
-            <p className="text-muted-foreground">AI practitioner and reentry technologist</p>
+        {photo ? (
+          <div className="relative aspect-[4/5] w-full max-w-[280px] shrink-0 overflow-hidden rounded-[20px] border border-edge">
+            <Image
+              src={photo}
+              alt="Lance Gonzalez, creator of Reroute."
+              fill
+              sizes="(min-width: 312px) 280px, calc(100vw - 32px)"
+              className="object-cover object-[50%_0%]"
+            />
           </div>
+        ) : (
+          // Neutral placeholder until a photo is set; the name is right beneath it, so the circle is decorative.
+          <div
+            aria-hidden="true"
+            className="flex size-24 shrink-0 items-center justify-center rounded-full border border-edge bg-muted font-heading text-2xl font-bold text-foreground"
+          >
+            LG
+          </div>
+        )}
+        <div className="flex flex-col gap-1">
+          <p className="font-heading text-xl leading-tight font-bold text-foreground">Lance Gonzalez</p>
+          <p className="text-muted-foreground">AI practitioner and reentry technologist</p>
         </div>
         {buttons.length > 0 && (
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap justify-center gap-3">
             {buttons.map((b) => (
               <a
                 key={b.key}
                 href={b.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={cn(buttonVariants({ variant: "outline", size: "action" }))}
+                // A pill in the heading's color (text and border) with a very light tint of it inside.
+                className={cn(buttonVariants({ variant: "outline", size: "action" }), "rounded-full border-primary bg-primary/10 px-6 font-semibold text-primary hover:bg-primary/15 hover:text-primary dark:bg-primary/10 dark:hover:bg-primary/15")}
               >
                 {b.label}
               </a>

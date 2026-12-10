@@ -16,9 +16,9 @@ import { ASK_ARI_HREF } from "@/lib/story/roadGeometry";
 import { currentStoryVideo } from "@/lib/storyVideo";
 
 const NOT_STRIP = [
-  { text: "Not a job board", Icon: Briefcase },
-  { text: "Doesn't rank or pick for you", Icon: Scale },
-  { text: "Not a case manager", Icon: UserRound },
+  { title: "Not a job board", line: "You can't apply here. It shows where programs led.", Icon: Briefcase },
+  { title: "Doesn't rank or pick for you", line: "No scores, no 'best program.' You decide.", Icon: Scale },
+  { title: "Not a case manager", line: "Use it with your navigator, not instead.", Icon: UserRound },
 ];
 
 // One main (amber) button per section; it already lifts and presses, .glow adds the soft glow. Secondary actions lift.
@@ -122,12 +122,24 @@ export default function LandingPage() {
             {/* U41: the road. Four stops on one amber line that draws as you scroll; every stop is a link. */}
             <Road />
             <p className="text-lg font-medium text-foreground">No rankings. No pressure. You decide.</p>
-            {/* Round 3: what Reroute isn't, always visible (the folded panel below says more). One row from sm up, stacked on phones. */}
-            <ul aria-label="What Reroute isn't" className="flex flex-col gap-2 text-foreground/85 sm:flex-row sm:flex-wrap sm:gap-x-6">
-              {NOT_STRIP.map(({ text, Icon }) => (
-                <li key={text} className="flex items-center gap-2">
-                  <Icon aria-hidden className="size-5 shrink-0 text-muted-foreground" />
-                  {text}
+            {/* Round 3: what Reroute isn't, three cards in the road-stop cards' style (always visible; replaces the old folded panel).
+                Stacked on phones, three columns from md. The cards lift and glow on hover and keyboard focus (rise-card), no motion
+                under Reduce Motion. The icon sits in a soft neutral circle. */}
+            <p aria-hidden className="text-sm font-semibold tracking-wide text-muted-foreground">
+              What Reroute isn&apos;t
+            </p>
+            <ul aria-label="What Reroute isn't" className="grid gap-4 md:grid-cols-3">
+              {NOT_STRIP.map(({ title, line, Icon }) => (
+                <li
+                  key={title}
+                  tabIndex={0}
+                  className="rise-card flex flex-col gap-3 rounded-[20px] border bg-card p-4 text-card-foreground shadow-[var(--shadow-card)] outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  <span data-icon-circle aria-hidden className="flex size-11 items-center justify-center rounded-full bg-muted text-foreground">
+                    <Icon className="size-5" />
+                  </span>
+                  <h3 className="font-heading text-lg leading-6 font-semibold">{title}</h3>
+                  <p className="text-foreground/85">{line}</p>
                 </li>
               ))}
             </ul>

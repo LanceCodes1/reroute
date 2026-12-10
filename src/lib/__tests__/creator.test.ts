@@ -11,7 +11,8 @@ describe("creator config", () => {
     expect(CREATOR_PHOTO).toBe("/creator/lance.jpg");
   });
 
-  it("1b. the photo file exists, is under 200 KB, and is about 800 px square", () => {
+  // Round 3 design fix (Lance approved Dec 9): the photo is now a 4:5 portrait, 800x1000 (was 800x800 square). Same checks, new shape.
+  it("1b. the photo file exists, is under 200 KB, and is 800x1000 (4:5)", () => {
     const file = join(process.cwd(), "public", CREATOR_PHOTO);
     expect(statSync(file).size).toBeLessThan(200 * 1024);
     const b = readFileSync(file);
@@ -32,10 +33,9 @@ describe("creator config", () => {
       }
       i += 2 + len;
     }
-    expect(w).toBeGreaterThanOrEqual(780);
-    expect(w).toBeLessThanOrEqual(820);
-    expect(h).toBeGreaterThanOrEqual(780);
-    expect(h).toBeLessThanOrEqual(820);
+    expect(w).toBe(800);
+    expect(h).toBe(1000);
+    expect(w * 5).toBe(h * 4); // 4:5
   });
 
   it("1c. the Portfolio button is the exact URL and opens as a button with no LinkedIn", () => {

@@ -428,6 +428,32 @@ html.dark {
   }
 }
 
+/* Round 3: a card that isn't a link but takes keyboard focus (the landing's "What Reroute isn't" cards). Same lift and soft
+   amber glow as the other landing cards, on hover and on keyboard focus; Reduce Motion: the glow only, no movement. */
+.rise-card {
+  transition-property: transform, box-shadow;
+  transition-duration: 140ms;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .rise-card:hover {
+    transform: translateY(-2px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rise-card:focus-visible {
+    transform: translateY(-2px);
+  }
+}
+@media (hover: hover) {
+  .rise-card:hover {
+    box-shadow: var(--shadow-lift);
+  }
+}
+.rise-card:focus-visible {
+  box-shadow: var(--shadow-lift);
+}
+
 /* U50 soft amber and teal glows behind a page title, kept subtle. Decoration only, never in the way of a tap. */
 .title-glow {
   position: relative;
