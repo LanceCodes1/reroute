@@ -100,10 +100,20 @@ test.describe("signed out (the real route; it refuses before any Claude call)", 
     await expect(main(page).locator("form")).toHaveCount(0);
   });
 
-  test("Browse: the flyer link sits under the list, as the teal-green other option, and opens /flyer-drop", async ({ page }) => {
+  // Dec 11 (Lance approved): the link moved from under the list to a slim line right under the intro; this test pinned the old spot.
+  test("Browse: the flyer link is a slim line right under the intro (above the first card), teal-green, and opens /flyer-drop", async ({ page }) => {
     await page.goto("/programs");
     const link = main(page).getByRole("link", { name: BROWSE_FLYER_LINE });
     await expect(link).toBeVisible();
+    const intro = (await main(page).getByText("Check Compare on 2 or 3 programs to see where each one led.").boundingBox())!;
+    const box = (await link.boundingBox())!;
+    const firstCard = (await main(page).locator("article").first().boundingBox())!;
+    expect(box.y).toBeGreaterThanOrEqual(intro.y + intro.height);
+    expect(box.y - (intro.y + intro.height)).toBeLessThan(40);
+    expect(box.y + box.height).toBeLessThanOrEqual(firstCard.y);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.height).toBeLessThan(52);
+    await expect(link).toHaveClass(/\blift\b/);
     await expect(link).toHaveClass(/border-alt-text/);
     await expect(link).not.toHaveClass(/bg-action/);
     await link.click();
@@ -116,6 +126,7 @@ test.describe("signed out (the real route; it refuses before any Claude call)", 
     const link = main(page).getByRole("link", { name: BROWSE_FLYER_LINE });
     await link.scrollIntoViewIfNeeded();
     expect(await link.evaluate((a) => a.scrollWidth <= a.clientWidth)).toBe(true);
+    expect((await link.boundingBox())!.y).toBeLessThan((await main(page).locator("article").first().boundingBox())!.y);
     expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });

@@ -10,7 +10,7 @@ const text = (s: string) => s.replace(/'/g, "&#x27;");
 
 const COPY = [
   "Lance Gonzalez",
-  "AI practitioner and reentry technologist",
+  // Dec 11 (Lance approved): the title under the name is now "AI Practitioner & Reentry Technologist"; test 2b checks it exactly.
   "Lance Gonzalez is an AI practitioner and reentry technologist. After roughly two decades on a life sentence, he came home in March 2025 and hit the ground running. He's been a participant, a navigator and now a builder in reentry, and Reroute is the tool he wished he'd had.",
   "Inside, Lance treated every year as preparation: studying, troubleshooting, brainstorming and working through ideas with others. He earned multiple degrees across different fields, mentored others, volunteered, and kept a clean record when it counted most.",
   "At his initial Board of Parole Hearings, he was found suitable and deemed no longer a risk to society, an outcome where the stakes are high and the odds are low. A governor's review, a full-board en banc process and a statewide court case affecting many people serving life sentences stood between him and home. Fortunately, he cleared every hurdle, and with the district attorney recommending his resentencing, he came home in March 2025.",
@@ -38,6 +38,11 @@ describe("CreatorView", () => {
 
   it("2. Lance's copy, word for word", () => {
     for (const line of COPY) expect(html, line.slice(0, 40)).toContain(text(line));
+  });
+
+  it("2b. the title under the name reads exactly 'AI Practitioner & Reentry Technologist' (Lance, Dec 11)", () => {
+    expect(html).toContain(">AI Practitioner &amp; Reentry Technologist</p>");
+    expect(html).not.toContain(">AI practitioner and reentry technologist</p>");
   });
 
   it("3. 'Since coming home' is a list of the nine items, in order", () => {

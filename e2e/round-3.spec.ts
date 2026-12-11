@@ -44,7 +44,8 @@ for (const size of SIZES) {
         const h1b = (await h1.boundingBox())!;
         const pageCenter = (b: { x: number; width: number }) => b.x + b.width / 2;
         const name = page.getByText("Lance Gonzalez", { exact: true });
-        const title = page.getByText("AI practitioner and reentry technologist", { exact: true });
+        // Dec 11 (Lance approved): the title changed to "AI Practitioner & Reentry Technologist".
+        const title = page.getByText("AI Practitioner & Reentry Technologist", { exact: true });
         const portfolio = page.getByRole("link", { name: "Portfolio" });
         const boxes = [fb, (await name.boundingBox())!, (await title.boundingBox())!, (await portfolio.boundingBox())!];
         for (const b of boxes) expect(Math.abs(pageCenter(b) - pageCenter(boxes[0]))).toBeLessThan(3);
