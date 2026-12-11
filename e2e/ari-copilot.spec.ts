@@ -70,6 +70,7 @@ for (const size of SIZES) {
       test("the spark peeks from the bottom-right on the five pages and nowhere else", async ({ page }) => {
         for (const path of SHOWN) {
           await open(page, path, theme);
+          await expect(spark(page)).toBeVisible(); // it mounts after hydration
           const b = (await spark(page).boundingBox())!;
           expect(b.x + b.width, `${path}: peeking, past the right edge`).toBeGreaterThan(size.width);
           expect(b.x, `${path}: still mostly on screen`).toBeLessThan(size.width - 24);

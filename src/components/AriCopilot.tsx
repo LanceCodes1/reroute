@@ -151,6 +151,24 @@ export function AriCopilot() {
 
   return (
     <div className="ari-copilot" data-frame={framed} style={{ "--cp-lift": lift } as React.CSSProperties}>
+      {/* The spark comes first in the DOM so Tab from it enters the open bubble. */}
+      <button
+        ref={spark}
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-controls="ari-copilot-panel"
+        aria-haspopup="dialog"
+        className="ari-copilot-spark mr-0 flex size-16 cursor-pointer items-center justify-center rounded-full bg-transparent outline-none focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus"
+      >
+        <svg aria-hidden viewBox="0 0 64 64" className="size-14 drop-shadow-[0_4px_10px_rgb(109_91_208/0.5)]">
+          <path d="M32 4 L38 24 L58 32 L38 40 L32 60 L26 40 L6 32 L26 24 Z" fill="#6d5bd0" />
+          <circle cx="26" cy="31" r="3" fill="#fff" />
+          <circle cx="38" cy="31" r="3" fill="#fff" />
+        </svg>
+        <span className="sr-only">Ari Copilot</span>
+      </button>
+
       {open && (
         <div
           ref={bubble}
@@ -281,23 +299,6 @@ export function AriCopilot() {
           )}
         </div>
       )}
-
-      <button
-        ref={spark}
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        aria-controls="ari-copilot-panel"
-        aria-haspopup="dialog"
-        className="ari-copilot-spark mr-0 flex size-16 cursor-pointer items-center justify-center rounded-full bg-transparent outline-none focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus"
-      >
-        <svg aria-hidden viewBox="0 0 64 64" className="size-14 drop-shadow-[0_4px_10px_rgb(109_91_208/0.5)]">
-          <path d="M32 4 L38 24 L58 32 L38 40 L32 60 L26 40 L6 32 L26 24 Z" fill="#6d5bd0" />
-          <circle cx="26" cy="31" r="3" fill="#fff" />
-          <circle cx="38" cy="31" r="3" fill="#fff" />
-        </svg>
-        <span className="sr-only">Ari Copilot</span>
-      </button>
     </div>
   );
 }
