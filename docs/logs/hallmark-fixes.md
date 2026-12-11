@@ -65,3 +65,10 @@ desktop line height is 42 px (1.17, inside the 1.15–1.25 rule), Compare's gap 
   #83). u44: code fix, the radio is now an invisible full-chip layer (still a real radio); test unchanged.
   r3-polish: asked Lance; he chose "Update the test". Changed line 105: every choice keeps a 1 px edge and the picked
   one has the shared 2 px ring (box-shadow `0 0 0 2px`). Reason: item 1, one selection style everywhere.
+
+## After the review fixes
+- Units 2181/2181, tsc and lint clean, build OK. Full local e2e (port 3005): 474 passed, 20 skipped, 0 failed.
+- After screenshots retaken on the final build.
+- PR #92. Preview smoke once (`SMOKE_REQUIRE_ARI=1`, 2 workers) on
+  https://reroute-git-b-hallmark-fixes-lance-codes-1.vercel.app at `b5426f9`: 474 passed, 20 skipped, 0 failed; no
+  retests needed. STOPPED before merge.
