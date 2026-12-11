@@ -18,7 +18,7 @@
   transform: translateX(34%);
 }
 .ari-copilot-spark:hover,
-.ari-copilot-spark:focus-visible,
+.ari-copilot-spark:focus,
 .ari-copilot-spark[aria-expanded="true"] {
   transform: none;
 }

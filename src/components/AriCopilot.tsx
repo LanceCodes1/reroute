@@ -82,11 +82,11 @@ export function AriCopilot() {
     if (open && isSignedIn) input.current?.focus();
   }, [open, isSignedIn]);
 
-  // Escape closes the bubble and puts focus back on the spark.
+  // Escape closes the bubble (a light popover, not a modal) and puts focus back on the spark.
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || !bubble.current?.contains(document.activeElement)) return;
+      if (e.key !== "Escape") return;
       e.preventDefault();
       setOpen(false);
       spark.current?.focus();
