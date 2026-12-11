@@ -82,3 +82,8 @@ desktop line height is 42 px (1.17, inside the 1.15–1.25 rule), Compare's gap 
   unit's "text-xl" → "28 px or more". The ring checks now retry (the ring fades in after a tab switch).
 - Kept: the violet line under Ari's card (Lance).
 - Units 2182/2182, tsc, lint, build; hallmark e2e 24/24; full local e2e 474 passed, 20 skipped, 0 failed. After shots retaken.
+- Preview smoke once at `3d0f790` (`SMOKE_REQUIRE_ARI=1`, 2 workers): 473 passed, 20 skipped, 1 failed:
+  `release2-contrast.spec.ts:122` (light, Ari signed-in box), Clerk sign-in "Too Many Requests" (rate limit, not
+  this change). Retest rule alone ×5, 15 s apart: 4/5; run 5 hit the same Clerk 429 (back-to-back sign-ins). After a
+  2-minute cooldown, a second ×5 set: 5/5. Flagged for Lance, since the first set wasn't a clean 5/5. STOPPED before merge;
+  ships after PR #91.
