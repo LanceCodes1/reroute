@@ -229,3 +229,5 @@
   - `e2e/round-3.spec.ts`: the creator layout test looked up the old title text; it now looks up the new one.
   - `src/lib/__tests__/creatorView.test.ts`: the old title line left the word-for-word copy list (test 2b checks the new title exactly).
 - **Checks:** tsc and lint clean, 2,169 unit tests pass, build clean. Local production build (port 3107, stopped by PID): `flyer-participants`, `round-3`, `creator`, `programs-layout`, `u43-frame`, `flyer-sample-tray`, `flyer-drop`, `r2-bugs`, `r3-polish`, `bottom-nav`, `smoke`, `states`: 117 passed, 2 skipped (opt-in).
+- **PR #91** is open (tray + Browse line + creator title). GitHub checks pass (Vercel, Vercel Preview Comments).
+- **Full preview smoke** from this checkout (f71070b) on the `a-flyer-samples` preview, `SMOKE_REQUIRE_ARI=1`, 2 workers, network checked first: **479 passed, 0 failed, 3 skipped** (the opt-in specs). No retests were needed. Not merged; waiting for "ship it".
