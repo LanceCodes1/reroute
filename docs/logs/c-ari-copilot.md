@@ -33,3 +33,7 @@ Reason: the spark copilot replaces the orb in the layout, so tests that pin the 
 
 ## Preview smoke #1 (head 4b-orb-tests commit, SMOKE_REQUIRE_ARI=1, 2 workers)
 507 tests: 502 passed, 2 failed, 3 skipped. Both failures: `ari-copilot.spec.ts` "signed out: page guide… Escape closes" at 390 dark and 1280 dark. Alone 5x each: 9 of 10 passed, so not a pure load flake. Cause found: the spark was LAST in the DOM, so Tab from it left the page and Escape never reached the document. Fix: the spark now comes before the bubble in the DOM (Tab from the spark enters the open bubble; layout unchanged, the bubble is absolutely placed). Also the peek test now waits for the spark to be visible before measuring (it measured too early under load). 40/40 on the debug repeat after the fix.
+
+## Official results (Dec 11)
+- Preview smoke #2 (new head, https://reroute-git-c-ari-copilot-lance-codes-1.vercel.app, SMOKE_REQUIRE_ARI=1, 2 workers, once): 507 tests, 504 passed, 0 failed, 3 skipped (by design). No retests needed.
+- Official live exam (real Haiku 5.5, COPILOT_LIVE=1): 25/25, slowest request #6 at 1235 ms, none over 3 s. Demo Day script x5 rounds: all passed (phrases are my guesses until Lance sends his script).
