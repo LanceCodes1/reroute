@@ -95,3 +95,8 @@ https://reroute-git-b-chart-percent-lance-codes-1.vercel.app (2 workers): 31 pas
 - For information only, run alone 5 times, 15 s apart, on the same preview: 5/5 passed. Likely a font-loading timing
   measurement; Lance decides.
 - Stopped before merge.
+
+## Decision (Lance, Dec 10): u43-frame /stack gap
+Lance accepted the `u43-frame.spec.ts:19` /stack gap (25.5 > 24) as a **known flaky test, fix after Demo Day**. Reasons:
+Lane C hit the same failure on an unrelated branch; this branch doesn't touch the header; it passed 5/5 alone. For the
+next smokes on this PR it counts only if it passes 5/5 alone.
