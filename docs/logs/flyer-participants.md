@@ -183,6 +183,15 @@
   - Two `demo-polish` Compare demo trio checks (1280×800 and 1024×640) couldn't find an element during the busy full run.
 - Not merged. Waiting for "ship it".
 
+## Ship: PR #89 merged (Dec 10)
+- **Lance said "ship it":** he accepted the 4 failures that passed on retest. PR #89 was merged with a merge commit, **425950b**, and production deployed (Vercel: success; `/flyer-drop` is live).
+- **First production smoke: not valid, so not counted.** Two problems:
+  - It ran from the `a-flyer-samples` checkout, so it included `flyer-sample-tray.spec.ts` against production, where the tray isn't deployed. Those tray failures were expected and say nothing about production.
+  - Partway through, the Mac's internet dropped: most of the 276 failures were `net::ERR_INTERNET_DISCONNECTED`. The run ended at 190 passed, 276 failed, 3 skipped. Nothing on the site was at fault: once the network came back, production answered 200.
+- **Production smoke rerun**, from branch `a-log-89` at origin/main = 425950b (the tray spec isn't in that checkout), on https://reroutenav.com with `SMOKE_REQUIRE_ARI=1` and 2 workers: **454 passed, 0 failed, 3 skipped** (the opt-in specs). No retests were needed.
+- **Tagged:** `demo-safe-2026-12-10a` on 425950b; only the tag was pushed. No rollback.
+- **Lesson:** run a production smoke only from a checkout of exactly what's deployed (origin/main), and check the network first.
+
 ## "Try a sample flyer" tray (branch a-flyer-samples, from a-flyer-participants; Lance approved the plan and answers, Dec 10)
 - **Lance's answers:**
   - 6 tiles, 4 of them new
