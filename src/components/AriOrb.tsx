@@ -4,6 +4,7 @@ import "@/components/AriOrb.css";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useAuth } from "@clerk/nextjs";
 import { Sparkles, X } from "lucide-react";
 import { ariOrbPrograms, type OrbPrograms } from "@/app/ari-orb/actions";
 import { AskAriPanel } from "@/components/AskAriPanel";
@@ -11,6 +12,7 @@ import { ariHref, ARI_INTRO_LINE } from "@/lib/ariPage";
 import { GREETING, candidateIds, compareBarShowing, markGreeted, orbHiddenOn, orbReturnTo, shouldGreet } from "@/lib/ariOrb";
 import { PICKS_STORAGE_KEY, parsePicks } from "@/lib/comparePick";
 import { SAMPLE_DATA_LABEL } from "@/lib/appShell";
+import { refreshSession } from "@/lib/sessionRefresh";
 
 // The Ari orb: a small violet button on every screen that opens a panel with the EXISTING Ask Ari (AskAriPanel and
 // askAriAction, unchanged: same checks, same fallback). Nothing here computes or says anything about programs.
@@ -52,6 +54,7 @@ function useOverlayOpen(): boolean {
 
 export function AriOrb() {
   const pathname = usePathname();
+  const { getToken } = useAuth();
   const hidden = orbHiddenOn(pathname);
   const overlayOpen = useOverlayOpen();
   const picksRaw = useSyncExternalStore(subscribePicks, readPicks, () => null);
@@ -257,7 +260,7 @@ export function AriOrb() {
                       ))}
                     </ul>
                   </div>
-                  <AskAriPanel key={data.key} programs={programs} returnTo={returnTo} />
+                  <AskAriPanel key={data.key} programs={programs} returnTo={returnTo} beforeAsk={() => refreshSession(getToken)} />
                   <Link
                     href={ariHref(programs.map((p) => p.id))}
                     className="inline-flex min-h-11 w-fit items-center self-center text-primary underline underline-offset-4"

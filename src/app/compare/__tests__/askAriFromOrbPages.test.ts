@@ -18,6 +18,7 @@ const h = vi.hoisted(() => ({
   update: vi.fn(),
   complete: vi.fn(),
   extra: {} as Record<string, string>,
+  cookie: "__session=stand-in",
   afterTasks: [] as (() => unknown)[],
 }));
 
@@ -26,7 +27,7 @@ vi.mock("@clerk/nextjs/server", () => ({
   clerkClient: async () => ({ authenticateRequest: (req: Request, opts: unknown) => h.authenticate(req, opts) }),
 }));
 vi.mock("next/headers", () => ({
-  headers: async () => new Headers({ host: "reroutenav.com", "x-forwarded-proto": "https", cookie: "__session=stand-in", ...h.extra }),
+  headers: async () => new Headers({ host: "reroutenav.com", "x-forwarded-proto": "https", cookie: h.cookie, ...h.extra }),
 }));
 vi.mock("next/server", () => ({ after: (task: () => unknown) => void h.afterTasks.push(task) }));
 vi.mock("@/lib/prisma", () => ({
@@ -38,6 +39,7 @@ vi.mock("@/lib/ari/anthropicClient", () => ({
 }));
 
 import { askAriAction } from "@/app/compare/actions";
+import { refreshSession } from "@/lib/sessionRefresh";
 
 function form(): FormData {
   const f = new FormData();
@@ -51,6 +53,7 @@ beforeEach(() => {
   h.load.mockReset().mockResolvedValue(OK_LOAD);
   h.authenticate.mockReset();
   h.extra = {};
+  h.cookie = "__session=stand-in";
   h.create.mockReset().mockResolvedValue({ id: "ask-1" });
   h.count.mockReset().mockResolvedValue(0);
   h.update.mockReset().mockResolvedValue({});
@@ -93,5 +96,42 @@ describe("askAriAction on a page without Clerk's middleware (the orb)", () => {
     const state = await askAriAction(null, form());
     expect(state).toMatchObject({ ok: true, access: "live", result: { source: "ari" } });
     expect((h.authenticate.mock.calls[0][0] as Request).url).toBe("https://reroutenav.com/");
+  });
+
+  // Idle-tab gap (Lance, Dec 10): the session token lives about a minute. A stand-in server that only accepts a fresh cookie.
+  describe("an expired session, then refreshed right before the ask", () => {
+    const serverSeesSession = () =>
+      h.authenticate.mockImplementation(async (req: Request) =>
+        (req.headers.get("cookie") ?? "").includes("__session=fresh")
+          ? { isSignedIn: true, toAuth: () => ({ userId: "user_orb5" }) }
+          : { isSignedIn: false, toAuth: () => ({ userId: null }) },
+      );
+
+    it("5. without a refresh the expired cookie means the quick summary (today's behavior)", async () => {
+      h.cookie = "__session=expired";
+      serverSeesSession();
+      expect(await askAriAction(null, form())).toMatchObject({ result: { source: "quick" } });
+    });
+
+    it("6. with the refresh first, the browser holds a fresh cookie and the person gets Ari's take", async () => {
+      h.cookie = "__session=expired";
+      serverSeesSession();
+      const getToken = vi.fn(async () => {
+        h.cookie = "__session=fresh"; // Clerk's browser SDK rewrites __session when it fetches a new token
+        return "jwt";
+      });
+      await refreshSession(getToken);
+      expect(await askAriAction(null, form())).toMatchObject({ ok: true, access: "live", result: { source: "ari" } });
+      expect(h.complete).toHaveBeenCalledTimes(1);
+    });
+
+    it("7. the refresh fails: nothing changes, the ask still goes through (quick summary here)", async () => {
+      h.cookie = "__session=expired";
+      serverSeesSession();
+      await refreshSession(async () => {
+        throw new Error("Clerk unreachable");
+      });
+      expect(await askAriAction(null, form())).toMatchObject({ ok: true, result: { source: "quick" } });
+    });
   });
 });

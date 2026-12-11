@@ -242,3 +242,35 @@ test.describe("signed in, from the orb", () => {
     });
   }
 });
+
+// Idle-tab gap: the session cookie lasts about a minute, and pages without Clerk's proxy never refresh it. The orb refreshes it
+// right before it sends the question. Here the cookie is removed (as if it had expired) before asking.
+test.describe("signed in, session cookie expired", () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+  test("on /programs: the orb refreshes the session first and the person still gets Ari's take", async ({ page, context }) => {
+    if (!email) {
+      expect(requireAri, "SMOKE_REQUIRE_ARI=1 but E2E_CLERK_USER_EMAIL is not set").toBe(false);
+      test.skip(true, "E2E_CLERK_USER_EMAIL not set; signed-in orb check skipped");
+    }
+    test.setTimeout(150_000);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await gotoWithClerkRetry(page, "/programs");
+    await withClerkRetry(() => clerk.signIn({ page, emailAddress: email! }), page);
+    await reloadWithClerkRetry(page);
+    await orb(page).first().waitFor();
+    await orb(page).click();
+    await page.locator('#ari-orb-panel [data-ari-mode="signed-in"]').waitFor({ timeout: 20_000 });
+    // Expire the session token (the signed-in client cookie stays, as in a real idle tab).
+    const gone = (await context.cookies()).filter((c) => /^__session/.test(c.name));
+    expect(gone.length, "the session cookie existed").toBeGreaterThan(0);
+    await context.clearCookies({ name: /^__session/ });
+    expect((await context.cookies()).filter((c) => /^__session/.test(c.name))).toHaveLength(0);
+    await page.locator("#ari-orb-panel").getByRole("button", { name: "Ask Ari", exact: true }).click();
+    const heading = page.locator("#ari-orb-panel").getByRole("heading", { level: 3, name: /^(Ari's take|Backup answer \(Ari is unavailable right now\)|Quick summary)$/ });
+    await expect(heading).toBeVisible({ timeout: 40_000 });
+    const overLimit = page.getByText(/You've used today's \d+ Ari answers/).filter({ visible: true });
+    if (await overLimit.isVisible()) throw new Error("smoke user over today's limit");
+    await expect(heading, "session expired and not refreshed: got the quick summary").not.toHaveText("Quick summary");
+    if (requireAri) await expect(heading, "SMOKE_REQUIRE_ARI=1 but the backup answer showed").toHaveText("Ari's take");
+  });
+});

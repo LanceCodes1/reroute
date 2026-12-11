@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // are checked in the browser (e2e/ari-orb.spec.ts). Next's router and the server action are stand-ins.
 const h = vi.hoisted(() => ({ path: "/programs" }));
 vi.mock("next/navigation", () => ({ usePathname: () => h.path }));
+vi.mock("@clerk/nextjs", () => ({ useAuth: () => ({ getToken: async () => null }) }));
 vi.mock("@/app/ari-orb/actions", () => ({ ariOrbPrograms: async () => ({ kind: "unavailable" }) }));
 vi.mock("@/components/AskAriPanel", () => ({ AskAriPanel: () => null }));
 

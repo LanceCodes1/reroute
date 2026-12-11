@@ -67,7 +67,16 @@ const HEADINGS = {
   quick: "Quick summary",
 } as const;
 
-export function AskAriPanel({ programs, returnTo }: { programs: { id: string; name: string }[]; returnTo: string }) {
+// beforeAsk (the Ari orb only): runs right before the question is sent, e.g. to refresh the session. Absent everywhere else.
+export function AskAriPanel({
+  programs,
+  returnTo,
+  beforeAsk,
+}: {
+  programs: { id: string; name: string }[];
+  returnTo: string;
+  beforeAsk?: () => Promise<void>;
+}) {
   // U31c: plain state, not a form action. Next runs a Server Action inside a transition that a hung request keeps
   // open, so a transition-based result couldn't show until Vercel ends the request. A thrown or hung action ends in
   // the panel within 28 s; no form reset, so the note and taps stay. Next still sends Server Actions one at a time,
@@ -81,6 +90,7 @@ export function AskAriPanel({ programs, returnTo }: { programs: { id: string; na
     asking.current = true;
     const askNo = ++latestAsk.current;
     setPending(true);
+    await beforeAsk?.();
     const next = await askWithTimeout(() => askAriAction(null, formData)); // the previous answer isn't sent back
     if (askNo !== latestAsk.current) return;
     asking.current = false;
