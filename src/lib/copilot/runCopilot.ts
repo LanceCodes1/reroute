@@ -44,7 +44,14 @@ const LIMIT_LINES = {
 type Parsed = { message: string; page: CopilotPageKey; pathname: string; search: string; picks: string[]; history: { role: "user" | "assistant"; content: string }[] };
 
 // The wrapper tags can't be closed from inside the person's words.
-const stripTags = (s: string) => s.replace(/<\/?request>/gi, "");
+const stripTags = (s: string): string => {
+  let out = s;
+  for (let prev = ""; prev !== out; ) {
+    prev = out;
+    out = out.replace(/<\/?(?:request|earlier)>/gi, ""); // repeated, so "<</request>/request>" can't rebuild a tag
+  }
+  return out.replace(/</g, "‹");
+};
 
 function parse(body: unknown): Parsed | null {
   if (typeof body !== "object" || body === null) return null;
@@ -63,24 +70,19 @@ function parse(body: unknown): Parsed | null {
     for (const h of b.history.slice(-2)) {
       const m = h as { role?: unknown; content?: unknown };
       if ((m?.role === "user" || m?.role === "assistant") && typeof m.content === "string") {
-        history.push({ role: m.role, content: stripTags(m.content).slice(0, 300) });
+        history.push({ role: m.role, content: stripTags(m.content).slice(0, 120) });
       }
     }
   }
   return { message, page, pathname: b.pathname, search, picks, history };
 }
 
-// Roles must alternate and start with the person; the current request follows.
+// One user message: the last turn (if any) quoted as plain text, then the request. Roles from the browser are never used,
+// so nobody can forge an earlier "assistant" turn.
 function buildMessages(p: Parsed): { role: "user" | "assistant"; content: string }[] {
-  const out: { role: "user" | "assistant"; content: string }[] = [];
-  for (const h of p.history) {
-    if (out.length === 0 && h.role === "assistant") continue;
-    if (out.length > 0 && out[out.length - 1].role === h.role) continue;
-    out.push(h.role === "user" ? { role: "user", content: `<request>${h.content}</request>` } : h);
-  }
-  if (out.length > 0 && out[out.length - 1].role === "user") out.pop();
-  out.push({ role: "user", content: `<request>${p.message}</request>` });
-  return out;
+  const earlier = p.history.map((h) => `${h.role === "user" ? "Person" : "Ari"}: ${h.content}`).join("\n");
+  const content = `${earlier ? `<earlier>\n${earlier}\n</earlier>\n` : ""}<request>${p.message}</request>`;
+  return [{ role: "user", content }];
 }
 
 async function withTimeout(client: CopilotClient, args: Omit<Parameters<CopilotClient["choose"]>[0], "signal">): Promise<ToolCall | null> {

@@ -36,7 +36,7 @@ Page notes:
 ${pageNotes(page)}
 
 Active programs (only these exist):
-${programs.map((p) => `- ${p.name}`).join("\n") || "- (none)"}
+${programs.map((p) => `- ${p.name.replace(/[\u0000-\u001f\u007f]+/g, " ")}`).join("\n") || "- (none)"}
 
 Programs picked or on screen now: ${currentNames.length > 0 ? currentNames.join(", ") : "none"}`;
 }

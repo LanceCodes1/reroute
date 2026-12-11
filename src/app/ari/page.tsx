@@ -72,7 +72,7 @@ async function AriFor({ raw, example, note }: { raw: string | string[]; example:
           )}
         </div>
       </section>
-      <AskAriPanel programs={programs} returnTo={ariReturnTo(ids)} initialNote={note} />
+      <AskAriPanel key={note ?? ""} programs={programs} returnTo={ariReturnTo(ids)} initialNote={note} />
     </>
   );
 }

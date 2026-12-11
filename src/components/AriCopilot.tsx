@@ -86,7 +86,7 @@ export function AriCopilot() {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
+      if (e.key !== "Escape" || e.defaultPrevented) return; // another layer (the guide, the More sheet) already used it
       e.preventDefault();
       setOpen(false);
       spark.current?.focus();
@@ -99,10 +99,11 @@ export function AriCopilot() {
   const framed = true; // every page Ari Copilot appears on has the app frame
   const lift = compareBarShowing(pathname, pickCount) ? COMPARE_BAR_LIFT : "0rem";
 
-  const run = (act: CopilotAct): Undo | null =>
+  // `before` is where the person was when they asked (not where they are when the answer arrives).
+  const run = (act: CopilotAct, before = { from: window.location.pathname + window.location.search, picks: getTabPicks() }): Undo | null =>
     runAct(act, {
-      from: window.location.pathname + window.location.search,
-      currentPicks: getTabPicks(),
+      from: before.from,
+      currentPicks: before.picks,
       setPicks: setTabPicks,
       push: (href) => router.push(href),
     });
@@ -113,6 +114,7 @@ export function AriCopilot() {
     setBusy(true);
     setTurn(null);
     setText("");
+    const before = { from: window.location.pathname + window.location.search, picks: getTabPicks() };
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), REQUEST_TIMEOUT_MS);
     try {
@@ -130,7 +132,7 @@ export function AriCopilot() {
       if (!data) return setTurn({ text: message, reply: OFFLINE_LINE, action: null, offer: null, undo: null });
       if (data.kind === "signed_out") return setTurn({ text: message, reply: "Sign in to let Ari drive.", action: null, offer: null, undo: null });
       if (data.kind === "ok" || data.kind === "fallback") {
-        const undo = data.action ? run(data.action) : null;
+        const undo = data.action ? run(data.action, before) : null;
         history.current = [{ role: "user", content: message }, { role: "assistant", content: data.reply }];
         return setTurn({ text: message, reply: data.reply, action: data.action, offer: data.offer, undo });
       }
@@ -199,7 +201,7 @@ export function AriCopilot() {
               <div role="status" aria-live="polite" className="flex min-h-6 flex-col gap-2">
                 {busy && <p className="text-muted-foreground">Ari is thinking…</p>}
                 {!busy && turn && <p data-copilot-reply>{turn.reply}</p>}
-                {!busy && turn?.action && <p className="font-semibold text-primary" data-copilot-doing>{turn.action.doing}</p>}
+                {!busy && turn?.undo && turn.action && <p className="font-semibold text-primary" data-copilot-doing>{turn.action.doing}</p>}
               </div>
               {!busy && turn?.undo && (
                 <button
@@ -207,6 +209,7 @@ export function AriCopilot() {
                   onClick={() => {
                     backAct(turn.undo!, { setPicks: setTabPicks, push: (href) => router.push(href) });
                     setTurn({ ...turn, undo: null, action: null, offer: null, reply: "Okay, I took you back." });
+                    input.current?.focus();
                   }}
                   className="inline-flex min-h-11 w-fit cursor-pointer items-center rounded-lg border border-primary px-4 font-semibold text-primary hover:bg-primary/10 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus"
                 >
@@ -217,8 +220,11 @@ export function AriCopilot() {
                 <button
                   type="button"
                   onClick={() => {
-                    const undo = run(turn.offer!);
+                    const ran = run(turn.offer!);
+                    // Back still undoes everything this answer did: earlier picks and the page it started from.
+                    const undo = ran && turn.undo ? { ...turn.undo, navigated: turn.undo.navigated || ran.navigated } : ran;
                     setTurn({ ...turn, action: turn.offer, offer: null, undo });
+                    input.current?.focus();
                   }}
                   className="inline-flex min-h-11 w-fit cursor-pointer items-center rounded-lg bg-primary px-4 font-semibold text-primary-foreground focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus"
                 >
@@ -231,7 +237,10 @@ export function AriCopilot() {
                     <li key={c}>
                       <button
                         type="button"
-                        onClick={() => void send(c)}
+                        onClick={() => {
+                          void send(c);
+                          input.current?.focus();
+                        }}
                         className="min-h-11 cursor-pointer rounded-full border border-[#d9d3f0] px-3 text-left hover:bg-muted focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus dark:border-[#4a3f8a]"
                       >
                         {c}

@@ -17,6 +17,7 @@ export const maxDuration = 15;
 const limiter = createLimiter({ perMinute: COPILOT_PER_MINUTE, globalPerDay: COPILOT_GLOBAL_DAILY_CAP });
 
 export async function POST(request: Request) {
+  if (Number(request.headers.get("content-length") ?? 0) > 4096) return NextResponse.json({ kind: "bad_request" }, { status: 400 }); // a request is a short sentence
   let body: unknown = null;
   try {
     body = await request.json();

@@ -6,6 +6,15 @@ const ID_SHAPE = /^[A-Za-z0-9_-]{1,64}$/;
 
 // Where Ari Copilot appears (Lance, Dec 10): Browse (and program pages), Compare, Build my stack, Routes, Send a flyer.
 // Not on the landing page, About, What's next, the creator page, Admin, sign-in or /ari.
+// A malformed % sequence is just not a page (never a crash).
+function safeDecode(v: string): string {
+  try {
+    return decodeURIComponent(v);
+  } catch {
+    return "";
+  }
+}
+
 export function copilotPage(pathname: string): CopilotPageKey | null {
   if (pathname === "/programs") return "browse";
   if (pathname === "/compare") return "compare";
@@ -13,7 +22,7 @@ export function copilotPage(pathname: string): CopilotPageKey | null {
   if (pathname === "/routes") return "routes";
   if (pathname === "/flyer-drop") return "flyer";
   const m = /^\/programs\/([^/]+)$/.exec(pathname);
-  if (m && ID_SHAPE.test(decodeURIComponent(m[1]))) return "program";
+  if (m && ID_SHAPE.test(safeDecode(m[1]))) return "program";
   return null;
 }
 export const copilotShownOn = (pathname: string): boolean => copilotPage(pathname) !== null;
@@ -22,7 +31,7 @@ export const copilotShownOn = (pathname: string): boolean => copilotPage(pathnam
 export function idsOnPage(key: CopilotPageKey, pathname: string, search: string): string[] {
   if (key === "program") {
     const m = /^\/programs\/([^/]+)$/.exec(pathname);
-    const id = m ? decodeURIComponent(m[1]) : "";
+    const id = m ? safeDecode(m[1]) : "";
     return ID_SHAPE.test(id) ? [id] : [];
   }
   if (key !== "compare" && key !== "stack") return [];
