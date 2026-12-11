@@ -24,6 +24,16 @@ export const FIXED_LINES = {
   explain: "I can tell you about this page. What would you like to know?",
 } as const;
 
+// When the model's explanation breaks the word rules, the page's own fixed explanation is used: useful, never generic.
+export const SAFE_EXPLAIN: Record<CopilotPageKey, string> = {
+  browse: "This is Browse, a list of sample programs. Tick Compare on a few, then open Compare to see them side by side.",
+  program: "This is one program's own page, with its pay, length and what it asks of you. You can add it to Compare from here.",
+  compare: "Each box is one program, and pay is always the first row. The chart shows pay over time, and no program is favored.",
+  stack: "Pick a first program and a start month, then a second that starts later. Your first year shows below, and a dashed line means no pay that month.",
+  routes: "These are sample roads with turning points along the way. Scroll down to see them side by side.",
+  flyer: "Snap or pick a photo of a flyer, or try a sample. A navigator checks it before it goes live.",
+};
+
 export const TOOL_NAMES = ["go_to", "pick_programs", "open_compare", "open_stack", "open_flyer_drop", "open_ask_ari", "explain_page", "refuse"] as const;
 export const isToolName = (n: unknown): n is (typeof TOOL_NAMES)[number] => typeof n === "string" && (TOOL_NAMES as readonly string[]).includes(n);
 
@@ -93,7 +103,7 @@ export function resolveToolCall(call: ToolCall | null | undefined, ctx: ResolveC
         // A Compare offer needs 2+ programs; otherwise no offer (never a stand-in pick).
         offer = offered.action && (input.offer_page !== "compare" || offered.action.href?.startsWith("/compare")) ? offered.action : null;
       }
-      return words(input, FIXED_LINES.explain, null, offer);
+      return words(input, SAFE_EXPLAIN[ctx.page], null, offer);
     }
     case "refuse": {
       if (input.kind === "ranking") {

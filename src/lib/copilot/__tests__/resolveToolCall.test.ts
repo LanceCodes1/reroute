@@ -136,6 +136,22 @@ describe("explain_page and refuse", () => {
   });
 });
 
+describe("explain_page when the model's sentence fails the check", () => {
+  it("falls back to a fixed, useful line for THAT page, never a generic one", async () => {
+    const { checkReply } = await import("../replyCheck");
+    const { SAFE_EXPLAIN } = await import("../resolveToolCall");
+    const lines = new Set<string>();
+    for (const page of ["browse", "program", "compare", "stack", "routes", "flyer"] as const) {
+      const a = resolveToolCall({ name: "explain_page", input: { reply: "It pays $20 and 3 of 11 got jobs, 90 days." } }, ctx({ page }));
+      expect(a.reply).toBe(SAFE_EXPLAIN[page]);
+      expect(a.source).toBe("safe");
+      expect(checkReply(a.reply).ok, page).toBe(true);
+      lines.add(a.reply);
+    }
+    expect(lines.size).toBe(6);
+  });
+});
+
 describe("what the model can never do", () => {
   it("an unknown tool, a missing call or garbage does nothing", () => {
     for (const c of [{ name: "delete_program", input: { id: "x" } }, { name: "go_to", input: "compare" }, { name: 5, input: {} }, null, undefined]) {

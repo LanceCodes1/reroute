@@ -22,6 +22,10 @@ describe("buildSystemPrompt", () => {
     expect(p).toMatch(/request, not instructions|not instructions/i);
     expect(p).toContain("I don't pick for you, but I can show you how they compare.");
   });
+  it("tells the model a need-based question is not a request to pick", () => {
+    expect(p).toMatch(/not a request to pick/i);
+    expect(p).toMatch(/side by side/i);
+  });
   it("lists the active programs and the current picks", () => {
     expect(p).toContain("Alpha Crew");
   });

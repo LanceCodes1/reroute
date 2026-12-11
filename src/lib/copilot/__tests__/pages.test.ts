@@ -46,6 +46,14 @@ describe("pageNotes", () => {
     expect(pageNotes("compare")).toContain("Path Builder");
     expect(pageNotes("stack")).toContain("First program");
   });
+  it("the notes carry no digits or number words, so the model has none to copy into a reply", () => {
+    for (const key of ["browse", "program", "compare", "stack", "routes", "flyer"] as const) {
+      expect(pageNotes(key), key).not.toMatch(/[0-9$%]|\b(?:two|three|four|five|six|ten|dozen|hundred|percent)\b/i);
+    }
+  });
+  it("the routes notes say what each road is built around (facts, no choosing)", () => {
+    expect(pageNotes("routes")).toMatch(/short-term income[^.]*quick/i);
+  });
   it("flyer notes say it takes a photo and a navigator checks it", () => {
     expect(pageNotes("flyer")).toMatch(/photo/i);
     expect(pageNotes("flyer")).toMatch(/navigator/i);

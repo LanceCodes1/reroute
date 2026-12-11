@@ -45,22 +45,26 @@ const GUIDE_PATH: Partial<Record<CopilotPageKey, string>> = { browse: "/programs
 // from "Show me how"), so the guide and Ari never disagree.
 const DESCRIPTION: Record<CopilotPageKey, string> = {
   browse:
-    "Browse lists every active sample program as a card: its pay (in its own unit), length and where it is. A person ticks Compare on two or three, then opens Compare. Tapping a program's name opens its own page.",
+    "Browse lists every active sample program as a card: its pay (in its own unit), length and where it is. A person ticks Compare on a few, then opens Compare. Tapping a program's name opens its own page.",
   program:
     "One program's own page: pay, length, requirements, who verified it, and where people who went before it ended up (shown only when enough people reported). It has a Compare toggle.",
   compare:
-    "Compare puts two or three programs side by side. Pay is always the first row. Each box is one program. Where it led counts people who reported a job within 90 days of leaving (hidden when too few reports). The Path Builder chart shows projected pay over time. Nothing is ranked.",
+    "Compare puts a few programs side by side. Pay is always the first row. Each box is one program. Where it led counts people who reported a job soon after leaving (hidden when too few people reported). The Path Builder chart shows projected pay over time. Nothing is ranked.",
   stack:
     "Build my stack: pick a first program and the month you'd start, then a second program that starts later. Below it, the first year's pay month by month. A dashed line means no pay that month; hatched means not enough info.",
   routes:
-    "Sample routes: three fictional roads (short-term income, steady training, combined pathway), each with turning points. All three can be seen side by side for their first year.",
+    "Sample routes: a few fictional roads (short-term income, steady training, combined pathway), each with turning points. Short-term income is built around quicker pay, steady training builds toward a lasting job, and the combined pathway joins them. All of them can be seen side by side for their first year.",
   flyer:
     "Send a flyer: snap or pick a photo of a program flyer, or try a sample. A draft is read from the photo, the person checks it, and a navigator checks it before it goes live. Anyone signed in can send one.",
 };
 
+// The model copies what it reads, and a reply may not hold a number: so the notes hold none (the guide's own "2 or 3" becomes "a few").
+const NUMBER = /\b(?:\d+|two|three)(?:\s+(?:or|to)\s+(?:\d+|two|three))?\b/gi;
+const noNumbers = (text: string) => text.replace(/\ball (?:three|two)\b/gi, "all of them").replace(NUMBER, "a few");
+
 export function pageNotes(key: CopilotPageKey): string {
   const path = GUIDE_PATH[key];
   const guide = path ? guideFor(path) : null;
-  const steps = guide ? guide.steps.map((s) => `- ${s.parts.map((p) => p.text).join("")}`).join("\n") : "";
+  const steps = guide ? guide.steps.map((s) => `- ${noNumbers(s.parts.map((p) => p.text).join(""))}`).join("\n") : "";
   return steps ? `${DESCRIPTION[key]}\nThe page's own guide says:\n${steps}` : DESCRIPTION[key];
 }
