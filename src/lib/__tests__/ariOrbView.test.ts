@@ -61,11 +61,6 @@ describe("off switch", () => {
     delete process.env.ARI_ORB_DISABLED;
     expect(renderToStaticMarkup(createElement(AriOrbMount))).toContain("ari-orb");
   });
-
-  it("7. the layout mounts it with one import and one line", () => {
-    const layout = readFileSync("src/app/layout.tsx", "utf8");
-    expect(layout.split("\n").filter((l) => l.includes("AriOrbMount"))).toHaveLength(2);
-  });
 });
 
 describe("Reduce Motion", () => {

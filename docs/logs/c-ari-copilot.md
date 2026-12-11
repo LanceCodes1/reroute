@@ -24,3 +24,9 @@ The spark replaces the orb in the layout (`<AriOrbMount />` → `<AriCopilotMoun
 
 ## Live exam (opt-in `COPILOT_LIVE=1`, real Haiku 5.5, caps and sign-in stubbed)
 - Development runs: 23/25, then 24/25 after the first fixes (page notes without numbers; per-page safe explanations; "side by side" means open Compare; #9 expectation corrected: a fixed refusal line counts, Browse as the neutral page is fine). Every request under 1.4 s. The official single run is still to do after Lance's OK and the push.
+
+## Orb tests retired (Lance OK, Dec 11)
+Reason: the spark copilot replaces the orb in the layout, so tests that pin the orb on the page can no longer be true.
+- Removed `ariOrbView.test.ts` test 7 (layout mounts AriOrbMount).
+- Removed `e2e/ari-orb.spec.ts` and `e2e/ari-orb-off.spec.ts`.
+- Orb components and their unit tests stay in the repo, unmounted. Delete the orb files after Demo Day.
