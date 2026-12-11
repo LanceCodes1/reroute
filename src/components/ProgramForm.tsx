@@ -19,6 +19,8 @@ type Props = {
   // Flyer Drop: a note above the fields ("AI draft from a flyer: check every field.") and the draft's own messages.
   notice?: string;
   initialErrors?: ProgramErrors;
+  // Flyer Drop v2 (participants): the server always saves conditions as Unknown, so their form leaves the picker out.
+  hideConditions?: boolean;
 };
 
 const selectClass =
@@ -28,7 +30,7 @@ const inputClass = "h-11";
 
 const CASH = ["hourly", "per_period", "total", "milestone"];
 
-export function ProgramForm({ action, initialValues = {}, submitLabel, notice, initialErrors }: Props) {
+export function ProgramForm({ action, initialValues = {}, submitLabel, notice, initialErrors, hideConditions = false }: Props) {
   // React 19 resets the DOM after an action; remounting the form after each result makes every
   // field re-render from the submitted values instead of falling back to the first option.
   const [attempt, setAttempt] = useState(0);
@@ -151,13 +153,14 @@ export function ProgramForm({ action, initialValues = {}, submitLabel, notice, i
 
       <fieldset className="flex flex-col gap-5 rounded-xl border bg-card p-4">
         <legend className="px-1 font-heading text-lg font-semibold">Requirements</legend>
-        {field("conditionsStatus", "Are there conditions to get paid?", (p) => (
-          <select {...p} className={selectClass} value={conditions} onChange={(e) => setConditions(e.target.value)}>
-            <option value="unknown">Unknown</option>
-            <option value="reported">Reported by someone, not checked</option>
-            <option value="confirmed">Confirmed by the program</option>
-          </select>
-        ))}
+        {!hideConditions &&
+          field("conditionsStatus", "Are there conditions to get paid?", (p) => (
+            <select {...p} className={selectClass} value={conditions} onChange={(e) => setConditions(e.target.value)}>
+              <option value="unknown">Unknown</option>
+              <option value="reported">Reported by someone, not checked</option>
+              <option value="confirmed">Confirmed by the program</option>
+            </select>
+          ))}
         {text("conditionsNote", "Conditions note", "What the conditions are. Optional.")}
         {text("conditionsSource", "Where you learned this", "Optional.")}
       </fieldset>

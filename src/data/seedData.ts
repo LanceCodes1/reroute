@@ -23,6 +23,7 @@ function program(p: Partial<SeedProgram> & Pick<SeedProgram, "id" | "name" | "or
     conditionsNote: null,
     conditionsSource: null,
     status: "active",
+    submittedBy: null, // sample programs are never a participant's flyer
     lastConfirmedAt: LAST_CONFIRMED,
     isSample: true,
     // Path Builder inputs start empty: projections stay unknown until a fill task sets them.

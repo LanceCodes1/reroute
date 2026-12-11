@@ -16,7 +16,9 @@ const NOW = new Date("2026-12-10T18:00:00Z"); // 10 am Pacific
 const TODAY = startOfPacificDay(NOW).toISOString();
 
 // What a well-behaved model returns for sample-flyer.png: only what the flyer says, null for the rest.
+// Changed Dec 9 (Flyer Drop v2, Lance approved: the schema test gains `kind`): the fixture answers as a program flyer.
 const ANSWER = {
+  kind: "program_flyer",
   name: "Pier Nine Kitchen Crew",
   orgName: "Pier Nine Community Kitchen",
   area: "Wilmington",

@@ -49,7 +49,8 @@ test.describe("1280 px", () => {
     await page.goto("/programs");
     const nav = page.getByRole("navigation", { name: "Main" });
     await expect(nav).toHaveCount(1);
-    await expect(nav.getByRole("link")).toHaveText(["Home", "Browse", "Compare", "Ask Ari", "Build my stack", "Sample routes", "About", "What's next", "Meet the creator"]);
+    // Changed Dec 9 (Flyer Drop v2, Lance approved): "Send a flyer" right under Build my stack (the feature is on by default).
+    await expect(nav.getByRole("link")).toHaveText(["Home", "Browse", "Compare", "Ask Ari", "Build my stack", "Send a flyer", "Sample routes", "About", "What's next", "Meet the creator"]);
     await expect(nav.getByRole("separator")).toHaveCount(1);
 
     await nav.getByRole("link", { name: "Meet the creator" }).click();
@@ -109,7 +110,8 @@ test.describe("390 px", () => {
     await expect(nav).toHaveCount(1);
     await openMore(page);
     const sheet = page.getByRole("dialog", { name: "More" });
-    await expect(sheet.getByRole("link")).toHaveText(["Home", "Build my stack", "About", "What's next", "Meet the creator"]);
+    // Changed Dec 9 (Flyer Drop v2, Lance approved): "Send a flyer" in More, under Build my stack.
+    await expect(sheet.getByRole("link")).toHaveText(["Home", "Build my stack", "Send a flyer", "About", "What's next", "Meet the creator"]);
     await expect(sheet.getByRole("separator")).toHaveCount(1);
 
     await sheet.getByRole("link", { name: "Meet the creator" }).click();
