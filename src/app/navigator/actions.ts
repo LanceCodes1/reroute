@@ -11,6 +11,7 @@ import {
   confirmProgram,
   retireProgram,
   unretireProgram,
+  unretireWhere,
   type LifecycleDeps,
   type LifecycleResult,
 } from "@/lib/programLifecycle";
@@ -125,10 +126,15 @@ export async function reviewReportAction(
 // Lifecycle deps: soft status changes and a confirm stamp only; there is no delete.
 const lifecycleDeps: LifecycleDeps = {
   getMetadata,
+  getUserId: async () => (await auth()).userId ?? null,
   db: {
     exists: deps.db.exists,
     setStatus: (id, status) => prisma.program.update({ where: { id }, data: { status } }),
     setConfirmedAt: (id, at) => prisma.program.update({ where: { id }, data: { lastConfirmedAt: at } }),
+    // Flyer Drop v2: one conditional write, so Un-retire can't put a pending flyer (or your own) live.
+    activateRetired: async (id, callerId) =>
+      (await prisma.program.updateMany({ where: unretireWhere(id, callerId), data: { status: "active" } })).count,
+    findStatus: (id) => prisma.program.findUnique({ where: { id }, select: { status: true, submittedBy: true } }),
   },
 };
 
@@ -145,6 +151,8 @@ async function finish(id: string, run: () => Promise<LifecycleResult>, saved: st
     revalidatePath(`/programs/${id}`);
     redirect(`/navigator?saved=${saved}`);
   }
+  // Un-retire on your own flyer: refused on the server; say why, with the same line as Approve.
+  if (result && "ownSubmission" in result) redirect("/navigator?saved=flyer_own");
   redirect("/navigator?saved=failed");
 }
 

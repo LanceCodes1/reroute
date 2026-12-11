@@ -6,6 +6,7 @@ import { MotionProvider } from "@/components/motion-provider";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Suspense } from "react";
 import { AppShell, ShellFrame } from "@/components/AppShell";
+import { flyerParticipantsEnabled } from "@/lib/flyer/flyerCap";
 import { THEME_SCRIPT } from "@/lib/theme";
 import { AriOrbMount } from "@/components/AriOrbMount";
 import { currentStoryVideo } from "@/lib/storyVideo";
@@ -39,6 +40,11 @@ export const viewport: Viewport = { viewportFit: "cover" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   const storyHref = currentStoryVideo()?.href ?? null;
+  // Flyer Drop v2: "Send a flyer" in the nav only while the participant feature is on (read on the server).
+  const flyerNav = flyerParticipantsEnabled({
+    FLYER_DROP_DISABLED: process.env.FLYER_DROP_DISABLED,
+    FLYER_DROP_PARTICIPANTS_DISABLED: process.env.FLYER_DROP_PARTICIPANTS_DISABLED,
+  });
   return (
     // U50: THEME_SCRIPT adds the "dark" class before the first paint when dark mode was chosen (no flash, no cookie, so
     // static pages stay static); suppressHydrationWarning allows that class on <html>.
@@ -55,8 +61,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ClerkProvider signInUrl="/sign-in" afterSignOutUrl="/">
           <MotionProvider>
             {/* usePathname needs Suspense on dynamic routes; the fallback is the same frame, so nothing jumps. */}
-            <Suspense fallback={<ShellFrame pathname={null} storyHref={storyHref}>{children}</ShellFrame>}>
-              <AppShell header={<SiteHeader />} storyHref={storyHref}>{children}</AppShell>
+            <Suspense fallback={<ShellFrame pathname={null} storyHref={storyHref} flyerNav={flyerNav}>{children}</ShellFrame>}>
+              <AppShell header={<SiteHeader />} storyHref={storyHref} flyerNav={flyerNav}>{children}</AppShell>
             </Suspense>
             <AriOrbMount />
           </MotionProvider>
