@@ -28,3 +28,7 @@ Fixed: stale programs shown while new ones load (data cleared on a key change); 
 - Whole e2e suite on a local production build (2 workers): 467 passed, 1 failed, 5 skipped. The one failure was `u43-frame.spec.ts` "every app page" on `/stack` (label-to-switch gap 25.5 px against a 24 px limit). **Known flake** (Lance, Dec 10: Lane B saw it too): the header is untouched by this PR, and run alone 3 times it passed 3 of 3. Not an orb problem; not to be retested into a pass in a smoke, only logged.
 - Test-environment notes: Playwright will not click a moving target, so the orb specs run with Reduce Motion on except the bob test (a user can click a bobbing orb; the bob is 3 px).
 - Bug found by the e2e first run: the very first open fetched nothing when there were no picked ids (the empty key equaled its starting value). Fixed (`wantKey` starts null) and a failed fetch now shows the message.
+
+## After the idle-tab fix (Dec 10, night)
+- Tag demo-safe-2026-12-10b appeared (Flyer Drop v2, #88); merged origin/main with no conflicts (layout.tsx still has only my 2 lines plus whatever main had). The merge added a `submittedBy` column, so the local generated Prisma client was stale: `npx prisma generate` (local code only, no database touched; the repo's own postinstall) fixed tsc.
+- tsc, lint clean; vitest 2199 passed; build clean. Affected specs on a local production build (2 workers, signed-in tests NOT run: the smoke user is over today's Ari limit until midnight Pacific): 71 passed.
