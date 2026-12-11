@@ -79,6 +79,12 @@ describe("1. one selection style: outline + check, never an amber fill", () => {
     expect(routes.match(/SELECTED_RING\b/g)?.length ?? 0).toBeGreaterThanOrEqual(2);
     expect(routes.match(/<Check aria-hidden="true"/g)?.length ?? 0).toBeGreaterThanOrEqual(2); // the tab and the "Showing" card
   });
+
+  it("Routes tabs reserve the check's space (invisible when not selected), so a tab never changes width", () => {
+    const routes = src("src/components/RoutesView.tsx");
+    expect(routes).not.toMatch(/isSelected && <Check/);
+    expect(routes).toMatch(/<Check aria-hidden="true" className=\{`size-4 \$\{isSelected \? "" : "invisible"\}`\}/);
+  });
 });
 
 describe("4. Ari's card uses the violet Ari look, AA in light and dark", () => {
@@ -110,12 +116,15 @@ describe("4. Ari's card uses the violet Ari look, AA in light and dark", () => {
 });
 
 describe("5. landing pay chip: outlined, not an amber fill, still prominent", () => {
-  it("no bg-action on the pay tag; an outline; text stays text-xl bold", () => {
-    const tag = src("src/components/story/Flyers.tsx").match(/<span data-flyer-part="pay"[^>]*>/)?.[0] ?? "";
+  it("no bg-action on the pay tag; an outline; bold and larger than the program name (pay is the strongest figure)", () => {
+    const flyers = src("src/components/story/Flyers.tsx");
+    const tag = flyers.match(/<span data-flyer-part="pay"[^>]*>/)?.[0] ?? "";
     expect(tag).not.toMatch(/bg-action|text-action-foreground/);
     expect(tag).toMatch(/border-2/);
-    expect(tag).toMatch(/text-xl/);
-    expect(tag).toMatch(/font-bold/);
+    expect(tag).toMatch(/font-(bold|extrabold)/);
+    // Follow-up (Lance, Dec 11): larger than the name's text-2xl (24 px), so 28 px or more.
+    expect(flyers).toMatch(/<h3 className="[^"]*text-2xl/);
+    expect(tag).toMatch(/text-\[(2[89]|3\d)px\]|text-3xl|text-4xl/);
   });
 });
 

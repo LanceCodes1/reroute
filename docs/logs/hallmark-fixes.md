@@ -72,3 +72,13 @@ desktop line height is 42 px (1.17, inside the 1.15–1.25 rule), Compare's gap 
 - PR #92. Preview smoke once (`SMOKE_REQUIRE_ARI=1`, 2 workers) on
   https://reroute-git-b-hallmark-fixes-lance-codes-1.vercel.app at `b5426f9`: 474 passed, 20 skipped, 0 failed; no
   retests needed. STOPPED before merge.
+
+## Follow-ups (Lance, Dec 11), tests first
+1. Routes tabs reserve the check's space (the check is always there, invisible when not picked), so a tab's width
+   never changes when picked. New unit + e2e (tab widths equal before and after picking another tab); watched red.
+2. Landing pay chip: still outlined, no amber fill, but the pay text is the strongest figure on the card again: 28 px
+   phone / 32 px desktop, bold, larger than the program name (24 px). New e2e (pay size > name size, weight ≥ name's).
+- My own PR tests changed to match (both written in this PR): "unselected tabs have no check" → "check hidden", and the
+  unit's "text-xl" → "28 px or more". The ring checks now retry (the ring fades in after a tab switch).
+- Kept: the violet line under Ari's card (Lance).
+- Units 2182/2182, tsc, lint, build; hallmark e2e 24/24; full local e2e 474 passed, 20 skipped, 0 failed. After shots retaken.

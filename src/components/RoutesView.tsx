@@ -240,7 +240,8 @@ export function RoutesView({
                   isSelected ? SELECTED_RING : "lift hover:bg-muted"
                 }`}
               >
-                {isSelected && <Check aria-hidden="true" className="size-4" strokeWidth={3} />}
+                {/* The check's space is always kept (invisible when not picked), so a tab never changes width. */}
+                <Check aria-hidden="true" className={`size-4 ${isSelected ? "" : "invisible"}`} strokeWidth={3} />
                 {routeDisplayName(r)}
               </button>
             );

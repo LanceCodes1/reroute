@@ -85,10 +85,18 @@ for (const theme of ["light", "dark"] as const) {
       expect(tabLook.bg).not.toBe(AMBER);
       expect(tabLook.ring).toMatch(/0px 0px 0px 2px/);
       await expect(tab.locator("svg")).toBeVisible();
-      for (const other of await main(page).getByRole("tab", { selected: false }).all()) await expect(other.locator("svg")).toHaveCount(0);
+      // Follow-up (Dec 11): unselected tabs keep the check's space, hidden, so no tab changes width when picked.
+      for (const other of await main(page).getByRole("tab", { selected: false }).all()) await expect(other.locator("svg")).toBeHidden();
+      const widths = () => main(page).getByRole("tab").evaluateAll((ts) => ts.map((t) => Math.round(t.getBoundingClientRect().width)));
+      const before = await widths();
+      const was = await tab.innerText();
+      await main(page).getByRole("tab", { selected: false }).first().click();
+      await expect(main(page).getByRole("tab", { selected: true })).not.toHaveText(was);
+      expect(await widths()).toEqual(before);
+      await main(page).getByRole("tab").first().click();
       const card = main(page).locator("button[aria-pressed=true]");
       await expect(card).toHaveCount(1);
-      expect(await card.evaluate((e) => getComputedStyle(e).boxShadow)).toMatch(/0px 0px 0px 2px/);
+      await expect.poll(() => card.evaluate((e) => getComputedStyle(e).boxShadow)).toMatch(/0px 0px 0px 2px/); // retries: the ring fades in
       await expect(card.locator("svg")).toBeVisible();
       await expect(card).toContainText("Showing");
       // Review (Dec 11): the selected card keeps its ring while hovered (the lift's glow is added to it).
@@ -169,6 +177,13 @@ for (const s of SIZES) {
       expect(look.border).toBeGreaterThanOrEqual(2);
       expect(look.size).toBeGreaterThanOrEqual(20);
       expect(look.weight).toBeGreaterThanOrEqual(700);
+      // Follow-up (Lance, Dec 11): pay is the strongest figure on the card: larger than the program name, at least as bold.
+      const name = await t.evaluate((e) => {
+        const h = getComputedStyle(e.closest("[data-flyer]")?.parentElement?.closest("li")?.querySelector("h3") ?? e);
+        return { size: parseFloat(h.fontSize), weight: Number(h.fontWeight) };
+      });
+      expect(look.size).toBeGreaterThan(name.size);
+      expect(look.weight).toBeGreaterThanOrEqual(name.weight);
     }
   });
 
