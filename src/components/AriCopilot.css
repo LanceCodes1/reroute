@@ -1,0 +1,42 @@
+/* Ari Copilot (Lance, Dec 10). Violet is Ari's look only. Its own file, so shared stylesheets stay untouched. */
+
+/* Bottom-right, like the orb it replaces: phones with the app frame sit above the bottom nav; --cp-lift adds the Compare bar. */
+.ari-copilot {
+  position: fixed;
+  right: 0;
+  z-index: 40;
+  bottom: calc(1rem + var(--cp-lift, 0rem));
+}
+@media (max-width: 767.98px) {
+  .ari-copilot[data-frame="true"] {
+    bottom: calc(4.5rem + env(safe-area-inset-bottom) + 0.75rem + var(--cp-lift, 0rem));
+  }
+}
+
+/* The spark peeks from the corner (about a third hidden) and steps fully in on hover, focus or when open. */
+.ari-copilot-spark {
+  transform: translateX(34%);
+}
+.ari-copilot-spark:hover,
+.ari-copilot-spark:focus-visible,
+.ari-copilot-spark[aria-expanded="true"] {
+  transform: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ari-copilot-spark {
+    transition: transform 180ms ease-out;
+  }
+  .ari-copilot-bubble {
+    animation: ari-copilot-in 180ms ease-out both;
+  }
+}
+@keyframes ari-copilot-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

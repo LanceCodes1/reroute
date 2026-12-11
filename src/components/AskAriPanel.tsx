@@ -72,10 +72,12 @@ export function AskAriPanel({
   programs,
   returnTo,
   beforeAsk,
+  initialNote,
 }: {
   programs: { id: string; name: string }[];
   returnTo: string;
   beforeAsk?: () => Promise<void>;
+  initialNote?: string; // Ari Copilot pre-fills the box; it is never sent until the person presses Ask
 }) {
   // U31c: plain state, not a form action. Next runs a Server Action inside a transition that a hung request keeps
   // open, so a transition-based result couldn't show until Vercel ends the request. A thrown or hung action ends in
@@ -100,7 +102,7 @@ export function AskAriPanel({
   // Clear hides the current result; each new ask returns a fresh object, so it shows again.
   const [dismissed, setDismissed] = useState<AskAriState>(null);
   const state = actionState === dismissed ? null : actionState;
-  const [note, setNote] = useState("");
+  const [note, setNote] = useState(initialNote ?? "");
   // Controlled so the choices stay visible after asking (React resets uncontrolled fields after an action).
   const [answers, setAnswers] = useState<TapAnswers>(NO_ANSWERS);
   const names = new Map(programs.map((p) => [p.id, p.name]));
