@@ -67,7 +67,7 @@ export function Flyers({ cards }: { cards: ProgramCard[] }) {
                   <span className="text-sm text-muted-foreground">{card.orgName}</span>
                   <h3 className="font-heading text-2xl leading-tight font-bold text-primary">{card.name}</h3>
                   <span className="flex flex-col items-start gap-1">
-                    <span data-flyer-part="pay" data-flyer={card.id} className="num inline-block rounded-lg bg-action px-3 py-1.5 text-xl font-bold text-action-foreground">
+                    <span data-flyer-part="pay" data-flyer={card.id} className="num inline-block rounded-lg border-2 border-edge px-3 py-1 text-xl font-bold text-foreground">
                       {pay.figure}
                     </span>{" "}
                     {/* Always present (empty when there's no note), so both flyers have exactly the same parts. */}

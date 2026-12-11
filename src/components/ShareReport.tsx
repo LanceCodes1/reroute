@@ -57,7 +57,7 @@ export function ShareReport({ programId, currentYear }: { programId: string; cur
 
   return (
     <section className="flex flex-col gap-3 rounded-xl border bg-card p-5 text-card-foreground">
-      <h2 className="font-heading text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+      <h2 className="font-heading text-sm font-semibold text-muted-foreground">
         Went through this program?
       </h2>
 

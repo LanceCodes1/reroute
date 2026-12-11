@@ -164,7 +164,7 @@ export function CompareView({
               >
                 <div className="flex min-w-0 flex-1 flex-col">
                   <h2 className="font-heading text-base leading-tight font-bold">
-                    <Link href={`/programs/${program.id}`} className={linkClass}>
+                    <Link href={`/programs/${program.id}`} className={`tap-44 inline-block ${linkClass}`}>
                       {program.name}
                     </Link>
                   </h2>

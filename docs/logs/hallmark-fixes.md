@@ -1,0 +1,32 @@
+# b-hallmark-fixes: top items from the hallmark audit (Fri Dec 11, 2026)
+
+Source: `docs/design/hallmark-audit.md` (brought from b-hallmark-audit). Lance: "Tests first. Design system is the boss."
+
+## What changed
+1. **One selection style** (`src/lib/selectedLook.ts`): the program card's 2 px ring in the focus color (Midnight light,
+   Amber dark) plus a check. Ask Ari's chips, the Routes tab and the Routes "Showing" card use it; no amber fill.
+   The nav's amber cushion stays: the design system names it the active page, not a selection.
+2. **One page heading** (`src/lib/pageHeading.ts`): Manrope 700, 28 px phone, 36 px desktop. Browse, program, Compare,
+   Ask Ari, Build my stack, Sample routes, Send a flyer, About, What's next and Admin. Creator's h1 is Lane A's (PR #91)
+   and already measures 28 / 36; not touched. Ask Ari keeps its centered heading (alignment wasn't in this list).
+3. **44 px tap targets:** a `.tap-44` invisible layer (no layout change) on the Browse names, Compare chip names,
+   "← All programs" (program page) and "← Back to About". The "X of Y" figures get a real 44 px height (rows are 2 px
+   apart, so an invisible layer would overlap the next row).
+4. **Ari's violet look:** `--ari-violet` #6D4AE0 light / #A99BFF dark (text AA: 5.67 and 5.90 on the card) and
+   `--ari-glow`. The /ari card's edge, glow and explainer line, and the landing's Meet Ari card edge, glow and "AI guide".
+5. **Landing pay tag:** outlined (2 px edge), not an amber fill; still text-xl bold.
+6. **Program page:** no all-caps labels; "Add to compare" is the default (amber) button, the page's only amber.
+Kept: "Snap a photo" on What's next (Lance: Flyer Drop takes photos now). Not touched: Ari orb files, Browse flyer
+line, creator title. `AskAriPanel.tsx` is also edited by Lane C's PR #90, on other lines (no overlap).
+
+## Tests
+- First, watched red: `src/lib/__tests__/hallmarkFixes.test.ts` (21, modules missing) and `e2e/hallmark-fixes.spec.ts`
+  (22, all red against production = this branch's base, each for the right reason).
+- Existing tests changed (they pinned item 4's old look, allowed by Lance's brief):
+  - `src/lib/__tests__/r2Ari.test.ts`: the explainer note `text-primary` → `text-ari-violet`; the card glow teal
+    `rgb(31_181_167…)` → `var(--ari-glow)`. Reason: item 4, Ari's card uses the violet Ari look.
+  - `e2e/r2-ari.spec.ts`: the explainer color = the h1 color → Ari's violet; the glow `31, 181, 167` → Ari's violet.
+    Same reason.
+- STOPPED: two other existing tests fail and are not pins of the old look:
+  `e2e/compare-demo.spec.ts:128` and `e2e/demo-polish.spec.ts:81` ("at least 200 px of chart on the first screen at
+  1280×800"): 184.75 px now. Cause: the 36 px heading (+8 px) and three 44 px "X of Y" rows (+21 px). Asked Lance.
