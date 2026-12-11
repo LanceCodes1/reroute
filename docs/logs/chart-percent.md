@@ -100,3 +100,15 @@ https://reroute-git-b-chart-percent-lance-codes-1.vercel.app (2 workers): 31 pas
 Lance accepted the `u43-frame.spec.ts:19` /stack gap (25.5 > 24) as a **known flaky test, fix after Demo Day**. Reasons:
 Lane C hit the same failure on an unrelated branch; this branch doesn't touch the header; it passed 5/5 alone. For the
 next smokes on this PR it counts only if it passes 5/5 alone.
+
+## Ship (Lance, Dec 10)
+- Waited for `demo-safe-2026-12-10a` (Lane A, #89): the first 90-minute wait ran out; on the second wait it appeared at
+  23:19 PST on `425950b`.
+- Merged origin/main into b-chart-percent: no conflicts (`4ba42f9`). tsc clean, units 2156/2156, lint clean, build OK.
+- Preview smoke (`4ba42f9`, SMOKE_REQUIRE_ARI=1, 2 workers): 450 passed, 20 skipped, 0 failed. `ari-signed-in` gave
+  Ari's take (9.9 s), no backup. No retest needed; the known u43 /stack flake did not occur.
+- PR #88 merged with a merge commit: `92e5cdc`. Production deploy succeeded; reroutenav.com serves the percent tip.
+- Production smoke, run from the log branch `b-chart-percent-log` (from origin/main): 449 passed, 20 skipped, 1 failed:
+  `landing-flow.spec.ts:92` at 1440, `page.goto: net::ERR_NETWORK_CHANGED` (dropped connection). Retest rule: alone 5
+  times, 15 s apart: 5/5 passed. `ari-signed-in` gave Ari's take (9.0 s), no backup.
+- Tagged `92e5cdc` as `demo-safe-2026-12-10b`; pushed only the tag. No broad pkill.
