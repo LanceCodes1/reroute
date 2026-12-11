@@ -235,8 +235,13 @@ test.describe("signed in, from the orb", () => {
       await page.locator("#ari-orb-panel").getByRole("button", { name: "Ask Ari", exact: true }).click();
       const heading = page.locator("#ari-orb-panel").getByRole("heading", { level: 3, name: /^(Ari's take|Backup answer \(Ari is unavailable right now\)|Quick summary)$/ });
       await expect(heading).toBeVisible({ timeout: 40_000 });
+      // Over today's limit: the server did see the signed-in session (a signed-out person is never told this), but Ari wasn't asked.
       const overLimit = page.getByText(/You've used today's \d+ Ari answers/).filter({ visible: true });
-      if (await overLimit.isVisible()) throw new Error("smoke user over today's limit");
+      if (await overLimit.isVisible()) {
+        expect(requireAri, "SMOKE_REQUIRE_ARI=1 but the smoke user is over today's Ari limit").toBe(false);
+        test.info().annotations.push({ type: "note", description: "over today's limit: session seen by the server, Ari not asked" });
+        return;
+      }
       await expect(heading, "signed in but got the quick summary (the session did not reach the server)").not.toHaveText("Quick summary");
       if (requireAri) await expect(heading, "SMOKE_REQUIRE_ARI=1 but the backup answer showed").toHaveText("Ari's take");
     });
@@ -268,8 +273,13 @@ test.describe("signed in, session cookie expired", () => {
     await page.locator("#ari-orb-panel").getByRole("button", { name: "Ask Ari", exact: true }).click();
     const heading = page.locator("#ari-orb-panel").getByRole("heading", { level: 3, name: /^(Ari's take|Backup answer \(Ari is unavailable right now\)|Quick summary)$/ });
     await expect(heading).toBeVisible({ timeout: 40_000 });
+    // Over today's limit still proves the refreshed session reached the server (see above).
     const overLimit = page.getByText(/You've used today's \d+ Ari answers/).filter({ visible: true });
-    if (await overLimit.isVisible()) throw new Error("smoke user over today's limit");
+    if (await overLimit.isVisible()) {
+      expect(requireAri, "SMOKE_REQUIRE_ARI=1 but the smoke user is over today's Ari limit").toBe(false);
+      test.info().annotations.push({ type: "note", description: "over today's limit: refreshed session seen by the server, Ari not asked" });
+      return;
+    }
     await expect(heading, "session expired and not refreshed: got the quick summary").not.toHaveText("Quick summary");
     if (requireAri) await expect(heading, "SMOKE_REQUIRE_ARI=1 but the backup answer showed").toHaveText("Ari's take");
   });
