@@ -182,3 +182,29 @@
   - Two failed at sign-in with Clerk's "Too Many Requests": `flyer-drop` AA light 1280 and `flyer-participants` navigator queue 390.
   - Two `demo-polish` Compare demo trio checks (1280×800 and 1024×640) couldn't find an element during the busy full run.
 - Not merged. Waiting for "ship it".
+
+## "Try a sample flyer" tray (branch a-flyer-samples, from a-flyer-participants; Lance approved the plan and answers, Dec 10)
+- **Lance's answers:**
+  - 6 tiles, 4 of them new
+  - Claude renders the new ones from HTML
+  - words approved: "No flyer handy? Try a sample." and "Sample flyer — fictional program"
+  - no separate off switch
+- **Flyers:** `public/sample-flyers/` holds:
+  - the two we had: Bridgeway (flat) and Harbor Lights (corkboard photo)
+  - 4 new, rendered by `e2e/fixtures/make-sample-flyers.mjs`:
+    - Northgate Urban Farm Crew ($400 a week)
+    - Lakeview Forklift & Warehouse Pathway ($1,500 in 3 milestones)
+    - Sunline Solar Install Bootcamp ($3,000 total, plus a bus pass, boots and tools)
+    - Open Door Customer Service Academy (pay not stated)
+  - Each has the footer "Sample flyer — fictional program" and a `.example.org` link, and a WebP thumbnail (12–20 KB).
+- **How it works:**
+  - One manifest: `src/lib/flyer/sampleFlyers.ts`.
+  - `SampleFlyerTray` shows teal-green outlined buttons, 2 columns on phones and 3 on wider screens.
+  - Click, Enter or drag onto the photo panel. The sample is fetched from our own static files and goes through the same `read()` path: shrunk to a JPEG of 1,600 px max, then sent to the same route under the same daily cap. Nothing is stored.
+  - A desktop image file dropped on the panel is read the same way.
+  - Only `/flyer-drop` and the navigator's Add from a flyer turn it on; v1's default is unchanged.
+- **Flag:** a sample counts as a reading, so 3 participant demos use up that account's day; navigators have 20.
+- **Tests:**
+  - unit and render (`flyerSampleTray.test.ts`, 10): written first and seen failing (module missing). One of my own count checks was fixed before it ever passed: the aria-label also contains the label, so it now counts only the visible label.
+  - e2e (`flyer-sample-tray.spec.ts`, 12): written after the wiring, not before (flag). Covers click on both pages at 390 and 1280 (one JPEG of at most 1,600 px, under 4 MB, the draft fills), keyboard Enter, drag onto the panel, all 12 files served, no tray when signed out, and AA in light and dark.
+- **Checks:** 2,156 unit tests pass; tsc, lint and the build are clean. Local production build: tray plus `flyer-drop`, `flyer-participants`, `u43-frame`, `navigator` and `programs-layout`, 64 of 64.
