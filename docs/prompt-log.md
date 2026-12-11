@@ -130,3 +130,11 @@ Decisions (Lance): dated exception to "no percentages" (hover/tap/focus only, ne
 How: tests first for `aboutPercent` (integer math, halves up); the dash carries counts, not "%" (an existing no-% test stays untouched); a small client tip with a button, tooltip and status line.
 Verified: units, tsc, lint, build, full local e2e; fresh review, no HIGH; medium fixes applied with new checks.
 Open: two LOW flags for Lance (aria-expanded on a tooltip; two tab stops in the Where it led box). Log: docs/logs/chart-percent.md.
+
+## b-hallmark-fixes: top items from the hallmark audit (Fri Dec 11, 2026, W12)
+Goal: fix the audit's top six (selection style, page heading, 44 px taps, violet Ari, landing pay chip, program page).
+Decisions (Lance): tighten Compare spacing to keep 200 px of chart on the first screen; r3-polish's 2 px chip edge
+becomes the shared ring (one selection style).
+How: tests first (unit source checks + e2e at 390/1280, light/dark); shared constants for the heading and selected look.
+Verified: units, tsc, lint, build, full local e2e 474/0; fresh review, no HIGH, four MEDIUMs fixed; before/after shots.
+Log: docs/logs/hallmark-fixes.md.

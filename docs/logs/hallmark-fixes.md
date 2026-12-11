@@ -43,3 +43,25 @@ desktop line height is 42 px (1.17, inside the 1.15–1.25 rule), Compare's gap 
   first-screen specs: 28 passed.
 - Before / after screenshots: `docs/design/hallmark-fixes/{before,after}-<view>-<width>-<theme>.jpg` (8 views × 390 /
   1280 × light / dark). Before = production at `92e5cdc` (this branch's base); after = the local build.
+
+## Fresh review (Dec 11): no HIGH; four MEDIUMs fixed, tests first
+- M1, the Routes "Showing" card lost its ring on hover (`.lift:hover`'s shadow replaced it): a new
+  `.lift.keep-ring:hover` rule keeps the ring under the lift shadow. I first edited `.lift:hover` itself, but that
+  broke `liftAndSnap.test.ts` (it pins that rule), and dropping `lift` from the selected card broke `u40RoutesView`
+  (every card lifts). Neither test was changed; the fix moved to a separate rule.
+- M2, after "Add to compare" the page had a second amber button: "Remove from compare" (and "full") are now outline
+  buttons. "Send report" is outline too (the page's one amber stays "Add to compare"); Send report and Cancel are 44 px+.
+- M3, missed headings: Admin's Add program / Edit program and the preview pages' `PREVIEW_H1` use the shared heading.
+- M4, Compare's "Ask another AI" chips had their own selected look (2 px border, grey fill, native radio): they now
+  use the ring + a check, with the radio hidden for screen readers only. The check is a text ✓, not an icon:
+  `askOutsideView.test.ts` says that box has no images or icons (no logos). That test is unchanged.
+- LOWs left for Lance: the Routes tab width shifts about 22 px when the check appears; the landing pay chip is now
+  less loud than the program name (a judgement call); the /ari explainer line is violet too, a step beyond "edge
+  and glow".
+- New checks: 4 units (21 → 25) and e2e (22 → 24, plus a hover-ring check and the program page's amber count after a
+  pick; the color checks wait out the buttons' 150 ms fade).
+- M4 follow-up: the full local e2e then failed `e2e/u44-ari-simple.spec.ts:61` (Playwright can't `.check()` an
+  `sr-only` radio) and `e2e/r3-polish.spec.ts:105` ×4 (it pinned the picked choice's 2 px edge, Lance's Dec 9 call, PR
+  #83). u44: code fix, the radio is now an invisible full-chip layer (still a real radio); test unchanged.
+  r3-polish: asked Lance; he chose "Update the test". Changed line 105: every choice keeps a 1 px edge and the picked
+  one has the shared 2 px ring (box-shadow `0 0 0 2px`). Reason: item 1, one selection style everywhere.

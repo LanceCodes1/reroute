@@ -363,6 +363,12 @@
     transform: scale(0.98);
   }
 }
+/* Hallmark fixes: a selected .lift item (ring-2) keeps its ring under the hover shadow, like .lift-within. */
+@media (hover: hover) {
+  .lift.keep-ring:hover {
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--shadow-lift);
+  }
+}
 @media (hover: hover) {
   .glow:hover {
     box-shadow: var(--shadow-lift);

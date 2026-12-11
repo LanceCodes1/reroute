@@ -183,10 +183,10 @@ export function ShareReport({ programId, currentYear }: { programId: string; cur
           )}
 
           <div className="flex flex-wrap gap-3">
-            <Button type="submit" size="lg" disabled={pending}>
+            <Button type="submit" variant="outline" size="action" disabled={pending}>
               {pending ? "Sending…" : "Send report"}
             </Button>
-            <Button type="button" variant="ghost" size="lg" onClick={() => setOpen(false)} disabled={pending}>
+            <Button type="button" variant="ghost" size="action" onClick={() => setOpen(false)} disabled={pending}>
               Cancel
             </Button>
           </div>

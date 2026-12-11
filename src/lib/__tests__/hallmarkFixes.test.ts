@@ -37,12 +37,19 @@ describe("2. one shared page heading: 28 px phone, 36 px desktop (DESIGN-SYSTEM 
     "src/components/AboutView.tsx",
     "src/components/WhatsNextView.tsx",
     "src/app/navigator/page.tsx",
+    // Review (Dec 11): the two admin form pages were missed at first.
+    "src/app/navigator/programs/new/page.tsx",
+    "src/app/navigator/programs/[id]/edit/page.tsx",
   ];
   it.each(pages)("%s: its h1 uses PAGE_HEADING", (f) => {
     const h1 = src(f).match(/<h1[^>]*>/)?.[0] ?? "";
     expect(h1, f).toContain("PAGE_HEADING");
     expect(h1, f).not.toMatch(/text-3xl|text-2xl|text-\[28px\]|md:text-4xl/);
   });
+});
+
+it("the What's next preview pages use the same heading (no separate copy)", () => {
+  expect(src("src/components/PreviewParts.tsx")).toMatch(/PREVIEW_H1 = PAGE_HEADING/);
 });
 
 describe("1. one selection style: outline + check, never an amber fill", () => {
@@ -57,6 +64,13 @@ describe("1. one selection style: outline + check, never an amber fill", () => {
     expect(panel).toContain("SELECTED_RING_WHEN_CHECKED");
     expect(panel).not.toMatch(/has-\[:checked\]:bg-action|has-\[:checked\]:text-action-foreground/);
     expect(panel).toMatch(/<Check[^>]*group-has-\[:checked\]:block/);
+  });
+
+  it("Compare's 'Ask another AI' chips: the same ring + check (no border-2 / muted fill, no visible native radio)", () => {
+    const ask = src("src/components/AskOutside.tsx");
+    expect(ask).toContain("SELECTED_RING_WHEN_CHECKED");
+    expect(ask).not.toMatch(/has-\[:checked\]:border-2|has-\[:checked\]:bg-muted/);
+    expect(ask).toMatch(/aria-hidden="true" className="hidden font-bold group-has-\[:checked\]:inline">\s*✓/); // text check: the box has no icons
   });
 
   it("Routes: the selected tab and the selected card in 'All three side by side' use the ring and a check, no amber fill", () => {
@@ -110,7 +124,11 @@ describe("6. program page: sentence-case labels, 'Add to compare' is the one amb
     expect(src("src/components/ProgramDetail.tsx")).not.toMatch(/\buppercase\b/);
     expect(src("src/components/ShareReport.tsx")).not.toMatch(/\buppercase\b/);
   });
-  it("Add to compare uses the default (amber) button, not outline", () => {
-    expect(src("src/components/AddToCompare.tsx")).not.toMatch(/variant="outline"/);
+  it("Add to compare is amber only while it means 'add' (picked or full: outline); Send report is not amber and 44 px", () => {
+    const add = src("src/components/AddToCompare.tsx");
+    expect(add).toMatch(/variant=\{picked \|\| full \? "outline" : "default"\}/);
+    const share = src("src/components/ShareReport.tsx");
+    expect(share).toMatch(/<Button type="submit" variant="outline" size="action"/);
+    expect(share).not.toMatch(/size="lg"/);
   });
 });

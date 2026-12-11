@@ -266,8 +266,9 @@ export function RoutesView({
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => setSelected(i)}
+                  // Selected: ring + check; keep-ring holds the ring while the card lifts on hover.
                   className={`lift flex w-full flex-col gap-1 rounded-[16px] border border-edge bg-card p-4 text-left hover:bg-muted ${
-                    isSelected ? SELECTED_RING : ""
+                    isSelected ? `${SELECTED_RING} keep-ring` : ""
                   }`}
                 >
                   <span className="flex items-center justify-between gap-2 font-semibold">

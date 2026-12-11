@@ -91,6 +91,12 @@ for (const theme of ["light", "dark"] as const) {
       expect(await card.evaluate((e) => getComputedStyle(e).boxShadow)).toMatch(/0px 0px 0px 2px/);
       await expect(card.locator("svg")).toBeVisible();
       await expect(card).toContainText("Showing");
+      // Review (Dec 11): the selected card keeps its ring while hovered (the lift's glow is added to it).
+      if (s.width === 1280) {
+        await card.hover();
+        await page.waitForTimeout(250);
+        expect(await card.evaluate((e) => getComputedStyle(e).boxShadow)).toMatch(/0px 0px 0px 2px/);
+      }
     });
   }
 }
@@ -173,7 +179,45 @@ for (const s of SIZES) {
     await expect(main(page).getByRole("heading", { name: "Pay", exact: true })).toHaveText("Pay");
     const add = main(page).getByRole("button", { name: "Add to compare" });
     expect(await add.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(AMBER);
-    const ambers = await main(page).evaluate((m, amber) => [...m.querySelectorAll("a, button")].filter((e) => getComputedStyle(e).backgroundColor === amber).length, AMBER);
-    expect(ambers).toBe(1);
+    // Every visible amber button or link on the page (the main nav's active cushion is the design system's, not a button).
+    const ambers = () =>
+      page.evaluate(
+        (amber) =>
+          [...document.querySelectorAll("a, button")]
+            .filter((e) => !e.closest("nav[aria-label=Main]") && e.checkVisibility() && getComputedStyle(e).backgroundColor === amber)
+            .map((e) => e.textContent?.trim()),
+        AMBER,
+      );
+    expect(await ambers()).toEqual(["Add to compare"]);
+    // Review (Dec 11): after a pick the main step is the bar's "Compare →"; "Remove from compare" is an outline button.
+    await add.click();
+    const remove = main(page).getByRole("button", { name: "Remove from compare" });
+    await expect(remove).toBeVisible();
+    await expect(remove).not.toHaveCSS("background-color", AMBER); // retries: the button fades over 150 ms
+    await expect.poll(ambers).not.toContain("Remove from compare");
+    expect((await ambers()).length).toBeLessThanOrEqual(1); // at most the bar's "Compare →"
+    // "Send report" (Went through this program?) is not a second amber button, and both form buttons are 44 px.
+    const share = main(page).getByRole("button", { name: /Share what happened/ });
+    if (await share.count()) {
+      await share.click();
+      const send = main(page).getByRole("button", { name: "Send report" });
+      await expect(send).toBeVisible();
+      await expect(send).not.toHaveCSS("background-color", AMBER);
+      expect((await send.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      expect((await main(page).getByRole("button", { name: "Cancel" }).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    }
+  });
+
+  test(`1. at ${s.width}: Compare's 'Ask another AI' chips use the same ring + check`, async ({ page }) => {
+    await open(page, `/compare?ids=${TRIO}`, s);
+    const chip = main(page).locator("label:has(input[name=ask-outside-choice])").first();
+    await chip.scrollIntoViewIfNeeded();
+    await chip.click();
+    const look = await chip.evaluate((e) => ({ bg: getComputedStyle(e).backgroundColor, ring: getComputedStyle(e).boxShadow }));
+    expect(look.ring).toMatch(/0px 0px 0px 2px/);
+    expect(look.bg).not.toBe(AMBER);
+    await expect(chip.getByText("✓")).toBeVisible();
+    const other = main(page).locator("label:has(input[name=ask-outside-choice]:not(:checked))").first();
+    await expect(other.getByText("✓")).toBeHidden();
   });
 }

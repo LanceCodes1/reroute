@@ -14,9 +14,10 @@ export function AddToCompare({ id }: { id: string }) {
 
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-      {/* Hallmark fixes (Lance, Dec 11): the program page's one main (amber) button. */}
+      {/* Hallmark fixes (Lance, Dec 11): the program page's one main (amber) button; once picked (or full) it's outlined. */}
       <Button
         type="button"
+        variant={picked || full ? "outline" : "default"}
         size="action"
         aria-describedby={full ? "add-to-compare-full" : undefined}
         disabled={full}
