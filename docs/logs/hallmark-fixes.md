@@ -30,3 +30,16 @@ line, creator title. `AskAriPanel.tsx` is also edited by Lane C's PR #90, on oth
 - STOPPED: two other existing tests fail and are not pins of the old look:
   `e2e/compare-demo.spec.ts:128` and `e2e/demo-polish.spec.ts:81` ("at least 200 px of chart on the first screen at
   1280×800"): 184.75 px now. Cause: the 36 px heading (+8 px) and three 44 px "X of Y" rows (+21 px). Asked Lance.
+
+## Lance's answer (Dec 11): tighten spacing
+Code only, no test change: the Where it led rows have no gap (the figures are 44 px themselves), the shared heading's
+desktop line height is 42 px (1.17, inside the 1.15–1.25 rule), Compare's gap between the picks and Path Builder is
+16 px (was 20), Path Builder's inner gaps are 8 px (were 12). `compare-demo:128` and `demo-polish:81` pass unchanged.
+
+## Local checks (port 3005, production build)
+- Units 2177/2177, tsc and lint clean, build OK. New: hallmarkFixes 21, hallmark-fixes e2e 22.
+- Full local e2e: 468 passed, 20 skipped, 4 failed: `u49-compare-dash:20` at 390 and 1280 (the page never loaded, 0
+  boxes after 5 s), `u46-stack:91` and `u48-ari-clear:70` (60 s page-load timeouts). Each alone 5 times: 5/5. Compare's
+  first-screen specs: 28 passed.
+- Before / after screenshots: `docs/design/hallmark-fixes/{before,after}-<view>-<width>-<theme>.jpg` (8 views × 390 /
+  1280 × light / dark). Before = production at `92e5cdc` (this branch's base); after = the local build.

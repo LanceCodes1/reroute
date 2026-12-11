@@ -80,8 +80,9 @@ export function PathBuilder({ data, summary }: { data: PathBuilderData | null; s
 
   const hidden = data.paths.filter((p) => p.hidden);
   return (
-    // U35: tighter header, summary and chart card, so the chart starts on the projector's first screen.
-    <section aria-labelledby="path-builder-title" className="flex flex-col gap-3">
+    // U35: tighter header, summary and chart card, so the chart starts on the projector's first screen. Hallmark fixes
+    // (Lance, Dec 11): 12 → 8 px, to keep 200 px of chart there with the 36 px heading and the 44 px "X of Y" rows.
+    <section aria-labelledby="path-builder-title" className="flex flex-col gap-2">
       <div className="flex flex-col gap-1 md:flex-row md:flex-wrap md:items-baseline md:gap-x-4">
         <h2 id="path-builder-title" className="font-heading text-[22px] leading-tight font-bold md:text-[26px]">Path Builder</h2>
         <p className="text-sm text-muted-foreground">Earnings per month, month by month in Year 1, then Years 2, 3 and 5.</p>
