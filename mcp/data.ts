@@ -1,6 +1,6 @@
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
-import { PUBLIC_PROGRAM_WHERE } from "@/lib/programVisibility";
+import { PROGRAM_OMIT, PUBLIC_PROGRAM_WHERE } from "@/lib/programVisibility";
 import { MCP_POOL } from "./pool";
 import { APPROVED_REPORTS } from "./queries";
 import type { ProgramWithReports } from "./tools";
@@ -19,7 +19,7 @@ function db(): PrismaClient {
   if (!client) {
     const connectionString = process.env.DATABASE_URL;
     if (!connectionString) throw new Error("DATABASE_URL is not set.");
-    client = new PrismaClient({ adapter: new PrismaPg({ connectionString, ...MCP_POOL }) });
+    client = new PrismaClient({ omit: PROGRAM_OMIT, adapter: new PrismaPg({ connectionString, ...MCP_POOL }) });
   }
   return client;
 }

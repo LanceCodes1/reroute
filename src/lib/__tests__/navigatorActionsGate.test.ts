@@ -146,7 +146,8 @@ const ACTIONS: ActionCase[] = [
     run: () => actions.unretireProgramAction(ID, form({ confirm: "yes" })),
     refused: { redirect: "/navigator?saved=failed" },
     allowed: { redirect: "/navigator?saved=unretired" },
-    allowedWrite: "program.update",
+    // Changed Dec 9 (Flyer Drop v2, Lance approved): un-retire is one conditional write (retired only, never your own).
+    allowedWrite: "program.updateMany",
   },
   {
     name: "approve",

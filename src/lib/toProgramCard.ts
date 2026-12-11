@@ -22,7 +22,12 @@ export type ProgramCardInput = Omit<Program, "createdAt" | "updatedAt">;
 export type ProgramCardReport = Omit<OutcomeReport, "createdAt">;
 
 // Database nulls become undefined, the shape formatPay expects.
-export function toPayInfo(program: ProgramCardInput): PayInfo {
+// Reads only the pay fields (Flyer Drop v2's waiting list passes just those).
+export type PayFieldsInput = Pick<
+  ProgramCardInput,
+  "payType" | "payAmountCents" | "payMaxAmountCents" | "payPeriod" | "payMilestones" | "payItems" | "payExtras" | "conditionsStatus"
+>;
+export function toPayInfo(program: PayFieldsInput): PayInfo {
   return {
     type: program.payType,
     amountCents: program.payAmountCents ?? undefined,

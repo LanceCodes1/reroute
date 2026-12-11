@@ -12,6 +12,9 @@ const outline = buttonVariants({ variant: "outline" }) + " h-10 cursor-pointer d
 const TEXT = {
   retire: { start: "Retire", yes: "Yes, retire", pending: "Retiring…" },
   unretire: { start: "Un-retire", yes: "Yes, make it public again", pending: "Restoring…" },
+  // Flyer Drop v2: a participant's pending flyer.
+  approve: { start: "Approve", yes: "Yes, show it", pending: "Approving…" },
+  reject: { start: "Reject", yes: "Yes, reject", pending: "Rejecting…" },
 } as const;
 
 // Inside the form, so it can read the pending state of its own submit.

@@ -1,3 +1,5 @@
+import { BrowseFlyerLink } from "@/components/FlyerParticipant";
+import { flyerParticipantsEnabled } from "@/lib/flyer/flyerCap";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -37,6 +39,13 @@ async function ProgramList() {
           </li>
         ))}
       </ul>
+      {/* Flyer Drop v2: the quiet entry for a program that's missing; hidden when the participant switch is off. */}
+      <BrowseFlyerLink
+        enabled={flyerParticipantsEnabled({
+          FLYER_DROP_DISABLED: process.env.FLYER_DROP_DISABLED,
+          FLYER_DROP_PARTICIPANTS_DISABLED: process.env.FLYER_DROP_PARTICIPANTS_DISABLED,
+        })}
+      />
       <CompareBar />
     </CompareSelection>
   );

@@ -31,7 +31,8 @@ describe("first stop: a fresh visit shows the landing page", () => {
     const proxy = read("src/proxy.ts");
     expect(proxy).not.toMatch(/redirect|rewrite/i);
     // Flyer Drop (Lance approved, Dec 9): "/api/flyer-drop" added so auth() works in the photo route.
-    expect(proxy).toMatch(/matcher: \["\/navigator\/:path\*", "\/sign-in\/:path\*", "\/compare", "\/ari", "\/api\/flyer-drop"\]/); // not "/" (U39, Lance approved: "/ari" added)
+    // Changed Dec 9 (Flyer Drop v2, Lance approved): "/flyer-drop" (its send action reads auth()) and the participant photo route.
+    expect(proxy).toMatch(/matcher: \["\/navigator\/:path\*", "\/sign-in\/:path\*", "\/compare", "\/ari", "\/api\/flyer-drop", "\/flyer-drop", "\/api\/flyer-drop\/participant"\]/); // not "/" (U39, Lance approved: "/ari" added)
   });
 
   it("the installed app starts on the landing page", () => {

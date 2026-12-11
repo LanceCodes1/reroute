@@ -9,7 +9,17 @@ import type { ProgramErrors, RawProgramInput } from "@/lib/validateProgramInput"
 import { FLYER_ACCEPT, MAX_FLYER_BYTES, fitWithin } from "@/lib/flyer/flyerImage";
 
 type Draft = { values: RawProgramInput; errors: ProgramErrors; banner: string };
-type Props = { action: (prev: ProgramFormState, formData: FormData) => Promise<ProgramFormState> };
+// v2 (participants): the same panel, pointed at another route with its own words. Defaults keep v1 exactly.
+type Props = {
+  action: (prev: ProgramFormState, formData: FormData) => Promise<ProgramFormState>;
+  endpoint?: string;
+  submitLabel?: string;
+  title?: string;
+  intro?: string;
+  hideConditions?: boolean; // participants: the server always saves Unknown
+};
+const NAVIGATOR_INTRO =
+  "Take or choose a photo of a program flyer. AI fills in the form below from what the flyer says, and leaves the rest blank. Check every field before you save. The photo isn't kept.";
 
 const BY_HAND = "You can still fill in the form by hand.";
 const CLIENT_TIMEOUT_MS = 28_000; // just under the route's 30 s limit
@@ -30,7 +40,7 @@ async function shrinkPhoto(file: File): Promise<Blob> {
 
 // Flyer Drop: a navigator photographs a flyer; the server's AI draft pre-fills the existing Add program form. Nothing is
 // saved until the navigator presses Add program (the same save and checks as typing it by hand).
-export function FlyerDrop({ action }: Props) {
+export function FlyerDrop({ action, endpoint = "/api/flyer-drop", submitLabel = "Add program", title = "Add from a flyer", intro = NAVIGATOR_INTRO, hideConditions = false }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const [phase, setPhase] = useState<"idle" | "reading">("idle");
   const [message, setMessage] = useState<string | null>(null);
@@ -54,7 +64,7 @@ export function FlyerDrop({ action }: Props) {
       const timer = setTimeout(() => controller.abort(), CLIENT_TIMEOUT_MS);
       let res: Response;
       try {
-        res = await fetch("/api/flyer-drop", { method: "POST", body, signal: controller.signal });
+        res = await fetch(endpoint, { method: "POST", body, signal: controller.signal });
       } catch {
         throw new Error(controller.signal.aborted ? `Reading the flyer took too long. Try again. ${BY_HAND}` : `Couldn't reach Flyer Drop. ${BY_HAND}`);
       } finally {
@@ -75,12 +85,9 @@ export function FlyerDrop({ action }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      <section aria-labelledby="flyer-drop-title" className="flex flex-col gap-3 rounded-[20px] border bg-card p-5 text-card-foreground shadow-[var(--shadow-card)]">
-        <h2 id="flyer-drop-title" className="font-heading text-xl font-bold">Add from a flyer</h2>
-        <p className="text-foreground">
-          Take or choose a photo of a program flyer. AI fills in the form below from what the flyer says, and leaves the
-          rest blank. Check every field before you save. The photo isn&apos;t kept.
-        </p>
+      <section data-flyer-endpoint={endpoint} aria-labelledby="flyer-drop-title" className="flex flex-col gap-3 rounded-[20px] border bg-card p-5 text-card-foreground shadow-[var(--shadow-card)]">
+        <h2 id="flyer-drop-title" className="font-heading text-xl font-bold">{title}</h2>
+        <p className="text-foreground">{intro}</p>
         <input
           ref={input}
           id="flyer-photo"
@@ -119,7 +126,8 @@ export function FlyerDrop({ action }: Props) {
       <ProgramForm
         key={formKey}
         action={action}
-        submitLabel="Add program"
+        submitLabel={submitLabel}
+        hideConditions={hideConditions}
         initialValues={draft?.values}
         initialErrors={draft?.errors}
         notice={draft?.banner}
