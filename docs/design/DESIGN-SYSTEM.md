@@ -145,6 +145,7 @@ Rules: never below 12 px, and 12 only in charts (today two places use `text-[10p
 
 - **Card:** radius **20 px**, generous padding (20 px mobile, 24 px desktop), hairline border plus a soft shadow. Hierarchy: name, pay, location, outcomes.
 - **Pay is the strongest figure** on a program card (28/32, tabular). Keep pay units, conditions, and cash vs non-cash. Outcomes are real counts ("X of Y"), never percentages.
+  - Exception (Lance, Dec 10): the Compare "Where it led" figure may show "about N%" on hover, tap or focus only. It is never on screen by default and never goes to Ari. The tip uses the existing popover colors.
 - **Selected card:** a 2 px outline in the 3:1 edge color (Midnight / Amber) **plus a checkmark** and a screen-reader "Selected". Never color alone.
 - **No nested interactive controls inside a card.** (Today's program card holds a link and a Compare checkbox: see the plan.)
 - **One-of-many questions:** large radio-style cards (at least 48 px tall, whole card is the target). Switches only for true on/off.

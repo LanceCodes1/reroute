@@ -15,6 +15,7 @@ export interface DashItem {
   value: string; // the one big figure
   detail: string | null; // small words after it, if any
   people: { filled: number; total: number } | null; // R2: Where it led only: one person per counted answer (X filled of Y)
+  share: { count: number; total: number } | null; // Dec 10: Where it led only: the counts behind "X of Y", for aboutPercent on hover/tap/focus
 }
 
 export interface DashBox {
@@ -35,7 +36,7 @@ function whereItLed(base: { id: string; name: string; marker: number }[], outcom
     const o = outcome[i];
     // Same rule as the outcome card: hidden or incomplete evidence shows no count.
     if (!o || o.hidden || o.jobCount === null || o.knownCount === null || !o.latestExitDate) {
-      return { ...b, value: NOT_ENOUGH_REPORTS, detail: null, people: null };
+      return { ...b, value: NOT_ENOUGH_REPORTS, detail: null, people: null, share: null };
     }
     // Y people, X filled: unknown answers aren't drawn, so an empty person always means a known "no".
     return {
@@ -43,6 +44,7 @@ function whereItLed(base: { id: string; name: string; marker: number }[], outcom
       value: `${o.jobCount} of ${o.knownCount}`,
       detail: "got a job within 90 days of leaving",
       people: o.knownCount <= MAX_PEOPLE ? { filled: o.jobCount, total: o.knownCount } : null,
+      share: { count: o.jobCount, total: o.knownCount },
     };
   });
   return {
@@ -70,7 +72,7 @@ export function compareDash(comparison: Comparison, projection: PathBuilderData 
       title: "Pay now",
       note: null,
       legend: null,
-      items: base.map((b, i) => ({ ...b, value: pay[i] ?? "Not specified", detail: null, people: null })),
+      items: base.map((b, i) => ({ ...b, value: pay[i] ?? "Not specified", detail: null, people: null, share: null })),
     },
     whereItLed(base, outcome as OutcomeSummary[]),
     {
@@ -80,10 +82,10 @@ export function compareDash(comparison: Comparison, projection: PathBuilderData 
       legend: null,
       items: base.map((b) => {
         // A failed projection is a failure, not missing data, so it isn't called "Not enough info".
-        if (!longView) return { ...b, value: "Not available right now", detail: null, people: null };
+        if (!longView) return { ...b, value: "Not available right now", detail: null, people: null, share: null };
         const total = longView.paths.find((p) => p.id === b.id)?.year1Total ?? null;
         const note = ifHiredNote(projection?.pathTypes[b.id]);
-        return { ...b, name: note ? `${b.name} (${note})` : b.name, value: total ?? NOT_ENOUGH_INFO, detail: null, people: null };
+        return { ...b, name: note ? `${b.name} (${note})` : b.name, value: total ?? NOT_ENOUGH_INFO, detail: null, people: null, share: null };
       }),
     },
   ];
