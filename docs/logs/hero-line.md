@@ -22,3 +22,8 @@
 - PR #96 is open (both parts). GitHub checks pass (Vercel, Vercel Preview Comments).
 - Lane B's smoke was running when the preview was ready; I waited about 150 s until no other Playwright run was left (watched read only, nothing stopped). Network checked: production answered 200.
 - **Full preview smoke** from this checkout (52369b8) on the `a-hero-line` preview, `SMOKE_REQUIRE_ARI=1`, 2 workers: **505 passed, 0 failed, 3 skipped** (the opt-in specs). No retests were needed. Not merged; waiting for "ship it".
+
+## Site description matches the subline (Lance, Dec 11, before merging #96; tests first)
+- `src/app/layout.tsx` (page metadata) and `src/app/manifest.ts` now both say exactly: "Paid programs for people coming home. See what each one pays and where people who went before you ended up."
+- **No existing test pinned the old description**, so none changed. A new test, `siteDescription.test.ts` (2), checks the manifest's description and the layout's metadata, and that the old wording is gone. It failed first, then passed.
+- **Checks:** tsc and lint clean, 2,200 unit tests pass, build clean.

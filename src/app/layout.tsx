@@ -31,7 +31,7 @@ const poppinsWordmark = Poppins({
 
 export const metadata: Metadata = {
   title: "Reroute | See where paid programs lead",
-  description: "Compare paid learn-and-earn programs by where people who went before actually landed.",
+  description: "Paid programs for people coming home. See what each one pays and where people who went before you ended up.",
 };
 
 // viewport-fit=cover lets env(safe-area-inset-bottom) work, so the phone bottom nav clears the iPhone home indicator.
