@@ -32,5 +32,9 @@ Branch `b-u43-flake`, from origin/main `dbb1a16`. Test-only change, approved by 
   - The whole `u43-frame.spec.ts` once: 7 passed.
 - tsc and eslint are clean. No preview or prod smoke, as asked.
 
-## Flag, not changed
-The 1280 px "every app page" test (the known `/stack` label-to-switch gap flake, 25.5 vs 24 px, logged Dec 10) measures the same frame right after `goto`. A font swap or the same shell swap may explain it too. `shellReady` could be used there as well, but that needs Lance's OK.
+## Follow-up: the 1280 px /stack gap check (Lance approved, Dec 12)
+- Same `shellReady(page)` wait added after each `page.goto` in the 1280 px "every app page" test (the known `/stack` label-to-switch gap flake, 25.5 vs 24 px, logged Dec 10 in `docs/logs/chart-percent.md`).
+- Why: that test also measures the frame right after `load`. The label's width depends on the fonts (a font swap moves its right edge), and the frame can still be the fallback copy that gets replaced. The wait measures only the final header with its final fonts.
+- No number changed: the gap is still 4 to 24 px, header 56 px, weight ≥ 700.
+- Honest note: the 25.5 px gap did not reproduce locally before the fix, so this run shows the wait is safe, not that it was the cause. If it ever shows up again in a smoke, it is logged, not retested into a pass.
+- Proof (local production build, port 3005): the test alone, 20 times, 1 worker: **20 passed, 0 failed**. The whole spec once: 7 passed. tsc and eslint are clean. No preview or prod smoke.

@@ -30,6 +30,7 @@ test.describe("1280 px", () => {
   test("every app page: one label, in the header, on the right beside the switch, bold, no box, nothing to dismiss", async ({ page }) => {
     for (const path of PAGES) {
       await page.goto(path);
+      await shellReady(page); // Changed Dec 12 (Lance approved, u43-flake): wait for the real shell; no number changed
       await expect(label(page), path).toHaveCount(1);
       await expect(page.getByRole("banner").getByText(LABEL, { exact: true }), path).toBeVisible();
       const box = (await label(page).boundingBox())!;
