@@ -39,3 +39,14 @@ Each photo keeps the flyer's "Sample flyer — fictional program" footer.
   - To run it once, with the navigator test email and a local build on 3005:
     `FLYER_LIVE=1 E2E_CLERK_NAVIGATOR_EMAIL=<navigator test email> SMOKE_URL=http://localhost:3005 npx playwright test e2e/flyer-drop-live.spec.ts -g "reads like its clean flyer" --workers=1`
   - It makes 6 real Claude calls, which count toward the navigator's 20 a day.
+
+## Live check (Lance OK'd 6 real Claude calls, Dec 12)
+Run once against a local production build on port 3005, with the navigator test account set for that command only (.env never read) and `~/Projects/.smoke-lock` taken, then deleted. Save was never pressed. **3 passed in 29.7 s: every photo read the same as its clean flyer.**
+
+| Pair | Pay | Length | Site |
+|---|---|---|---|
+| Northgate (window) | per_period · 400 · week | 10 weeks | https://northgate.example.org |
+| Lakeview (hand) | milestone · 1500 · 3 milestones | blank (the flyer states no program length) | https://lakeview.example.org |
+| Sunline (table) | total · 3000 | 8 weeks | https://sunline.example.org |
+
+Clean and photo were identical in every checked field (pay type, amount, top of range, period, milestones, length, info link).
