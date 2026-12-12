@@ -73,3 +73,7 @@ second needs a small rebase: keep the visible label, drop the PercentTip change.
 - After the merge: units 2215/2215, tsc, lint, build. Full local e2e: 487 passed, 23 skipped, 1 failed: 
   `ari-signed-in.spec.ts:14`, "smoke user over today's limit" (the local Ari daily quota, the same as on #92's local
   run; prod's smoke passed it).
+- Preview smoke after the merge (`dba29db`, `SMOKE_REQUIRE_ARI=1`, 2 workers). First run: 258 passed, 230 failed. 229
+  of the failures were `net::ERR_INTERNET_DISCONNECTED` (this machine lost its connection mid-run), and the other was
+  a Home click that didn't navigate as the connection dropped. That run was void. Rerun once the network was back:
+  488 passed, 23 skipped, 0 failed. STOPPED before merging #94.
