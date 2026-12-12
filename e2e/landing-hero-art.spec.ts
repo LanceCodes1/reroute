@@ -126,7 +126,8 @@ for (const size of SIZES) {
       const checks: [string, Locator, number, { x: number; y: number }?][] = [
         ["Sample data label", h.getByText("Sample data, not real opportunities.", { exact: true }), 4.5],
         ["headline (large text)", h.locator("h1"), 3],
-        ["lead", h.getByText("Compare learn-and-earn programs", { exact: false }), 4.5],
+        // Dec 11, 2026 (Lance approved): the hero subline changed; this locator pinned the old words. Same 4.5 bar.
+        ["lead", h.getByText("Paid programs for people coming home.", { exact: false }), 4.5],
         ["Explore programs", h.getByRole("link", { name: "Explore programs" }), 4.5, { x: 18, y: 6 }],
         ["See an example comparison", h.getByRole("link", { name: "See an example comparison" }), 4.5, { x: 18, y: 6 }],
       ];

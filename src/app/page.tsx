@@ -68,7 +68,7 @@ export default function LandingPage() {
               See where paid programs actually lead.
             </h1>
             <p className={LEAD}>
-              Compare learn-and-earn programs by what they pay and where people who went before you ended up.
+              Paid programs for people coming home. See what each one pays and where people who went before you ended up.
             </p>
             {/* ONE main action and ONE secondary action. */}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">

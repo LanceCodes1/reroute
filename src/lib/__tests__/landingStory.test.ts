@@ -76,7 +76,8 @@ describe("landing story: five sections", () => {
   it("reuses approved copy, short and plain", () => {
     for (const line of [
       "See where paid programs actually lead.",
-      "Compare learn-and-earn programs by what they pay and where people who went before you ended up.",
+      // Dec 11, 2026 (Lance approved): the hero subline changed; this line pinned the old one.
+      "Paid programs for people coming home. See what each one pays and where people who went before you ended up.",
       "Time is currency.",
       "Most of us need money right out the gate, and it's easy to bounce from one stipend program to the next without knowing which ones actually lead somewhere.",
       "See where the road goes before you spend yours.",
@@ -88,6 +89,17 @@ describe("landing story: five sections", () => {
     ]) {
       expect(text, line).toContain(line);
     }
+  });
+});
+
+describe("landing hero subline (Lance, Dec 11)", () => {
+  it("the line under the headline reads exactly Lance's words; the headline is unchanged; the old subline is gone", () => {
+    const hero = /<h1[^>]*id="story-hero"[^>]*>([\s\S]*?)<\/h1>\s*<p[^>]*>([\s\S]*?)<\/p>/.exec(html);
+    expect(hero?.[1].trim()).toBe("See where paid programs actually lead.");
+    expect(hero?.[2].replace(/\s+/g, " ").trim()).toBe(
+      "Paid programs for people coming home. See what each one pays and where people who went before you ended up.",
+    );
+    expect(text).not.toContain("Compare learn-and-earn programs by what they pay");
   });
 });
 
