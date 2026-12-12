@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Add program · Admin · Navigator | 
 async function Gate({ searchParams }: Pick<PageProps<"/navigator/programs/new">, "searchParams">) {
   if ((await navigatorAccess()) !== "ok") notFound();
   const { from } = await searchParams;
-  if (from === "flyer" && flyerDropEnabled(process.env.FLYER_DROP_DISABLED)) return <FlyerDrop action={createProgramAction} />;
+  if (from === "flyer" && flyerDropEnabled(process.env.FLYER_DROP_DISABLED)) return <FlyerDrop action={createProgramAction} samples />;
   return <ProgramForm action={createProgramAction} submitLabel="Add program" />;
 }
 

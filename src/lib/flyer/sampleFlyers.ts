@@ -1,0 +1,72 @@
+// "Try a sample flyer" tray (Lance approved Dec 10): six fictional flyers in public/sample-flyers, so a demo never needs
+// Finder or a camera roll. A picked sample is fetched as a file and read exactly like a chosen photo (same route, same
+// daily cap, nothing stored). Rebuild the images with: node e2e/fixtures/make-sample-flyers.mjs
+export const SAMPLE_FLYER_LABEL = "Sample flyer — fictional program";
+export const SAMPLE_TRAY_HEADING = "No flyer handy? Try a sample.";
+
+export type SampleFlyer = {
+  id: string;
+  file: string;
+  thumb: string;
+  title: string;
+  alt: string;
+  shows: "hourly" | "photo" | "per_period" | "milestone" | "total" | "not_specified"; // what this flyer exercises
+};
+
+export const SAMPLE_FLYERS: readonly SampleFlyer[] = [
+  {
+    id: "bridgeway",
+    file: "/sample-flyers/bridgeway.png",
+    thumb: "/sample-flyers/bridgeway-thumb.webp",
+    title: "Community Navigator & Case Manager Pathway",
+    alt: "Sample flyer: Community Navigator & Case Manager Pathway, $25 an hour while you train",
+    shows: "hourly",
+  },
+  {
+    id: "harbor-lights-photo",
+    file: "/sample-flyers/harbor-lights-photo.jpg",
+    thumb: "/sample-flyers/harbor-lights-photo-thumb.webp",
+    title: "Harbor Lights Welding Pathway",
+    alt: "Sample flyer: a photo of the Harbor Lights Welding Pathway flyer pinned to a corkboard, $18 an hour",
+    shows: "photo",
+  },
+  {
+    id: "northgate-farm",
+    file: "/sample-flyers/northgate-farm.png",
+    thumb: "/sample-flyers/northgate-farm-thumb.webp",
+    title: "Northgate Urban Farm Crew",
+    alt: "Sample flyer: Northgate Urban Farm Crew, a $400 weekly stipend",
+    shows: "per_period",
+  },
+  {
+    id: "lakeview-forklift",
+    file: "/sample-flyers/lakeview-forklift.png",
+    thumb: "/sample-flyers/lakeview-forklift-thumb.webp",
+    title: "Lakeview Forklift & Warehouse Pathway",
+    alt: "Sample flyer: Lakeview Forklift & Warehouse Pathway, $1,500 paid in 3 milestones",
+    shows: "milestone",
+  },
+  {
+    id: "sunline-solar",
+    file: "/sample-flyers/sunline-solar.png",
+    thumb: "/sample-flyers/sunline-solar-thumb.webp",
+    title: "Sunline Solar Install Bootcamp",
+    alt: "Sample flyer: Sunline Solar Install Bootcamp, $3,000 total plus a bus pass, boots and tools",
+    shows: "total",
+  },
+  {
+    id: "open-door-service",
+    file: "/sample-flyers/open-door-service.png",
+    thumb: "/sample-flyers/open-door-service-thumb.webp",
+    title: "Open Door Customer Service Academy",
+    alt: "Sample flyer: Open Door Customer Service Academy, a paid program with pay not stated",
+    shows: "not_specified",
+  },
+];
+
+// Only ids in the list above: a drop carrying anything else is ignored.
+export function sampleFlyerById(id: string): SampleFlyer | null {
+  return SAMPLE_FLYERS.find((f) => f.id === id) ?? null;
+}
+
+export const SAMPLE_DRAG_TYPE = "application/x-reroute-sample-flyer";
