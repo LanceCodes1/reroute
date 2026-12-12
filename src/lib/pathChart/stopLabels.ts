@@ -1,5 +1,8 @@
 import type { PathStop } from "@/lib/projection/types";
 
+// The chart's row label for the stops lane (Lance, Dec 11; was "Stops"). One line, in the chart's left margin.
+export const STOPS_LANE_LABEL = "Where people stopped";
+
 const STOP_TEXT: Record<PathStop["type"], string> = {
   LEFT_EARLY: "left early here",
   NO_JOB_YET: "had no job yet here",
