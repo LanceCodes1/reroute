@@ -6,7 +6,8 @@ Put two or three paid programs side by side and see where each one actually led 
 ## Floor (week 11, no sign-in)
 - Browse programs: pay in its original unit via formatPay; "Not specified" if missing.
 - Outcome evidence: "X of Y reported a job within 90 days of leaving." Y = known yes/no answers only (unknowns excluded, not failures). Approved reports only. Hidden below 3. Show source, verification, count, date. No percentages.
-  - Exception (Lance, Dec 10): the Compare "Where it led" figure may show "about N%" on hover, tap or focus only. It is never on screen by default and never goes to Ari. (Edges: "under 1%" for a nonzero count that rounds to 0, "over 99%" for a count below the total that rounds to 100.)
+  - Exception (Lance, Dec 10; changed Dec 11 from class dry-run feedback): the Compare "Where it led" figure shows its percent on screen as "6 of 7 (86%)", a whole number from the same counts (the Dec 10 hover/tap tip is removed). Only there: never anywhere else, and never to Ari or Ask another AI. (Edges: "under 1%" for a nonzero count that rounds to 0, "over 99%" for a count below the total that rounds to 100.)
+  - Takeaway (Lance, Dec 11): one sentence per program under the Compare chart, written by code from the chart's numbers (never Ari): its shape and when, "if hired" when the pay depends on a hire; no digits beyond the chart's own labels, no ranking.
 - Compare 2–3 programs: pay always the first row; no "best program" score.
 - Ask Ari with a prewritten fallback.
 - Every screen labeled "Sample data, not real opportunities."

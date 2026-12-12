@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { loadComparison } from "@/lib/loadComparison";
 import { PUBLIC_PROGRAM_WHERE } from "@/lib/programVisibility";
+import { ariPrefillNote } from "@/lib/copilot/flags";
 import { ARI_INTRO_LINE, ariReturnTo, compareHref } from "@/lib/ariPage";
 import { DEMO_TRIO } from "@/data/seedData";
 import { AskAriPanel } from "@/components/AskAriPanel";
@@ -20,7 +21,7 @@ export const maxDuration = 30;
 const linkClass = "inline-flex min-h-11 w-fit items-center text-primary underline underline-offset-4";
 
 // The programs Ari will talk about, and the way back to their comparison (or, for the example, to choosing your own).
-async function AriFor({ raw, example }: { raw: string | string[]; example: boolean }) {
+async function AriFor({ raw, example, note }: { raw: string | string[]; example: boolean; note?: string }) {
   const loaded = await loadComparison(raw);
   if (loaded.kind === "unavailable") {
     return (
@@ -72,7 +73,7 @@ async function AriFor({ raw, example }: { raw: string | string[]; example: boole
           )}
         </div>
       </section>
-      <AskAriPanel programs={programs} returnTo={ariReturnTo(ids)} />
+      <AskAriPanel key={note ?? ""} programs={programs} returnTo={ariReturnTo(ids)} initialNote={note} />
     </>
   );
 }
@@ -80,8 +81,8 @@ async function AriFor({ raw, example }: { raw: string | string[]; example: boole
 // Request-time: searchParams and the database are read per visit, inside Suspense (cacheComponents is on).
 async function AriLoader({ searchParams }: Pick<PageProps<"/ari">, "searchParams">) {
   await connection();
-  const { ids: raw } = await searchParams;
-  if (raw !== undefined && raw !== "") return <AriFor raw={raw} example={false} />;
+  const { ids: raw, q } = await searchParams;
+  if (raw !== undefined && raw !== "") return <AriFor raw={raw} example={false} note={ariPrefillNote(q)} />;
 
   // No ids: this tab's picks if there are 2 or 3 (the gate moves to /ari?ids=…), otherwise the demo trio as an example.
   const activeIds = (await prisma.program.findMany({ where: PUBLIC_PROGRAM_WHERE, select: { id: true } })).map((p) => p.id);

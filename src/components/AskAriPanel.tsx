@@ -69,7 +69,18 @@ const HEADINGS = {
   quick: "Quick summary",
 } as const;
 
-export function AskAriPanel({ programs, returnTo }: { programs: { id: string; name: string }[]; returnTo: string }) {
+// beforeAsk (the Ari orb only): runs right before the question is sent, e.g. to refresh the session. Absent everywhere else.
+export function AskAriPanel({
+  programs,
+  returnTo,
+  beforeAsk,
+  initialNote,
+}: {
+  programs: { id: string; name: string }[];
+  returnTo: string;
+  beforeAsk?: () => Promise<void>;
+  initialNote?: string; // Ari Copilot pre-fills the box; it is never sent until the person presses Ask
+}) {
   // U31c: plain state, not a form action. Next runs a Server Action inside a transition that a hung request keeps
   // open, so a transition-based result couldn't show until Vercel ends the request. A thrown or hung action ends in
   // the panel within 28 s; no form reset, so the note and taps stay. Next still sends Server Actions one at a time,
@@ -83,6 +94,7 @@ export function AskAriPanel({ programs, returnTo }: { programs: { id: string; na
     asking.current = true;
     const askNo = ++latestAsk.current;
     setPending(true);
+    await beforeAsk?.();
     const next = await askWithTimeout(() => askAriAction(null, formData)); // the previous answer isn't sent back
     if (askNo !== latestAsk.current) return;
     asking.current = false;
@@ -92,7 +104,7 @@ export function AskAriPanel({ programs, returnTo }: { programs: { id: string; na
   // Clear hides the current result; each new ask returns a fresh object, so it shows again.
   const [dismissed, setDismissed] = useState<AskAriState>(null);
   const state = actionState === dismissed ? null : actionState;
-  const [note, setNote] = useState("");
+  const [note, setNote] = useState(initialNote ?? "");
   // Controlled so the choices stay visible after asking (React resets uncontrolled fields after an action).
   const [answers, setAnswers] = useState<TapAnswers>(NO_ANSWERS);
   const names = new Map(programs.map((p) => [p.id, p.name]));

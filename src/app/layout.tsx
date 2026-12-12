@@ -8,6 +8,7 @@ import { Suspense } from "react";
 import { AppShell, ShellFrame } from "@/components/AppShell";
 import { flyerParticipantsEnabled } from "@/lib/flyer/flyerCap";
 import { THEME_SCRIPT } from "@/lib/theme";
+import { AriCopilotMount } from "@/components/AriCopilotMount";
 import { currentStoryVideo } from "@/lib/storyVideo";
 
 // Two fonts (Lance, Dec 6): Manrope for headings, Atkinson Hyperlegible Next for body and numbers.
@@ -63,6 +64,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Suspense fallback={<ShellFrame pathname={null} storyHref={storyHref} flyerNav={flyerNav}>{children}</ShellFrame>}>
               <AppShell header={<SiteHeader />} storyHref={storyHref} flyerNav={flyerNav}>{children}</AppShell>
             </Suspense>
+            <AriCopilotMount />
           </MotionProvider>
         </ClerkProvider>
       </body>
