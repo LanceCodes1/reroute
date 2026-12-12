@@ -9,5 +9,11 @@
 - **No existing test pinned "Stops" or the margin, so none changed.**
 - **Checks:** tsc and lint clean, 2,197 unit tests pass. Local production build (port 3107, stopped by PID), chart and compare specs (`stops-label`, `u49-compare-dash`, `chart-percent`, `compare-layout`, `r2-compare`, `u46-stack`, `u36-stack-detail`, `u47-turning-points`, `stack`, `compare-demo`, `demo-polish`, `u40-routes-stack`): 105 of 105.
 
-## 1) Landing hero subline (waiting)
-- The request said: `"<PASTE A OR B HERE>"`. The placeholder was never filled in, and options A and B aren't in the repo. Waiting for Lance's exact words; nothing was guessed.
+## 1) Landing hero subline (done; tests first; Lance's words, Dec 11)
+- **Lance's words:** "Paid programs for people coming home. See what each one pays and where people who went before you ended up." The headline is unchanged ("See where paid programs actually lead."). This answers the persona finding: the judge never said who Reroute is for.
+- **Red first:** a new test in `landingStory.test.ts` checks the paragraph right under the headline exactly, keeps the headline, and checks the old line is gone. It failed, then passed.
+- **Existing tests changed (Lance approved only tests that pin the old subline; reason dated in each file):**
+  - `src/lib/__tests__/landingStory.test.ts`: in "reuses approved copy", the old subline is replaced with the new one.
+  - `e2e/landing-hero-art.spec.ts`: the AA test found the subline by its old words, so it timed out on all 4 sizes. The locator now uses the new words, and the 4.5 bar is unchanged. Result: the new subline scores 11.3 to 12.1, and 13 of 13 pass.
+- **Not changed (out of scope, flag):** the site's meta description in `layout.tsx` and `manifest.ts` still says "Compare paid learn-and-earn programs by where people who went before actually landed."
+- **Checks:** tsc and lint clean, 2,198 unit tests pass, build clean. Local production build (port 3107, stopped by PID): landing, hero art, flow, story, road, `u51-polish`, `r3-polish`, `release2-contrast`, `round-3`, `smoke`, `stops-label`, `u49-compare-dash`. That's 119 passed plus the 4 hero AA tests (which failed only on the old locator) that now pass.
