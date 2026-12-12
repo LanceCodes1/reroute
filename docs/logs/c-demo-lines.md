@@ -17,3 +17,6 @@ Tests only; no app or prompt changes. Run once with COPILOT_LIVE=1 (real Haiku 5
 - Added exactly one prompt rule: "A flyer, or a program that isn't listed ("help me add it", "get it listed", "send it in"), means open_flyer_drop." Test first (red), then green. No other rule changed.
 - Official live run (once): exam 32/32, slowest #1 at 1122 ms, none over 3 s. Demo script: 5 of 5 rounds passed (30 lines), slowest 956 ms.
 - tsc, lint clean; unit tests 2438 passed (2 live skipped); build clean.
+
+## Vercel back (Dec 12)
+The first preview build failed with "Account is blocked." (prod served 402). Vercel is back on Pro; this log commit re-triggers the preview build for PR #97.
