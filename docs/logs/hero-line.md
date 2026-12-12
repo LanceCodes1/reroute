@@ -32,3 +32,8 @@
 - The source fix was already in 382fbdd. New `e2e/site-description.spec.ts` (2) checks what the browser actually gets: exactly one `<meta name="description">` on `/` with the line word for word, and the same description in the served `/manifest.webmanifest`. It passed on its first run, because the fix was already in. No red step on this branch.
 - **Checks:** tsc and lint clean, 2,200 unit tests pass, build clean. Affected specs against my own `next start -p 3107` (stopped by PID afterwards): site-description, brand-kit-icons, landing, landing-story, landing-hero-art, stops-label: **41/41 passed**.
 - Committed, not pushed. No preview or production smoke until Lance says Vercel is back.
+
+## PR #96 preview smoke at 79cc6dd (Dec 12, Vercel back on Pro)
+- **First run void: lane collision.** It overlapped Lane C's smoke, and both hit Clerk "Too Many Requests" (498 passed, 9 failed, 3 skipped, all sign-in or network errors). I stopped my retest script by its own task id; nothing else was stopped.
+- **Rerun: first run void, lane collision.** New lock rule: `~/Projects/.smoke-lock` is created containing "A" only if it doesn't already exist, and the run waits while it exists or any other Playwright is running. The lock was free at 12:08, and the rerun deleted it at 12:17 when it ended. Network checked: production answered 200.
+- **Full preview smoke** from 79cc6dd on the `a-hero-line` preview, `SMOKE_REQUIRE_ARI=1`, 2 workers: **507 passed, 0 failed, 3 skipped** (the opt-in specs). No retests were needed. Not merged; waiting for "ship it".
