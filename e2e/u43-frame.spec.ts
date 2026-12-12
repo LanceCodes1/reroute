@@ -6,6 +6,17 @@ const LABEL = "Sample data, not real opportunities.";
 const PAGES = ["/programs", "/compare", "/ari", "/stack", "/routes", "/about", "/about/creator", "/whats-next", "/sign-in", "/navigator", "/no-such-page"];
 const label = (page: Page) => page.getByText(LABEL, { exact: true }).filter({ visible: true });
 
+// The layout serves a copy of the frame as a Suspense fallback (pending marker: <template id="B:n"> right before it); the
+// real shell replaces it later (streamed in, or client-rendered on /sign-in). Measure only after the swap and the fonts,
+// or a locator can hold the detached fallback: null box, computed weight "" (0). See docs/logs/u43-flake.md.
+async function shellReady(page: Page) {
+  await page.waitForFunction(() => {
+    const frame = document.querySelector("header")?.parentElement;
+    return !!frame && !frame.previousElementSibling?.matches('template[id^="B:"]');
+  }, undefined, { timeout: 15_000 });
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+}
+
 async function openMore(page: Page) {
   await expect(async () => {
     await page.getByRole("navigation", { name: "Main" }).getByRole("button", { name: "More" }).click();
@@ -92,6 +103,7 @@ test.describe("390 px", () => {
   test("every app page: a slim full-width strip under the header row, bold, and no sideways scroll", async ({ page }) => {
     for (const path of PAGES) {
       await page.goto(path);
+      await shellReady(page); // Changed Dec 12 (Lance approved, u43-flake): wait for the real shell; no number changed
       await expect(label(page), path).toHaveCount(1);
       const box = (await label(page).boundingBox())!;
       const logo = (await page.getByRole("link", { name: "Reroute home" }).filter({ visible: true }).boundingBox())!;
