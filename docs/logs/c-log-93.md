@@ -8,3 +8,5 @@
     2. `u43-frame.spec.ts:92` ("390 px: every app page: a slim full-width strip..."): alone 5x = 4 passed, 1 failed; 10 more runs = 3 failed. Failures seen: at `/sign-in` the label's font weight is below 700, and once a null bounding box for the logo link. Retest rule NOT met.
   - Copilot is hidden on /sign-in, and the test never touches it, so this looks like an existing timing race in that test, but I cannot prove it was not there before #93 (no pre-#93 prod to compare).
 - Result: no demo-safe tag pushed, no rollback. Stopped for Lance.
+
+Lance, Dec 12: tagged anyway. u43-frame.spec.ts:92 is an old test with a timing race (it flaked on the /stack gap on Dec 10, before #93), it fails at /sign-in where Copilot is hidden, and prod has served dbb1a16 all day with no issue. Fix the test after Demo Day.
