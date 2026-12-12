@@ -1,7 +1,7 @@
 "use server";
 
-import { auth } from "@clerk/nextjs/server";
 import { after } from "next/server";
+import { ariUserId } from "@/lib/ariAuth";
 import { ARI_TIMEOUT_MS, askAri, backup, quickAnswer, type AriResult } from "@/lib/ari/askAri";
 import { ACTION_DEADLINE_MS, ActionDeadline, beforeDeadline } from "@/lib/ari/actionDeadline";
 import { createAriClient } from "@/lib/ari/anthropicClient";
@@ -74,7 +74,7 @@ export async function askAriAction(_prev: AskAriState, formData: FormData): Prom
     // Permission is decided here on the server: the session comes from Clerk, never from the form.
     let userId: string | null = null;
     try {
-      userId = (await beforeDeadline(auth(), deadlineAt, "auth")).userId;
+      userId = await beforeDeadline(ariUserId(), deadlineAt, "auth"); // works on pages the Clerk proxy does not cover (the orb)
     } catch (error) {
       if (error instanceof ActionDeadline) throw error;
       console.warn("[ari] auth_failed"); // Clerk unreachable: treat as signed out (quick summary, no model call)
