@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { chartTakeaway } from "@/lib/pathChart/takeaway";
 import { PROJECTION_LABEL, PROJECTION_MONTHS, type PathProjection } from "@/lib/projection/types";
-import { DEMO_IDS, seedProjection } from "./ariFixtures";
+import { DEMO_IDS, HIDDEN_PAIR_IDS, seedProjection } from "./ariFixtures";
 
 // Lance, Dec 11 (b-chart-read): one plain sentence per program under the chart, written by code from the chart's own
 // numbers (never Ari). It names each line's shape: pays from Month 1 or starts at $0; stays flat, climbs or drops; and
@@ -68,7 +68,33 @@ describe("chartTakeaway: the sentence under the chart", () => {
     const gap = path("Gap Start", [null, null, 1200, 1200, 1200, 1200, 1200, 1200, 1200, 1200, 1200, 1200, null, null, null]);
     const text = chartTakeaway([none, gap], {});
     expect(text).toContain("No Figures has no pay figures yet.");
-    expect(text).toContain("Gap Start pays from Month 3 and stays about flat.");
+    // Review (Dec 11): a line that starts late or stops early says so; it never reads as $0 or as flat to Year 5.
+    expect(text).toContain("Gap Start's pay isn't known before Month 3. It pays from Month 3 and stays about flat. Its pay isn't known after Month 12.");
+  });
+
+  it("7b. a training whose pay after it is unknown (e.g. hidden): starts at $0, then unknown, never 'stays at $0'", () => {
+    const hiddenTraining = path("Hidden Training", [0, 0, 0, 0, 0, 0, ...Array(9).fill(null)], 26);
+    const text = chartTakeaway([hiddenTraining, FLAT], { "Hidden Training": "TRAINING" });
+    expect(text).toContain("Hidden Training starts at $0. Its pay isn't known after Month 6.");
+    expect(text).not.toMatch(/stays at \$0/);
+  });
+
+  it("7c. a paid program known only during the program: flat, then unknown after", () => {
+    const short = path("Short Stipend", [2000, 2000, 2000, 2000, 2000, 2000, ...Array(9).fill(null)], 26);
+    expect(chartTakeaway([short, FLAT], {})).toContain("Short Stipend pays from Month 1 and stays about flat. Its pay isn't known after Month 6.");
+  });
+
+  it("7d. pay known only after the program (stipend unknown) is a hire, and the unknown start is named", () => {
+    const unpriced = path("Unpriced Stipend", [...Array(6).fill(null), ...Array(9).fill(3000)], 26);
+    expect(chartTakeaway([unpriced, FLAT], { "Unpriced Stipend": "PAID_PROGRAM" })).toContain(
+      "Unpriced Stipend's pay isn't known before Month 7. It pays from Month 7 and stays about flat, if hired.",
+    );
+  });
+
+  it("7e. a whole line known at $0 stays at $0; under 50 cents is $0 everywhere", () => {
+    expect(chartTakeaway([path("All Zero", flat(0)), FLAT], {})).toContain("All Zero stays at $0.");
+    const tiny = path("Tiny Start", [0.004, ...Array(14).fill(0.004)]);
+    expect(chartTakeaway([tiny, FLAT], {})).toContain("Tiny Start stays at $0.");
   });
 
   it("8. two programs: one sentence each, in the chart's order", () => {
@@ -94,7 +120,7 @@ describe("chartTakeaway: the sentence under the chart", () => {
   });
 
   it("11. no digits that aren't on the chart, and no ranking or percent words", () => {
-    const sets = [[FLAT, CLIMB], [ZERO, DROP, FLAT], seedProjection(DEMO_IDS).paths];
+    const sets = [[FLAT, CLIMB], [ZERO, DROP, FLAT], seedProjection(DEMO_IDS).paths, seedProjection(HIDDEN_PAIR_IDS).paths];
     for (const paths of sets) {
       const text = chartTakeaway(paths, { "Zero Start": "TRAINING" });
       expect(digitsOk(text, paths.map((p) => p.name)), text).toBe(true);
