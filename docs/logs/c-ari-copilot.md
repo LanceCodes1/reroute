@@ -44,3 +44,8 @@ Reason: the spark copilot replaces the orb in the layout, so tests that pin the 
 - Hidden on /, About, What's next, Meet the creator (unchanged, tested).
 - Tapped: compact sheet, 320 px wide (under the 360 cap), max 50% of screen height with its own scroll; Close button and Esc both work.
 - Existing test changed, with Lance's direction: the peek test "still mostly on screen: x < width - 24" is now "half of it in view: x < width - 16", because the spark is 36 px and half hidden by design. Nothing else loosened. New tests: character size/eyes/smile, hello (first visit, 8 words, never opens, fades, not again, new page greets), sheet size + Close, no blink/fade under Reduce Motion. Unit tests: greeting.test.ts.
+
+## Final checks on head 830990d (Dec 11, after Lane B's smoke ended)
+- Signed-in Copilot browser tests on the preview: 20 passed.
+- Full preview smoke (SMOKE_REQUIRE_ARI=1, 2 workers, once): 520 tests, 517 passed, 0 failed, 3 skipped by design. No retests needed.
+- Official live exam (real Haiku 5.5, COPILOT_LIVE=1, runs the real request path in-process; the HTTP route's 8/min cap would block 25 phrases): 25/25, slowest #14 at 985 ms, none over 3 s; Demo Day script x5 passed.
