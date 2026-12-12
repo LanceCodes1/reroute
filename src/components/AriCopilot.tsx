@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useAuth } from "@clerk/nextjs";
-import { X } from "lucide-react";
+import { Mic, X } from "lucide-react";
 import { guideFor } from "@/lib/guide";
 import { compareBarShowing } from "@/lib/ariOrb";
 import { PICKS_STORAGE_KEY, parsePicks } from "@/lib/comparePick";
@@ -15,6 +15,8 @@ import { copilotPage } from "@/lib/copilot/pages";
 import { GREETED_KEY, greetingFor, hasGreeted, markGreeted } from "@/lib/copilot/greeting";
 import type { CopilotResponse } from "@/lib/copilot/runCopilot";
 import type { CopilotAct } from "@/lib/copilot/resolveToolCall";
+import { PRIVACY_NOTE, UNSUPPORTED_LINE, trimSpoken } from "@/lib/copilot/speech";
+import { useCopilotMic } from "@/components/useCopilotMic";
 import { refreshSession } from "@/lib/sessionRefresh";
 import { headerSignInHref } from "@/lib/signInReturn";
 
@@ -85,18 +87,34 @@ export function AriCopilot() {
     if (open && isSignedIn) input.current?.focus();
   }, [open, isSignedIn]);
 
+  // Push-to-talk: the spoken words go through the same send() as typing (same caps, same server checks).
+  const mic = useCopilotMic({ onSpoken: (t) => void send(t), busy });
+  const micCancel = mic.cancel;
+  useEffect(() => {
+    if (!open) micCancel(); // closing the sheet stops the mic
+  }, [open, micCancel]);
+  useEffect(() => {
+    micCancel(); // so does moving to another page
+  }, [pathname, micCancel]);
+  useEffect(() => {
+    if (busy) micCancel(); // a typed message started while listening: drop the half-heard words, never lose them into a busy sender
+  }, [busy, micCancel]);
+
   // Escape closes the bubble (a light popover, not a modal) and puts focus back on the spark.
+  // While the mic is listening, the first Escape only stops the mic.
+  const listening = mic.listening;
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || e.defaultPrevented) return; // another layer (the guide, the More sheet) already used it
       e.preventDefault();
+      if (listening) return micCancel();
       setOpen(false);
       spark.current?.focus();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [open]);
+  }, [open, listening, micCancel]);
 
   // The one-time hello: first visit to this kind of page in a session, never opens the sheet, gone after 4 s.
   const [hello, setHello] = useState<string | null>(null);
@@ -321,6 +339,19 @@ export function AriCopilot() {
                   placeholder="Tell Ari what you want"
                   className="min-h-11 min-w-0 flex-1 rounded-lg border border-input bg-background px-3 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus"
                 />
+                {mic.supported && (
+                  <button
+                    type="button"
+                    aria-label="Talk to Ari"
+                    aria-pressed={mic.listening}
+                    aria-disabled={busy}
+                    data-listening={mic.listening}
+                    {...mic.press}
+                    className="ari-copilot-mic inline-flex min-h-11 min-w-11 cursor-pointer touch-none items-center justify-center rounded-lg border border-primary text-primary select-none aria-disabled:opacity-60 data-[listening=true]:bg-primary data-[listening=true]:text-primary-foreground focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus"
+                  >
+                    <Mic aria-hidden className="size-5" />
+                  </button>
+                )}
                 <button
                   type="submit"
                   disabled={busy || text.trim() === ""}
@@ -329,6 +360,21 @@ export function AriCopilot() {
                   Send
                 </button>
               </form>
+              <p role="status" className="sr-only">
+                {mic.listening ? "Listening" : ""}
+              </p>
+              {mic.listening && (
+                <p data-copilot-caption aria-live="off" className="text-sm text-muted-foreground">
+                  {trimSpoken(mic.state.caption) || "Listening…"}
+                </p>
+              )}
+              {!mic.listening && mic.state.line && (
+                <p role="status" data-copilot-voice-line className="text-sm">
+                  {mic.state.line}
+                </p>
+              )}
+              {mic.supported === true && !mic.state.line && !mic.listening && <p className="text-xs text-muted-foreground">{PRIVACY_NOTE}</p>}
+              {mic.supported === false && <p data-copilot-voice-line className="text-xs text-muted-foreground">{UNSUPPORTED_LINE}</p>}
             </div>
           )}
         </div>
