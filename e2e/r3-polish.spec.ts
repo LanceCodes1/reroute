@@ -101,8 +101,10 @@ for (const width of [390, 1280]) {
           const c = choices.nth(i);
           expect((await c.boundingBox())!.height, "a 44 px tap area").toBeGreaterThanOrEqual(44);
           expect(parseFloat(await css(c, "font-size")), "smaller than body text").toBeLessThan(16);
-          // Changed Dec 9 (Lance, PR #83): the picked choice goes back to the design system's 2 px edge; unpicked stay 1 px.
-          expect(await css(c, "border-top-width"), i === 0 ? "the picked one: 2 px edge" : "unpicked: quiet 1 px edge").toBe(i === 0 ? "2px" : "1px");
+          // Changed Dec 11 (Lance, hallmark fixes item 1: one selection style): every choice keeps the quiet 1 px edge;
+          // the picked one gets the shared 2 px ring + a check (was a 2 px edge, Dec 9, PR #83).
+          expect(await css(c, "border-top-width"), "a quiet 1 px edge").toBe("1px");
+          expect(await css(c, "box-shadow"), i === 0 ? "the picked one: the 2 px selected ring" : "unpicked: no ring").toMatch(i === 0 ? /0px 0px 0px 2px/ : /^none$|0px 0px 0px 0px/);
           expect(await css(c, "border-top-color"), "the 3:1 control edge").toBe(EDGE[mode]);
         }
         expect(Number(await css(choices.nth(1), "font-weight")), "an unpicked choice is plain").toBeLessThanOrEqual(400);

@@ -24,7 +24,7 @@ export function CreatorView({ links = CREATOR_LINKS, photo = CREATOR_PHOTO }: { 
   const buttons = creatorButtons(links);
   return (
     <div className="flex flex-col gap-8">
-      <Link href="/about" className="w-fit py-2 text-sm text-primary underline underline-offset-4">
+      <Link href="/about" className="tap-44 w-fit py-2 text-sm text-primary underline underline-offset-4">
         ← Back to About
       </Link>
 

@@ -45,11 +45,13 @@ describe("2. program chips say where they came from, and look like labels", () =
   });
 });
 
-describe("3. the explainer note is plain centered text in the heading color", () => {
+// Hallmark fixes (Lance, Dec 11, item 4 "Ari's card uses the violet Ari look"): the note moved from the heading color to
+// Ari's violet (AA in both modes). Logged in docs/logs/hallmark-fixes.md. Still centered, still no box.
+describe("3. the explainer note is plain centered text in Ari's violet", () => {
   const note = /<p className="([^"]*)">\s*Ari is an AI explainer, not a case manager\./.exec(panel)![1];
-  it("centered, heading color, no box", () => {
+  it("centered, Ari's violet, no box", () => {
     expect(note).toMatch(/\btext-center\b/);
-    expect(note).toMatch(/\btext-primary\b/);
+    expect(note).toMatch(/\btext-ari-violet\b/);
     expect(note).not.toMatch(/\bborder\b|\bbg-|\bpx-|\bpy-|w-fit|rounded/);
   });
 });
@@ -62,8 +64,9 @@ describe("4. the Ari card is roomy and symmetric with a soft colored shadow; onl
     expect(card).toMatch(/rounded-\[24px\]/);
     expect(card).not.toMatch(/\bp[xytblr]-\d/);
   });
-  it("a soft colored shadow (teal) over the card shadow, and it never lifts", () => {
-    expect(card).toMatch(/shadow-\[var\(--shadow-card\),[^\]]*rgb\(31_181_167/);
+  // Hallmark fixes (Lance, Dec 11, item 4): the glow is Ari's violet, not teal. Logged in docs/logs/hallmark-fixes.md.
+  it("a soft colored shadow (Ari's violet) over the card shadow, and it never lifts", () => {
+    expect(card).toMatch(/shadow-\[var\(--shadow-card\),[^\]]*var\(--ari-glow\)/);
     expect(card).not.toMatch(/\blift|hover:/);
   });
 });

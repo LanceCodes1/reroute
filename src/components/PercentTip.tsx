@@ -50,7 +50,7 @@ export function PercentTip({ value, count, total, children }: { value: string; c
         data-percent-trigger
         aria-expanded={open}
         aria-describedby={open ? id : undefined}
-        className="flex cursor-help flex-col items-end rounded-md text-right"
+        className="flex min-h-11 cursor-help flex-col items-end justify-center rounded-md text-right"
         onPointerDown={(e) => (pointer.current = e.pointerType)}
         // Keyboard focus opens it; a tap's focus doesn't (the tap's click does), so a tap never opens and closes at once.
         onFocus={(e) => e.currentTarget.matches(":focus-visible") && setOpen(true)}

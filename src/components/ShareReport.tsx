@@ -57,7 +57,7 @@ export function ShareReport({ programId, currentYear }: { programId: string; cur
 
   return (
     <section className="flex flex-col gap-3 rounded-xl border bg-card p-5 text-card-foreground">
-      <h2 className="font-heading text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+      <h2 className="font-heading text-sm font-semibold text-muted-foreground">
         Went through this program?
       </h2>
 
@@ -183,10 +183,10 @@ export function ShareReport({ programId, currentYear }: { programId: string; cur
           )}
 
           <div className="flex flex-wrap gap-3">
-            <Button type="submit" size="lg" disabled={pending}>
+            <Button type="submit" variant="outline" size="action" disabled={pending}>
               {pending ? "Sending…" : "Send report"}
             </Button>
-            <Button type="button" variant="ghost" size="lg" onClick={() => setOpen(false)} disabled={pending}>
+            <Button type="button" variant="ghost" size="action" onClick={() => setOpen(false)} disabled={pending}>
               Cancel
             </Button>
           </div>
