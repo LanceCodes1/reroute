@@ -2,7 +2,9 @@ import "dotenv/config"; // loads the model key into this process only; nothing i
 import { describe, expect, it } from "vitest";
 import { SEED_PROGRAMS } from "@/data/seedData";
 import { createCopilotClient } from "../anthropicCopilotClient";
+import { paysEarly } from "@/lib/paysEarly";
 import { createLimiter } from "../limits";
+import { toCopilotProgram } from "../programList";
 import { checkReply } from "../replyCheck";
 import { FIXED_LINES } from "../resolveToolCall";
 import { runCopilot, type CopilotResponse } from "../runCopilot";
@@ -12,7 +14,7 @@ import { runCopilot, type CopilotResponse } from "../runCopilot";
 // It runs the real brain (prompt, tools, Haiku, server checks) with caps and sign-in stubbed, and times every request.
 // Pass bar: one miss at most per 25 phrases (24/25; 31/32 now that the list has 32), and every action under 3 seconds.
 const LIVE = process.env.COPILOT_LIVE === "1";
-const programs = SEED_PROGRAMS.filter((p) => p.status === "active").map((p) => ({ id: p.id, name: p.name }));
+const programs = SEED_PROGRAMS.filter((p) => p.status === "active").map(toCopilotProgram); // the same list the route builds
 const id = (name: string) => programs.find((p) => p.name === name)!.id;
 const CASH = id("CashOut Crew");
 const NIGHT = id("Overnight Resident Aide");
@@ -24,12 +26,9 @@ const href = (r: { action: { href: string | null } | null }) => r.action?.href ?
 const compareOf = (ids: string[]) => `/compare?ids=${ids.join(",")}`;
 const explain = (r: { action: unknown; reply: string }) => r.action === null && r.reply.length > 0 && r.reply !== FIXED_LINES.fallback;
 const noDigits = (r: { reply: string }) => !/\d/.test(r.reply);
-// "Pays from Month 1" from the seed data: a job, or a paid program whose first pay comes within 30 days.
+// "Pays from Month 1" is the shared paysEarly rule, applied to the seed row.
 const seedById = new Map(SEED_PROGRAMS.map((p) => [p.id, p]));
-const paysMonth1 = (pid: string) => {
-  const p = seedById.get(pid);
-  return !!p && (p.pathType === "JOB" || (p.pathType === "PAID_PROGRAM" && p.firstPayAfterDays != null && p.firstPayAfterDays <= 30));
-};
+const paysMonth1 = (pid: string) => paysEarly(seedById.get(pid) ?? {});
 const pickedMonth1 = (r: { action: { picks: string[] | null } | null }) => {
   const picks = r.action?.picks ?? [];
   return picks.length > 0 && picks.every(paysMonth1);
