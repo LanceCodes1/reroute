@@ -19,6 +19,7 @@ import {
 } from "@/lib/ariInvite";
 import { askWithTimeout } from "@/lib/ari/askWithTimeout";
 import { TAP_QUESTIONS, type TapAnswers } from "@/lib/ari/tapAnswers";
+import { SELECTED_RING_WHEN_CHECKED } from "@/lib/selectedLook";
 
 const MAX_NOTE = 300;
 
@@ -42,7 +43,8 @@ function TapQuestion({
         {q.options.map((o) => (
           <label
             key={o.value}
-            className="group flex min-h-12 cursor-pointer items-center gap-2 rounded-[16px] border border-edge bg-card px-4 text-base text-foreground has-[:checked]:border-foreground has-[:checked]:bg-action has-[:checked]:font-semibold has-[:checked]:text-action-foreground has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus has-[:focus-visible]:outline-solid"
+            // Hallmark fixes (Lance, Dec 11): picked = the shared ring + the check + bold words, never an amber fill.
+            className={`group flex min-h-12 cursor-pointer items-center gap-2 rounded-[16px] border border-edge bg-card px-4 text-base text-foreground has-[:checked]:border-foreground has-[:checked]:font-semibold ${SELECTED_RING_WHEN_CHECKED} has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus has-[:focus-visible]:outline-solid`}
           >
             <input
               type="radio"
@@ -128,16 +130,17 @@ export function AskAriPanel({
   ));
 
   return (
+    // Hallmark fixes (Lance, Dec 11): the violet Ari look (edge, glow, label), not the teal-violet mix that read cyan.
     <section
       aria-labelledby="ari-panel-title"
-      className="flex flex-col gap-5 rounded-[24px] border-2 border-[color-mix(in_oklch,var(--teal-text)_55%,#8b7cf6)] bg-card p-6 text-card-foreground shadow-[var(--shadow-card),0_0_40px_-12px_rgb(31_181_167/0.45)] sm:p-8"
+      className="flex flex-col gap-5 rounded-[24px] border-2 border-ari-violet bg-card p-6 text-card-foreground shadow-[var(--shadow-card),0_0_40px_-12px_var(--ari-glow)] sm:p-8"
     >
       {/* U44: the page's h1 and Lance's intro line say what Ari is; this heading is for screen readers. */}
       <h2 id="ari-panel-title" className="sr-only">
         Ask about your situation
       </h2>
       {/* R2: plain centered text in the heading color, not a box that looks clickable. */}
-      <p className="text-center font-heading text-base font-semibold text-balance text-primary">
+      <p className="text-center font-heading text-base font-semibold text-balance text-ari-violet">
         Ari is an AI explainer, not a case manager.
       </p>
 

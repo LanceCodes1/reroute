@@ -13,6 +13,7 @@ import { PrimaryLink, StateMessage } from "@/components/StateMessage";
 import { TabPicksGate } from "@/components/TabPicksGate";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { PAGE_HEADING } from "@/lib/pageHeading";
 
 // Vercel time limit for this page and its Server Actions (Ask Ari: up to 20 s for the model, plus DB calls).
 export const maxDuration = 30;
@@ -96,7 +97,7 @@ export default function AriPage({ searchParams }: PageProps<"/ari">) {
   return (
     // U44: a centered, narrower column so the page reads top to bottom: heading, one line, programs, then the box.
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 bg-background px-4 pt-6 pb-8">
-      <h1 className="text-center font-heading text-3xl font-semibold text-primary">Ask Ari</h1>
+      <h1 className={`text-center ${PAGE_HEADING}`}>Ask Ari</h1>
       <p className="text-center text-base text-foreground">{ARI_INTRO_LINE}</p>
       <Suspense fallback={<p className="text-muted-foreground">Loading…</p>}>
         <AriLoader searchParams={searchParams} />

@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { ProgramForm } from "@/components/ProgramForm";
 import { navigatorAccess } from "@/lib/navigatorAuth";
+import { PAGE_HEADING } from "@/lib/pageHeading";
 import { prisma } from "@/lib/prisma";
 import { programToFormValues } from "@/lib/programFormValues";
 import { updateProgramAction } from "../../../actions";
@@ -29,7 +30,7 @@ export default function EditProgramPage({ params }: { params: Promise<{ id: stri
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 bg-background px-4 py-8">
       <Link href="/navigator" className="text-sm text-primary underline-offset-4 hover:underline">← Back to programs</Link>
-      <h1 className="font-heading text-3xl font-semibold text-primary">Edit program</h1>
+      <h1 className={PAGE_HEADING}>Edit program</h1>
       <Suspense fallback={<p className="text-muted-foreground">Loading…</p>}>
         <Gate params={params} />
       </Suspense>

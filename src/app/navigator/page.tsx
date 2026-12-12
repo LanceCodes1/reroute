@@ -23,6 +23,7 @@ import { PARTICIPANT_LABEL, WaitingFlyers } from "@/components/WaitingFlyers";
 import { toWaitingRows } from "@/lib/flyer/waitingRows";
 import { OWN_FLYER_LINE } from "@/lib/flyer/reviewFlyer";
 import { approveFlyerAction, rejectFlyerAction } from "./flyerActions";
+import { PAGE_HEADING } from "@/lib/pageHeading";
 
 export const metadata: Metadata = { title: "Admin · Navigator | Reroute" };
 
@@ -230,7 +231,7 @@ async function NavigatorGate({ searchParams }: { searchParams: Promise<{ saved?:
 export default function NavigatorPage({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
   return (
     <PageShell width="reading">
-      <h1 className="font-heading text-3xl font-semibold text-primary">Admin · Navigator</h1>
+      <h1 className={PAGE_HEADING}>Admin · Navigator</h1>
       <p className="text-sm text-muted-foreground">
         <span className="font-medium text-foreground">Role-based access:</span> only admins can add, edit, confirm,
         retire, and approve reports.

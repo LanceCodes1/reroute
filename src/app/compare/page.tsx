@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { loadComparison } from "@/lib/loadComparison";
 import { ROUTES_HREF } from "@/lib/siteLinks";
 import { CompareEmpty, CompareUnavailable, CompareView } from "@/components/CompareView";
+import { PAGE_HEADING } from "@/lib/pageHeading";
 
 // Vercel time limit for this page and its Server Actions (kept from when Ask Ari lived here; U39 moved it to /ari).
 export const maxDuration = 30;
@@ -32,7 +33,7 @@ async function CompareLoader({ searchParams }: Pick<PageProps<"/compare">, "sear
 export default function ComparePage({ searchParams }: PageProps<"/compare">) {
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 bg-background px-4 pt-6 pb-8">
-      <h1 className="font-heading text-3xl font-semibold text-primary">Compare programs</h1>
+      <h1 className={PAGE_HEADING}>Compare programs</h1>
       <Suspense fallback={<p className="text-muted-foreground">Loading comparison…</p>}>
         <CompareLoader searchParams={searchParams} />
       </Suspense>

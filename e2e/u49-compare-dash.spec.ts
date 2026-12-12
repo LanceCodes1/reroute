@@ -38,8 +38,11 @@ for (const s of [
     await expect(box(page, "Projected Year 1").locator("li").first()).toContainText(/\$\d/);
 
     // No ranking, winner or percent in the boxes; neutral colors (no teal/red/green classes on the figures).
+    // Changed Dec 11 (Lance, b-chart-read; logged): Where it led's figures show their percent, "2 of 11 (18%)". That
+    // whole-number percent is the only one allowed, and only there.
     const text = (await boxes(page).allTextContents()).join(" ");
-    expect(text).not.toMatch(/%|best|winner|most|#1/i);
+    expect(text.replace(/ \((\d{1,3}|under 1|over 99)%\)/g, "")).not.toMatch(/%|best|winner|most|#1/i);
+    for (const t of ["Pay now", "Projected Year 1"]) expect(await box(page, t).innerText()).not.toMatch(/%/);
     expect(await boxes(page).locator(".num").evaluateAll((els) => els.map((e) => e.className).join(" "))).not.toMatch(/teal|green|red|destructive/);
 
     // Order: boxes, chart, then the fold (closed), then Ask another AI still visible.

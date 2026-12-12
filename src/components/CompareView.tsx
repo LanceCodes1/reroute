@@ -118,7 +118,8 @@ export function CompareView({
 
   return (
     // U35: 20 px between sections (was 24), so the chart starts on the projector's first screen.
-    <div className="flex flex-col gap-5">
+    // Hallmark fixes (Lance, Dec 11): 20 → 16 px between the picks and Path Builder (first-screen chart).
+    <div className="flex flex-col gap-4">
       {/* Compact chips: name links to the detail page; Remove rebuilds ?ids without that id. */}
       {/* R2: 16 px of clear space between the buttons and the chips (sm+: 24 px gap minus the pill's 8 px overflow). */}
       <section aria-labelledby="comparing-title" className="flex flex-col gap-4 sm:gap-6">
@@ -164,7 +165,7 @@ export function CompareView({
               >
                 <div className="flex min-w-0 flex-1 flex-col">
                   <h2 className="font-heading text-base leading-tight font-bold">
-                    <Link href={`/programs/${program.id}`} className={linkClass}>
+                    <Link href={`/programs/${program.id}`} className={`tap-44 inline-block ${linkClass}`}>
                       {program.name}
                     </Link>
                   </h2>
