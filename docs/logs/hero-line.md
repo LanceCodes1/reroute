@@ -17,3 +17,8 @@
   - `e2e/landing-hero-art.spec.ts`: the AA test found the subline by its old words, so it timed out on all 4 sizes. The locator now uses the new words, and the 4.5 bar is unchanged. Result: the new subline scores 11.3 to 12.1, and 13 of 13 pass.
 - **Not changed (out of scope, flag):** the site's meta description in `layout.tsx` and `manifest.ts` still says "Compare paid learn-and-earn programs by where people who went before actually landed."
 - **Checks:** tsc and lint clean, 2,198 unit tests pass, build clean. Local production build (port 3107, stopped by PID): landing, hero art, flow, story, road, `u51-polish`, `r3-polish`, `release2-contrast`, `round-3`, `smoke`, `stops-label`, `u49-compare-dash`. That's 119 passed plus the 4 hero AA tests (which failed only on the old locator) that now pass.
+
+## PR #96 and the preview smoke (Dec 11)
+- PR #96 is open (both parts). GitHub checks pass (Vercel, Vercel Preview Comments).
+- Lane B's smoke was running when the preview was ready; I waited about 150 s until no other Playwright run was left (watched read only, nothing stopped). Network checked: production answered 200.
+- **Full preview smoke** from this checkout (52369b8) on the `a-hero-line` preview, `SMOKE_REQUIRE_ARI=1`, 2 workers: **505 passed, 0 failed, 3 skipped** (the opt-in specs). No retests were needed. Not merged; waiting for "ship it".
