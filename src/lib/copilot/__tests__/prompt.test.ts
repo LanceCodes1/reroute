@@ -29,6 +29,38 @@ describe("buildSystemPrompt", () => {
   it("lists the active programs and the current picks", () => {
     expect(p).toContain("Alpha Crew");
   });
+  it("tags programs that pay early with '(pays early)' and nothing else about pay", () => {
+    const out = buildSystemPrompt({
+      page: "browse",
+      programs: [
+        { id: "a", name: "Alpha Crew", paysEarly: true },
+        { id: "b", name: "Beta Training", paysEarly: false },
+        { id: "c", name: "Gamma Works" },
+      ],
+      currentNames: [],
+      flyerEnabled: true,
+    });
+    expect(out).toContain("- Alpha Crew (pays early)");
+    expect(out).toContain("- Beta Training\n");
+    expect(out).toContain("- Gamma Works\n");
+    expect(out.match(/\(pays early\)/g)!.length).toBe(2); // one tag, plus the rule's own mention
+  });
+  it("one rule: need money fast / right away / ASAP means pick up to 3 tagged programs, else explain the page", () => {
+    expect(p).toMatch(/money fast/i);
+    expect(p).toMatch(/right away/i);
+    expect(p).toMatch(/ASAP/);
+    expect(p).toMatch(/pick_programs/);
+    expect(p).toMatch(/up to three programs tagged \(pays early\)/i);
+    expect(p).toMatch(/none are tagged, use explain_page/i);
+    expect(p).toMatch(/tag is not part of the name/i);
+  });
+  it("one rule: a flyer, or a program that isn't listed, means open_flyer_drop", () => {
+    expect(p).toMatch(/A flyer, or a program that isn't listed/);
+    expect(p).toMatch(/help me add it/);
+    expect(p).toMatch(/get it listed/);
+    expect(p).toMatch(/send it in/);
+    expect(p).toMatch(/means open_flyer_drop/);
+  });
   it("says Flyer Drop is unavailable when it is off", () => {
     expect(buildSystemPrompt({ page: "browse", programs: [], currentNames: [], flyerEnabled: false })).toMatch(/Send a flyer is off/i);
   });
