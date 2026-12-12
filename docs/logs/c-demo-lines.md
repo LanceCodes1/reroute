@@ -20,3 +20,9 @@ Tests only; no app or prompt changes. Run once with COPILOT_LIVE=1 (real Haiku 5
 
 ## Vercel back (Dec 12)
 The first preview build failed with "Account is blocked." (prod served 402). Vercel is back on Pro; this log commit re-triggers the preview build for PR #97.
+
+## Preview smoke on PR #97 (Dec 12) — rerun: first run void, lane collision
+- First run (head after the log retrigger): void. It collided with Lane A's smoke; 7 failures, 5 of them Clerk "Too Many Requests", the rest load timeouts. Retest script stopped (my PID, plus the one Playwright run it had started).
+- New rule: ~/Projects/.smoke-lock ("C" for this lane, created only if absent, removed when the run ends).
+- Rerun under the lock (SMOKE_REQUIRE_ARI=1, 2 workers): 561 tests, 557 passed, 1 failed, 3 skipped. The failure: `u43-frame.spec.ts:19` ("1280 px: every app page: one label, in the header…"), the same old test family as u43-frame:92 (Lance's Dec 12 note: old timing race, before #93, Copilot not involved). Retest alone under the lock: 4 of 5 passed, 1 of 5 failed, so the normal retest rule (5 of 5) is NOT met. Everything else passed, including all Copilot tests.
+- Not merged. Left for Lance to check the preview and decide.
