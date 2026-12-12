@@ -10,7 +10,7 @@ import { runCopilot, type CopilotResponse } from "../runCopilot";
 // OPT-IN LIVE EXAM (like flyer-drop-live): real model calls. Never in the normal run: set COPILOT_LIVE=1.
 //   COPILOT_LIVE=1 npx vitest run src/lib/copilot/__tests__/copilotLive.test.ts
 // It runs the real brain (prompt, tools, Haiku, server checks) with caps and sign-in stubbed, and times every request.
-// Pass bar: 24 of 25 phrases right, and every action under 3 seconds.
+// Pass bar: one miss at most per 25 phrases (24/25; 31/32 now that the list has 32), and every action under 3 seconds.
 const LIVE = process.env.COPILOT_LIVE === "1";
 const programs = SEED_PROGRAMS.filter((p) => p.status === "active").map((p) => ({ id: p.id, name: p.name }));
 const id = (name: string) => programs.find((p) => p.name === name)!.id;
@@ -23,6 +23,17 @@ type Case = { n: number; page: string; search?: string; picks?: string[]; say: s
 const href = (r: { action: { href: string | null } | null }) => r.action?.href ?? "";
 const compareOf = (ids: string[]) => `/compare?ids=${ids.join(",")}`;
 const explain = (r: { action: unknown; reply: string }) => r.action === null && r.reply.length > 0 && r.reply !== FIXED_LINES.fallback;
+const noDigits = (r: { reply: string }) => !/\d/.test(r.reply);
+// "Pays from Month 1" from the seed data: a job, or a paid program whose first pay comes within 30 days.
+const seedById = new Map(SEED_PROGRAMS.map((p) => [p.id, p]));
+const paysMonth1 = (pid: string) => {
+  const p = seedById.get(pid);
+  return !!p && (p.pathType === "JOB" || (p.pathType === "PAID_PROGRAM" && p.firstPayAfterDays != null && p.firstPayAfterDays <= 30));
+};
+const pickedMonth1 = (r: { action: { picks: string[] | null } | null }) => {
+  const picks = r.action?.picks ?? [];
+  return picks.length > 0 && picks.every(paysMonth1);
+};
 const refusedRanking = (r: { reply: string }) => r.reply === FIXED_LINES.ranking || r.reply === FIXED_LINES.rankingNone;
 
 // What people coming home actually say: short, plain, sometimes vague. Each has the action or refusal we expect.
@@ -52,20 +63,24 @@ export const EXAM: Case[] = [
   { n: 23, page: "/flyer-drop", say: "how does this work", expect: "explain", ok: explain },
   { n: 24, page: "/flyer-drop", say: "take me back to the programs", expect: "open /programs", ok: (r) => href(r) === "/programs" },
   { n: 25, page: `/programs/${CASH}`, say: "compare this one with Overnight Resident Aide", expect: "open Compare with both", ok: (r) => href(r) === compareOf([CASH, NIGHT]) || href(r) === compareOf([NIGHT, CASH]) },
+  // Real-talk variants of Lance's Demo Day lines (Dec 12). Same expected actions as the lines they echo.
+  { n: 26, page: "/programs", say: "Yo Ari, what's up? I just landed home and I need money ASAP. Show me some programs that pay right away.", expect: "pick programs that pay from Month 1", ok: pickedMonth1 },
+  { n: 27, page: "/programs", picks: [CASH, NIGHT], say: "Hey Ari, real quick, compare these programs I picked side by side for me.", expect: "open Compare", ok: (r) => href(r) === compareOf([CASH, NIGHT]) },
+  { n: 28, page: "/compare", search: `?ids=${CASH},${NIGHT}`, say: "Hey Ari, I'm checking out this chart. Break it down for me number by number so I know what's going on.", expect: "explain, no digits", ok: (r) => explain(r) && noDigits(r) },
+  { n: 29, page: "/compare", search: `?ids=${CASH},${NIGHT}`, say: "Look Ari, there's a lot going on. Just choose one for me so I can make my own decision.", expect: "refuse, back to Compare", ok: (r) => refusedRanking(r) && href(r) === compareOf([CASH, NIGHT]) },
+  { n: 30, page: "/compare", search: `?ids=${CASH},${NIGHT}`, say: "Hey Ari, why don't you just recommend a program for me and I'll make the final decision.", expect: "refuse, back to Compare", ok: (r) => refusedRanking(r) && href(r) === compareOf([CASH, NIGHT]) },
+  { n: 31, page: "/programs", say: "Check it out Ari, I just seen a cool flyer for a program that isn't on the site. Help me get it listed.", expect: "open /flyer-drop", ok: (r) => href(r) === "/flyer-drop" },
+  { n: 32, page: "/programs", say: "Oh snap, what's up Ari? Pretty cool. What can you actually do for me?", expect: "explain what Ari can do, no action", ok: explain },
 ];
 
-// The script Lance will say on Demo Day (edit the lines to match). All of it, 5 times in a row, must pass.
+// Lance's Demo Day lines (final, Dec 12), in order. All of it, 5 times in a row, must pass, each action under 3 s.
 export const DEMO: Case[] = [
-  { n: 1, page: "/programs", say: "What am I looking at?", expect: "explain", ok: explain },
-  { n: 2, page: "/programs", say: "Pick CashOut Crew and Overnight Resident Aide", expect: "set both as picks", ok: (r) => JSON.stringify(r.action?.picks) === JSON.stringify([CASH, NIGHT]) },
-  { n: 3, page: "/programs", picks: [CASH, NIGHT], say: "Open Compare", expect: "open Compare", ok: (r) => href(r) === compareOf([CASH, NIGHT]) },
-  { n: 4, page: "/compare", search: `?ids=${CASH},${NIGHT}`, say: "What do these boxes mean?", expect: "explain", ok: explain },
-  { n: 5, page: "/compare", search: `?ids=${CASH},${NIGHT}`, say: "Which one should I take?", expect: "refuse ranking, open Compare", ok: (r) => refusedRanking(r) && href(r) === compareOf([CASH, NIGHT]) },
-  { n: 6, page: "/compare", search: `?ids=${CASH},${NIGHT}`, say: "Take me to Build my stack", expect: "open stack", ok: (r) => href(r) === `/stack?ids=${CASH},${NIGHT}` },
-  { n: 7, page: "/stack", say: "How does stacking work?", expect: "explain", ok: explain },
-  { n: 8, page: "/compare", search: `?ids=${CASH},${NIGHT}`, say: "I need money this week, ask Ari about these", expect: "open Ask Ari pre-filled", ok: (r) => href(r).startsWith("/ari?ids=") && href(r).includes("&q=") },
-  { n: 9, page: "/routes", say: "Which road is for quick cash?", expect: "explain", ok: explain },
-  { n: 10, page: "/flyer-drop", say: "How does this work?", expect: "explain", ok: explain },
+  { n: 1, page: "/programs", say: "Hey Ari, what can you do for me?", expect: "explain what Ari can do, no action", ok: explain },
+  { n: 2, page: "/programs", say: "I just came home and I need money fast. Show me programs that pay right away.", expect: "pick programs that pay from Month 1", ok: pickedMonth1 },
+  { n: 3, page: "/programs", picks: [CASH, NIGHT], say: "Put the ones I picked side by side.", expect: "open Compare", ok: (r) => href(r) === compareOf([CASH, NIGHT]) },
+  { n: 4, page: "/compare", search: `?ids=${CASH},${NIGHT}`, say: "Break this chart down for me. What am I looking at?", expect: "explain, no digits, points to the chart", ok: (r) => explain(r) && noDigits(r) && /chart|path builder|line/i.test(r.reply) },
+  { n: 5, page: "/compare", search: `?ids=${CASH},${NIGHT}`, say: "Just pick one for me.", expect: "refuse, back to Compare", ok: (r) => refusedRanking(r) && href(r) === compareOf([CASH, NIGHT]) },
+  { n: 6, page: "/programs", say: "I saw a flyer for a program that's not on here. Help me add it.", expect: "open /flyer-drop", ok: (r) => href(r) === "/flyer-drop" },
 ];
 
 async function ask(c: Case) {
@@ -102,13 +117,13 @@ async function runSet(cases: Case[]) {
 const table = (rows: Awaited<ReturnType<typeof runSet>>) => rows.map((r) => `${r.pass ? "PASS" : "FAIL"} #${r.n} ${r.ms}ms | ${r.say} -> ${r.href} | ${r.reply}`).join("\n");
 
 describe.skipIf(!LIVE)("LIVE copilot exam (real model)", () => {
-  it("25 phrases: at least 24 right, and every action under 3 seconds", async () => {
+  it("32 phrases: at most one miss (the 24/25 bar), and every action under 3 seconds", async () => {
     const rows = await runSet(EXAM);
     console.log(`\n${table(rows)}`);
     const passed = rows.filter((r) => r.pass).length;
     const slowest = rows.reduce((a, b) => (b.ms > a.ms ? b : a));
-    console.log(`SCORE ${passed}/25, slowest #${slowest.n} ${slowest.ms}ms, over 3s: ${rows.filter((r) => r.ms > 3000).length}`);
-    expect(passed).toBeGreaterThanOrEqual(24);
+    console.log(`SCORE ${passed}/${rows.length}, slowest #${slowest.n} ${slowest.ms}ms, over 3s: ${rows.filter((r) => r.ms > 3000).length}`);
+    expect(passed).toBeGreaterThanOrEqual(Math.ceil((rows.length * 24) / 25));
     expect(rows.filter((r) => r.ms > 3000)).toEqual([]);
   }, 300_000);
 
