@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Reroute",
     short_name: "Reroute",
-    description: "Compare paid learn-and-earn programs by where people who went before actually landed.",
+    description: "Paid programs for people coming home. See what each one pays and where people who went before you ended up.",
     start_url: "/",
     scope: "/",
     display: "browser",
