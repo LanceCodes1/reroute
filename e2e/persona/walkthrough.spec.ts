@@ -24,7 +24,7 @@ const navigatorEmail = process.env.E2E_CLERK_NAVIGATOR_EMAIL;
 
 test.describe.configure({ mode: "default" });
 
-// Each run starts clean (Lighthouse's scores, written by lighthouse.ts, are kept).
+// Each run starts clean (Lighthouse's scores, written by lighthouse.mts, are kept).
 test.beforeAll(() => {
   if (!existsSync(OUT)) return;
   for (const f of readdirSync(OUT)) if (f !== "lighthouse.json") rmSync(`${OUT}/${f}`);
@@ -139,9 +139,9 @@ async function lockWrites(page: Page, origin: string, blocked: string[]) {
 // It also tries one blocked press ("Send"-type) if one is on screen, so the guard shows up in the transcript.
 function standInBrain(): Brain {
   const plans: Record<Persona["key"], RegExp[]> = {
-    "just-home": [/^link:(Explore|Browse)$/, /^checkbox:.*Compare/, /^checkbox:.*Compare/, /^link:Compare →$/],
-    navigator: [/^link:(Browse|Explore)$/, /^link:.*got a job|Not enough reports/i, /^link:Send a flyer$/],
-    judge: [/^link:About$/, /^link:(Browse|Explore)$/],
+    "just-home": [/^link:(Explore programs|Browse|Explore)$/, /^checkbox:.*Compare/, /^checkbox:.*Compare/, /^link:Compare →$/],
+    navigator: [/^link:(Explore programs|Browse|Programs)$/, /^$/, /^link:Send a flyer$/],
+    judge: [/^link:About Reroute$/, /^link:(Explore programs|Browse)$/],
   };
   const pressed = new Map<string, Set<string>>();
   const index = new Map<string, number>();

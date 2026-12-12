@@ -101,7 +101,7 @@ export function renderScorecard(input: ScorecardInput): string {
       `- Persona: ${cell(p.persona)}`,
       `- Goal: ${cell(p.goal)}`,
       `- Screen: ${p.viewport}`,
-      `- Finished: **${p.finished ? "yes" : "no"}** (checked by code); ${ENDED[p.ended]} after ${p.steps.length} steps`,
+      `- Finished: **${p.finished ? "yes" : "no"}** (checked by code); ${ENDED[p.ended]} after ${p.steps.length} step${p.steps.length === 1 ? "" : "s"}`,
       `- Score: **${p.score} / 5**: ${cell(p.scoreWhy)}`,
     );
     if (p.summary) lines.push(`- Its one-sentence summary: "${cell(p.summary)}"`);

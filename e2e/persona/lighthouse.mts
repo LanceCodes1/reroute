@@ -9,7 +9,7 @@ import { lighthouseScores, type LighthouseRow } from "../../src/lib/persona/scor
 // Read-only page loads. Opt-in, never part of the smoke. Run BEFORE the persona spec; it writes e2e/persona/.out/lighthouse.json
 // and the spec puts the scores in docs/review/persona-scorecard.md.
 //
-//   SMOKE_URL=<site> npx tsx e2e/persona/lighthouse.ts
+//   SMOKE_URL=<site> npx tsx e2e/persona/lighthouse.mts
 
 const site = process.env.SMOKE_URL ?? "http://localhost:3000";
 const PAGES = ["/", "/navigator", "/compare"];
