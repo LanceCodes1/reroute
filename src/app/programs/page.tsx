@@ -39,15 +39,22 @@ async function ProgramList() {
           </li>
         ))}
       </ul>
-      {/* Flyer Drop v2: the quiet entry for a program that's missing; hidden when the participant switch is off. */}
-      <BrowseFlyerLink
-        enabled={flyerParticipantsEnabled({
-          FLYER_DROP_DISABLED: process.env.FLYER_DROP_DISABLED,
-          FLYER_DROP_PARTICIPANTS_DISABLED: process.env.FLYER_DROP_PARTICIPANTS_DISABLED,
-        })}
-      />
       <CompareBar />
     </CompareSelection>
+  );
+}
+
+// Flyer Drop v2: the quiet entry for a program that's missing, a slim line under the intro (Lance, Dec 11).
+// Read at request time so the participant off switch works as before; hidden when it's off.
+async function BrowseFlyerSlot() {
+  await connection();
+  return (
+    <BrowseFlyerLink
+      enabled={flyerParticipantsEnabled({
+        FLYER_DROP_DISABLED: process.env.FLYER_DROP_DISABLED,
+        FLYER_DROP_PARTICIPANTS_DISABLED: process.env.FLYER_DROP_PARTICIPANTS_DISABLED,
+      })}
+    />
   );
 }
 
@@ -55,6 +62,9 @@ export default function ProgramsPage() {
   return (
     <PageShell width="wide">
       <ProgramsHeader />
+      <Suspense fallback={null}>
+        <BrowseFlyerSlot />
+      </Suspense>
       <Suspense fallback={<p className="text-muted-foreground">Loading programs…</p>}>
         <ProgramList />
       </Suspense>
