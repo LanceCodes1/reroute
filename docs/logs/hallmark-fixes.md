@@ -87,3 +87,13 @@ desktop line height is 42 px (1.17, inside the 1.15–1.25 rule), Compare's gap 
   this change). Retest rule alone ×5, 15 s apart: 4/5; run 5 hit the same Clerk 429 (back-to-back sign-ins). After a
   2-minute cooldown, a second ×5 set: 5/5. Flagged for Lance, since the first set wasn't a clean 5/5. STOPPED before merge;
   ships after PR #91.
+
+## Shipped (Dec 11)
+- Lance checked the #92 preview and said ship it, #92 first (after #91, merged earlier). main merged into
+  b-hallmark-fixes (`799e539`), then units 2195/2195, tsc, lint, build, and full local e2e: 482 passed, 23 skipped,
+  1 failed. The failure was `ari-signed-in.spec.ts:14`, "smoke user over today's limit" (the local Ari daily quota,
+  not code). PR #92 merged with a merge commit: `c511e8a`.
+- Prod deploy confirmed (reroutenav.com serves the new landing pay chip). Before the smoke, Lane C's own short
+  Playwright run (reroute-c) was waited out, not stopped.
+- Full prod smoke from a clean origin/main checkout (b-log-92, `SMOKE_REQUIRE_ARI=1`, 2 workers): 483 passed,
+  23 skipped, 0 failed; no retests needed. Tag `demo-safe-2026-12-11b` → `c511e8a`.
