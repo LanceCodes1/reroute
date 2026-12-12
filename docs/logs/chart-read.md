@@ -60,3 +60,6 @@ second needs a small rebase: keep the visible label, drop the PercentTip change.
 - Screenshots: `docs/design/chart-read/compare-first-screen-1280x800-{light,dark}.png`,
   `compare-first-screen-390x844-{light,dark}.png`, `compare-chart-takeaway-{1280,390}-{light,dark}.png`,
   `compare-how-to-{1280,390}-{light,dark}.png`.
+- PR #94. Preview smoke once (`SMOKE_REQUIRE_ARI=1`, 2 workers) on
+  https://reroute-git-b-chart-read-lance-codes-1.vercel.app at `f99c1e9`: 455 passed, 20 skipped, 0 failed; no retests
+  needed. STOPPED before merge.
