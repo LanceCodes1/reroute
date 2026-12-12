@@ -120,9 +120,12 @@ for (const s of SIZES) {
     const chips = main(page).locator("section[aria-labelledby=comparing-title] ul h2 a");
     await expect(chips).toHaveCount(3);
     for (const a of await chips.all()) expect(await hitHeight(a), "Compare chip name").toBeGreaterThanOrEqual(44);
-    const figures = main(page).locator("[data-percent-trigger]");
-    await expect(figures).toHaveCount(3);
-    for (const f of await figures.all()) expect(await hitHeight(f), "X of Y figure").toBeGreaterThanOrEqual(44);
+    // Changed Dec 11 (Lance, b-chart-read: "Remove the tip"; logged in docs/logs/chart-read.md): the X of Y figures were
+    // 44 px because they were the tip's buttons. The tip is gone and the percent is on screen, so they're plain text:
+    // nothing to tap, so no tap target to size.
+    const led = main(page).getByRole("group", { name: "Where it led", exact: true });
+    await expect(led.locator("li .num")).toHaveText([/^2 of 11 \(18%\)$/, /^6 of 7 \(86%\)$/, /^7 of 8 \(88%\)$/]);
+    await expect(led.locator("button, a, [data-percent-trigger]")).toHaveCount(0);
 
     await open(page, "/programs/prog-cashout-crew", s);
     expect(await hitHeight(main(page).getByRole("link", { name: "← All programs" })), "← All programs").toBeGreaterThanOrEqual(44);

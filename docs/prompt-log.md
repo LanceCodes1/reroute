@@ -138,3 +138,9 @@ becomes the shared ring (one selection style).
 How: tests first (unit source checks + e2e at 390/1280, light/dark); shared constants for the heading and selected look.
 Verified: units, tsc, lint, build, full local e2e 474/0; fresh review, no HIGH, four MEDIUMs fixed; before/after shots.
 Log: docs/logs/hallmark-fixes.md.
+
+## b-chart-read: Compare chart readable at a glance (Fri Dec 11, 2026, W12)
+Goal: class dry-run feedback. Show "6 of 7 (86%)" in Where it led, a code-written takeaway under the chart, and a "How to read this" popover.
+Decisions (Lance): change the four no-% checks (logged); remove the hover tip.
+How: tests first (wholePercent, chartTakeaway; e2e at 390/1280, light/dark); native popover, no new dependency.
+Verified: units, tsc, lint, build, full local e2e 455/0; fresh review 1 HIGH + 3 MEDIUM fixed. Log: docs/logs/chart-read.md.
