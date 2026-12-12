@@ -6,6 +6,7 @@ import type {
   ProgramDetailConditions,
   ProgramDetailOutcome,
 } from "@/lib/toProgramDetail";
+import { PAGE_HEADING } from "@/lib/pageHeading";
 
 // The server decides the facts; this component only chooses the words.
 function ConditionsLine({ conditions }: { conditions: ProgramDetailConditions }) {
@@ -62,7 +63,7 @@ export function ProgramDetail({ detail }: { detail: ProgramDetailData }) {
   return (
     <article className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
-        <h1 className="font-heading text-2xl leading-8 font-semibold text-primary md:text-[28px] md:leading-9">{detail.name}</h1>
+        <h1 className={PAGE_HEADING}>{detail.name}</h1>
         <p className="text-muted-foreground">
           {detail.orgName} · {detail.area}
         </p>
@@ -83,12 +84,12 @@ export function ProgramDetail({ detail }: { detail: ProgramDetailData }) {
       {/* Pay first and biggest, the outcome right under it, in one card; the evidence notes follow the outcome. */}
       <Card as="section" className="flex flex-col gap-5">
         <div className="flex flex-col gap-2">
-          <h2 className="font-heading text-sm font-semibold uppercase tracking-wide text-muted-foreground">Pay</h2>
+          <h2 className="font-heading text-sm font-semibold text-muted-foreground">Pay</h2>
           <PayLine text={detail.payText} />
           <ConditionsLine conditions={detail.conditions} />
         </div>
         <div className="flex flex-col gap-2 border-t pt-4">
-          <h2 className="font-heading text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+          <h2 className="font-heading text-sm font-semibold text-muted-foreground">
             Where it led
           </h2>
           <OutcomeBox outcome={detail.outcome} />

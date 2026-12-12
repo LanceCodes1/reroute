@@ -182,3 +182,52 @@
   - Two failed at sign-in with Clerk's "Too Many Requests": `flyer-drop` AA light 1280 and `flyer-participants` navigator queue 390.
   - Two `demo-polish` Compare demo trio checks (1280×800 and 1024×640) couldn't find an element during the busy full run.
 - Not merged. Waiting for "ship it".
+
+## Ship: PR #89 merged (Dec 10)
+- **Lance said "ship it":** he accepted the 4 failures that passed on retest. PR #89 was merged with a merge commit, **425950b**, and production deployed (Vercel: success; `/flyer-drop` is live).
+- **First production smoke: not valid, so not counted.** Two problems:
+  - It ran from the `a-flyer-samples` checkout, so it included `flyer-sample-tray.spec.ts` against production, where the tray isn't deployed. Those tray failures were expected and say nothing about production.
+  - Partway through, the Mac's internet dropped: most of the 276 failures were `net::ERR_INTERNET_DISCONNECTED`. The run ended at 190 passed, 276 failed, 3 skipped. Nothing on the site was at fault: once the network came back, production answered 200.
+- **Production smoke rerun**, from branch `a-log-89` at origin/main = 425950b (the tray spec isn't in that checkout), on https://reroutenav.com with `SMOKE_REQUIRE_ARI=1` and 2 workers: **454 passed, 0 failed, 3 skipped** (the opt-in specs). No retests were needed.
+- **Tagged:** `demo-safe-2026-12-10a` on 425950b; only the tag was pushed. No rollback.
+- **Lesson:** run a production smoke only from a checkout of exactly what's deployed (origin/main), and check the network first.
+
+## "Try a sample flyer" tray (branch a-flyer-samples, from a-flyer-participants; Lance approved the plan and answers, Dec 10)
+- **Lance's answers:**
+  - 6 tiles, 4 of them new
+  - Claude renders the new ones from HTML
+  - words approved: "No flyer handy? Try a sample." and "Sample flyer — fictional program"
+  - no separate off switch
+- **Flyers:** `public/sample-flyers/` holds:
+  - the two we had: Bridgeway (flat) and Harbor Lights (corkboard photo)
+  - 4 new, rendered by `e2e/fixtures/make-sample-flyers.mjs`:
+    - Northgate Urban Farm Crew ($400 a week)
+    - Lakeview Forklift & Warehouse Pathway ($1,500 in 3 milestones)
+    - Sunline Solar Install Bootcamp ($3,000 total, plus a bus pass, boots and tools)
+    - Open Door Customer Service Academy (pay not stated)
+  - Each has the footer "Sample flyer — fictional program" and a `.example.org` link, and a WebP thumbnail (12–20 KB).
+- **How it works:**
+  - One manifest: `src/lib/flyer/sampleFlyers.ts`.
+  - `SampleFlyerTray` shows teal-green outlined buttons, 2 columns on phones and 3 on wider screens.
+  - Click, Enter or drag onto the photo panel. The sample is fetched from our own static files and goes through the same `read()` path: shrunk to a JPEG of 1,600 px max, then sent to the same route under the same daily cap. Nothing is stored.
+  - A desktop image file dropped on the panel is read the same way.
+  - Only `/flyer-drop` and the navigator's Add from a flyer turn it on; v1's default is unchanged.
+- **Flag:** a sample counts as a reading, so 3 participant demos use up that account's day; navigators have 20.
+- **Tests:**
+  - unit and render (`flyerSampleTray.test.ts`, 10): written first and seen failing (module missing). One of my own count checks was fixed before it ever passed: the aria-label also contains the label, so it now counts only the visible label.
+  - e2e (`flyer-sample-tray.spec.ts`, 12): written after the wiring, not before (flag). Covers click on both pages at 390 and 1280 (one JPEG of at most 1,600 px, under 4 MB, the draft fills), keyboard Enter, drag onto the panel, all 12 files served, no tray when signed out, and AA in light and dark.
+- **Checks:** 2,156 unit tests pass; tsc, lint and the build are clean. Local production build: tray plus `flyer-drop`, `flyer-participants`, `u43-frame`, `navigator` and `programs-layout`, 64 of 64.
+
+## Tray PR prep: merge, two small fixes (Dec 11)
+- **Merged** `origin/main` at tag `demo-safe-2026-12-10b` (92e5cdc, Lane B's chart-percent) into `a-flyer-samples`: clean. Also merged the local `a-log-89` log commit (the PR #89 ship entry); the only conflict was this log, and both entries were kept.
+- **Order note (flag):** the tray's e2e spec (`flyer-sample-tray.spec.ts`) was written after the wiring, not before. Its unit and render tests came first.
+- **Fix 1, Browse (tests first):** "Know a paid program that's missing? Send its flyer." moved from under the list to a slim line right under the `/programs` intro. Same teal-green outline, hover glow via `.lift` (the house hover for secondary buttons; glow only under Reduce Motion), 44 px minimum (was 52), wraps on phones, no sideways scroll at 390. Its own small Suspense slot still reads the participant off switch at request time.
+- **Fix 2, Meet the creator (tests first):** the title under the name reads exactly "AI Practitioner & Reentry Technologist". The bio sentence ("…is an AI practitioner and reentry technologist.") is prose and was left as is.
+- **Red first:** new unit tests 2b (title), 8b (slim link classes) and 8c (placed between the intro and the list) failed, then passed.
+- **Existing tests changed (Lance approved only these; reasons dated in each file):**
+  - `e2e/flyer-participants.spec.ts`: the "flyer link sits under the list" test pinned the old spot. It now checks the link sits just under the intro and above the first card, at 44 to 51 px tall, with `.lift`. The 390 test gained one line: the link sits above the first card.
+  - `e2e/round-3.spec.ts`: the creator layout test looked up the old title text; it now looks up the new one.
+  - `src/lib/__tests__/creatorView.test.ts`: the old title line left the word-for-word copy list (test 2b checks the new title exactly).
+- **Checks:** tsc and lint clean, 2,169 unit tests pass, build clean. Local production build (port 3107, stopped by PID): `flyer-participants`, `round-3`, `creator`, `programs-layout`, `u43-frame`, `flyer-sample-tray`, `flyer-drop`, `r2-bugs`, `r3-polish`, `bottom-nav`, `smoke`, `states`: 117 passed, 2 skipped (opt-in).
+- **PR #91** is open (tray + Browse line + creator title). GitHub checks pass (Vercel, Vercel Preview Comments).
+- **Full preview smoke** from this checkout (f71070b) on the `a-flyer-samples` preview, `SMOKE_REQUIRE_ARI=1`, 2 workers, network checked first: **479 passed, 0 failed, 3 skipped** (the opt-in specs). No retests were needed. Not merged; waiting for "ship it".

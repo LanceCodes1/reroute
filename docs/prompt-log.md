@@ -131,6 +131,14 @@ How: tests first for `aboutPercent` (integer math, halves up); the dash carries 
 Verified: units, tsc, lint, build, full local e2e; fresh review, no HIGH; medium fixes applied with new checks.
 Open: two LOW flags for Lance (aria-expanded on a tooltip; two tab stops in the Where it led box). Log: docs/logs/chart-percent.md.
 
+## b-hallmark-fixes: top items from the hallmark audit (Fri Dec 11, 2026, W12)
+Goal: fix the audit's top six (selection style, page heading, 44 px taps, violet Ari, landing pay chip, program page).
+Decisions (Lance): tighten Compare spacing to keep 200 px of chart on the first screen; r3-polish's 2 px chip edge
+becomes the shared ring (one selection style).
+How: tests first (unit source checks + e2e at 390/1280, light/dark); shared constants for the heading and selected look.
+Verified: units, tsc, lint, build, full local e2e 474/0; fresh review, no HIGH, four MEDIUMs fixed; before/after shots.
+Log: docs/logs/hallmark-fixes.md.
+
 ## b-chart-read: Compare chart readable at a glance (Fri Dec 11, 2026, W12)
 Goal: class dry-run feedback. Show "6 of 7 (86%)" in Where it led, a code-written takeaway under the chart, and a "How to read this" popover.
 Decisions (Lance): change the four no-% checks (logged); remove the hover tip.

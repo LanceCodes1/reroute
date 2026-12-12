@@ -49,7 +49,8 @@ export function CompareDash({ boxes }: { boxes: DashBox[] }) {
             {box.note && <p className="text-sm leading-tight text-muted-foreground">{box.note}</p>}
           </div>
           {/* One line per program when it fits: name (with the chart's marker) on the left, the figure on the right. */}
-          <ul className="flex flex-col gap-0.5">
+          {/* Hallmark fixes (Lance, Dec 11): no gap between rows; the "X of Y" figures are 44 px tall themselves. */}
+          <ul className="flex flex-col">
             {box.items.map((item) => (
               // With a people row, the name wraps in its own column so the figure and people stay beside it (saves a line).
               <li key={item.id} className={cn("flex items-baseline justify-between gap-x-3", item.people ? "flex-nowrap" : "flex-wrap")}>

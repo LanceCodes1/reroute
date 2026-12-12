@@ -73,6 +73,26 @@ describe("Browse link", () => {
     expect(h.replace(/&#x27;/g, "'")).toContain(BROWSE_FLYER_LINE);
   });
 
+  it("8b. a slim line for under the Browse intro: teal-green outline, hover glow (.lift), 44 px+ tap area, wraps (Lance, Dec 11)", () => {
+    const h = renderToStaticMarkup(createElement(BrowseFlyerLink, { enabled: true }));
+    const cls = h.match(/class="([^"]*)"/)![1].split(/\s+/);
+    for (const c of ["border-alt-text", "text-alt-text", "lift", "min-h-11", "whitespace-normal", "h-auto"]) expect(cls, c).toContain(c);
+    expect(cls).not.toContain("min-h-[52px]");
+    expect(cls).not.toContain("mt-6");
+    expect(cls).not.toContain("bg-action");
+  });
+
+  it("8c. /programs places it right under the intro, before the list (source order)", () => {
+    const src = readFileSync("src/app/programs/page.tsx", "utf8");
+    const header = src.indexOf("<ProgramsHeader />");
+    const slot = src.indexOf("<BrowseFlyerSlot />");
+    const list = src.indexOf("<ProgramList />");
+    expect(header).toBeGreaterThan(-1);
+    expect(slot).toBeGreaterThan(header);
+    expect(list).toBeGreaterThan(slot);
+    expect(src.match(/<BrowseFlyerLink/g)?.length ?? 0).toBe(1);
+  });
+
   it("9. hidden when the participant switch is off (no dead link)", () => {
     expect(renderToStaticMarkup(createElement(BrowseFlyerLink, { enabled: false }))).toBe("");
   });

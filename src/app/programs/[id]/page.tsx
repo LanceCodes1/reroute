@@ -55,7 +55,7 @@ export default function ProgramDetailPage({ params }: PageProps<"/programs/[id]"
     <PageShell width="reading">
       <Link
         href="/programs"
-        className="w-fit text-sm text-primary underline-offset-4 hover:underline focus-visible:underline"
+        className="tap-44 w-fit text-sm text-primary underline-offset-4 hover:underline focus-visible:underline"
       >
         ← All programs
       </Link>

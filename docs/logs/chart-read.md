@@ -63,3 +63,13 @@ second needs a small rebase: keep the visible label, drop the PercentTip change.
 - PR #94. Preview smoke once (`SMOKE_REQUIRE_ARI=1`, 2 workers) on
   https://reroute-git-b-chart-read-lance-codes-1.vercel.app at `f99c1e9`: 455 passed, 20 skipped, 0 failed; no retests
   needed. STOPPED before merge.
+
+## Merge with main after #92 shipped (Dec 11)
+- `src/components/PercentTip.tsx`: #92 edited it (44 px), this branch deletes it. Resolved: it stays deleted (Lance:
+  "the tip stays removed"). `docs/prompt-log.md`: both entries kept.
+- `e2e/hallmark-fixes.spec.ts` item 3 (from #92) sized the X of Y figures as the tip's buttons (≥ 44 px). With the
+  tip removed they're plain text with nothing to tap, so those three lines now check that the figures read
+  "X of Y (N%)" and hold no button or link. Reason: Lance's "Remove the tip" (Dec 11) covers the tip's tests.
+- After the merge: units 2215/2215, tsc, lint, build. Full local e2e: 487 passed, 23 skipped, 1 failed: 
+  `ari-signed-in.spec.ts:14`, "smoke user over today's limit" (the local Ari daily quota, the same as on #92's local
+  run; prod's smoke passed it).

@@ -3,7 +3,8 @@
 import { useRef, useState } from "react";
 import { Card } from "@/components/ui/card";
 import Link from "next/link";
-import { ChevronDown } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
+import { SELECTED_RING } from "@/lib/selectedLook";
 import { routeDisplayName } from "@/lib/routes/displayNames";
 import { programLinks } from "@/lib/routes/programLinks";
 import { turningPoints, yearEndLine } from "@/lib/routes/turningPoints";
@@ -234,10 +235,13 @@ export function RoutesView({
                 aria-controls={`road-panel-${r.id}`}
                 tabIndex={isSelected ? 0 : -1}
                 onClick={() => setSelected(i)}
-                className={`flex h-12 items-center rounded-[16px] px-4 text-base font-semibold whitespace-nowrap ${
-                  isSelected ? "bg-action text-action-foreground" : "lift border border-edge bg-card text-foreground hover:bg-muted"
+                // Hallmark fixes (Lance, Dec 11): selected = the shared ring + a check, never an amber fill.
+                className={`flex h-12 items-center gap-1.5 rounded-[16px] border border-edge bg-card px-4 text-base font-semibold whitespace-nowrap text-foreground ${
+                  isSelected ? SELECTED_RING : "lift hover:bg-muted"
                 }`}
               >
+                {/* The check's space is always kept (invisible when not picked), so a tab never changes width. */}
+                <Check aria-hidden="true" className={`size-4 ${isSelected ? "" : "invisible"}`} strokeWidth={3} />
                 {routeDisplayName(r)}
               </button>
             );
@@ -263,13 +267,19 @@ export function RoutesView({
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => setSelected(i)}
-                  className={`lift flex w-full flex-col gap-1 rounded-[16px] border bg-card p-4 text-left hover:bg-muted ${
-                    isSelected ? "border-2 border-foreground" : "border-edge"
+                  // Selected: ring + check; keep-ring holds the ring while the card lifts on hover.
+                  className={`lift flex w-full flex-col gap-1 rounded-[16px] border border-edge bg-card p-4 text-left hover:bg-muted ${
+                    isSelected ? `${SELECTED_RING} keep-ring` : ""
                   }`}
                 >
                   <span className="flex items-center justify-between gap-2 font-semibold">
                     {routeDisplayName(r)}
-                    {isSelected && <span className="text-sm font-normal text-muted-foreground">Showing</span>}
+                    {isSelected && (
+                      <span className="flex items-center gap-1 text-sm font-normal text-muted-foreground">
+                        <Check aria-hidden="true" className="size-4 text-foreground" strokeWidth={3} />
+                        Showing
+                      </span>
+                    )}
                   </span>
                   <span className="text-sm">
                     Year 1: <span className="num font-semibold">{dollars(s.totalCents)}</span>
