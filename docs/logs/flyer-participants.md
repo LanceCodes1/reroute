@@ -231,3 +231,8 @@
 - **Checks:** tsc and lint clean, 2,169 unit tests pass, build clean. Local production build (port 3107, stopped by PID): `flyer-participants`, `round-3`, `creator`, `programs-layout`, `u43-frame`, `flyer-sample-tray`, `flyer-drop`, `r2-bugs`, `r3-polish`, `bottom-nav`, `smoke`, `states`: 117 passed, 2 skipped (opt-in).
 - **PR #91** is open (tray + Browse line + creator title). GitHub checks pass (Vercel, Vercel Preview Comments).
 - **Full preview smoke** from this checkout (f71070b) on the `a-flyer-samples` preview, `SMOKE_REQUIRE_ARI=1`, 2 workers, network checked first: **479 passed, 0 failed, 3 skipped** (the opt-in specs). No retests were needed. Not merged; waiting for "ship it".
+
+## Ship: PR #91 merged (Dec 11)
+- **Lance checked the PR #91 preview (passed) and said "ship it".** The branch wasn't behind main. PR #91 was merged with a merge commit, **762dee3**, and production deployed (Vercel: success). Production serves the new creator title and the sample flyer files.
+- **Production smoke** from a clean checkout of origin/main (branch `a-log-91` at 762dee3, the tray spec included) on https://reroutenav.com, `SMOKE_REQUIRE_ARI=1`, 2 workers, network checked first: **479 passed, 0 failed, 3 skipped** (the opt-in specs). No retests were needed.
+- **Tagged:** `demo-safe-2026-12-11a` on 762dee3; only the tag was pushed. No rollback.
