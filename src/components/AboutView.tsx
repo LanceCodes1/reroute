@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { StoryPlayer } from "@/components/StoryPlayer";
 import { EXAMPLE_COMPARE_HREF } from "@/lib/siteLinks";
 import { currentStoryVideo } from "@/lib/storyVideo";
+import { PAGE_HEADING } from "@/lib/pageHeading";
 
 // The page's words are Lance's, kept exactly as he wrote them (one change he approved: "the numbers on the page").
 export const ABOUT_SECTIONS = ["why", "who", "how", "isnt", "ari"] as const;
@@ -22,7 +23,7 @@ export function AboutView() {
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-3">
-        <h1 className="font-heading text-[28px] leading-9 font-extrabold text-primary md:text-[36px] md:leading-10">Why Reroute</h1>
+        <h1 className={PAGE_HEADING}>Why Reroute</h1>
         <p className="text-lg">Time is currency. See where the road goes before you spend yours.</p>
       </header>
 

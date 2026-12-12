@@ -363,6 +363,12 @@
     transform: scale(0.98);
   }
 }
+/* Hallmark fixes: a selected .lift item (ring-2) keeps its ring under the hover shadow, like .lift-within. */
+@media (hover: hover) {
+  .lift.keep-ring:hover {
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--shadow-lift);
+  }
+}
 @media (hover: hover) {
   .glow:hover {
     box-shadow: var(--shadow-lift);
@@ -458,14 +464,15 @@ html:has(.landing-story) {
   opacity: 1 !important;
   transform: none !important;
 }
-/* Meet Ari stands out: a teal-to-violet glow edge on a deep card. Text on it stays 4.5:1+ (Canvas on ~#18233A). */
+/* Meet Ari stands out: a violet glow edge on a deep card. Text on it stays 4.5:1+ (Canvas on ~#18233A). */
 .ari-card {
-  border-color: color-mix(in oklch, #1fb5a7 55%, #8b7cf6);
+  /* Hallmark fixes (Lance, Dec 11): violet only (#A99BFF = the dark --ari-violet), no teal, which read cyan-blue. */
+  border-color: #a99bff;
   background:
-    radial-gradient(120% 90% at 0% 0%, rgb(31 181 167 / 0.16), transparent 60%),
+    radial-gradient(120% 90% at 0% 0%, rgb(169 155 255 / 0.14), transparent 60%),
     radial-gradient(120% 90% at 100% 100%, rgb(139 124 246 / 0.18), transparent 60%),
     #18233a;
-  box-shadow: 0 0 40px -12px rgb(31 181 167 / 0.45);
+  box-shadow: 0 0 40px -12px rgb(169 155 255 / 0.45);
 }
 
 /* Hero art: a soft fade behind the hero's words instead of a dark box, so the roads show. Phones: dark at the top (over
@@ -527,4 +534,35 @@ html:has(.landing-story) {
   --alt: #2EC4A0;
   --alt-foreground: #101820;
   --alt-text: #2EC4A0;
+}
+
+/* ==========================================================================================================================
+   Hallmark fixes (Lance, Dec 11). Ari's look is violet (design system: violet = Ari's look only), replacing the teal-violet
+   mix that read cyan-blue. Text AA in both modes: light #6D4AE0 is 5.67:1 on the card and 5.19:1 on the page; dark
+   #A99BFF is 5.90:1 on the card, 7.52:1 on the page and 6.58:1 on the landing's Meet Ari card (#18233A).
+   ========================================================================================================================== */
+@theme inline {
+  --color-ari-violet: var(--ari-violet);
+}
+:root {
+  --ari-violet: #6D4AE0;
+  --ari-glow: rgb(109 74 224 / 0.4);
+}
+.dark {
+  --ari-violet: #A99BFF;
+  --ari-glow: rgb(169 155 255 / 0.4);
+}
+/* A 44 px tap area for a link or button whose look must stay smaller (WCAG 2.5.8): an invisible layer, centered, at
+   least 44 px tall. No layout change. */
+.tap-44 {
+  position: relative;
+}
+.tap-44::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: max(100%, 44px);
+  transform: translateY(-50%);
 }

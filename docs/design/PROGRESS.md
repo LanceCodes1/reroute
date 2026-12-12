@@ -120,3 +120,10 @@ _What follows began as the plan; where the build differs, the text below says wh
 **How it uses the new tokens:** surfaces `--card` with the 20 px card radius; tab selected = `--action` cushion with `--action-foreground`; big totals in the pay-figure style (Inter 700, tabular); bars in one neutral color (Midnight / Canvas at the `--edge` contrast), **not** the Path Builder colors, so Sample routes is never mistaken for a ranking; pins use `--primary` (Burnt Amber on light) with text labels; supporting text `--muted-foreground`; focus ring `--focus`; motion: the bars reveal once in 400 to 600 ms (opacity and transform only, none under Reduce Motion), no counters.
 
 **Dependencies:** Phase 1 must be merged first (tokens, button sizes, focus, bottom nav).
+
+## Hallmark fixes (Dec 11, 2026, branch b-hallmark-fixes)
+Decisions (Lance): one selection style everywhere = 2 px ring in the focus color + a check, never an amber fill
+(`src/lib/selectedLook.ts`); one page heading = Manrope 700, 28 px phone / 36 px desktop (`src/lib/pageHeading.ts`);
+44 px tap targets; Ari's card uses `--ari-violet` (#6D4AE0 / #A99BFF); landing pay chip outlined; program page labels
+sentence case with "Add to compare" its one amber button. Compare spacing tightened so 200 px of chart stays on the first
+screen. Log: docs/logs/hallmark-fixes.md.

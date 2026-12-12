@@ -2,6 +2,7 @@ import Link from "next/link";
 import { useId } from "react";
 import { Eye } from "lucide-react";
 import { PREVIEW_BANNER } from "@/lib/previews";
+import { PAGE_HEADING } from "@/lib/pageHeading";
 
 // U45: shared pieces for preview pages. The banner sits at the top in a neutral strip (amber is for actions, so it
 // never reads as a button); buttons that don't work yet are visibly off and
@@ -46,5 +47,5 @@ export function BackToWhatsNext() {
   );
 }
 
-export const PREVIEW_H1 = "font-heading text-[28px] leading-9 font-bold text-primary md:text-[36px] md:leading-10";
+export const PREVIEW_H1 = PAGE_HEADING;
 export const PREVIEW_H2 = "font-heading text-[22px] leading-7 font-bold text-primary md:text-[26px] md:leading-8";

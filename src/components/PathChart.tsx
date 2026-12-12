@@ -10,7 +10,7 @@ import { buildRuns, gapExtent, interpolateMid, monthToX, niceMax, valueToY } fro
 import { motionMode } from "@/lib/pathChart/motionMode";
 import { revealTiming } from "@/lib/pathChart/revealTiming";
 import { ifHiredNote } from "@/lib/pathChart/pathTypeNote";
-import { groupStops } from "@/lib/pathChart/stopLabels";
+import { groupStops, STOPS_LANE_LABEL } from "@/lib/pathChart/stopLabels";
 import { placeTooltip } from "@/lib/pathChart/tooltipPlacement";
 import { tooltipReducer } from "@/lib/pathChart/tooltipState";
 import type { PathProjection } from "@/lib/projection/types";
@@ -27,7 +27,8 @@ const FS_MAIN = 16.15; // money and month labels, path names
 const FS_SMALL = 15; // captions, axis titles, notes, effort badges, "Not enough info"
 const NAME_LINE = 20;
 const BADGE_H = 22;
-const M = { l: 108, r: 222, t: 34, b: 0 };
+// Dec 11: left margin 108 → 168 so "Where people stopped" (149 units at 15 px) fits on one line inside the chart.
+const M = { l: 168, r: 222, t: 34, b: 0 };
 const PLOT_W = VBW - M.l - M.r;
 const VALUES_H = 268; // $0 sits at the bottom of this area
 const LANE_Y = VALUES_H + 12; // the stops lane lives below the $0 line, so it never reads as $0
@@ -166,7 +167,7 @@ export function PathChart({ paths, pathTypes }: { paths: PathProjection[]; pathT
 
             {/* Stops lane */}
             <rect x={0} y={LANE_Y} width={PLOT_W} height={LANE_H} rx={4} fill="var(--muted)" fillOpacity={0.5} />
-            <text x={-10} y={LANE_Y + LANE_H / 2 + 5.5} textAnchor="end" fontSize={FS_SMALL} fill="var(--muted-foreground)">Stops</text>
+            <text x={-10} y={LANE_Y + LANE_H / 2 + 5.5} textAnchor="end" fontSize={FS_SMALL} fill="var(--muted-foreground)">{STOPS_LANE_LABEL}</text>
 
             {/* Month labels */}
             {MONTH_TICKS.map((m) => (

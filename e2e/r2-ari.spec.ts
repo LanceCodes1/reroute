@@ -42,7 +42,7 @@ for (const viewport of [
     test.describe(`${mode} at ${viewport.width}`, () => {
       test.use({ viewport });
 
-      test("Ari page: chips say where they came from and look like labels; the explainer is plain centered heading-colored text; the card is roomy, symmetric and glows", async ({ page }) => {
+      test("Ari page: chips say where they came from and look like labels; the explainer is plain centered Ari-violet text; the card is roomy, symmetric and glows", async ({ page }) => {
         await page.goto(ARI);
         await card(page).locator('[data-ari-mode="signed-out"]').waitFor();
         await page.waitForTimeout(600);
@@ -75,7 +75,8 @@ for (const viewport of [
         expect(ratio(await line.evaluate((e) => getComputedStyle(e).color), await bgOf(line))).toBeGreaterThanOrEqual(4.5);
         expect((await line.boundingBox())!.y).toBeLessThan((await chip.boundingBox())!.y); // the line comes before the chips
 
-        // 3. The explainer: plain, centered, heading color, no box.
+        // 3. The explainer: plain, centered, no box. Hallmark fixes (Lance, Dec 11, item 4): Ari's violet, not the heading
+        // color (logged in docs/logs/hallmark-fixes.md).
         const note = card(page).getByText(EXPLAINER, { exact: true });
         const n = await note.evaluate((e) => {
           const s = getComputedStyle(e);
@@ -83,14 +84,15 @@ for (const viewport of [
           return { align: s.textAlign, color: s.color, h1: h.color, border: s.borderTopWidth, fill: s.backgroundColor, pad: parseFloat(s.paddingLeft), plain: e.closest("a, button") === null };
         });
         expect(n.align).toBe("center");
-        expect(n.color).toBe(n.h1);
+        expect(n.color).toBe(mode === "light" ? "rgb(109, 74, 224)" : "rgb(169, 155, 255)");
         expect(n.border).toBe("0px");
         expect(n.fill).toBe("rgba(0, 0, 0, 0)");
         expect(n.pad).toBe(0);
         expect(n.plain).toBe(true);
         expect(ratio(n.color, await bgOf(note))).toBeGreaterThanOrEqual(4.5);
 
-        // 4. The card: equal padding all round, a 24 px radius, a soft teal glow, centered, and it doesn't move on hover.
+        // 4. The card: equal padding all round, a 24 px radius, a soft glow, centered, and it doesn't move on hover.
+        // Hallmark fixes (Lance, Dec 11, item 4): the glow is Ari's violet, not teal (logged in docs/logs/hallmark-fixes.md).
         const k = await card(page).evaluate((e) => {
           const s = getComputedStyle(e);
           return { pad: [s.paddingTop, s.paddingRight, s.paddingBottom, s.paddingLeft], radius: s.borderTopLeftRadius, shadow: s.boxShadow };
@@ -98,7 +100,7 @@ for (const viewport of [
         expect(new Set(k.pad).size).toBe(1);
         expect(parseFloat(k.pad[0])).toBeGreaterThanOrEqual(24);
         expect(k.radius).toBe("24px");
-        expect(k.shadow).toMatch(/31, 181, 167/);
+        expect(k.shadow).toMatch(mode === "light" ? /109, 74, 224/ : /169, 155, 255/);
         const box = (await card(page).boundingBox())!;
         const mb = (await m.boundingBox())!;
         expect(Math.abs(box.x - mb.x - (mb.x + mb.width - box.x - box.width))).toBeLessThan(2);

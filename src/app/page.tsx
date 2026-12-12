@@ -68,7 +68,7 @@ export default function LandingPage() {
               See where paid programs actually lead.
             </h1>
             <p className={LEAD}>
-              Compare learn-and-earn programs by what they pay and where people who went before you ended up.
+              Paid programs for people coming home. See what each one pays and where people who went before you ended up.
             </p>
             {/* ONE main action and ONE secondary action. */}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
@@ -155,7 +155,7 @@ export default function LandingPage() {
             {/* Meet Ari stands out: its own glowing card. No AI answer is shown (none is invented). */}
             <Reveal>
               <div className="ari-card flex flex-col gap-5 rounded-[24px] border-2 p-5 sm:p-8">
-                <p className="flex items-center gap-2 text-sm font-semibold text-teal-text">
+                <p className="flex items-center gap-2 text-sm font-semibold text-ari-violet">
                   <Sparkles aria-hidden className="size-5" />
                   AI guide
                 </p>

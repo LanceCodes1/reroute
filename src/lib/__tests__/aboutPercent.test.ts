@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aboutPercent } from "@/lib/aboutPercent";
+import { aboutPercent, whereItLedLabel, wholePercent } from "@/lib/aboutPercent";
 import { compareDash } from "@/lib/compareDash";
 import { toAriInput } from "@/lib/ari/ariInput";
 import { DEMO_IDS, HIDDEN_PAIR_IDS, seedComparison, seedProjection } from "./ariFixtures";
@@ -82,5 +82,37 @@ describe("Where it led: the percent comes from the same counts as the chart", ()
     for (const b of [dash[0], dash[2]]) expect(b.items.every((i) => i.share === null)).toBe(true);
     const ari = JSON.stringify(toAriInput(seedComparison(DEMO_IDS), seedProjection(DEMO_IDS)));
     expect(ari).not.toMatch(/%|percent|about \d/i);
+  });
+});
+
+// Lance, Dec 11 (b-chart-read, class dry-run feedback): the Where it led label shows the percent on screen as
+// "6 of 7 (86%)": a whole number, no decimals, no "about". Same rounding and honest edges as aboutPercent.
+describe("wholePercent and whereItLedLabel: the visible percent", () => {
+  it("11. whole numbers, halves up, no decimals", () => {
+    expect(wholePercent(6, 7)).toBe("86%");
+    expect(wholePercent(2, 11)).toBe("18%");
+    expect(wholePercent(7, 8)).toBe("88%"); // 87.5
+    expect(wholePercent(1, 3)).toBe("33%");
+  });
+
+  it("12. exact ends and honest edges", () => {
+    expect(wholePercent(0, 7)).toBe("0%");
+    expect(wholePercent(7, 7)).toBe("100%");
+    expect(wholePercent(1, 300)).toBe("under 1%");
+    expect(wholePercent(299, 300)).toBe("over 99%");
+  });
+
+  it("13. nothing honest to show: null", () => {
+    expect(wholePercent(0, 0)).toBeNull();
+    expect(wholePercent(3, 2)).toBeNull();
+    expect(wholePercent(-1, 4)).toBeNull();
+    expect(wholePercent(1.5, 4)).toBeNull();
+  });
+
+  it("14. the label: 'X of Y (N%)' from the dash's own counts; no counts, no percent", () => {
+    const led = compareDash(seedComparison(DEMO_IDS), seedProjection(DEMO_IDS))[1];
+    expect(led.items.map(whereItLedLabel)).toEqual(["2 of 11 (18%)", "6 of 7 (86%)", "7 of 8 (88%)"]);
+    const hidden = compareDash(seedComparison(HIDDEN_PAIR_IDS), seedProjection(HIDDEN_PAIR_IDS))[1].items[0];
+    expect(whereItLedLabel(hidden)).toBe("Not enough reports yet.");
   });
 });

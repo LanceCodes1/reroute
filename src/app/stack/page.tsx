@@ -4,6 +4,7 @@ import { PageShell } from "@/components/PageShell";
 import { StackBuilder } from "@/components/StackBuilder";
 import { StackUnavailable } from "@/components/StackUnavailable";
 import { loadStackOptions } from "@/lib/loadStackOptions";
+import { PAGE_HEADING } from "@/lib/pageHeading";
 
 // Request-time: programs and projections are read per visit, inside Suspense (cacheComponents is on).
 // U46: /stack?ids=a,b(,c) from Compare's "Stack these". Shown, not saved, until the person changes something.
@@ -22,7 +23,7 @@ export default function StackPage({ searchParams }: PageProps<"/stack">) {
   return (
     <PageShell width="wide">
       <header className="flex flex-col gap-2">
-        <h1 className="title-glow font-heading text-3xl font-semibold text-primary">Build my stack</h1>
+        <h1 className={`title-glow ${PAGE_HEADING}`}>Build my stack</h1>
         <p className="text-lg">Pick two programs, see your money month by month.</p>
       </header>
       <Suspense fallback={<p className="text-muted-foreground">Loading programs…</p>}>

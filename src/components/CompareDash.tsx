@@ -1,6 +1,5 @@
-import type { ReactNode } from "react";
 import { PathSwatch, pathColor } from "@/components/PathSwatch";
-import { PercentTip } from "@/components/PercentTip";
+import { whereItLedLabel } from "@/lib/aboutPercent";
 import { cn } from "@/lib/utils";
 import type { DashBox, DashItem } from "@/lib/compareDash";
 
@@ -29,15 +28,6 @@ function People({ people, marker }: { people: NonNullable<DashItem["people"]>; m
   );
 }
 
-function MaybePercentTip({ item, children }: { item: DashItem; children: ReactNode }) {
-  if (!item.share) return <>{children}</>;
-  return (
-    <PercentTip value={item.value} count={item.share.count} total={item.share.total}>
-      {children}
-    </PercentTip>
-  );
-}
-
 // U49: three boxes above the chart (Pay now, Where it led, Projected Year 1). Each lists every picked program in the same
 // order with its chart marker (color plus shape, never color alone) and one big figure. Neutral text: no ranking, no
 // winner, no red-for-bad or green-for-good (path 3 is teal-green only as its identity color, R3). Boxes lift with a soft glow on hover and keyboard focus; nothing moves with Reduce Motion.
@@ -49,8 +39,7 @@ export function CompareDash({ boxes }: { boxes: DashBox[] }) {
           key={box.title}
           role="group"
           aria-labelledby={`dash-${b}`}
-          // Lance, Dec 10: Where it led is not a tab stop itself; its figures are (the percent tips), so focus lands on them.
-          tabIndex={box.title === "Where it led" ? undefined : 0}
+          tabIndex={0}
           className="flex flex-col gap-1 rounded-[16px] border bg-card px-4 py-2 text-card-foreground shadow-[var(--shadow-card)] transition-[translate,box-shadow] duration-150 ease-out motion-safe:hover:-translate-y-0.5 motion-safe:hover:shadow-[var(--shadow-lift)] motion-safe:focus-visible:-translate-y-0.5 motion-safe:focus-visible:shadow-[var(--shadow-lift)]"
         >
           <div>
@@ -60,7 +49,8 @@ export function CompareDash({ boxes }: { boxes: DashBox[] }) {
             {box.note && <p className="text-sm leading-tight text-muted-foreground">{box.note}</p>}
           </div>
           {/* One line per program when it fits: name (with the chart's marker) on the left, the figure on the right. */}
-          <ul className="flex flex-col gap-0.5">
+          {/* Hallmark fixes (Lance, Dec 11): no gap between rows; the "X of Y" figures are 44 px tall themselves. */}
+          <ul className="flex flex-col">
             {box.items.map((item) => (
               // With a people row, the name wraps in its own column so the figure and people stay beside it (saves a line).
               <li key={item.id} className={cn("flex items-baseline justify-between gap-x-3", item.people ? "flex-nowrap" : "flex-wrap")}>
@@ -69,15 +59,13 @@ export function CompareDash({ boxes }: { boxes: DashBox[] }) {
                   {item.name}
                 </span>
                 <span className="ml-auto flex shrink-0 flex-col items-end text-right text-foreground">
-                  {/* Dec 10: Where it led's figure and people show "X of Y · about N%" on hover, tap or focus. */}
-                  <MaybePercentTip item={item}>
-                    <span>
-                      <span className="num text-lg leading-snug font-bold">{item.value}</span>
-                      {/* The box's note says it once on screen; each line keeps the whole phrase for screen readers. */}
-                      {item.detail && <span className="sr-only"> {item.detail}</span>}
-                    </span>
-                    {item.people && <People people={item.people} marker={item.marker} />}
-                  </MaybePercentTip>
+                  {/* Lance, Dec 11: Where it led shows its percent on screen, "6 of 7 (86%)" (whole number, same counts). */}
+                  <span>
+                    <span className="num text-lg leading-snug font-bold">{whereItLedLabel(item)}</span>
+                    {/* The box's note says it once on screen; each line keeps the whole phrase for screen readers. */}
+                    {item.detail && <span className="sr-only"> {item.detail}</span>}
+                  </span>
+                  {item.people && <People people={item.people} marker={item.marker} />}
                 </span>
               </li>
             ))}

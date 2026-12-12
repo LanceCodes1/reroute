@@ -2,6 +2,7 @@ import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { PAGE_HEADING } from "@/lib/pageHeading";
 
 // L2 "What's next": what works today and what comes next. No dates, numbers or partner names. The three "Coming next"
 // sentences are Lance's, word for word (Dec 7); Reroute Inside's meaning is written down in docs/scope.md.
@@ -58,7 +59,7 @@ export function WhatsNextView() {
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-3">
-        <h1 className="title-glow font-heading text-[28px] leading-9 font-extrabold text-primary md:text-[36px] md:leading-10">What&apos;s next</h1>
+        <h1 className={`title-glow ${PAGE_HEADING}`}>What&apos;s next</h1>
         <p className="text-lg">What Reroute does today, and what comes next.</p>
       </header>
 

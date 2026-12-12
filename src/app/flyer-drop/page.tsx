@@ -8,6 +8,7 @@ import { FlyerSent, FlyerSignedOut } from "@/components/FlyerParticipant";
 import { flyerParticipantsEnabled } from "@/lib/flyer/flyerCap";
 import { FLYER_PAGE_TITLE, PARTICIPANT_ENDPOINT, PARTICIPANT_INTRO, SEND_LABEL, sentLines } from "@/lib/flyer/participantPage";
 import { sendFlyerAction } from "./actions";
+import { PAGE_HEADING } from "@/lib/pageHeading";
 
 export const metadata: Metadata = { title: "Send a flyer | Reroute" };
 
@@ -36,7 +37,7 @@ async function Gate({ searchParams }: { searchParams: Promise<{ sent?: string }>
 export default function FlyerDropPage({ searchParams }: { searchParams: Promise<{ sent?: string }> }) {
   return (
     <PageShell width="reading">
-      <h1 className="font-heading text-3xl font-semibold text-primary">{FLYER_PAGE_TITLE}</h1>
+      <h1 className={PAGE_HEADING}>{FLYER_PAGE_TITLE}</h1>
       <Suspense fallback={<p className="text-muted-foreground">Checking sign-in…</p>}>
         <Gate searchParams={searchParams} />
       </Suspense>
