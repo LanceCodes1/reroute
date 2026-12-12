@@ -54,6 +54,13 @@ describe("buildSystemPrompt", () => {
     expect(p).toMatch(/none are tagged, use explain_page/i);
     expect(p).toMatch(/tag is not part of the name/i);
   });
+  it("one rule: a flyer, or a program that isn't listed, means open_flyer_drop", () => {
+    expect(p).toMatch(/A flyer, or a program that isn't listed/);
+    expect(p).toMatch(/help me add it/);
+    expect(p).toMatch(/get it listed/);
+    expect(p).toMatch(/send it in/);
+    expect(p).toMatch(/means open_flyer_drop/);
+  });
   it("says Flyer Drop is unavailable when it is off", () => {
     expect(buildSystemPrompt({ page: "browse", programs: [], currentNames: [], flyerEnabled: false })).toMatch(/Send a flyer is off/i);
   });
