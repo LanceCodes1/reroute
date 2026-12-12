@@ -59,3 +59,13 @@ SMOKE_URL=https://reroutenav.com npx tsx e2e/persona/lighthouse.mts
 PERSONA=1 SMOKE_URL=https://reroutenav.com npx playwright test e2e/persona --workers=1
 ```
 Estimate: about 75 Sonnet calls plus 5 summary, grade and score calls, 10–15 minutes; Lighthouse takes about 2 minutes.
+
+## Production run (Lance's OK, Dec 11)
+- Checked first: no other smoke, server or Lighthouse process on this Mac (`ps`, read only). Production answered 200.
+- **Lighthouse, production (signed out):** Performance 80–100 (/compare mobile 80, /navigator mobile 91, / mobile 98, desktop 99–100), Accessibility 100, Best Practices 77, SEO 100, on all 6 runs.
+- **BP 77 cause** (one read-only Lighthouse run on /): production uses Clerk's development instance (an `accounts.dev` host), so the `third-party-cookies` and `inspector-issues` audits fail. My guess in the dry run (local dev keys) was wrong.
+- **Walkthrough (`--workers=1`), 3 of 3 ran in 44 s; 0 non-GET requests attempted:**
+  - P1 (phone): finished, 4 / 5, 7 steps.
+  - P2 (navigator): finished, 3 / 5, 10 steps.
+  - P3 (judge): not finished, 2 / 5, 1 step. Its sentence didn't mention people coming home (the strict rule kept; reported as a finding).
+- The scorecard is committed with a Findings section added by hand.
