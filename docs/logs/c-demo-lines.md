@@ -26,3 +26,7 @@ The first preview build failed with "Account is blocked." (prod served 402). Ver
 - New rule: ~/Projects/.smoke-lock ("C" for this lane, created only if absent, removed when the run ends).
 - Rerun under the lock (SMOKE_REQUIRE_ARI=1, 2 workers): 561 tests, 557 passed, 1 failed, 3 skipped. The failure: `u43-frame.spec.ts:19` ("1280 px: every app page: one label, in the header…"), the same old test family as u43-frame:92 (Lance's Dec 12 note: old timing race, before #93, Copilot not involved). Retest alone under the lock: 4 of 5 passed, 1 of 5 failed, so the normal retest rule (5 of 5) is NOT met. Everything else passed, including all Copilot tests.
 - Not merged. Left for Lance to check the preview and decide.
+
+## Preview smoke on PR #97, after #98 (Dec 12)
+Waited for demo-safe-2026-12-12b (Lane B's #98, the u43-frame fix). Pushed the earlier log, merged origin/main (f767422; tsc clean, 2438 unit tests passed), preview rebuilt.
+Preview smoke (SMOKE_REQUIRE_ARI=1, 2 workers, under ~/Projects/.smoke-lock, run once): 561 tests, 556 passed, 2 failed, 3 skipped. The 2 failures: `r2-compare.spec.ts:85` and `u43-frame.spec.ts:30`. Each alone, 5 runs 15 s apart under the lock: 5 of 5 passed (both). Retest rule met. Not merged.
