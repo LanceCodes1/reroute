@@ -37,3 +37,10 @@ Reason: the spark copilot replaces the orb in the layout, so tests that pin the 
 ## Official results (Dec 11)
 - Preview smoke #2 (new head, https://reroute-git-c-ari-copilot-lance-codes-1.vercel.app, SMOKE_REQUIRE_ARI=1, 2 workers, once): 507 tests, 504 passed, 0 failed, 3 skipped (by design). No retests needed.
 - Official live exam (real Haiku 5.5, COPILOT_LIVE=1): 25/25, slowest request #6 at 1235 ms, none over 3 s. Demo Day script x5 rounds: all passed (phrases are my guesses until Lance sends his script).
+
+## Feel pass (Lance, Dec 11): "still feels like it pops up"
+- Spark is now a small character: 36 px (was 64), violet, code-drawn, half hidden at the bottom-right edge, two eyes that blink every 6 s, a small smile. Steps fully in on hover, focus or when open.
+- It never opens on its own. First visit to each kind of page in a session: one hello of 8 words max (e.g. Browse: "Want a quick tour of this page?"), shown after 0.6 s, fades over 4 s, then gone. Stored in sessionStorage `reroute.copilotGreeted.v1`. Reduce Motion: no blink, no fade (the hello still appears and goes at 4 s).
+- Hidden on /, About, What's next, Meet the creator (unchanged, tested).
+- Tapped: compact sheet, 320 px wide (under the 360 cap), max 50% of screen height with its own scroll; Close button and Esc both work.
+- Existing test changed, with Lance's direction: the peek test "still mostly on screen: x < width - 24" is now "half of it in view: x < width - 16", because the spark is 36 px and half hidden by design. Nothing else loosened. New tests: character size/eyes/smile, hello (first visit, 8 words, never opens, fades, not again, new page greets), sheet size + Close, no blink/fade under Reduce Motion. Unit tests: greeting.test.ts.

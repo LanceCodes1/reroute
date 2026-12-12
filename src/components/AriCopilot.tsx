@@ -12,6 +12,7 @@ import { PICKS_STORAGE_KEY, parsePicks } from "@/lib/comparePick";
 import { backAct, runAct, starterChips, type Undo } from "@/lib/copilot/browser";
 import { PICKS_EVENT, getTabPicks, setTabPicks } from "@/lib/copilot/tabPicks";
 import { copilotPage } from "@/lib/copilot/pages";
+import { GREETED_KEY, greetingFor, hasGreeted, markGreeted } from "@/lib/copilot/greeting";
 import type { CopilotResponse } from "@/lib/copilot/runCopilot";
 import type { CopilotAct } from "@/lib/copilot/resolveToolCall";
 import { refreshSession } from "@/lib/sessionRefresh";
@@ -21,6 +22,8 @@ import { headerSignInHref } from "@/lib/signInReturn";
 // of actions and builds every address; this component only shows the reply, runs the action it is given, and offers Back.
 const COMPARE_BAR_LIFT = "4.9rem"; // the Compare bar's height, so the spark rides above it
 const REQUEST_TIMEOUT_MS = 9_000;
+const HELLO_DELAY_MS = 600; // after the page settles
+const HELLO_SHOWN_MS = 4_000; // the hello fades after 4 s
 const TOKEN_FRESH_MS = 45_000; // the Clerk session lasts about 60 s; refresh it only if this tab has been quiet longer
 const SLOW_LINE = "That took too long. Try again, or use the buttons on this page.";
 const OFFLINE_LINE = "I couldn't reach Ari just now. The buttons on this page still work.";
@@ -95,6 +98,30 @@ export function AriCopilot() {
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
+  // The one-time hello: first visit to this kind of page in a session, never opens the sheet, gone after 4 s.
+  const [hello, setHello] = useState<string | null>(null);
+  useEffect(() => {
+    if (!page) return;
+    let raw: string | null = null;
+    try {
+      raw = window.sessionStorage.getItem(GREETED_KEY);
+    } catch {}
+    if (hasGreeted(raw, page)) return;
+    let hide: ReturnType<typeof setTimeout> | undefined;
+    const show = setTimeout(() => {
+      try {
+        window.sessionStorage.setItem(GREETED_KEY, markGreeted(raw, page));
+      } catch {}
+      setHello(greetingFor(page));
+      hide = setTimeout(() => setHello(null), HELLO_SHOWN_MS);
+    }, HELLO_DELAY_MS);
+    return () => {
+      clearTimeout(show);
+      clearTimeout(hide);
+      setHello(null);
+    };
+  }, [page]);
+
   if (!page || overlayOpen) return null;
   const framed = true; // every page Ari Copilot appears on has the app frame
   const lift = compareBarShowing(pathname, pickCount) ? COMPARE_BAR_LIFT : "0rem";
@@ -159,15 +186,22 @@ export function AriCopilot() {
         aria-expanded={open}
         aria-controls="ari-copilot-panel"
         aria-haspopup="dialog"
-        className="ari-copilot-spark mr-0 flex size-16 cursor-pointer items-center justify-center rounded-full bg-transparent outline-none focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus"
+        className="ari-copilot-spark mr-0 flex size-9 cursor-pointer items-center justify-center rounded-full bg-transparent outline-none focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus"
       >
-        <svg aria-hidden viewBox="0 0 64 64" className="size-14 drop-shadow-[0_4px_10px_rgb(109_91_208/0.5)]">
-          <path d="M32 4 L38 24 L58 32 L38 40 L32 60 L26 40 L6 32 L26 24 Z" fill="#6d5bd0" />
-          <circle cx="26" cy="31" r="3" fill="#fff" />
-          <circle cx="38" cy="31" r="3" fill="#fff" />
+        <svg aria-hidden viewBox="0 0 64 64" className="size-9 drop-shadow-[0_3px_6px_rgb(109_91_208/0.5)]">
+          <path d="M32 4 L41 23 L60 32 L41 41 L32 60 L23 41 L4 32 L23 23 Z" fill="#6d5bd0" />
+          <ellipse className="ari-copilot-eye" cx="26" cy="29" rx="2.8" ry="3.2" fill="#fff" />
+          <ellipse className="ari-copilot-eye" cx="38" cy="29" rx="2.8" ry="3.2" fill="#fff" />
+          <path d="M27.5 36 Q32 40.5 36.5 36" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
         </svg>
         <span className="sr-only">Ari Copilot</span>
       </button>
+
+      {hello && !open && (
+        <div aria-hidden="true" className="ari-copilot-hello pointer-events-none absolute right-6 bottom-1 w-max max-w-[13rem] rounded-[12px] border border-[#d9d3f0] bg-card px-3 py-1.5 text-xs text-card-foreground shadow-md dark:border-[#4a3f8a]">
+          {hello}
+        </div>
+      )}
 
       {open && (
         <div
@@ -175,7 +209,7 @@ export function AriCopilot() {
           id="ari-copilot-panel"
           role="dialog"
           aria-label="Ari Copilot"
-          className="ari-copilot-bubble absolute right-4 bottom-[4.25rem] flex w-[min(20rem,calc(100vw-1.5rem))] flex-col gap-3 rounded-[16px] border border-[#d9d3f0] bg-card p-4 text-sm text-card-foreground shadow-lg dark:border-[#4a3f8a]"
+          className="ari-copilot-bubble absolute right-4 bottom-[3rem] flex max-h-[50dvh] w-[min(20rem,calc(100vw-1.5rem))] flex-col overflow-y-auto gap-3 rounded-[16px] border border-[#d9d3f0] bg-card p-4 text-sm text-card-foreground shadow-lg dark:border-[#4a3f8a]"
         >
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-heading text-base font-bold text-primary">Ari Copilot</h2>

@@ -73,7 +73,7 @@ for (const size of SIZES) {
           await expect(spark(page)).toBeVisible(); // it mounts after hydration
           const b = (await spark(page).boundingBox())!;
           expect(b.x + b.width, `${path}: peeking, past the right edge`).toBeGreaterThan(size.width);
-          expect(b.x, `${path}: still mostly on screen`).toBeLessThan(size.width - 24);
+          expect(b.x, `${path}: half of it still in view`).toBeLessThan(size.width - 16); // 36 px, half hidden (Lance, Dec 11; was 64 px, a third hidden)
           expect(b.y, `${path}: bottom half`).toBeGreaterThan(size.height / 2);
         }
         for (const path of HIDDEN) {
@@ -112,6 +112,44 @@ for (const size of SIZES) {
         expect(await page.evaluate(() => document.activeElement?.className.includes("ari-copilot-spark"))).toBe(true);
       });
 
+      test("the spark is a small character: about 36 px, half hidden, two eyes and a smile", async ({ page }) => {
+        await open(page, "/programs", theme);
+        await expect(spark(page)).toBeVisible();
+        const b = (await spark(page).boundingBox())!;
+        expect(b.width).toBeGreaterThanOrEqual(34);
+        expect(b.width).toBeLessThanOrEqual(38);
+        expect(Math.abs(b.x + b.width / 2 - size.width), "centre sits on the right edge").toBeLessThanOrEqual(2);
+        await expect(spark(page).locator(".ari-copilot-eye")).toHaveCount(2);
+        await expect(spark(page).locator("path[stroke]")).toHaveCount(1); // the smile
+      });
+
+      test("the hello: first visit to a page, one short line, never opens the sheet, fades after about 4 s, not again", async ({ page }) => {
+        await open(page, "/programs", theme, undefined, "no-preference");
+        const hello = page.locator(".ari-copilot-hello");
+        await expect(hello).toHaveText("Want a quick tour of this page?");
+        expect((await hello.innerText()).split(/\s+/).length).toBeLessThanOrEqual(8);
+        await expect(bubble(page)).toHaveCount(0); // it never opens on its own
+        await expect(hello).toHaveCount(0, { timeout: 7000 });
+        await expect(bubble(page)).toHaveCount(0);
+        await page.goto("/programs"); // the same session: no second hello
+        await expect(spark(page)).toBeVisible();
+        await page.waitForTimeout(1500);
+        await expect(hello).toHaveCount(0);
+        await page.goto("/compare?ids=prog-cashout-crew,prog-night-aide"); // another page is new
+        await expect(hello).toHaveText("Want help reading this comparison?");
+      });
+
+      test("tapped: a compact sheet (360 px wide and half the screen high at most); the Close button closes it", async ({ page }) => {
+        await open(page, "/routes", theme);
+        await spark(page).click();
+        await expect(bubble(page)).toBeVisible();
+        const d = (await bubble(page).boundingBox())!;
+        expect(d.width).toBeLessThanOrEqual(360);
+        expect(d.height).toBeLessThanOrEqual(size.height / 2 + 1);
+        await bubble(page).getByRole("button", { name: "Close Ari Copilot" }).click();
+        await expect(bubble(page)).toBeHidden();
+      });
+
       test("keyboard: Tab reaches the spark, Enter opens it, focus lands inside the bubble", async ({ page }) => {
         await open(page, "/routes", theme);
         await spark(page).focus();
@@ -140,6 +178,20 @@ test.describe("Reduce Motion", () => {
 
     await page.emulateMedia({ reducedMotion: "no-preference" });
     expect(await spark(page).evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration))).toBeGreaterThan(0.1);
+  });
+
+  test("no blink and no fade under Reduce Motion; both exist when motion is allowed", async ({ page }) => {
+    await open(page, "/programs", "light", undefined, "reduce");
+    const eye = spark(page).locator(".ari-copilot-eye").first();
+    expect(await eye.evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+    const hello = page.locator(".ari-copilot-hello");
+    await expect(hello).toBeVisible(); // still shown, just not animated
+    expect(await hello.evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+    await expect(hello).toHaveCount(0, { timeout: 7000 });
+
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    expect(await eye.evaluate((el) => getComputedStyle(el).animationName)).toBe("ari-copilot-blink");
+    expect(await eye.evaluate((el) => getComputedStyle(el).animationDuration)).toBe("6s");
   });
 });
 

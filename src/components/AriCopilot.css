@@ -13,9 +13,9 @@
   }
 }
 
-/* The spark peeks from the corner (about a third hidden) and steps fully in on hover, focus or when open. */
+/* The spark (36 px) peeks from the corner, half hidden, and steps fully in on hover, focus or when open. */
 .ari-copilot-spark {
-  transform: translateX(34%);
+  transform: translateX(50%);
 }
 .ari-copilot-spark:hover,
 .ari-copilot-spark:focus,
@@ -28,6 +28,37 @@
   }
   .ari-copilot-bubble {
     animation: ari-copilot-in 180ms ease-out both;
+  }
+  /* Blink every ~6 s; the hello fades in and out over its 4 s. Neither exists under Reduce Motion. */
+  .ari-copilot-eye {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ari-copilot-blink 6s infinite;
+  }
+  .ari-copilot-hello {
+    animation: ari-copilot-hello 4s ease-in-out both;
+  }
+}
+@keyframes ari-copilot-blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes ari-copilot-hello {
+  0% {
+    opacity: 0;
+  }
+  10%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
   }
 }
 @keyframes ari-copilot-in {
