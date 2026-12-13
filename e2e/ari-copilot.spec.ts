@@ -82,15 +82,18 @@ for (const size of SIZES) {
     test.describe(`${size.name} ${theme}`, () => {
       test.use({ viewport: { width: size.width, height: size.height } });
 
-      test("the spark peeks from the bottom-right on the five pages and nowhere else", async ({ page }) => {
+      test("the spark sits fully inside the bottom-right on the five pages and nowhere else", async ({ page }) => {
         for (const path of SHOWN) {
           await open(page, path, theme);
           await expect(spark(page)).toBeVisible(); // it mounts after hydration
           const b = (await spark(page).boundingBox())!;
-          expect(b.x + b.width, `${path}: peeking, past the right edge`).toBeGreaterThan(size.width);
-          // Changed Dec 13 (Lance found it hard to see and tap): was "x < width - 16" (36 px button, half hidden). Now a 44 px tap area
-          // that is fully on screen, with the 36 px art tucked only about a quarter (9 px) past the edge.
-          expect(Math.min(b.x + b.width, size.width) - b.x, `${path}: tap width on screen`).toBeGreaterThanOrEqual(44);
+          // Changed Dec 13 twice. First (Lance: hard to see and tap): 44 px tap area instead of a 36 px button. Then (Lance: "any cut-off
+          // looks like a glitch"): NO tuck. The spark is fully inside the page with about 16 px clear of the right edge. It used to be
+          // "x + width > page width" (peeking past the edge); now it must never pass it.
+          expect(b.x + b.width, `${path}: fully inside the page`).toBeLessThanOrEqual(size.width);
+          expect(size.width - (b.x + b.width), `${path}: about 16 px from the right edge`).toBeGreaterThanOrEqual(14);
+          expect(size.width - (b.x + b.width), `${path}: about 16 px from the right edge`).toBeLessThanOrEqual(20);
+          expect(b.width, `${path}: tap width`).toBeGreaterThanOrEqual(44);
           expect(b.height, `${path}: tap height`).toBeGreaterThanOrEqual(44);
           expect(b.y, `${path}: bottom half`).toBeGreaterThan(size.height / 2);
         }
@@ -155,19 +158,19 @@ for (const size of SIZES) {
         }
       });
 
-      test("the spark is a small character: 36 px art, a 44 px tap area, about a quarter tucked past the edge, two eyes and a smile", async ({ page }) => {
-        // Changed Dec 13 (Lance found it hard to see and tap). Was: a 36 px button, half hidden (centre on the edge).
+      test("the spark is a small character: 36 px art, a 44 px tap area, fully inside the page with a 16 px gap, two eyes and a smile", async ({ page }) => {
+        // Changed Dec 13 (Lance: "any cut-off looks like a glitch"). Was: art tucked 7-11 px past the right edge, then a half-hidden 36 px button.
         await open(page, "/programs", theme);
         await expect(spark(page)).toBeVisible();
         const art = (await spark(page).locator("svg").boundingBox())!;
         expect(art.width).toBeGreaterThanOrEqual(34);
         expect(art.width).toBeLessThanOrEqual(38);
-        const tuck = art.x + art.width - size.width; // how far the art's right edge is past the screen edge
-        expect(tuck, "about a quarter of 36 px").toBeGreaterThanOrEqual(7);
-        expect(tuck).toBeLessThanOrEqual(11);
+        expect(art.x + art.width, "the art is not cut off").toBeLessThanOrEqual(size.width - 14);
         const btn = (await spark(page).boundingBox())!;
-        expect(Math.min(btn.x + btn.width, size.width) - btn.x, "44 px tap width on screen").toBeGreaterThanOrEqual(44);
+        expect(btn.width, "44 px tap width").toBeGreaterThanOrEqual(44);
         expect(btn.height, "44 px tap height").toBeGreaterThanOrEqual(44);
+        expect(btn.x + btn.width, "the tap area is not cut off").toBeLessThanOrEqual(size.width);
+        expect(size.width - (btn.x + btn.width), "about 16 px gap").toBeGreaterThanOrEqual(14);
         await expect(spark(page).locator(".ari-copilot-eye")).toHaveCount(2);
         await expect(spark(page).locator("path[stroke]")).toHaveCount(1); // the smile
       });
@@ -185,14 +188,26 @@ for (const size of SIZES) {
           for (const o of others) {
             const loc = o.filter({ visible: true }).first();
             if ((await loc.count()) === 0) continue;
-            expect(overlaps(s, (await loc.boundingBox())!), `${path}: spark vs ${await loc.innerText().then((t) => t.slice(0, 20)).catch(() => "nav")}`).toBe(false);
+            const ob = (await loc.boundingBox())!;
+            expect(overlaps(s, ob), `${path}: spark vs ${await loc.innerText().then((t) => t.slice(0, 20)).catch(() => "nav")}`).toBe(false);
+          }
+          // Breathing room above the phone's bottom nav and the Compare bar (Lance, Dec 13): about 12 px or more, never touching.
+          for (const o of [page.getByRole("navigation", { name: "Main" }), page.getByRole("link", { name: /Compare →/ })]) {
+            const loc = o.filter({ visible: true }).first();
+            if ((await loc.count()) === 0) continue;
+            const ob = (await loc.boundingBox())!;
+            if (ob.y > s.y) expect(ob.y - (s.y + s.height), `${path}: gap above ${await loc.innerText().then((t) => t.slice(0, 12)).catch(() => "nav")}`).toBeGreaterThanOrEqual(10);
           }
         }
+        // Hover and focus may lift or glow it, but it never moves past the edge.
         await spark(page).focus();
-        await expect.poll(async () => {
-          const b = (await spark(page).boundingBox())!;
-          return b.x + b.width;
-        }).toBeLessThanOrEqual(size.width); // hover/focus/open step it fully in
+        await page.waitForTimeout(300);
+        let f = (await spark(page).boundingBox())!;
+        expect(f.x + f.width, "focused: still inside").toBeLessThanOrEqual(size.width - 14);
+        await page.mouse.move(f.x + f.width / 2, f.y + f.height / 2);
+        await page.waitForTimeout(300);
+        f = (await spark(page).boundingBox())!;
+        expect(f.x + f.width, "hovered: still inside").toBeLessThanOrEqual(size.width - 14);
       });
 
       test("the hello: first visit to a page, one short line, never opens the sheet, fades after about 4 s, not again", async ({ page }) => {
@@ -201,6 +216,10 @@ for (const size of SIZES) {
         await expect(hello).toHaveText("Want a quick tour of this page?");
         expect((await hello.innerText()).split(/\s+/).length).toBeLessThanOrEqual(8);
         await expect(bubble(page)).toHaveCount(0); // it never opens on its own
+        const hb = (await hello.boundingBox())!;
+        const sb = (await spark(page).boundingBox())!;
+        expect(hb.x, "the hello is inside the page").toBeGreaterThanOrEqual(0);
+        expect(hb.x + hb.width, "the hello sits left of the spark, not on it").toBeLessThanOrEqual(sb.x);
         await expect(hello).toHaveCount(0, { timeout: 7000 });
         await expect(bubble(page)).toHaveCount(0);
         await page.goto("/programs"); // the same session: no second hello
