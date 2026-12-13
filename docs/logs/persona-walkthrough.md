@@ -76,3 +76,10 @@ Estimate: about 75 Sonnet calls plus 5 summary, grade and score calls, 10–15 m
 - **Run 2: the one allowed rerun.** Production answered 200 five times in a row first. Lock taken 18:10, deleted 21:33. 457 passed, **105 failed**, 3 skipped, in 3.4 h. Most failures were again network errors: 38 `ERR_NETWORK_CHANGED` and 42 page-load timeouts. The network was not stable during the run.
 - Run 1 had one failure that wasn't a network error: `ari-copilot.spec.ts:70` found 2 spark buttons (strict mode). Run 2 shows no such error, but the same tests failed on timeouts there, so this is unresolved. Note: the spark comes from #93 (Lane C), not from this PR.
 - **Not retested** (105 tests × 5 runs on an unstable network would hold the lock for hours). Not clean, not merged. Waiting for Lance.
+
+## PR #95 preview smoke rerun (Dec 13, Lance's network steady): clean
+- I pushed the Dec 12 log (4ffb6ae) first and waited for Vercel's preview of that commit to succeed. Production answered 200 five times in a row.
+- **Full preview smoke** at 4ffb6ae, `SMOKE_REQUIRE_ARI=1`, 2 workers, under `~/Projects/.smoke-lock` (taken 13:23, deleted 13:34): **561 passed, 1 failed, 3 skipped**, with 0 network-drop errors.
+- The 1 failure was `u51-polish.spec.ts:191` (768 px, sidebar open): a page load timed out (`ERR_TIMED_OUT` on /programs). **Retest rule:** I waited for Lane B's prod smoke to release the lock, then took it again (13:46 to 13:47) and ran the test alone 5 times, 15 s apart: **5/5 passed**. It counts as a pass, so the result is **562/0/3**.
+- The double-spark error from the Dec 12 void run (`ari-copilot.spec.ts:70`) did not come back: the ari-copilot specs all passed.
+- Clean. Not merged; waiting for "ship it".
