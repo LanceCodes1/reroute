@@ -69,3 +69,10 @@ Estimate: about 75 Sonnet calls plus 5 summary, grade and score calls, 10–15 m
   - P2 (navigator): finished, 3 / 5, 10 steps.
   - P3 (judge): not finished, 2 / 5, 1 step. Its sentence didn't mention people coming home (the strict rule kept; reported as a finding).
 - The scorecard is committed with a Findings section added by hand.
+
+## PR #95 preview smoke (Dec 12): not clean, network unstable, not retested
+- I merged origin/main into a-persona with no conflicts. Checks: tsc and lint clean, 2,481 unit tests pass (2 skipped), build clean. The normal smoke list is unchanged at 565 tests (568 with PERSONA=1). I pushed 634ba7f, and the preview's Vercel check passed. I waited for `demo-safe-2026-12-12d` (b52ea9e, Lane C's #97) before starting.
+- **Run 1: void, the internet dropped.** Lock taken 14:30, deleted 17:26. 363 passed, 199 failed, 3 skipped, in 2.9 h. Of the failures, 156 were `ERR_INTERNET_DISCONNECTED`, plus `ERR_NETWORK_CHANGED`, connection resets and page-load timeouts.
+- **Run 2: the one allowed rerun.** Production answered 200 five times in a row first. Lock taken 18:10, deleted 21:33. 457 passed, **105 failed**, 3 skipped, in 3.4 h. Most failures were again network errors: 38 `ERR_NETWORK_CHANGED` and 42 page-load timeouts. The network was not stable during the run.
+- Run 1 had one failure that wasn't a network error: `ari-copilot.spec.ts:70` found 2 spark buttons (strict mode). Run 2 shows no such error, but the same tests failed on timeouts there, so this is unresolved. Note: the spark comes from #93 (Lane C), not from this PR.
+- **Not retested** (105 tests × 5 runs on an unstable network would hold the lock for hours). Not clean, not merged. Waiting for Lance.
