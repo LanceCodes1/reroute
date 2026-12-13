@@ -20,7 +20,7 @@ function deps(over: Partial<VoiceDeps> = {}) {
     limiter: createLimiter({ perMinute: 8, globalPerDay: 600 }),
     client: { speak },
     now: () => NOW,
-    defer: (work) => void work(),
+    verifyToken: () => true, // a valid token unless a test says otherwise
     ...over,
   };
   return { d, speak: (over.client as { speak: typeof speak } | undefined)?.speak ?? speak, saveCount: (over.saveCount as typeof saveCount | undefined) ?? saveCount };
@@ -45,6 +45,14 @@ describe("runVoice", () => {
       expect(await runVoice(d, body), JSON.stringify(body)).toEqual({ status: 400, body: { kind: "bad_request" } });
       expect(speak).not.toHaveBeenCalled();
     }
+  });
+
+  it("3b. only Ari's own words: a missing, forged or expired token → 400, no call (reviewer HIGH, Dec 13)", async () => {
+    const verifyToken = vi.fn(() => false);
+    const { d, speak } = deps({ verifyToken });
+    expect(await runVoice(d, { text: TEXT, voice: "savvy", token: { text: TEXT, exp: 1, sig: "x" } })).toEqual({ status: 400, body: { kind: "bad_request" } });
+    expect(verifyToken).toHaveBeenCalledWith({ text: TEXT, exp: 1, sig: "x" }, TEXT, NOW);
+    expect(speak).not.toHaveBeenCalled();
   });
 
   it("4. Ari never says digits: a text that isn't speakable exactly as sent (digits, links, over 200) → 400, no call", async () => {
@@ -77,6 +85,17 @@ describe("runVoice", () => {
   it("8. fail closed: the daily count can't be read → 503 unavailable, no call", async () => {
     const { d, speak } = deps({ getPrivateMetadata: async () => { throw new Error("clerk down"); } });
     expect(await runVoice(d, { text: TEXT, voice: "savvy" })).toEqual({ status: 503, body: { kind: "unavailable" } });
+    expect(speak).not.toHaveBeenCalled();
+  });
+
+  it("8b. the count is saved before ElevenLabs is called; if it can't be saved, no call (reviewer MEDIUM, Dec 13)", async () => {
+    const order: string[] = [];
+    const ok = deps({ saveCount: vi.fn(async () => void order.push("save")), client: { speak: vi.fn(async () => (order.push("speak"), AUDIO)) } });
+    expect((await runVoice(ok.d, { text: TEXT, voice: "savvy" })).status).toBe(200);
+    expect(order).toEqual(["save", "speak"]);
+    const speak = vi.fn(async () => AUDIO);
+    const failed = deps({ saveCount: vi.fn(async () => { throw new Error("clerk down"); }), client: { speak } });
+    expect(await runVoice(failed.d, { text: TEXT, voice: "savvy" })).toEqual({ status: 503, body: { kind: "unavailable" } });
     expect(speak).not.toHaveBeenCalled();
   });
 

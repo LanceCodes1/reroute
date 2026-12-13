@@ -14,7 +14,7 @@ export type VoiceDeps = {
   limiter: ReturnType<typeof createLimiter>;
   client: TtsClient | null;
   now: () => Date;
-  defer: (work: () => Promise<unknown>) => void;
+  verifyToken: (token: unknown, text: string, now: Date) => boolean; // only Ari's own, signed words
 };
 
 export type VoiceResponse =
@@ -40,6 +40,7 @@ export async function runVoice(deps: VoiceDeps, body: unknown): Promise<{ status
   const raw = typeof b.text === "string" ? b.text.replace(/\s+/g, " ").trim() : null;
   const text = raw === null ? null : speakableText(raw);
   if (!voiceId || !text || text !== raw) return { status: 400, body: { kind: "bad_request" } };
+  if (!deps.verifyToken(b.token, text, deps.now())) return { status: 400, body: { kind: "bad_request" } };
 
   if (!deps.client) return { status: 503, body: { kind: "no_key" } };
 
@@ -54,8 +55,11 @@ export async function runVoice(deps: VoiceDeps, body: unknown): Promise<{ status
     return { status: 503, body: { kind: "unavailable" } }; // fail closed: no call
   }
   if (!daily.allowed) return { status: 429, body: { kind: "limit", reason: "daily" } };
-  const next = daily.next;
-  deps.defer(() => deps.saveCount(userId!, next).catch(() => {}));
+  try {
+    await deps.saveCount(userId, daily.next); // saved before the call, so parallel requests can't all read the old count
+  } catch {
+    return { status: 503, body: { kind: "unavailable" } }; // fail closed: no call
+  }
 
   const ctl = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
