@@ -3,6 +3,7 @@ import { after } from "next/server";
 import { clerkClient } from "@clerk/nextjs/server";
 import { ariUserId } from "@/lib/ariAuth";
 import { flyerParticipantsEnabled } from "@/lib/flyer/flyerCap";
+import { toCopilotProgram } from "@/lib/copilot/programList";
 import { prisma } from "@/lib/prisma";
 import { PUBLIC_PROGRAM_WHERE } from "@/lib/programVisibility";
 import { createCopilotClient } from "@/lib/copilot/anthropicCopilotClient";
@@ -29,7 +30,8 @@ export async function POST(request: Request) {
     {
       disabled: copilotDisabled(),
       getUserId: ariUserId,
-      getPrograms: () => prisma.program.findMany({ where: PUBLIC_PROGRAM_WHERE, select: { id: true, name: true }, orderBy: { name: "asc" } }),
+      getPrograms: async () =>
+        (await prisma.program.findMany({ where: PUBLIC_PROGRAM_WHERE, select: { id: true, name: true, status: true, pathType: true, firstPayAfterDays: true }, orderBy: { name: "asc" } })).map(toCopilotProgram),
       getPrivateMetadata: async (id) => (await (await clerkClient()).users.getUser(id)).privateMetadata,
       saveCount: async (id, next) => {
         await (await clerkClient()).users.updateUserMetadata(id, { privateMetadata: { copilot: next } });
