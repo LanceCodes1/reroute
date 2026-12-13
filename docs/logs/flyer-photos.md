@@ -50,3 +50,9 @@ Run once against a local production build on port 3005, with the navigator test 
 | Sunline (table) | total · 3000 | 8 weeks | https://sunline.example.org |
 
 Clean and photo were identical in every checked field (pay type, amount, top of range, period, milestones, length, info link).
+
+## Shipped (Dec 13, 2026)
+- #100 was behind main (#96, #97 landed). Merged origin/main into the branch (no overlap with #100's files); tsc, lint, 2,444 unit tests and the build were clean; Vercel check green. Merged with a merge commit `7bb2641`. Prod deploy check passed; reroutenav.com serves `sunline-solar-photo.jpg` (200).
+- Full prod smoke from a clean origin/main checkout on `b-log-100` (`prisma generate` first; network OK). Waited for Lane A's run to free `~/Projects/.smoke-lock`, took it, deleted it when done. SMOKE_REQUIRE_ARI=1, 2 workers: **541 passed, 26 skipped, 1 failed** (8.8 min).
+- The one failure: `flyer-drop.spec.ts:211` (/navigator guide at 390 px, signed out): `page.goto: net::ERR_TIMED_OUT` loading /navigator, a slow-loading/connection failure. Retest rule: run alone 5×, 15 s apart, still under the lock: **5 of 5 passed** (both tests on that line each time). Clean by the retest rule.
+- Tag `demo-safe-2026-12-13a` on `7bb2641` (13:45 Pacific), tag only.
