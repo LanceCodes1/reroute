@@ -13,9 +13,10 @@
   }
 }
 
-/* The spark (36 px) peeks from the corner, half hidden, and steps fully in on hover, focus or when open. */
+/* The spark: 36 px art in a 44 px tap area (the button is 57 px wide so 44 px of it stays on screen). The art is tucked only about
+   a quarter (9 px) past the right edge, and steps fully in on hover, focus or when open (Lance, Dec 13: too easy to miss, too hard to tap). */
 .ari-copilot-spark {
-  transform: translateX(50%);
+  transform: translateX(13px);
 }
 .ari-copilot-spark:hover,
 .ari-copilot-spark:focus,
