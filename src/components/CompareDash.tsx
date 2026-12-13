@@ -1,5 +1,5 @@
 import { PathSwatch, pathColor } from "@/components/PathSwatch";
-import { whereItLedLabel } from "@/lib/aboutPercent";
+import { whereItLedParts } from "@/lib/aboutPercent";
 import { cn } from "@/lib/utils";
 import type { DashBox, DashItem } from "@/lib/compareDash";
 
@@ -54,7 +54,9 @@ export function CompareDash({ boxes }: { boxes: DashBox[] }) {
               line, then its figure on the right, which may wrap; the people sit left of the figure on that same line (Lance
               chose compact rows so the chart keeps 200 px on the first screen at 1280x800). 390 and 1440+ are unchanged. */}
           <ul className="flex flex-col">
-            {box.items.map((item) => (
+            {box.items.map((item) => {
+              const parts = whereItLedParts(item);
+              return (
               // With a people row, the name wraps in its own column so the figure and people stay beside it (saves a line).
               <li
                 key={item.id}
@@ -68,16 +70,25 @@ export function CompareDash({ boxes }: { boxes: DashBox[] }) {
                   {item.name}
                 </span>
                 <span className="ml-auto flex shrink-0 flex-col items-end text-right text-foreground md:max-[1440px]:max-w-full md:max-[1440px]:shrink md:max-[1440px]:flex-row-reverse md:max-[1440px]:items-center md:max-[1440px]:gap-x-2">
-                  {/* Lance, Dec 11: Where it led shows its percent on screen, "6 of 7 (86%)" (whole number, same counts). */}
+                  {/* Lance, Dec 11: Where it led shows its percent on screen, "6 of 7 (86%)" (whole number, same counts).
+                      Dec 13: "6 of 7" stays bold; " (86%)" is normal weight and muted, inside the same .num. */}
                   <span>
-                    <span className="num text-lg leading-snug font-bold md:max-[1440px]:leading-tight">{whereItLedLabel(item)}</span>
+                    <span className="num text-lg leading-snug font-bold md:max-[1440px]:leading-tight">
+                      {parts.count}
+                      {parts.percent && (
+                        <span data-percent className="font-normal text-muted-foreground">
+                          {parts.percent}
+                        </span>
+                      )}
+                    </span>
                     {/* The box's note says it once on screen; each line keeps the whole phrase for screen readers. */}
                     {item.detail && <span className="sr-only"> {item.detail}</span>}
                   </span>
                   {item.people && <People people={item.people} marker={item.marker} />}
                 </span>
               </li>
-            ))}
+              );
+            })}
           </ul>
           {box.legend && <p className="text-sm leading-tight text-muted-foreground">{box.legend}</p>}
         </div>

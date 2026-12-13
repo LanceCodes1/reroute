@@ -43,3 +43,12 @@ Result: **202.75 px** of chart at 1280×800.
 - tsc and lint clean; 2,493 unit tests pass (2 skipped); build clean.
 - Local Compare specs on my `next start -p 3107`: 108/108.
 - **Full local smoke** on my `next start -p 3107` (stopped by PID afterwards), under `~/Projects/.smoke-lock` (taken 14:51, deleted 15:00), `SMOKE_REQUIRE_ARI=1`, 2 workers: 569 passed, 1 failed, 6 skipped. The 1 was `chart-read.spec.ts:83` (keyboard, Enter opens the steps, an untouched area); alone it passed 5/5, 15 s apart, so it counts as a pass: **570/0/6**.
+
+## Gray percentages (Lance, Dec 13, added to #102 before review; tests first)
+- Wherever "X of Y (N%)" shows (`whereItLedLabel` is used only in the Compare boxes): "X of Y" stays dark and bold, and " (N%)" is normal weight in `text-muted-foreground`. Both sit inside the same `.num`, so every existing text check still matches "6 of 7 (86%)".
+- New pure helper `whereItLedParts` in `src/lib/aboutPercent.ts`. `whereItLedLabel` now joins its two parts, so its output is unchanged. Unit tests 15 and 16 failed first, then passed.
+- New `e2e/percent-muted.spec.ts` (4 tests: light and dark, at 390 and 1280). For each row it checks:
+  - the percent is its own span, normal weight (400), in the muted color, and at least 4.5:1 on the card;
+  - "X of Y" is still bold (700+) and at least 4.5:1.
+  - Run against the old component first, all 4 failed; with the change, all 4 pass.
+- No other changes. Checks: tsc and lint clean, 2,495 unit tests pass (2 skipped), build clean. Affected specs on my port 3107 (stopped by PID): 103/103.
