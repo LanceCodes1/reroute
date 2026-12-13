@@ -122,3 +122,49 @@ test.describe("Flyer Drop live (real Claude call; opt-in with FLYER_LIVE=1)", ()
     });
   }
 });
+
+// Photo vs clean (Lance, Dec 12): three tray flyers now show real-world photos. Each photo must read the same pay, length
+// and site as its clean PNG. Same opt-in (FLYER_LIVE=1), same no-save guard; 2 real Claude calls per pair.
+const PAIRS = [
+  { title: "Northgate (taped in a window)", clean: "public/sample-flyers/northgate-farm.png", photo: "public/sample-flyers/northgate-farm-photo.jpg" },
+  { title: "Lakeview (held in a hand)", clean: "public/sample-flyers/lakeview-forklift.png", photo: "public/sample-flyers/lakeview-forklift-photo.jpg" },
+  { title: "Sunline (on a table)", clean: "public/sample-flyers/sunline-solar.png", photo: "public/sample-flyers/sunline-solar-photo.jpg" },
+];
+const PAIR_FIELDS = ["payType", "payAmount", "payMaxAmount", "payPeriod", "payMilestones", "duration", "infoUrl"]; // pay, length, site
+
+async function readDraft(page: Page, file: string): Promise<Record<string, string>> {
+  await gotoWithClerkRetry(page, NEW_FROM_FLYER);
+  const reply = page.waitForResponse((r) => r.url().includes("/api/flyer-drop") && r.request().method() === "POST", { timeout: 60_000 });
+  const [chooser] = await Promise.all([page.waitForEvent("filechooser"), main(page).getByRole("button", { name: "Take or choose a photo" }).click()]);
+  await chooser.setFiles({ name: file.split("/").pop()!, mimeType: file.endsWith(".png") ? "image/png" : "image/jpeg", buffer: readFileSync(file) });
+  const res = await reply;
+  expect(res.status(), `the route answered ${res.status()}: ${await res.text()}`).toBe(200);
+  await expect(main(page).locator("[data-form-notice]")).toHaveText("AI draft from a flyer: check every field.");
+  const out: Record<string, string> = {};
+  for (const name of PAIR_FIELDS) {
+    const el = main(page).locator(`[name="${name}"]`);
+    out[name] = (await el.count()) ? await el.first().inputValue() : "(not on the form)";
+  }
+  return out;
+}
+
+test.describe("Flyer Drop live: each photo reads like its clean flyer (opt-in with FLYER_LIVE=1)", () => {
+  test.skip(!live, "Opt-in only: set FLYER_LIVE=1 to run the real Claude check.");
+
+  for (const pair of PAIRS) {
+    test(`${pair.title}: same pay, length and site as the clean version (Save never pressed)`, async ({ page }) => {
+      expect(navigatorEmail, "FLYER_LIVE=1 needs E2E_CLERK_NAVIGATOR_EMAIL (the navigator test account)").toBeTruthy();
+      test.setTimeout(240_000);
+      await page.route("**/navigator/programs/new**", (route) => (route.request().method() === "POST" ? route.abort() : route.fallback()));
+      await gotoWithClerkRetry(page, "/navigator");
+      await withClerkRetry(() => clerk.signIn({ page, emailAddress: navigatorEmail! }), page);
+      await reloadWithClerkRetry(page);
+
+      const clean = await readDraft(page, pair.clean);
+      const photo = await readDraft(page, pair.photo);
+      console.log(`FLYER PAIR ${pair.title}: clean ${JSON.stringify(clean)} | photo ${JSON.stringify(photo)}`);
+      expect(clean.payType, `${pair.title}: the clean flyer's pay type`).not.toBe("");
+      for (const name of PAIR_FIELDS) expect.soft(photo[name], `${pair.title} · ${name}: photo vs clean`).toBe(clean[name]);
+    });
+  }
+});

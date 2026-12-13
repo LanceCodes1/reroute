@@ -1,6 +1,6 @@
 import { MAX_PICKS } from "@/lib/comparePick";
 
-export type NamedProgram = { id: string; name: string };
+export type NamedProgram = { id: string; name: string; paysEarly?: boolean };
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const STOP = new Set(["the", "a", "an", "and", "program", "programs", "please", "at", "of", "my"]);

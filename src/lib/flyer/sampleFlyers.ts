@@ -1,6 +1,8 @@
 // "Try a sample flyer" tray (Lance approved Dec 10): six fictional flyers in public/sample-flyers, so a demo never needs
 // Finder or a camera roll. A picked sample is fetched as a file and read exactly like a chosen photo (same route, same
 // daily cap, nothing stored). Rebuild the images with: node e2e/fixtures/make-sample-flyers.mjs
+// Dec 12 (Lance): Northgate, Lakeview and Sunline show real-world photos of the same flyers (made outside the repo, not
+// rebuilt by the script); their clean PNGs stay in public/sample-flyers.
 export const SAMPLE_FLYER_LABEL = "Sample flyer — fictional program";
 export const SAMPLE_TRAY_HEADING = "No flyer handy? Try a sample.";
 
@@ -32,26 +34,26 @@ export const SAMPLE_FLYERS: readonly SampleFlyer[] = [
   },
   {
     id: "northgate-farm",
-    file: "/sample-flyers/northgate-farm.png",
-    thumb: "/sample-flyers/northgate-farm-thumb.webp",
+    file: "/sample-flyers/northgate-farm-photo.jpg",
+    thumb: "/sample-flyers/northgate-farm-photo-thumb.webp",
     title: "Northgate Urban Farm Crew",
-    alt: "Sample flyer: Northgate Urban Farm Crew, a $400 weekly stipend",
+    alt: "Sample flyer: a photo of the Northgate Urban Farm Crew flyer taped in a shop window, a $400 weekly stipend",
     shows: "per_period",
   },
   {
     id: "lakeview-forklift",
-    file: "/sample-flyers/lakeview-forklift.png",
-    thumb: "/sample-flyers/lakeview-forklift-thumb.webp",
+    file: "/sample-flyers/lakeview-forklift-photo.jpg",
+    thumb: "/sample-flyers/lakeview-forklift-photo-thumb.webp",
     title: "Lakeview Forklift & Warehouse Pathway",
-    alt: "Sample flyer: Lakeview Forklift & Warehouse Pathway, $1,500 paid in 3 milestones",
+    alt: "Sample flyer: a photo of the Lakeview Forklift & Warehouse Pathway flyer held in a hand at a bus stop, $1,500 paid in 3 milestones",
     shows: "milestone",
   },
   {
     id: "sunline-solar",
-    file: "/sample-flyers/sunline-solar.png",
-    thumb: "/sample-flyers/sunline-solar-thumb.webp",
+    file: "/sample-flyers/sunline-solar-photo.jpg",
+    thumb: "/sample-flyers/sunline-solar-photo-thumb.webp",
     title: "Sunline Solar Install Bootcamp",
-    alt: "Sample flyer: Sunline Solar Install Bootcamp, $3,000 total plus a bus pass, boots and tools",
+    alt: "Sample flyer: a photo of the Sunline Solar Install Bootcamp flyer on a table, $3,000 total plus a bus pass, boots and tools",
     shows: "total",
   },
   {
