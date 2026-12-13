@@ -17,6 +17,8 @@ import type { CopilotResponse } from "@/lib/copilot/runCopilot";
 import type { CopilotAct } from "@/lib/copilot/resolveToolCall";
 import { refreshSession } from "@/lib/sessionRefresh";
 import { headerSignInHref } from "@/lib/signInReturn";
+import { useAriVoice } from "@/components/useAriVoice";
+import { AriVoiceControls } from "@/components/AriVoiceControls";
 
 // Ari Copilot (Lance, Dec 10): a small spark that drives the app. The server (/api/copilot) lets Claude pick from a fixed list
 // of actions and builds every address; this component only shows the reply, runs the action it is given, and offers Back.
@@ -60,9 +62,9 @@ function useOverlayOpen(): boolean {
 
 const nowMs = () => Date.now(); // an event-handler clock, kept out of render
 
-type Turn = { text: string; reply: string; action: CopilotAct | null; offer: CopilotAct | null; undo: Undo | null; limited?: boolean };
+type Turn = { text: string; reply: string; action: CopilotAct | null; offer: CopilotAct | null; undo: Undo | null; limited?: boolean; voice?: unknown };
 
-export function AriCopilot() {
+export function AriCopilot({ voiceEnabled = false }: { voiceEnabled?: boolean }) {
   const pathname = usePathname();
   const router = useRouter();
   const { isLoaded, isSignedIn, getToken } = useAuth();
@@ -79,6 +81,8 @@ export function AriCopilot() {
   const spark = useRef<HTMLButtonElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const bubble = useRef<HTMLDivElement>(null);
+  // Phase 3: Ari talks back. Speaks each new reply in the picked voice (Off by default); the reply text is the caption.
+  const voice = useAriVoice({ enabled: voiceEnabled && !!isSignedIn, open: open && !overlayOpen, reply: busy ? null : (turn?.reply ?? null), token: turn?.voice ?? null });
 
   const page = copilotPage(pathname);
   useEffect(() => {
@@ -161,7 +165,7 @@ export function AriCopilot() {
       if (data.kind === "ok" || data.kind === "fallback") {
         const undo = data.action ? run(data.action, before) : null;
         history.current = [{ role: "user", content: message }, { role: "assistant", content: data.reply }];
-        return setTurn({ text: message, reply: data.reply, action: data.action, offer: data.offer, undo });
+        return setTurn({ text: message, reply: data.reply, action: data.action, offer: data.offer, undo, voice: (data as { voice?: unknown }).voice });
       }
       if (data.kind === "limit" || data.kind === "unavailable") return setTurn({ text: message, reply: data.reply, action: null, offer: null, undo: null, limited: true });
       setTurn({ text: message, reply: OFFLINE_LINE, action: null, offer: null, undo: null });
@@ -329,6 +333,7 @@ export function AriCopilot() {
                   Send
                 </button>
               </form>
+              <AriVoiceControls voice={voice} />
             </div>
           )}
         </div>
