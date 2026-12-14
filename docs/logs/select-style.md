@@ -74,3 +74,9 @@ A translucent teal over the dark card lifts its brightness, and muted text drops
   - It expects the picked chip's border to be the gray edge color (`rgb(95, 107, 118)` / `rgb(141, 154, 164)`). It now gets teal (`rgb(0, 121, 111)` / `rgb(46, 196, 160)`), from the review fix above.
   - This isn't the near-black ring Lance cleared, so it's **STOPPED for Lance's call:** either OK the test change ("picked choice: teal border"), or keep the gray border on picked chips (drop `border-selected!` from the shared look).
 - The lock and the port-3005 server were released by the script's exit trap.
+
+## Lance's call (Dec 14)
+- **Approved:** `e2e/r3-polish.spec.ts:93` now expects the teal border on the picked Ask another AI chip. Unpicked chips keep the gray edge. Logged reason in the test: "Lance approved: selected look is teal".
+- The checkboxes and the busy flyer cards stay as they are until after Demo Day.
+- Rerun under the lock (port 3005): r3-polish + select-style, 19 of 19 passed.
+- The PR is opened with no preview smoke. It ships after the Ari sheet fix and voice, with main merged in then.
