@@ -144,3 +144,9 @@ Goal: class dry-run feedback. Show "6 of 7 (86%)" in Where it led, a code-writte
 Decisions (Lance): change the four no-% checks (logged); remove the hover tip.
 How: tests first (wholePercent, chartTakeaway; e2e at 390/1280, light/dark); native popover, no new dependency.
 Verified: units, tsc, lint, build, full local e2e 455/0; fresh review 1 HIGH + 3 MEDIUM fixed. Log: docs/logs/chart-read.md.
+
+## a-video-embed: "Watch the 2-minute story" below the landing hero (Sun Dec 13, 2026, W12)
+Goal: click-to-play story video right below the hero; About links to it.
+Decisions (Lance): poster = the share image for now; visible "Sample data — fictional programs" note; ID in one constant (placeholder "" until Lance sends the unlisted link).
+How: tests first (storyEmbed.test.ts: no iframe before the click, nocookie + cc_load_policy=1 + title after, poster alt). The player moved from About to the landing (STORY_HREF /about#story → /#story, logged in storyVideo.test.ts); the old bottom card was removed.
+Verified: units 2515/0, tsc, lint, build. e2e (round-3.spec.ts updated) NOT run yet: Lane B screen capture freeze.

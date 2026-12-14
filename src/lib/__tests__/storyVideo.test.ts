@@ -25,11 +25,12 @@ describe("storyVideo", () => {
     expect(Object.fromEntries(url.searchParams)).toEqual({ autoplay: "1", cc_load_policy: "1", cc_lang_pref: "en", rel: "0" });
   });
 
+  // Changed Dec 13, 2026 (a-video-embed, Lance): the player moved to the landing, so the href is /#story (was /about#story).
   it("5. href and title are fixed", () => {
-    expect(STORY_HREF).toBe("/about#story");
+    expect(STORY_HREF).toBe("/#story");
     expect(STORY_VIDEO_TITLE).toBe("Reroute: See where it leads");
     const v = storyVideo("dQw4w9WgXcQ");
-    expect(v?.href).toBe("/about#story");
+    expect(v?.href).toBe("/#story");
     expect(v?.title).toBe("Reroute: See where it leads");
   });
 });
