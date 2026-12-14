@@ -566,3 +566,20 @@ html:has(.landing-story) {
   height: max(100%, 44px);
   transform: translateY(-50%);
 }
+
+/* Phone fix (Lance, Dec 14): iOS Safari zooms the whole page when a field is under 16 px, which pushed the Ari sheet off the right edge.
+   Every text field, text box and menu is 16 px below md. Unlayered, so it wins over the utility classes. */
+@media (max-width: 767.98px) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"], [type="submit"], [type="button"], [type="color"], [type="image"]),
+  textarea,
+  select {
+    font-size: 16px;
+  }
+  /* While a field has focus the keyboard is up: the bottom nav (and the Compare bar that sits on it) step out of the way, and come back on blur. */
+  body:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"], [type="submit"], [type="button"], [type="color"], [type="image"]), textarea, select):focus) [data-phone-nav] {
+    display: none;
+  }
+  body:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"], [type="submit"], [type="button"], [type="color"], [type="image"]), textarea, select):focus) [data-compare-bar] {
+    bottom: 0;
+  }
+}

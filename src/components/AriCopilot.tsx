@@ -4,6 +4,7 @@ import "@/components/AriCopilot.css";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { keyboardInset } from "@/lib/copilot/keyboardInset";
 import { useAuth } from "@clerk/nextjs";
 import { Check, Mic, X } from "lucide-react";
 import { guideFor } from "@/lib/guide";
@@ -78,6 +79,7 @@ export function AriCopilot({ voiceEnabled = false }: { voiceEnabled?: boolean })
   const [busy, setBusy] = useState(false);
   const [turn, setTurn] = useState<Turn | null>(null);
   const [text, setText] = useState("");
+  const [kb, setKb] = useState(0); // phone keyboard height over the page, so the sheet rides above it (0 on desktop)
   const history = useRef<{ role: "user" | "assistant"; content: string }[]>([]);
   const lastRefresh = useRef(0);
   const spark = useRef<HTMLButtonElement>(null);
@@ -122,9 +124,28 @@ export function AriCopilot({ voiceEnabled = false }: { voiceEnabled?: boolean })
   useEffect(() => {
     const el = input.current;
     if (!el) return;
+    const prev = el.style.height;
     el.style.height = "auto";
-    el.style.height = `${el.scrollHeight + (el.offsetHeight - el.clientHeight)}px`;
+    const next = `${el.scrollHeight + (el.offsetHeight - el.clientHeight)}px`;
+    el.style.height = prev || next;
+    void el.offsetHeight; // lets the CSS height transition run from the old height to the new one
+    el.style.height = next;
   }, [text, open, isSignedIn]);
+
+  // Phones: while the sheet is open, follow the on-screen keyboard so the field, mic and Send never sit behind it.
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!open || !vv) return;
+    const update = () => setKb(keyboardInset(window.innerHeight, vv));
+    update();
+    vv.addEventListener("resize", update);
+    vv.addEventListener("scroll", update);
+    return () => {
+      vv.removeEventListener("resize", update);
+      vv.removeEventListener("scroll", update);
+      setKb(0);
+    };
+  }, [open]);
 
   // A page change the person made themselves (sidebar, header, any link) closes the sheet and clears the old reply, so a reply never sits
   // on a page it wasn't about. A move Ari made (ariNav, same page, a moment ago) keeps both.
@@ -246,7 +267,7 @@ export function AriCopilot({ voiceEnabled = false }: { voiceEnabled?: boolean })
   const signInHref = headerSignInHref({ pathname, search: typeof window === "undefined" ? "" : window.location.search, hash: "" });
 
   return (
-    <div className="ari-copilot" data-frame={framed} style={{ "--cp-lift": lift } as React.CSSProperties}>
+    <div className="ari-copilot" data-frame={framed} style={{ "--cp-lift": lift, "--cp-kb": `${kb}px` } as React.CSSProperties}>
       {/* The spark comes first in the DOM so Tab from it enters the open bubble. */}
       <button
         ref={spark}
@@ -398,7 +419,7 @@ export function AriCopilot({ voiceEnabled = false }: { voiceEnabled?: boolean })
                   maxLength={300}
                   autoComplete="off"
                   placeholder="Tell Ari what you want"
-                  className="max-h-[108px] min-h-11 min-w-0 flex-1 resize-none overflow-y-auto rounded-lg border border-input bg-background px-3 py-2.5 leading-[1.4] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus"
+                  className="ari-copilot-input max-h-[108px] min-h-11 min-w-0 flex-1 resize-none overflow-y-auto rounded-[14px] border border-input bg-background px-3.5 py-2.5 leading-[1.4] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus"
                 />
                 {mic.supported && !mic.listening && (
                   <button

@@ -237,6 +237,7 @@ export function ShellFrame({ pathname, storyHref = null, children, flyerNav = fa
           display:none from md up, the sidebar is display:none below it). */}
       <nav
         aria-label="Main"
+        data-phone-nav
         className="dark fixed inset-x-0 bottom-0 z-40 flex items-stretch gap-1 border-t bg-background px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] text-foreground shadow-[0_-4px_12px_-6px_rgb(0_0_0/0.45)] md:hidden"
       >
         {phone.primary.map((item) => {
