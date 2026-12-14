@@ -3,7 +3,8 @@
 import "@/components/AriCopilot.css";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { textUnder } from "@/lib/copilot/textUnder";
 import { keyboardInset } from "@/lib/copilot/keyboardInset";
 import { useAuth } from "@clerk/nextjs";
 import { Check, Mic, X } from "lucide-react";
@@ -13,7 +14,7 @@ import { PICKS_STORAGE_KEY, parsePicks } from "@/lib/comparePick";
 import { backAct, runAct, starterChips, type Undo } from "@/lib/copilot/browser";
 import { PICKS_EVENT, getTabPicks, setTabPicks } from "@/lib/copilot/tabPicks";
 import { copilotPage } from "@/lib/copilot/pages";
-import { GREETED_KEY, greetingFor, hasGreeted, markGreeted } from "@/lib/copilot/greeting";
+import { GREETED_KEY, greetingFor, hasGreeted, markGreeted, skipsHello } from "@/lib/copilot/greeting";
 import type { CopilotResponse } from "@/lib/copilot/runCopilot";
 import type { CopilotAct } from "@/lib/copilot/resolveToolCall";
 import { PRIVACY_NOTE, UNSUPPORTED_LINE, trimSpoken } from "@/lib/copilot/speech";
@@ -183,8 +184,35 @@ export function AriCopilot({ voiceEnabled = false }: { voiceEnabled?: boolean })
 
   // The one-time hello: first visit to this kind of page in a session, never opens the sheet, gone after 4 s.
   const [hello, setHello] = useState<string | null>(null);
+  const helloEl = useRef<HTMLDivElement>(null);
+  // Where the hello sits, tried in order: phones put it ABOVE the spark; wider screens beside it, then above. A spot that would touch any
+  // visible page text is skipped, and with no free spot there is no hello at all. Scrolling hides it (it must never end up over content).
+  useLayoutEffect(() => {
+    const el = helloEl.current;
+    if (!hello || !el) return;
+    const phone = window.matchMedia("(max-width: 767.98px)").matches;
+    const spots = phone ? ["above"] : ["beside", "above"];
+    const free = spots.find((spot) => {
+      el.dataset.spot = spot;
+      return !textUnder(el.getBoundingClientRect());
+    });
+    if (!free) {
+      setHello(null);
+      return;
+    }
+    const hide = () => setHello(null);
+    window.addEventListener("scroll", hide, { passive: true, once: true });
+    // Pages keep loading under it (cards, fonts): if text ever slides under the hello, it goes.
+    const watch = setInterval(() => {
+      if (textUnder(el.getBoundingClientRect())) hide();
+    }, 200);
+    return () => {
+      window.removeEventListener("scroll", hide);
+      clearInterval(watch);
+    };
+  }, [hello]);
   useEffect(() => {
-    if (!page) return;
+    if (!page || skipsHello(page)) return;
     let raw: string | null = null;
     try {
       raw = window.sessionStorage.getItem(GREETED_KEY);
@@ -288,7 +316,7 @@ export function AriCopilot({ voiceEnabled = false }: { voiceEnabled?: boolean })
       </button>
 
       {hello && !open && (
-        <div aria-hidden="true" className="ari-copilot-hello pointer-events-none absolute right-[3.25rem] bottom-1.5 w-max max-w-[13rem] rounded-[12px] border border-[#d9d3f0] bg-card px-3 py-1.5 text-xs text-card-foreground shadow-md dark:border-[#4a3f8a]">
+        <div ref={helloEl} aria-hidden="true" className="ari-copilot-hello pointer-events-none absolute w-max max-w-[13rem] rounded-[12px] border border-[#d9d3f0] bg-card px-3 py-1.5 text-xs text-card-foreground shadow-md dark:border-[#4a3f8a]">
           {hello}
         </div>
       )}

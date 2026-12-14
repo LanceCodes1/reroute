@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GREETINGS, GREETED_KEY, greetingFor, hasGreeted, markGreeted } from "../greeting";
+import { GREETINGS, GREETED_KEY, greetingFor, hasGreeted, markGreeted, skipsHello } from "../greeting";
 
 describe("greetingFor", () => {
   it("every page the spark shows on has one short line (8 words max, no digits)", () => {
@@ -34,5 +34,12 @@ describe("first visit to a page each session", () => {
   });
   it("the storage key is versioned", () => {
     expect(GREETED_KEY).toBe("reroute.copilotGreeted.v1");
+  });
+});
+
+describe("pages that never get a hello", () => {
+  it("Compare is full of text the hello would cover: it is skipped there, every other page still greets", () => {
+    expect(skipsHello("compare")).toBe(true);
+    for (const key of ["browse", "program", "stack", "routes", "flyer"] as const) expect(skipsHello(key), key).toBe(false);
   });
 });

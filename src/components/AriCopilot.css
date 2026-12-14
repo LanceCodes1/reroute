@@ -127,3 +127,16 @@
     transition: none !important;
   }
 }
+
+/* The hello's spot (picked in AriCopilot): above the spark, or beside it on wider screens. Unplaced = hidden, so it never flashes over text. */
+.ari-copilot-hello:not([data-spot]) {
+  visibility: hidden;
+}
+.ari-copilot-hello[data-spot="above"] {
+  right: 0;
+  bottom: 3.25rem;
+}
+.ari-copilot-hello[data-spot="beside"] {
+  right: 3.25rem;
+  bottom: 0.375rem;
+}

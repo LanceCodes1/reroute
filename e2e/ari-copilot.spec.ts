@@ -20,6 +20,18 @@ const requireAri = process.env.SMOKE_REQUIRE_ARI === "1";
 const spark = (page: Page) => page.locator("button.ari-copilot-spark");
 const bubble = (page: Page) => page.getByRole("dialog", { name: "Ari Copilot" });
 
+// The hello skips any spot that would cover page text (Lance, Dec 14), so these tests of its mechanics (wording, fade, once a session) clear the
+// page's text first: every page element is see-through (Playwright still counts it visible). Where it really sits is tested in ari-hello.spec.ts.
+async function clearPageText(page: Page) {
+  await page.addInitScript(() => {
+    document.addEventListener("DOMContentLoaded", () => {
+      const st = document.createElement("style");
+      st.textContent = "body *:not(.ari-copilot):not(.ari-copilot *) { opacity: 0 !important; }";
+      document.head.append(st);
+    });
+  });
+}
+
 async function open(page: Page, path: string, theme: (typeof THEMES)[number], picks?: string[], motion: "reduce" | "no-preference" = "reduce") {
   await page.emulateMedia({ reducedMotion: motion });
   await page.addInitScript(
@@ -211,6 +223,7 @@ for (const size of SIZES) {
       });
 
       test("the hello: first visit to a page, one short line, never opens the sheet, fades after about 4 s, not again", async ({ page }) => {
+        await clearPageText(page);
         await open(page, "/programs", theme, undefined, "no-preference");
         const hello = page.locator(".ari-copilot-hello");
         await expect(hello).toHaveText("Want a quick tour of this page?");
@@ -219,15 +232,22 @@ for (const size of SIZES) {
         const hb = (await hello.boundingBox())!;
         const sb = (await spark(page).boundingBox())!;
         expect(hb.x, "the hello is inside the page").toBeGreaterThanOrEqual(0);
-        expect(hb.x + hb.width, "the hello sits left of the spark, not on it").toBeLessThanOrEqual(sb.x);
+        // Lance, Dec 14: on phones the hello sits above the spark (not beside it); wider screens keep it left of the spark.
+        if (size.width < 768) expect(hb.y + hb.height, "phones: above the spark").toBeLessThanOrEqual(sb.y + 1);
+        else expect(hb.x + hb.width, "the hello sits left of the spark, not on it").toBeLessThanOrEqual(sb.x);
         await expect(hello).toHaveCount(0, { timeout: 7000 });
         await expect(bubble(page)).toHaveCount(0);
         await page.goto("/programs"); // the same session: no second hello
         await expect(spark(page)).toBeVisible();
         await page.waitForTimeout(1500);
         await expect(hello).toHaveCount(0);
-        await page.goto("/compare?ids=prog-cashout-crew,prog-night-aide"); // another page is new
-        await expect(hello).toHaveText("Want help reading this comparison?");
+        // Lance, Dec 14: Compare gets no hello (it covered the comparison); another page is still new.
+        await page.goto("/compare?ids=prog-cashout-crew,prog-night-aide");
+        await expect(spark(page)).toBeVisible();
+        await page.waitForTimeout(1500);
+        await expect(hello).toHaveCount(0);
+        await page.goto("/stack");
+        await expect(hello).toHaveText("Want a hand building your stack?");
       });
 
       test("tapped: a compact sheet (about 380 px wide, never taller than the screen); the Close button closes it", async ({ page }) => {
@@ -272,6 +292,7 @@ test.describe("Reduce Motion", () => {
   });
 
   test("no blink and no fade under Reduce Motion; both exist when motion is allowed", async ({ page }) => {
+    await clearPageText(page);
     await open(page, "/programs", "light", undefined, "reduce");
     const eye = spark(page).locator(".ari-copilot-eye").first();
     expect(await eye.evaluate((el) => getComputedStyle(el).animationName)).toBe("none");

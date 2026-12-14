@@ -12,6 +12,9 @@ export const GREETINGS: Record<CopilotPageKey, string> = {
   flyer: "Need help sending a flyer?",
 };
 
+// Compare is all text and numbers the hello would sit on (Lance, Dec 14): no hello there.
+export const skipsHello = (key: CopilotPageKey): boolean => key === "compare";
+
 export const greetingFor = (key: CopilotPageKey): string => GREETINGS[key];
 
 function parse(raw: string | null): string[] {
