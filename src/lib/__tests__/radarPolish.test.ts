@@ -58,3 +58,11 @@ describe("/ari with no picks", () => {
     expect(page).not.toContain("Example: you haven't picked programs yet.");
   });
 });
+
+describe("sign-in: the Development mode badge is hidden by CSS (Clerk's layout flag doesn't hide it)", () => {
+  it("6. globals.css hides only the footer's direct <p> (the badge), never the footer or 'Secured by Clerk'", () => {
+    const css = readFileSync("src/app/globals.css", "utf8");
+    expect(css).toMatch(/\.cl-footerItem\s*>\s*div\s*>\s*p\s*\{\s*display:\s*none;?\s*\}/);
+    expect(css).not.toMatch(/\.cl-footer(Item)?\s*\{[^}]*display:\s*none/);
+  });
+});
