@@ -50,6 +50,7 @@ export type AriVoice = {
   muted: boolean;
   setChoice: (c: VoiceChoice) => void;
   toggleMute: () => void;
+  stop: () => void; // stops anything playing (the mic calls it so Ari never talks over the person)
 };
 
 // `token` is the server's signature for the words Ari produced; without a matching one, only the browser's voice is used.
@@ -178,6 +179,7 @@ export function useAriVoice({ enabled, open, reply, token }: { enabled: boolean;
     enabled,
     choice,
     muted,
+    stop,
     setChoice: (c) => {
       if (c === "off") stop();
       write(VOICE_CHOICE_KEY, c);

@@ -76,3 +76,14 @@ There is a stand-in for ElevenLabs everywhere. No live call was made, and `.env`
   - `src/components/AriCopilot.tsx`: `const voiceStop = voice.stop; useEffect(() => { if (mic.listening) voiceStop(); }, [mic.listening, voiceStop]);`
   - Also keep both sides in the sheet: the mic's ✓/✗ status lines, then `<AriVoiceControls voice={voice} />`.
   - Add a test for it then (mic starts while Ari is speaking → playback stops).
+
+## Dec 14 (later): main merged in after #99 (mic) and #110 (sheet fix); the mic stops Ari's speech
+- Merged origin/main as `39884e2`. One conflict, in `AriCopilot.tsx`. I kept all three sides:
+  - the mic fixes (textarea, 3 s silence, appending, the sheet closing on the person's own navigation),
+  - the sheet fix (solid violet surface, pinned title and field, only the reply scrolls; main's version, untouched),
+  - voice (`useAriVoice`, then `<AriVoiceControls voice={voice} />` after the mic status lines).
+- Carried in the voice-stop change from b-demo-record `a62a6a8` by hand. b-demo-record itself was not merged.
+  - Test first: a new `e2e/ari-voice.spec.ts` test, "the mic starting stops Ari's speech". It was red on the merged build (the mic opened, but playback was not paused and the browser voice was not cancelled).
+  - Fix: `stop` is now on `AriVoice` and returned by `useAriVoice`. In `AriCopilot`, an effect calls `voice.stop()` when `mic.listening` turns true. Then green.
+- Checks: tsc and lint are clean. Unit tests: 191 files, 2,570 passed, 2 skipped. The build is clean.
+- Local run on port 3005 under `~/Projects/.smoke-lock` (with a trap): ari-copilot, -mic, -sheet, -fixes, ari-voice and ari-voice-off gave 92 passed and 2 skipped. The skips are the opt-in off-switch build. Lock and port released.

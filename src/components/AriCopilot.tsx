@@ -110,6 +110,10 @@ export function AriCopilot({ voiceEnabled = false }: { voiceEnabled?: boolean })
   useEffect(() => {
     micCancel(); // so does moving to another page
   }, [pathname, micCancel]);
+  const voiceStop = voice.stop;
+  useEffect(() => {
+    if (mic.listening) voiceStop(); // the mic starts: Ari stops talking, so it never hears itself
+  }, [mic.listening, voiceStop]);
   useEffect(() => {
     if (busy) micCancel(); // a typed message started while listening: drop the half-heard words, never lose them into a busy sender
   }, [busy, micCancel]);
