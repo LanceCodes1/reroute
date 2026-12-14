@@ -1,5 +1,5 @@
-// Push-to-talk for Ari Copilot (Phase 2, Lance Dec 12). The browser turns speech into text; the text then goes through the
-// same typed path (/api/copilot, same caps and checks). Pure helpers and the mic state machine; the component owns the browser bits.
+// Tap-to-talk for Ari Copilot (Phase 2, Lance Dec 12; confirm step Dec 13). The browser turns speech into text; the check puts it in the
+// text box and only Send sends it, through the typed path (/api/copilot, same caps and checks). Pure helpers and the mic state machine; the component owns the browser bits.
 export const SPOKEN_MAX = 200; // the voice limit Lance approved
 
 export const UNSUPPORTED_LINE = "Voice isn't available in this browser. Type instead.";
