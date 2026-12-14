@@ -1,10 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 import { contrastFailures } from "./helpers/contrast";
+import { STORY_VIDEO_ID } from "../src/lib/storyVideo";
 
 // Round 3 (Release 6): headshot, Portfolio, the "isn't" strip, and the story video. 390 and 1280, light and dark.
-// The story-video tests run only against a local build made with STORY_VIDEO_ID_TEST set (also set when running this file);
-// the shipped build has an empty ID, so the other half checks that nothing shows.
-const WITH_VIDEO = !!process.env.STORY_VIDEO_ID_TEST;
+// The story-video tests follow the shipped ID (set since Dec 14, Lance) or STORY_VIDEO_ID_TEST on a local build; the
+// "empty story ID" half runs only when neither is set.
+const WITH_VIDEO = !!(STORY_VIDEO_ID || process.env.STORY_VIDEO_ID_TEST);
 const SIZES = [
   { name: "390", width: 390, height: 844 },
   { name: "1280", width: 1280, height: 800 },

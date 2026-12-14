@@ -15,7 +15,8 @@ const text = clean(html);
 // Each scene's HTML, from its opening <section data-scene="…"> to the next scene (or the end of <main>).
 // Changed Dec 8, 2026 (U41 rework, Lance approved: order and the three-card preview): hero → two flyers → the road →
 // Meet Ari → final call to action. "The problem" folded into the flyers' intro; the three-card preview became the flyers.
-const SCENES = ["hero", "flyers", "how", "ari", "start"] as const;
+// Changed Dec 14, 2026 (a-video-embed, Lance): the story video spot sits right below the hero now that its ID is set (six scenes).
+const SCENES = ["hero", "story", "flyers", "how", "ari", "start"] as const;
 function scene(name: (typeof SCENES)[number]): string {
   const start = html.indexOf(`data-scene="${name}"`);
   expect(start, name).toBeGreaterThan(-1);
@@ -26,12 +27,12 @@ function scene(name: (typeof SCENES)[number]): string {
 }
 const mainButtons = (h: string) => [...h.matchAll(/<a[^>]*class="[^"]*\bbg-action\b[^"]*"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => clean(m[1]).trim());
 
-describe("landing story: five sections", () => {
-  it("in order: hero, two flyers, the road (how it works), Meet Ari, a final call to action", () => {
+describe("landing story: six sections", () => {
+  it("in order: hero, the story video, two flyers, the road (how it works), Meet Ari, a final call to action", () => {
     const at = SCENES.map((n) => html.indexOf(`data-scene="${n}"`));
     expect(at.every((i) => i > -1)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
-    expect((html.match(/data-scene="/g) ?? []).length).toBe(5);
+    expect((html.match(/data-scene="/g) ?? []).length).toBe(6);
   });
 
   // Changed Dec 8, 2026 (U41 rework, Lance approved: full-screen scenes): no blank gaps. Only the hero is near full-screen

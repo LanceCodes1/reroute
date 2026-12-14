@@ -2,7 +2,7 @@ import { SHARE } from "@/lib/shareMeta";
 
 // Round 3: the story video. The ONE place for its ID: paste the unlisted YouTube ID below to turn it on everywhere;
 // leave it "" (placeholder) and no spot, section or link shows.
-export const STORY_VIDEO_ID = "";
+export const STORY_VIDEO_ID = "Osgujl7vqyY";
 export const STORY_VIDEO_TITLE = "Reroute: See where it leads";
 // a-video-embed (Lance, Dec 13): the player sits right below the landing hero; About, the bar and the sidebar link to it.
 export const STORY_HREF = "/#story";

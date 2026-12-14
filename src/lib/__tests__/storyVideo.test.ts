@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { STORY_HREF, STORY_VIDEO_ID, STORY_VIDEO_TITLE, storyVideo } from "@/lib/storyVideo";
 
-// Round 3: the story video. Empty ID = nothing shows anywhere.
+// Round 3: the story video. Empty ID = nothing shows anywhere (the shipped ID is set since Dec 14).
 describe("storyVideo", () => {
-  it("1. the shipped ID is empty until Lance adds the video", () => {
-    expect(STORY_VIDEO_ID).toBe("");
+  // Changed Dec 14, 2026 (a-video-embed, Lance): the final unlisted video is out, so the shipped ID is set (was "").
+  it("1. the shipped ID is Lance's final story video", () => {
+    expect(STORY_VIDEO_ID).toBe("Osgujl7vqyY");
   });
 
   it("2. empty or not-11-character IDs give null", () => {

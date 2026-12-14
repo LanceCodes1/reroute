@@ -86,7 +86,7 @@ export default function LandingPage() {
 
         {/* a-video-embed (Lance, Dec 13): the 2-minute story right below the hero. Click-to-play; only when a video ID is set. */}
         {story && (
-          <section data-scene="story" id="story" aria-labelledby="story-video-title" className={`${SECTION} scroll-mt-20`}>
+          <section data-scene="story" id="story" aria-labelledby="story-video-title" className={SECTION}>
             <div data-scene-content className="mx-auto flex w-full max-w-4xl flex-col gap-5">
               <h2 id="story-video-title" className={H2}>
                 {STORY_HEADING}
