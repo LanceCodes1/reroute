@@ -3,11 +3,9 @@
 import { useCallback, useEffect, useReducer, useRef, useSyncExternalStore } from "react";
 import { getRecognitionCtor, idleMic, micReducer, trimSpoken, type RecognitionLike } from "@/lib/copilot/speech";
 
-// Push-to-talk (Lance, Dec 12). The browser's recogniser is only built and started on a tap, so the mic permission is never
-// asked for on load or when the sheet opens. The spoken text goes to onSpoken, which is the same typed path.
+// Tap-to-talk with a confirm step (Lance, Dec 12; confirm step Dec 13). The browser's recogniser is only built and started on a tap, so the mic permission is never
+// asked for on load or when the sheet opens. The spoken text goes to onSpoken, which only fills the text box: the person reviews it and presses Send.
 const STOP_WATCHDOG_MS = 4000;
-const HOLD_MS = 400; // held at least this long: release sends (push-to-talk). A quicker tap keeps listening until the next tap.
-const nowMs = () => Date.now(); // an event-handler clock, kept out of render
 
 const noSubscribe = () => () => {};
 const supportNow = (): boolean => getRecognitionCtor(window as never) !== null;
@@ -19,9 +17,6 @@ export function useCopilotMic({ onSpoken, busy }: { onSpoken: (text: string) => 
   const said = useRef("");
   const cancelled = useRef(false);
   const errored = useRef(false);
-  const startedAt = useRef<number | null>(null); // when the recogniser really began (after any permission prompt)
-  const downAt = useRef<number | null>(null);
-  const skipUp = useRef(false);
   const finish = useRef<(() => void) | null>(null);
   const spoken = useRef(onSpoken);
   useEffect(() => {
@@ -63,11 +58,7 @@ export function useCopilotMic({ onSpoken, busy }: { onSpoken: (text: string) => 
     said.current = "";
     cancelled.current = false;
     errored.current = false;
-    startedAt.current = null;
     // Every handler ignores a recogniser that is no longer the current one (cancelled, or replaced by a newer session).
-    r.onstart = () => {
-      if (rec.current === r) startedAt.current = nowMs();
-    };
     r.onresult = (e) => {
       if (rec.current !== r) return;
       let t = "";
@@ -118,43 +109,12 @@ export function useCopilotMic({ onSpoken, busy }: { onSpoken: (text: string) => 
     };
   }, [cancel]);
 
-  // Pointer: press to start, release after a real hold to send; a quick tap keeps listening, and the next tap sends.
+  // A tap (or Enter / Space) starts listening. Stopping is the check (stop) or the cross (cancel), never the mic button itself.
   const press = {
-    onPointerDown: (e: React.PointerEvent<HTMLButtonElement>) => {
-      if (e.button !== 0) return;
-      e.currentTarget.setPointerCapture?.(e.pointerId);
-      skipUp.current = false; // never carry a missed release over from an earlier press
-      if (rec.current) {
-        skipUp.current = true; // the second tap of a tap-to-talk: this press sends
-        stop();
-        return;
-      }
-      downAt.current = nowMs();
-      start();
-    },
-    onPointerUp: () => {
-      if (skipUp.current) {
-        skipUp.current = false;
-        return;
-      }
-      downAt.current = null;
-      // A hold is measured from when the mic really started. Letting go during a first-time permission prompt (before it
-      // started) is a tap: keep listening.
-      const began = startedAt.current;
-      if (began !== null && nowMs() - began >= HOLD_MS) stop();
-    },
-    onPointerCancel: () => {
-      downAt.current = null;
-      skipUp.current = false;
-      if (rec.current) cancel();
-    },
-    // A click with no pointer behind it is the keyboard (Enter or Space): toggle.
-    onClick: (e: React.MouseEvent<HTMLButtonElement>) => {
-      if (e.detail !== 0) return;
-      if (rec.current) stop();
-      else start();
+    onClick: () => {
+      if (!rec.current) start();
     },
   };
 
-  return { supported, state, listening, cancel, press };
+  return { supported, state, listening, cancel, stop, press };
 }

@@ -91,14 +91,20 @@ function stubCopilot(page: Page) {
   });
   return posts;
 }
-async function hold(page: Page, ms = 450) {
-  const b = (await mic(page).boundingBox())!;
-  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
-  await page.mouse.down();
-  return async () => {
-    await page.waitForTimeout(ms); // a real hold, so it is push-to-talk and not a tap
-    await page.mouse.up();
-  };
+// Confirm step (Lance approved, Dec 13): tap the mic and it listens; a check (Stop and review) puts the words in the text box to edit,
+// a cross (Cancel) throws them away. Nothing is ever sent by the mic itself: only Send sends.
+const stopBtn = (page: Page) => bubble(page).getByRole("button", { name: "Stop and review", exact: true });
+const cancelBtn = (page: Page) => bubble(page).getByRole("button", { name: "Cancel", exact: true });
+const box = (page: Page) => bubble(page).getByRole("textbox", { name: "Tell Ari what you want" });
+async function expectListening(page: Page) {
+  await expect(stopBtn(page)).toBeVisible();
+  await expect(cancelBtn(page)).toBeVisible();
+  await expect(mic(page)).toHaveCount(0);
+}
+async function expectIdle(page: Page) {
+  await expect(mic(page)).toBeVisible();
+  await expect(stopBtn(page)).toHaveCount(0);
+  await expect(cancelBtn(page)).toHaveCount(0);
 }
 
 const SIZES = [
@@ -111,7 +117,7 @@ for (const size of SIZES) {
     test.describe(`mic ${size.name} ${theme}`, () => {
       test.use({ viewport: { width: size.width, height: size.height } });
 
-      test("signed in: the mic is asked for only on tap; hold, captions follow, release sends once through the same path", async ({ page }) => {
+      test("signed in: tap listens with live words and two 44 px buttons; the check fills the box, editable; only Send sends", async ({ page }) => {
         const posts = stubCopilot(page);
         await prepare(page, theme);
         await signIn(page, "/programs");
@@ -120,19 +126,50 @@ for (const size of SIZES) {
         await expect(bubble(page).getByText(/browser turns speech into text/i)).toBeVisible(); // where the audio goes
         expect((await counts(page)).starts, "opening the sheet must not touch the mic").toBe(0);
 
-        const release = await hold(page);
-        await expect(mic(page)).toHaveAttribute("aria-pressed", "true");
+        await mic(page).click();
+        await expectListening(page);
         await expect(caption(page)).toHaveText("Listening…");
         expect((await counts(page)).starts).toBe(1);
+        for (const b of [stopBtn(page), cancelBtn(page)]) {
+          const r = (await b.boundingBox())!;
+          expect(r.width).toBeGreaterThanOrEqual(43.5);
+          expect(r.height).toBeGreaterThanOrEqual(43.5);
+        }
         await say(page, "put the ones I");
-        await expect(caption(page)).toHaveText("put the ones I"); // live captions
+        await expect(caption(page)).toHaveText("put the ones I"); // live words
         await say(page, "put the ones I picked side by side");
         await expect(caption(page)).toHaveText("put the ones I picked side by side");
-        await release();
-        await expect.poll(() => posts.length).toBe(1);
-        expect(posts[0]).toMatchObject({ pathname: "/programs", message: "put the ones I picked side by side" });
+
+        await stopBtn(page).click();
+        await expectIdle(page);
+        await expect(box(page)).toHaveValue("put the ones I picked side by side");
         expect((await counts(page)).stops).toBe(1);
-        await expect(mic(page)).toHaveAttribute("aria-pressed", "false");
+        await page.waitForTimeout(400);
+        expect(posts.length, "the mic never sends by itself").toBe(0);
+
+        // Editable: the person fixes a word, then presses Send.
+        await expect(box(page)).toBeFocused();
+        await page.keyboard.press("End");
+        await page.keyboard.type(" please");
+        await bubble(page).getByRole("button", { name: "Send", exact: true }).click();
+        await expect.poll(() => posts.length).toBe(1);
+        expect(posts[0]).toMatchObject({ pathname: "/programs", message: "put the ones I picked side by side please" });
+      });
+
+      test("the cross clears the words and stops listening; nothing is sent", async ({ page }) => {
+        const posts = stubCopilot(page);
+        await prepare(page, theme);
+        await signIn(page, "/programs");
+        await spark(page).click();
+        await mic(page).click();
+        await say(page, "words that should vanish");
+        await cancelBtn(page).click();
+        await expectIdle(page);
+        await expect(box(page)).toHaveValue("");
+        await expect(mic(page)).toBeFocused();
+        await page.waitForTimeout(300);
+        expect(posts.length).toBe(0);
+        expect((await counts(page)).aborts).toBeGreaterThanOrEqual(1);
       });
     });
   }
@@ -141,77 +178,95 @@ for (const size of SIZES) {
 test.describe("mic: every case on one signed-in page", () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test("tap toggles, keyboard works, Esc stops without closing, denied / silent / long / Reduce Motion", async ({ page }) => {
+  test("keyboard, Esc is the cross, words join typed text, silent / long / denied / Reduce Motion", async ({ page }) => {
     const posts = stubCopilot(page);
     await prepare(page, "light");
     await signIn(page, "/programs");
     await spark(page).click();
     await expect(mic(page)).toBeVisible();
 
-    // A quick tap listens until the next tap.
-    await mic(page).click();
-    await expect(mic(page)).toHaveAttribute("aria-pressed", "true");
-    await say(page, "open compare");
-    await mic(page).click();
-    await expect.poll(() => posts.length).toBe(1);
-    expect(posts[0]).toMatchObject({ message: "open compare" });
-    await expect(mic(page)).toHaveAttribute("aria-pressed", "false");
-
-    // Keyboard: Tab reaches the mic; Enter starts, Enter stops and sends; Space does the same.
+    // Keyboard: Enter on the mic starts and puts focus on the check; Enter on the check fills the box and returns focus to it.
     await mic(page).focus();
     await page.keyboard.press("Enter");
-    await expect(mic(page)).toHaveAttribute("aria-pressed", "true");
+    await expectListening(page);
+    await expect(stopBtn(page)).toBeFocused();
     await say(page, "how does stacking work");
     await page.keyboard.press("Enter");
-    await expect.poll(() => posts.length).toBe(2);
-    await expect(mic(page)).toBeFocused();
-    await page.keyboard.press("Space");
-    await expect(mic(page)).toHaveAttribute("aria-pressed", "true");
+    await expectIdle(page);
+    await expect(box(page)).toHaveValue("how does stacking work");
+    await expect(box(page)).toBeFocused();
+    expect(posts.length).toBe(0);
+    await page.keyboard.press("Enter"); // Enter in the box is Send
+    await expect.poll(() => posts.length).toBe(1);
+    expect(posts[0]).toMatchObject({ message: "how does stacking work" });
 
-    // Esc while listening stops it, sends nothing, and keeps the sheet open; a second Esc closes the sheet.
+    // Tab order while listening: check, then cross. Space works on the cross.
+    await mic(page).focus();
+    await page.keyboard.press("Space");
+    await expectListening(page);
+    await page.keyboard.press("Tab");
+    await expect(cancelBtn(page)).toBeFocused();
+    await say(page, "dropped by the cross");
+    await page.keyboard.press("Space");
+    await expectIdle(page);
+    await expect(box(page)).toHaveValue("");
+
+    // Esc is the cross: it clears the words, stops, sends nothing and keeps the sheet open; a second Esc closes the sheet.
+    await mic(page).click();
     await say(page, "this should never be sent");
     await page.keyboard.press("Escape");
-    await expect(mic(page)).toHaveAttribute("aria-pressed", "false");
+    await expectIdle(page);
+    await expect(box(page)).toHaveValue("");
     await expect(bubble(page)).toBeVisible();
     await page.waitForTimeout(200);
-    expect(posts.length).toBe(2);
-    expect((await counts(page)).aborts).toBeGreaterThanOrEqual(1);
+    expect(posts.length).toBe(1);
     await page.keyboard.press("Escape");
     await expect(bubble(page)).toBeHidden();
     await spark(page).click();
     await expect(mic(page)).toBeVisible();
 
-    // Heard nothing: a short plain line, nothing sent.
+    // Spoken words join what is already typed.
+    await box(page).fill("compare");
+    await mic(page).click();
+    await say(page, "these two");
+    await stopBtn(page).click();
+    await expect(box(page)).toHaveValue("compare these two");
+    await box(page).fill("");
+
+    // Heard nothing: a short plain line, nothing in the box, nothing sent.
     await page.evaluate(() => ((window as any).__mic.mode = "silent"));
     await mic(page).click();
-    await mic(page).click();
+    await stopBtn(page).click();
     await expect(bubble(page).getByText("I didn't catch anything. Tap the mic and try again.")).toBeVisible();
-    expect(posts.length).toBe(2);
+    await expect(box(page)).toHaveValue("");
+    expect(posts.length).toBe(1);
 
     // Long speech is cut at 200 characters.
     await page.evaluate(() => ((window as any).__mic.mode = "ok"));
     await mic(page).click();
     await say(page, "word ".repeat(60));
-    await mic(page).click();
-    await expect.poll(() => posts.length).toBe(3);
-    expect((posts[2].message as string).length).toBeLessThanOrEqual(200);
+    await stopBtn(page).click();
+    await expect.poll(async () => (await box(page).inputValue()).length).toBeGreaterThan(0);
+    expect((await box(page).inputValue()).length).toBeLessThanOrEqual(200);
+    await box(page).fill("");
 
     // Denied mic: the blocked line, nothing sent, and the typed box still works.
     await page.evaluate(() => ((window as any).__mic.mode = "denied"));
     await mic(page).click();
     await expect(bubble(page).getByText(DENIED)).toBeVisible();
-    expect(posts.length).toBe(3);
-    await bubble(page).getByRole("textbox", { name: "Tell Ari what you want" }).fill("typing still works");
+    await expectIdle(page);
+    expect(posts.length).toBe(1);
+    await box(page).fill("typing still works");
     await page.keyboard.press("Enter");
-    await expect.poll(() => posts.length).toBe(4);
+    await expect.poll(() => posts.length).toBe(2);
 
     // Reduce Motion: no pulse while listening; with motion allowed there is one.
     await page.evaluate(() => ((window as any).__mic.mode = "ok"));
     await mic(page).click();
-    await expect(mic(page)).toHaveAttribute("aria-pressed", "true");
-    expect(await mic(page).evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+    await expectListening(page);
+    expect(await stopBtn(page).evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
     await page.emulateMedia({ reducedMotion: "no-preference" });
-    expect(await mic(page).evaluate((el) => getComputedStyle(el).animationName)).not.toBe("none");
+    expect(await stopBtn(page).evaluate((el) => getComputedStyle(el).animationName)).not.toBe("none");
     await page.keyboard.press("Escape");
   });
 });
@@ -219,7 +274,7 @@ test.describe("mic: every case on one signed-in page", () => {
 test.describe("mic: races", () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test("a cancelled recogniser cannot touch the next session; typing while listening cancels the mic; a slow permission prompt is not a release", async ({ page }) => {
+  test("a cancelled recogniser cannot touch the next session; typing and sending while listening cancels the mic; a slow permission prompt still listens", async ({ page }) => {
     const posts = stubCopilot(page);
     await prepare(page, "dark");
     await signIn(page, "/programs");
@@ -232,39 +287,39 @@ test.describe("mic: races", () => {
     await say(page, "first session words");
     await page.keyboard.press("Escape");
     await mic(page).click();
-    await expect(mic(page)).toHaveAttribute("aria-pressed", "true");
+    await expectListening(page);
     await say(page, "second session");
     await page.waitForTimeout(700); // the old session's abort and end have arrived by now
-    await expect(mic(page)).toHaveAttribute("aria-pressed", "true"); // still listening
-    expect(posts.length, "nothing was sent early").toBe(0);
-    await mic(page).click();
-    await expect.poll(() => posts.length).toBe(1);
-    expect(posts[0]).toMatchObject({ message: "second session" });
-    await page.waitForTimeout(300);
-    expect(posts.length, "and only once").toBe(1);
+    await expectListening(page); // still listening
+    await expect(box(page)).toHaveValue("");
+    await stopBtn(page).click();
+    await expect(box(page)).toHaveValue("second session");
+    expect(posts.length, "nothing was sent").toBe(0);
+    await box(page).fill("");
 
-    // Typing a message while listening cancels the mic: the spoken words are not lost into a busy sender.
+    // Typing a message and sending it while listening cancels the mic: the spoken words are dropped, not sent.
     await page.evaluate(() => ((window as any).__mic.abortDelay = 0));
     await mic(page).click();
     await say(page, "spoken words that should be dropped");
-    await bubble(page).getByRole("textbox", { name: "Tell Ari what you want" }).fill("typed instead");
+    await box(page).fill("typed instead");
     await page.keyboard.press("Enter");
-    await expect.poll(() => posts.length).toBe(2);
-    expect(posts[1]).toMatchObject({ message: "typed instead" });
-    await expect(mic(page)).toHaveAttribute("aria-pressed", "false");
+    await expect.poll(() => posts.length).toBe(1);
+    expect(posts[0]).toMatchObject({ message: "typed instead" });
+    await expectIdle(page);
     await page.waitForTimeout(400);
-    expect(posts.length).toBe(2);
+    expect(posts.length).toBe(1);
+    await expect(box(page)).not.toHaveValue(/spoken words/);
 
-    // A slow first-time permission prompt: letting go before the mic is live is a tap, not the end of a hold.
+    // A slow first-time permission prompt: the buttons show at once, and words that arrive after it still land in the box.
     await page.evaluate(() => ((window as any).__mic.startDelay = 700));
-    const release = await hold(page, 100);
-    await release(); // released at ~100 ms, long before onstart
-    await page.waitForTimeout(900);
-    await expect(mic(page)).toHaveAttribute("aria-pressed", "true");
-    await say(page, "after the prompt");
     await mic(page).click();
-    await expect.poll(() => posts.length).toBe(3);
-    expect(posts[2]).toMatchObject({ message: "after the prompt" });
+    await expectListening(page);
+    await page.waitForTimeout(900);
+    await expectListening(page);
+    await say(page, "after the prompt");
+    await stopBtn(page).click();
+    await expect(box(page)).toHaveValue("after the prompt");
+    expect(posts.length).toBe(1);
   });
 });
 

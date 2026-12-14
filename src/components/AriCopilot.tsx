@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useAuth } from "@clerk/nextjs";
-import { Mic, X } from "lucide-react";
+import { Check, Mic, X } from "lucide-react";
 import { guideFor } from "@/lib/guide";
 import { compareBarShowing } from "@/lib/ariOrb";
 import { PICKS_STORAGE_KEY, parsePicks } from "@/lib/comparePick";
@@ -81,14 +81,22 @@ export function AriCopilot() {
   const spark = useRef<HTMLButtonElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const bubble = useRef<HTMLDivElement>(null);
+  const micBtn = useRef<HTMLButtonElement>(null);
+  const stopBtn = useRef<HTMLButtonElement>(null);
 
   const page = copilotPage(pathname);
   useEffect(() => {
     if (open && isSignedIn) input.current?.focus();
   }, [open, isSignedIn]);
 
-  // Push-to-talk: the spoken words go through the same send() as typing (same caps, same server checks).
-  const mic = useCopilotMic({ onSpoken: (t) => void send(t), busy });
+  // Tap to talk, then check or cross (Lance, Dec 13): the check puts the words in the text box to review; only Send sends.
+  const mic = useCopilotMic({
+    onSpoken: (t) => {
+      setText((prev) => `${prev.trim()} ${t}`.trim().slice(0, 300));
+      input.current?.focus();
+    },
+    busy,
+  });
   const micCancel = mic.cancel;
   useEffect(() => {
     if (!open) micCancel(); // closing the sheet stops the mic
@@ -100,8 +108,15 @@ export function AriCopilot() {
     if (busy) micCancel(); // a typed message started while listening: drop the half-heard words, never lose them into a busy sender
   }, [busy, micCancel]);
 
+  // Focus follows the buttons that come and go: the check when listening starts; the mic when it ends and focus was lost
+  // with the vanished buttons (the cross, Esc, nothing heard). After the check, the text box already has focus.
+  useEffect(() => {
+    if (mic.listening) stopBtn.current?.focus();
+    else if (document.activeElement === document.body) micBtn.current?.focus();
+  }, [mic.listening]);
+
   // Escape closes the bubble (a light popover, not a modal) and puts focus back on the spark.
-  // While the mic is listening, the first Escape only stops the mic.
+  // While the mic is listening, the first Escape is the cross: it throws the words away and stops the mic.
   const listening = mic.listening;
   useEffect(() => {
     if (!open) return;
@@ -339,18 +354,39 @@ export function AriCopilot() {
                   placeholder="Tell Ari what you want"
                   className="min-h-11 min-w-0 flex-1 rounded-lg border border-input bg-background px-3 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus"
                 />
-                {mic.supported && (
+                {mic.supported && !mic.listening && (
                   <button
+                    ref={micBtn}
                     type="button"
                     aria-label="Talk to Ari"
-                    aria-pressed={mic.listening}
                     aria-disabled={busy}
-                    data-listening={mic.listening}
                     {...mic.press}
-                    className="ari-copilot-mic inline-flex min-h-11 min-w-11 cursor-pointer touch-none items-center justify-center rounded-lg border border-primary text-primary select-none aria-disabled:opacity-60 data-[listening=true]:bg-primary data-[listening=true]:text-primary-foreground focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus"
+                    className="ari-copilot-mic inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg border border-primary text-primary select-none aria-disabled:opacity-60 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus"
                   >
                     <Mic aria-hidden className="size-5" />
                   </button>
+                )}
+                {mic.supported && mic.listening && (
+                  <>
+                    <button
+                      ref={stopBtn}
+                      type="button"
+                      aria-label="Stop and review"
+                      data-listening="true"
+                      onClick={mic.stop}
+                      className="ari-copilot-mic inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg border border-primary bg-primary text-primary-foreground select-none focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus"
+                    >
+                      <Check aria-hidden className="size-5" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Cancel"
+                      onClick={mic.cancel}
+                      className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg border border-input text-foreground select-none focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus"
+                    >
+                      <X aria-hidden className="size-5" />
+                    </button>
+                  </>
                 )}
                 <button
                   type="submit"
