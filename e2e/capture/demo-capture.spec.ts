@@ -276,10 +276,19 @@ test("shot 7: Ari typed on Compare (voice Off, no mic)", async ({ browser }) => 
   const box = sheet.getByRole("textbox");
   await expect(box).toBeVisible();
   await hold(page, 800);
-  await box.pressSequentially("Does the night aide program have a curfew?", { delay: 45 });
-  await hold(page, 600);
-  await sheet.getByRole("button", { name: "Send" }).click();
+  // Lance, Dec 14: type "What am I looking at?"; the fallback take (ARI_CHIP=1) taps the chip instead of typing.
+  if (process.env.ARI_CHIP === "1") {
+    const chip = sheet.getByRole("button", { name: "Compare the programs I picked" });
+    await chip.hover();
+    await hold(page, 800);
+    await chip.click();
+  } else {
+    await box.pressSequentially("What am I looking at?", { delay: 60 });
+    await hold(page, 600);
+    await sheet.getByRole("button", { name: "Send" }).click();
+  }
   await expect(sheet.locator("[data-copilot-reply]")).toBeVisible({ timeout: 45_000 });
+  console.log(`ARI REPLY: ${await sheet.locator("[data-copilot-reply]").innerText()}`); // for Lance's report (recording only)
   expect(new URL(page.url()).pathname, "Ari should answer on Compare, not drive away").toBe("/compare");
   await hold(page, 1000);
   await midShot(page, "shot7-ari");
