@@ -13,3 +13,7 @@ Lance's ask: use the bus-stop still from the story video as the click-to-play po
   - Local run on port 3005 under `~/Projects/.smoke-lock` with a trap. I waited for Lanes C and A first. The network check gave 5 of 5 = 200, and `/story/poster.jpg` served as 200 image/jpeg.
   - The landing, landing-flow, landing-hero-art, landing-road, landing-story and story-spot specs gave 74 passed. Lock and port released.
 - **Screenshots:** in `docs/review/poster/`, at 1280 and 390, light and dark. `before-*` is production, with the share image as the poster. `after-*` is the local build, with the bus-stop still.
+- **Preview smoke, run once** on `1d3523f` under the lock (network 5 of 5 = 200, SMOKE_REQUIRE_ARI=1, 2 workers) against https://reroute-git-b-poster-lance-codes-1.vercel.app: **625 passed, 30 skipped, 4 failed.**
+  - All 4 failures are `e2e/round-3.spec.ts:177` (390 and 1280, light and dark). Line 198 looks up the poster by its old alt text, `getByRole("img", { name: /Story video poster/ })`. The new alt is Lance's exact sentence, so the image isn't found.
+  - This is not a network or Ari failure, so it gets no retest. It is an existing test outside the approved change, so I STOPPED to ask Lance.
+  - Proposed fix: match the new alt in that test, with the same reason ("Lance picked a still from the video, Dec 14"). I'd also update its line 176 comment ("share image as poster").
