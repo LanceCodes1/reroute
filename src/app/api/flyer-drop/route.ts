@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth, clerkClient, currentUser } from "@clerk/nextjs/server";
-import { flyerDropEnabled } from "@/lib/flyer/flyerCap";
+import { NAVIGATOR_POLICY, flyerDropEnabled, flyerPolicyFor } from "@/lib/flyer/flyerCap";
 import { createFlyerClient } from "@/lib/flyer/flyerClient";
 import { readFlyer, type FlyerDeps, type FlyerResult } from "@/lib/flyer/readFlyer";
 import { MAX_FLYER_BYTES } from "@/lib/flyer/flyerImage";
@@ -34,6 +34,8 @@ export async function POST(request: Request) {
   const caller = userId ? { userId, metadata: user?.publicMetadata ?? null, privateMetadata: user?.privateMetadata ?? null } : null;
   const deps: FlyerDeps = {
     disabled: false,
+    // 20 a day, or 50 for an id on the server's raised list (Lance, Dec 13). Navigator-only either way.
+    policy: flyerPolicyFor(NAVIGATOR_POLICY, { userId, raisedIds: process.env.FLYER_RAISED_LIMIT_USER_IDS }),
     getCaller: async () => caller,
     saveCount: async (id, next) => {
       await (await clerkClient()).users.updateUserMetadata(id, { privateMetadata: { flyerDrop: next } });
