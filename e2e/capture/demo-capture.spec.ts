@@ -9,13 +9,13 @@ import { gotoWithClerkRetry, reloadWithClerkRetry, withClerkRetry } from "../hel
 // Demo video capture (Lance, Dec 13). Recording only: opt-in with CAPTURE=1, never part of the smoke. Dark theme,
 // 1920x1080, one clip per shot at a steady human pace. Shots 1-4 and 6 are signed out; 5 and 7 use the smoke test user
 // (Clerk testing helper, signed in outside the recording). Nothing is submitted or saved, and Admin is never opened.
-// Shots 3-7 are at 125% (a 1536x864 page at device scale 1.25, still 1920x1080 pixels) so body text reads on a phone.
+// Shots 3-8 are at 125% (CSS zoom on <html>, see newShot) so body text reads on a phone. The *-light shots are Lance's
+// Dec 14 re-record in light mode.
 // Clips go outside the repo (never committed): ~/Projects/reroute-video-capture/.
 // Run: CAPTURE=1 SMOKE_URL=https://reroute-git-b-demo-record-lance-codes-1.vercel.app npx playwright test e2e/capture --workers=1
 const capture = process.env.CAPTURE === "1";
 const OUT = join(homedir(), "Projects", "reroute-video-capture");
 const SIZE = { width: 1920, height: 1080 };
-const ZOOMED = { width: 1536, height: 864 }; // x 1.25 = 1920x1080
 const COMPARE = ["CashOut Crew", "Overnight Resident Aide", "Peer Support Specialist Scholarship"];
 const COMPARE_URL = "/compare?ids=prog-cashout-crew,prog-night-aide,prog-peer-support";
 const AUTH_STATE = "node_modules/.cache/reroute-e2e/capture-auth.json"; // session cookies: git-ignored, deleted after the run
@@ -63,12 +63,19 @@ async function nothingPrivate(page: Page) {
   if (email) await expect(page.getByText(email).filter({ visible: true }), "the account email").toHaveCount(0);
 }
 
-async function newShot(browser: Browser, opts: { zoom?: boolean; auth?: string } = {}): Promise<{ ctx: BrowserContext; page: Page }> {
+// Zoom (Lance, Dec 14): the page is always a 1920x1080 viewport at device scale 1, recorded at 1920x1080, so it fills the
+// frame. The 125% size is CSS zoom on <html>, set by an init script before the first paint and never changed mid-clip.
+// Theme is forced per shot (localStorage + colorScheme), never the Mac's setting.
+async function newShot(
+  browser: Browser,
+  opts: { zoom?: boolean; auth?: string; theme?: "dark" | "light" } = {},
+): Promise<{ ctx: BrowserContext; page: Page }> {
+  const theme = opts.theme ?? "dark";
   const ctx = await browser.newContext({
-    viewport: opts.zoom ? ZOOMED : SIZE,
-    screen: opts.zoom ? ZOOMED : SIZE,
-    deviceScaleFactor: opts.zoom ? 1.25 : 1,
-    colorScheme: "dark",
+    viewport: SIZE,
+    screen: SIZE,
+    deviceScaleFactor: 1,
+    colorScheme: theme,
     reducedMotion: "no-preference",
     storageState: opts.auth ?? (existsSync(PREVIEW_STATE_FILE) ? PREVIEW_STATE_FILE : undefined),
     recordVideo: { dir: join(OUT, ".raw"), size: SIZE },
@@ -77,21 +84,49 @@ async function newShot(browser: Browser, opts: { zoom?: boolean; auth?: string }
   // Hide the Vercel toolbar three ways: its cookie, its documented skip header (preview host only), and a CSS fallback.
   await ctx.addCookies([{ name: "__vercel_toolbar", value: "0", domain: host, path: "/" }]);
   await ctx.route((u) => u.hostname === host, (route) => route.continue({ headers: { ...route.request().headers(), "x-vercel-skip-toolbar": "1" } }));
-  await ctx.addInitScript(() => {
-    try {
-      localStorage.setItem("reroute.theme", "dark");
-    } catch {}
-    const css =
-      "vercel-live-feedback, #vercel-live-feedback, [data-vercel-toolbar], vercel-toolbar, .cl-internal-b3fm6y, [class*='cl-devModeBadge'] { display: none !important; }";
-    const add = () => {
-      const s = document.createElement("style");
-      s.textContent = css;
-      document.head.appendChild(s);
-    };
-    if (document.head) add();
-    else document.addEventListener("DOMContentLoaded", add);
-  });
+  // The cookie and header didn't stop the toolbar's right-edge handle under the test runner; its script never loads here.
+  await ctx.route("https://vercel.live/**", (route) => route.abort());
+  await ctx.addInitScript(
+    ([t, zoom]) => {
+      try {
+        localStorage.setItem("reroute.theme", t as string);
+      } catch {}
+      if (zoom) document.documentElement.style.setProperty("zoom", "1.25");
+      const css =
+        "vercel-live-feedback, #vercel-live-feedback, [data-vercel-toolbar], vercel-toolbar, .cl-internal-b3fm6y, [class*='cl-devModeBadge'] { display: none !important; }";
+      const add = () => {
+        const s = document.createElement("style");
+        s.textContent = css;
+        document.head.appendChild(s);
+      };
+      if (document.head) add();
+      else document.addEventListener("DOMContentLoaded", add);
+    },
+    [theme, !!opts.zoom] as const,
+  );
   return { ctx, page: await ctx.newPage() };
+}
+
+// Scroll slowly until the element's top sits at `frac` of the window height (or the page ends). Measured from the
+// element itself each step, so it works the same with CSS zoom.
+async function slowScrollToElement(page: Page, sel: string, frac = 0.15, pxPerSec = 300) {
+  const step = 5;
+  const wait = Math.round((step / pxPerSec) * 1000);
+  for (let i = 0; i < 2000; i++) {
+    const moved = await page.evaluate(
+      ([s, f, d]) => {
+        const el = document.querySelector(s as string);
+        if (!el) return false;
+        if (el.getBoundingClientRect().top <= window.innerHeight * (f as number)) return false;
+        const before = window.scrollY;
+        window.scrollBy(0, d as number);
+        return window.scrollY !== before;
+      },
+      [sel, frac, step] as const,
+    );
+    if (!moved) return;
+    await page.waitForTimeout(wait);
+  }
 }
 
 // Close the context (finishes the video), save it under its shot name, and note the length for the report.
@@ -295,4 +330,131 @@ test("shot 7: Ari typed on Compare (voice Off, no mic)", async ({ browser }) => 
   await hold(page, 3000);
   await nothingPrivate(page);
   await finish("shot7-ari", ctx, page, t);
+});
+
+// Light re-record (Lance, Dec 14): run with -g "light|darkmode".
+test("shot4-compare-light: the demo trio on Compare, top boxes then Where it led", async ({ browser }) => {
+  const { ctx, page } = await newShot(browser, { zoom: true, theme: "light" });
+  const t = Date.now();
+  await page.goto(COMPARE_URL, { waitUntil: "load" });
+  await expect(page.getByText("Where it led").first()).toBeVisible();
+  await hold(page, 4000);
+  await page.evaluate(() => {
+    const h = [...document.querySelectorAll("*")].find((e) => e.childElementCount === 0 && e.textContent?.trim() === "Where it led");
+    h?.closest("div[class*='rounded']")?.setAttribute("data-capture-where", "");
+  });
+  await slowScrollToElement(page, "[data-capture-where]", 0.3, 250);
+  await hold(page, 1000);
+  await midShot(page, "shot4-compare-light");
+  await hold(page, 3200);
+  await finish("shot4-compare-light", ctx, page, t);
+});
+
+test("shot7-ari-light: Ari on Compare answers 'What am I looking at?'", async ({ browser }) => {
+  const auth = await signedInState(browser);
+  const { ctx, page } = await newShot(browser, { zoom: true, auth, theme: "light" });
+  await ctx.addInitScript(() => {
+    try {
+      localStorage.setItem("reroute.ariVoice.v1", "off");
+      sessionStorage.setItem("reroute.comparePicks.v1", JSON.stringify(["prog-cashout-crew", "prog-night-aide", "prog-peer-support"]));
+    } catch {}
+  });
+  const t = Date.now();
+  await page.goto(COMPARE_URL, { waitUntil: "load" });
+  const spark = page.locator("button.ari-copilot-spark");
+  await expect(spark).toBeVisible({ timeout: 20_000 });
+  await nothingPrivate(page);
+  await hold(page, 1500);
+  await spark.hover();
+  await hold(page, 500);
+  await spark.click();
+  const sheet = page.getByRole("dialog", { name: "Ari Copilot" });
+  const box = sheet.getByRole("textbox");
+  await expect(box).toBeVisible();
+  await hold(page, 800);
+  await box.pressSequentially("What am I looking at?", { delay: 60 });
+  await hold(page, 600);
+  await sheet.getByRole("button", { name: "Send" }).click();
+  await expect(sheet.locator("[data-copilot-reply]")).toBeVisible({ timeout: 45_000 });
+  console.log(`ARI REPLY: ${await sheet.locator("[data-copilot-reply]").innerText()}`);
+  expect(new URL(page.url()).pathname, "Ari should answer on Compare, not drive away").toBe("/compare");
+  await hold(page, 1000);
+  await midShot(page, "shot7-ari-light");
+  await hold(page, 3000);
+  await nothingPrivate(page);
+  await finish("shot7-ari-light", ctx, page, t);
+});
+
+test("shot6-stack-light: Build my stack, CashOut Crew plus Peer Support", async ({ browser }) => {
+  const { ctx, page } = await newShot(browser, { zoom: true, theme: "light" });
+  const t = Date.now();
+  await page.goto("/stack", { waitUntil: "load" });
+  const a = page.locator("#stack-a-program");
+  await expect(a).toBeVisible();
+  await hold(page, 2000);
+  await a.hover();
+  await hold(page, 600);
+  await a.selectOption({ label: "CashOut Crew" });
+  await hold(page, 1800);
+  const b = page.locator("#stack-b-program");
+  await b.hover();
+  await hold(page, 600);
+  await b.selectOption({ label: "Peer Support Specialist Scholarship" });
+  await expect(page.locator("#stack-result")).toBeVisible();
+  await hold(page, 1500);
+  await slowScrollToElement(page, "#stack-result", 0.12, 250);
+  await hold(page, 2000);
+  await midShot(page, "shot6-stack-light");
+  await hold(page, 2500);
+  await finish("shot6-stack-light", ctx, page, t);
+});
+
+test("shot5-flyer-light: the sample tray, tap Bridgeway, stop on the filled reading", async ({ browser }) => {
+  const auth = await signedInState(browser);
+  const { ctx, page } = await newShot(browser, { zoom: true, auth, theme: "light" });
+  // Never send: any POST to the page itself (the form's server action) is blocked. Only the reading (/api/flyer-drop) runs.
+  await page.route("**/flyer-drop**", (route) => {
+    const r = route.request();
+    return r.method() === "POST" && new URL(r.url()).pathname === "/flyer-drop" ? route.abort() : route.fallback();
+  });
+  const t = Date.now();
+  await page.goto("/flyer-drop", { waitUntil: "load" });
+  const card = page.locator('[data-sample-flyer="bridgeway"]');
+  await expect(card).toBeVisible({ timeout: 20_000 });
+  await nothingPrivate(page);
+  await hold(page, 1500);
+  await page.evaluate(() => {
+    const el = document.querySelector('[data-sample-flyer="bridgeway"]');
+    (el?.closest("section") ?? el?.parentElement)?.setAttribute("data-capture-tray", "");
+  });
+  await slowScrollToElement(page, "[data-capture-tray]", 0.2, 300);
+  await hold(page, 5000);
+  await card.hover();
+  await hold(page, 800);
+  await card.click();
+  const notice = page.locator("[data-form-notice]").filter({ visible: true });
+  await expect(notice).toBeVisible({ timeout: 60_000 });
+  await slowScrollToElement(page, "[data-form-notice]", 0.12, 300);
+  await hold(page, 1500);
+  await midShot(page, "shot5-flyer-light");
+  await hold(page, 3000);
+  await nothingPrivate(page);
+  await finish("shot5-flyer-light", ctx, page, t);
+});
+
+test("shot8-darkmode: on Compare, the theme toggle goes light to dark", async ({ browser }) => {
+  const { ctx, page } = await newShot(browser, { zoom: true, theme: "light" });
+  const t = Date.now();
+  await page.goto(COMPARE_URL, { waitUntil: "load" });
+  const toggle = page.getByRole("button", { name: "Dark mode" });
+  await expect(toggle).toBeVisible();
+  await hold(page, 1000);
+  await toggle.hover();
+  await hold(page, 400);
+  await toggle.click();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await hold(page, 600);
+  await midShot(page, "shot8-darkmode");
+  await hold(page, 1400);
+  await finish("shot8-darkmode", ctx, page, t);
 });
