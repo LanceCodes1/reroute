@@ -13,7 +13,9 @@ import { ABOUT_HREF, EXAMPLE_COMPARE_HREF } from "@/lib/siteLinks";
 import { FLYER_COMPARE_HREF, flyerCards } from "@/lib/story/flyers";
 import { GLOWS, glowGradient } from "@/lib/story/landingTheme";
 import { ASK_ARI_HREF } from "@/lib/story/roadGeometry";
-import { currentStoryVideo } from "@/lib/storyVideo";
+import { StoryHashScroll } from "@/components/StoryHashScroll";
+import { StoryPlayer } from "@/components/StoryPlayer";
+import { STORY_HEADING, currentStoryVideo } from "@/lib/storyVideo";
 
 const NOT_STRIP = [
   { title: "Not a job board", line: "You can't apply here. It shows where programs led.", Icon: Briefcase },
@@ -82,6 +84,25 @@ export default function LandingPage() {
             </div>
           </div>
         </section>
+
+        {/* a-video-embed (Lance, Dec 13): the 2-minute story right below the hero. Click-to-play; only when a video ID is set.
+            a-video-polish (Dec 14): the hero's width (max-w-6xl), so the heading lines up with the hero title; the player stays
+            at most 896 px, left-aligned. The -3rem scroll margin cancels the 48 px top padding, so /#story lands with the
+            heading (not the section's edge) just under the bar; StoryHashScroll keeps it there through hydration. */}
+        {story && (
+          <section data-scene="story" id="story" aria-labelledby="story-video-title" className={SECTION} style={{ scrollMarginTop: "-3rem" }}>
+            <StoryHashScroll id="story" />
+            <div data-scene-content className="mx-auto flex w-full max-w-6xl flex-col gap-5">
+              <h2 id="story-video-title" className={H2}>
+                {STORY_HEADING}
+              </h2>
+              <p className={LEAD}>A short story about why Reroute exists.</p>
+              <div className="w-full max-w-4xl">
+                <StoryPlayer video={story} />
+              </div>
+            </div>
+          </section>
+        )}
 
         <section data-scene="flyers" id="flyers" aria-labelledby="story-flyers" className={SECTION}>
           <div
@@ -193,26 +214,6 @@ export default function LandingPage() {
             </Reveal>
           </div>
         </section>
-
-        {story && (
-          <section data-scene="story" id="story-card" aria-labelledby="story-video-title" className={SECTION}>
-            <div data-scene-content className="mx-auto w-full max-w-4xl">
-              <Reveal>
-                <div className="flex flex-col gap-4 rounded-[24px] border bg-card p-5 text-card-foreground sm:p-8">
-                  <h2 id="story-video-title" className={H2}>
-                    {story.title}
-                  </h2>
-                  <p className={LEAD}>A short story about why Reroute exists.</p>
-                  <div>
-                    <Link href={story.href} className={SECOND}>
-                      <span aria-hidden="true">▶</span> Watch the story
-                    </Link>
-                  </div>
-                </div>
-              </Reveal>
-            </div>
-          </section>
-        )}
 
         <section data-scene="start" aria-labelledby="story-start" className={SECTION}>
           <div data-scene-content className="mx-auto w-full max-w-3xl">
