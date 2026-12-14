@@ -173,7 +173,8 @@ for (const size of SIZES) {
         });
       } else {
         // Changed Dec 13, 2026 (a-video-embed, Lance): the player moved from About to right below the landing hero
-        // ("Watch the 2-minute story", share image as poster, "Sample data — fictional programs" note); About links to /#story.
+        // ("Watch the 2-minute story", poster, "Sample data — fictional programs" note); About links to /#story.
+        // Changed Dec 14, 2026 (b-poster): the poster is a still from the video, not the share image. Reason: "Lance picked a still from the video, Dec 14."
         test("story: spot below the hero, links, no YouTube or Google request before Play, nocookie embed with captions after", async ({ page }) => {
           const hits: string[] = [];
           await page.route(GOOGLE_VIDEO, (route) => {
@@ -195,7 +196,7 @@ for (const size of SIZES) {
           const spot = page.locator("section#story");
           await expect(spot.getByRole("heading", { name: "Watch the 2-minute story" })).toBeVisible();
           await expect(spot.getByText("Sample data — fictional programs")).toBeVisible();
-          await expect(spot.getByRole("img", { name: /Story video poster/ })).toBeVisible();
+          await expect(spot.getByRole("img", { name: "A man at a Los Angeles bus stop at sunset, looking up as the bus arrives." })).toBeVisible();
           await expect(spot.locator("iframe")).toHaveCount(0);
           const play = spot.getByRole("button", { name: `Play ${title}` });
           expect((await play.boundingBox())!.height).toBeGreaterThanOrEqual(44);
