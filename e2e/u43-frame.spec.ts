@@ -63,7 +63,7 @@ test.describe("1280 px", () => {
     await expect(nav).toHaveCount(1);
     // Changed Dec 9 (Flyer Drop v2, Lance approved): "Send a flyer" right under Build my stack (the feature is on by default).
     // Changed Dec 14, 2026 (a-video-embed, Lance approved): the story video is on, so the landing and sidebar now include it. "Watch the story" sits between What's next and Meet the creator.
-    await expect(nav.getByRole("link")).toHaveText(["Home", "Browse", "Compare", "Ask Ari", "Build my stack", "Send a flyer", "Sample routes", "About", "What's next", "Watch the story", "Meet the creator"]);
+    await expect(nav.getByRole("link")).toHaveText(["Home", "Browse", "Compare", "Ask Ari", "Build my stack", "Send a flyer", "Sample routes", "About", "What's next", "▶Watch the story", "Meet the creator"]);
     await expect(nav.getByRole("separator")).toHaveCount(1);
 
     await nav.getByRole("link", { name: "Meet the creator" }).click();
