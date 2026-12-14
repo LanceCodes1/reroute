@@ -23,6 +23,8 @@ function appearanceFor(C: SignInColors) {
   // Clerk draws control borders as a shadow, so the 3:1 edge is set there.
   const EDGE = `0 0 0 1px ${C.edge}`;
   return {
+  // Radar sweep (Dec 14, Lance): hide Clerk's "Development mode" badge. Cosmetic only; keys and auth are unchanged.
+  layout: { unsafe_disableDevelopmentModeWarnings: true },
   variables: {
     colorPrimary: C.action,
     colorPrimaryForeground: C.actionLabel,
