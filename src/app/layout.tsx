@@ -10,6 +10,7 @@ import { flyerParticipantsEnabled } from "@/lib/flyer/flyerCap";
 import { THEME_SCRIPT } from "@/lib/theme";
 import { AriCopilotMount } from "@/components/AriCopilotMount";
 import { currentStoryVideo } from "@/lib/storyVideo";
+import { shareMetadata } from "@/lib/shareMeta";
 
 // Two fonts (Lance, Dec 6): Manrope for headings, Atkinson Hyperlegible Next for body and numbers.
 // Each exposes a CSS variable that globals.css maps to --font-heading and --font-sans.
@@ -30,7 +31,9 @@ const poppinsWordmark = Poppins({
   weight: "700",
 });
 
+// a-og-image: Open Graph and Twitter tags (and reroutenav.com as the base for the share image) for every page.
 export const metadata: Metadata = {
+  ...shareMetadata,
   title: "Reroute | See where paid programs lead",
   description: "Paid programs for people coming home. See what each one pays and where people who went before you ended up.",
 };

@@ -11,6 +11,24 @@ export const NAVIGATOR_POLICY: FlyerPolicy = { cap: FLYER_DAILY_CAP, key: "flyer
 // Flyer Drop v2 (Lance): any signed-in person, 3 a day, counted apart from a navigator's 20.
 export const PARTICIPANT_POLICY: FlyerPolicy = { cap: 3, key: "flyerDropParticipant", navigatorOnly: false };
 
+// Lance, Dec 13: accounts on the server's FLYER_RAISED_LIMIT_USER_IDS list (comma-separated Clerk user ids) read up to
+// 50 a day, on either route. Fixed here; only the list comes from config.
+export const FLYER_RAISED_DAILY_CAP = 50;
+
+// Permission check for the raised limit: the Clerk user id (from auth() on the server) must exactly match an id on the
+// list. Keeps the route's own count key and rules. Missing, empty or garbled config raises nobody.
+export function flyerPolicyFor(
+  base: FlyerPolicy,
+  { userId, raisedIds }: { userId: string | null | undefined; raisedIds: string | undefined },
+): FlyerPolicy {
+  if (typeof userId !== "string" || userId.trim() === "") return base;
+  const listed = (raisedIds ?? "")
+    .split(",")
+    .map((id) => id.trim())
+    .filter((id) => id !== "");
+  return listed.includes(userId) ? { ...base, cap: FLYER_RAISED_DAILY_CAP } : base;
+}
+
 // The count: { [policy.key]: { day, count } }. Another day, or anything garbled, starts at 0.
 export function flyerCapCheck(privateMetadata: unknown, now: Date, policy: FlyerPolicy = NAVIGATOR_POLICY): { allowed: boolean; next: FlyerCount } {
   const day = startOfPacificDay(now).toISOString();

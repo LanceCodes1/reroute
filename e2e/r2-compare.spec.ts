@@ -71,9 +71,18 @@ for (const s of SCREENS) {
       const paints = await people.locator("svg").evaluateAll((els) => els.map((e) => [e.dataset.filled, e.querySelector("path")!.getAttribute("fill"), e.querySelector("path")!.getAttribute("stroke")]));
       // Filled first, then empty outlines, all in that program's chart color (never red or green).
       expect(paints).toEqual([...Array(x).fill(["true", color, color]), ...Array(y - x).fill(["false", "none", color])]);
-      // Under the figure, inside the same line.
       const fig = (await rows.nth(i).locator(".num").boundingBox())!;
-      expect((await people.boundingBox())!.y).toBeGreaterThanOrEqual(fig.y + fig.height - 2);
+      const ppl = (await people.boundingBox())!;
+      if (s.width >= 768 && s.width < 1440) {
+        // Changed Dec 13 (Lance chose "compact rows" for a-compare-mid; logged in docs/logs/compare-mid.md): at mid widths
+        // the name sits above, and the people sit left of the figure on the same line, so the chart keeps its room.
+        expect(ppl.x + ppl.width).toBeLessThanOrEqual(fig.x + 1);
+        expect(ppl.y).toBeLessThan(fig.y + fig.height);
+        expect(ppl.y + ppl.height).toBeGreaterThan(fig.y);
+      } else {
+        // Under the figure, inside the same line.
+        expect(ppl.y).toBeGreaterThanOrEqual(fig.y + fig.height - 2);
+      }
       // Screen readers get the words.
       await expect(rows.nth(i)).toContainText(`${x} of ${y}`);
       await expect(rows.nth(i).locator(".sr-only")).toHaveText(" got a job within 90 days of leaving");
