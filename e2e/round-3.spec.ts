@@ -1,10 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 import { contrastFailures } from "./helpers/contrast";
+import { STORY_VIDEO_ID } from "../src/lib/storyVideo";
 
 // Round 3 (Release 6): headshot, Portfolio, the "isn't" strip, and the story video. 390 and 1280, light and dark.
-// The story-video tests run only against a local build made with STORY_VIDEO_ID_TEST set (also set when running this file);
-// the shipped build has an empty ID, so the other half checks that nothing shows.
-const WITH_VIDEO = !!process.env.STORY_VIDEO_ID_TEST;
+// The story-video tests follow the shipped ID (set since Dec 14, Lance) or STORY_VIDEO_ID_TEST on a local build; the
+// "empty story ID" half runs only when neither is set.
+const WITH_VIDEO = !!(STORY_VIDEO_ID || process.env.STORY_VIDEO_ID_TEST);
 const SIZES = [
   { name: "390", width: 390, height: 844 },
   { name: "1280", width: 1280, height: 800 },
@@ -160,18 +161,20 @@ for (const size of SIZES) {
       });
 
       if (!WITH_VIDEO) {
-        test("empty story ID: no card, no section, no links anywhere", async ({ page }) => {
+        test("empty story ID: no spot, no section, no links anywhere", async ({ page }) => {
           await open(page, "/", theme);
-          await expect(page.getByText("Watch the story")).toHaveCount(0);
-          await expect(page.getByRole("link", { name: "Story", exact: true })).toHaveCount(0);
-          await open(page, "/about", theme);
           await expect(page.locator("#story")).toHaveCount(0);
+          await expect(page.getByText("Watch the 2-minute story")).toHaveCount(0);
+          await expect(page.getByRole("link", { name: "Story", exact: true })).toHaveCount(0);
           await expect(page.getByRole("button", { name: /Play/ })).toHaveCount(0);
+          await open(page, "/about", theme);
           await expect(page.locator("iframe")).toHaveCount(0);
-          await expect(page.getByRole("link", { name: /Watch the story/ })).toHaveCount(0);
+          await expect(page.getByRole("link", { name: /Watch the/ })).toHaveCount(0);
         });
       } else {
-        test("story: links, card, no YouTube or Google request before Play, nocookie embed with captions after", async ({ page }) => {
+        // Changed Dec 13, 2026 (a-video-embed, Lance): the player moved from About to right below the landing hero
+        // ("Watch the 2-minute story", share image as poster, "Sample data — fictional programs" note); About links to /#story.
+        test("story: spot below the hero, links, no YouTube or Google request before Play, nocookie embed with captions after", async ({ page }) => {
           const hits: string[] = [];
           await page.route(GOOGLE_VIDEO, (route) => {
             hits.push(route.request().url());
@@ -179,21 +182,42 @@ for (const size of SIZES) {
           });
           const title = "Reroute: See where it leads";
 
-          // Landing: "▶ Story" in the bar (sm up only), card between Meet Ari and the last call to action.
+          // Landing: "▶ Story" in the bar (sm up only); the spot sits right below the hero.
           await open(page, "/", theme);
           const bar = page.locator("header nav").first().getByRole("link", { name: "Story", exact: true });
           if (size.width >= 640) {
             await expect(bar).toBeVisible();
-            await expect(bar).toHaveAttribute("href", "/about#story");
+            await expect(bar).toHaveAttribute("href", "/#story");
             expect(await bar.evaluate((a) => a.querySelector('[aria-hidden="true"]')?.textContent)).toBe("▶");
           } else await expect(bar).toBeHidden();
           const scenes = await page.locator("[data-scene]").evaluateAll((els) => els.map((e) => e.getAttribute("data-scene")));
-          expect(scenes.indexOf("story")).toBe(scenes.indexOf("ari") + 1);
-          expect(scenes.indexOf("start")).toBe(scenes.indexOf("story") + 1);
-          const card = page.locator('[data-scene="story"]');
-          await expect(card.getByRole("heading", { name: title })).toBeVisible();
-          const watch = card.getByRole("link", { name: "Watch the story", exact: true });
-          await expect(watch).toHaveAttribute("href", "/about#story");
+          expect(scenes.slice(0, 3)).toEqual(["hero", "story", "flyers"]);
+          const spot = page.locator("section#story");
+          await expect(spot.getByRole("heading", { name: "Watch the 2-minute story" })).toBeVisible();
+          await expect(spot.getByText("Sample data — fictional programs")).toBeVisible();
+          await expect(spot.getByRole("img", { name: /Story video poster/ })).toBeVisible();
+          await expect(spot.locator("iframe")).toHaveCount(0);
+          const play = spot.getByRole("button", { name: `Play ${title}` });
+          expect((await play.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+          const cf = await contrastFailures(page, "section#story figcaption");
+          expect(cf.fails).toEqual([]);
+          expect(cf.perRoot.every((n) => n > 0)).toBe(true);
+
+          // Keyboard: Tab reaches Play; Enter loads the video and focus moves into it.
+          await play.focus();
+          await page.waitForTimeout(800);
+          expect(hits, "requests to YouTube/Google before Play").toEqual([]);
+          await page.keyboard.press("Enter");
+          const frame = spot.locator("iframe");
+          await expect(frame).toHaveAttribute("title", title);
+          expect(await frame.evaluate((f) => document.activeElement === f)).toBe(true);
+          const src = new URL((await frame.getAttribute("src"))!);
+          expect(src.origin).toBe("https://www.youtube-nocookie.com");
+          expect(src.searchParams.get("cc_load_policy")).toBe("1");
+          expect(src.searchParams.get("cc_lang_pref")).toBe("en");
+          expect(src.searchParams.get("autoplay")).toBe("1");
+          expect(src.searchParams.get("rel")).toBe("0");
+          expect(await noSideScroll(page)).toBe(true);
 
           // App shell: sidebar (md up) has "Watch the story" between What's next and Meet the creator.
           await open(page, "/programs", theme);
@@ -203,28 +227,14 @@ for (const size of SIZES) {
             expect(labels[i + 1]).toContain("Watch the story");
             expect(labels[i + 2]).toContain("Meet the creator");
             const link = page.getByRole("complementary", { name: "Sidebar" }).getByRole("link", { name: "Watch the story", exact: true });
-            await expect(link).toHaveAttribute("href", "/about#story");
+            await expect(link).toHaveAttribute("href", "/#story");
           }
 
-          // About #story: poster and Play; nothing from YouTube or Google until the click.
-          await open(page, "/about#story", theme);
-          const section = page.locator("section#story");
-          await expect(section.getByRole("heading", { name: title })).toBeVisible();
-          await expect(section.locator("iframe")).toHaveCount(0);
-          await expect(section.getByRole("button", { name: /Play/ })).toBeVisible();
-          await page.waitForTimeout(800);
-          expect(hits, "requests to YouTube/Google before Play").toEqual([]);
-
-          await section.getByRole("button", { name: /Play/ }).click();
-          const frame = section.locator("iframe");
-          await expect(frame).toHaveAttribute("title", title);
-          const src = new URL((await frame.getAttribute("src"))!);
-          expect(src.origin).toBe("https://www.youtube-nocookie.com");
-          expect(src.searchParams.get("cc_load_policy")).toBe("1");
-          expect(src.searchParams.get("cc_lang_pref")).toBe("en");
-          expect(src.searchParams.get("autoplay")).toBe("1");
-          expect(src.searchParams.get("rel")).toBe("0");
-          expect(await noSideScroll(page)).toBe(true);
+          // About: a link to the landing spot, no player of its own.
+          await open(page, "/about", theme);
+          await expect(page.getByRole("link", { name: "Watch the 2-minute story" })).toHaveAttribute("href", "/#story");
+          await expect(page.getByRole("button", { name: /Play/ })).toHaveCount(0);
+          await expect(page.locator("iframe")).toHaveCount(0);
         });
       }
     });
