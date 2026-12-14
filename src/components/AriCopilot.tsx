@@ -204,7 +204,7 @@ export function AriCopilot() {
         aria-expanded={open}
         aria-controls="ari-copilot-panel"
         aria-haspopup="dialog"
-        className="ari-copilot-spark mr-0 flex size-9 cursor-pointer items-center justify-center rounded-full bg-transparent outline-none focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus"
+        className="ari-copilot-spark flex size-11 cursor-pointer items-center justify-center rounded-full bg-transparent outline-none focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus"
       >
         <svg aria-hidden viewBox="0 0 64 64" className="size-9 drop-shadow-[0_3px_6px_rgb(109_91_208/0.5)]">
           <path d="M32 4 L41 23 L60 32 L41 41 L32 60 L23 41 L4 32 L23 23 Z" fill="#6d5bd0" />
@@ -216,7 +216,7 @@ export function AriCopilot() {
       </button>
 
       {hello && !open && (
-        <div aria-hidden="true" className="ari-copilot-hello pointer-events-none absolute right-6 bottom-1 w-max max-w-[13rem] rounded-[12px] border border-[#d9d3f0] bg-card px-3 py-1.5 text-xs text-card-foreground shadow-md dark:border-[#4a3f8a]">
+        <div aria-hidden="true" className="ari-copilot-hello pointer-events-none absolute right-[3.25rem] bottom-1.5 w-max max-w-[13rem] rounded-[12px] border border-[#d9d3f0] bg-card px-3 py-1.5 text-xs text-card-foreground shadow-md dark:border-[#4a3f8a]">
           {hello}
         </div>
       )}
@@ -227,7 +227,7 @@ export function AriCopilot() {
           id="ari-copilot-panel"
           role="dialog"
           aria-label="Ari Copilot"
-          className="ari-copilot-bubble absolute right-4 bottom-[3rem] flex max-h-[50dvh] w-[min(20rem,calc(100vw-1.5rem))] flex-col overflow-y-auto gap-3 rounded-[16px] border border-[#d9d3f0] bg-card p-4 text-sm text-card-foreground shadow-lg dark:border-[#4a3f8a]"
+          className="ari-copilot-bubble absolute right-0 bottom-[3.5rem] flex max-h-[50dvh] w-[min(20rem,calc(100vw-1.5rem))] flex-col overflow-y-auto gap-3 rounded-[16px] border border-[#d9d3f0] bg-card p-4 text-sm text-card-foreground shadow-lg dark:border-[#4a3f8a]"
         >
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-heading text-base font-bold text-primary">Ari Copilot</h2>

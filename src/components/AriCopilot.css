@@ -3,28 +3,30 @@
 /* Bottom-right, like the orb it replaces: phones with the app frame sit above the bottom nav; --cp-lift adds the Compare bar. */
 .ari-copilot {
   position: fixed;
-  right: 0;
+  right: 1rem; /* a clear 16 px from the edge: nothing is cut off (Lance, Dec 13) */
   z-index: 40;
   bottom: calc(1rem + var(--cp-lift, 0rem));
 }
 @media (max-width: 767.98px) {
   .ari-copilot[data-frame="true"] {
-    bottom: calc(4.5rem + env(safe-area-inset-bottom) + 0.75rem + var(--cp-lift, 0rem));
+    bottom: calc(4.5rem + env(safe-area-inset-bottom) + 1rem + var(--cp-lift, 0rem));
   }
 }
 
-/* The spark (36 px) peeks from the corner, half hidden, and steps fully in on hover, focus or when open. */
+/* The spark: 36 px art in a 44 px tap area, fully inside the page (no tuck, nothing cut off). Hover, focus and open only lift it a
+   little and add a glow; it never moves sideways (Lance, Dec 13: "any cut-off looks like a glitch"). */
 .ari-copilot-spark {
-  transform: translateX(50%);
+  transform: none;
 }
 .ari-copilot-spark:hover,
 .ari-copilot-spark:focus,
 .ari-copilot-spark[aria-expanded="true"] {
-  transform: none;
+  transform: translateY(-2px);
+  filter: drop-shadow(0 0 8px rgb(109 91 208 / 0.55));
 }
 @media (prefers-reduced-motion: no-preference) {
   .ari-copilot-spark {
-    transition: transform 180ms ease-out;
+    transition: transform 180ms ease-out, filter 180ms ease-out;
   }
   .ari-copilot-bubble {
     animation: ari-copilot-in 180ms ease-out both;
