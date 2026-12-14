@@ -52,3 +52,8 @@ Result: **202.75 px** of chart at 1280×800.
   - "X of Y" is still bold (700+) and at least 4.5:1.
   - Run against the old component first, all 4 failed; with the change, all 4 pass.
 - No other changes. Checks: tsc and lint clean, 2,495 unit tests pass (2 skipped), build clean. Affected specs on my port 3107 (stopped by PID): 103/103.
+
+## PR #102 preview smoke (Dec 13)
+- **Run 1 (15:13) void: the internet dropped.** 366 passed, 208 failed (201 network errors), 6 skipped. My script then retested failures one by one and held `~/Projects/.smoke-lock` for about 3 hours; Lane C flagged it. I stopped my own task, confirmed none of my Playwright runs were left, and deleted the lock.
+- **Rerun** at b0c6bbf (network 5/5; lock taken 18:39 after a 12 min wait for another lane, deleted 18:52; `SMOKE_REQUIRE_ARI=1`, 2 workers): **574 passed, 0 failed, 6 skipped**, 0 network errors, no retests. The lock is now deleted on exit or interrupt, and retests are capped (none if there are network errors or more than 10 failures).
+- Lance checked the preview: "ship it".
