@@ -14,3 +14,4 @@ Decision for Lance: "lighter border" was tried (60% alpha) and failed the existi
 (2.31). Test not weakened; the border stays full `--input`. Softer corners and a roomier box carry the lighter look.
 
 Local: units, tsc, lint, build clean; phone-fit + sheet + ari-copilot + fixes + mic specs 92 passed. Screenshots: `docs/review/phone-fix/{before,after}/`.
+Preview smoke (4af9dd0): 649 passed, 0 failed, 10 skipped, 0 network errors.
