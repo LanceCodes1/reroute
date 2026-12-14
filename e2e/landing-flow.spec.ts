@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 // U41 rework (Lance, Dec 8): no blank gaps, a pinned solid top bar, flyers, Meet Ari, spring entrances, gentle drift.
 // No Ari call, no sign-in, no database writes. Visible-only matches (the shell can hold a hidden copy while hydrating).
-// Changed Dec 14, 2026 (a-video-embed, Lance): the story video spot sits right below the hero now that its ID is set.
+// Changed Dec 14, 2026 (a-video-embed, Lance approved: "the story video is on, so the landing and sidebar now include it"): the story video spot sits right below the hero now that its ID is set.
 const ORDER = ["hero", "story", "flyers", "how", "ari", "start"];
 const section = (page: Page, name: string) => page.locator(`[data-scene="${name}"]`).filter({ visible: true });
 const bar = (page: Page) => page.locator("header").filter({ has: page.getByRole("link", { name: "Programs", exact: true }) }).first();

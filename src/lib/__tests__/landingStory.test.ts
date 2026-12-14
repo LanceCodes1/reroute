@@ -15,7 +15,7 @@ const text = clean(html);
 // Each scene's HTML, from its opening <section data-scene="…"> to the next scene (or the end of <main>).
 // Changed Dec 8, 2026 (U41 rework, Lance approved: order and the three-card preview): hero → two flyers → the road →
 // Meet Ari → final call to action. "The problem" folded into the flyers' intro; the three-card preview became the flyers.
-// Changed Dec 14, 2026 (a-video-embed, Lance): the story video spot sits right below the hero now that its ID is set (six scenes).
+// Changed Dec 14, 2026 (a-video-embed, Lance approved: "the story video is on, so the landing and sidebar now include it"): the story video spot sits right below the hero now that its ID is set (six scenes).
 const SCENES = ["hero", "story", "flyers", "how", "ari", "start"] as const;
 function scene(name: (typeof SCENES)[number]): string {
   const start = html.indexOf(`data-scene="${name}"`);

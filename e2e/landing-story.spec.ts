@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 // Matches are visible-only: the shell briefly renders a page twice while it hydrates.
 // Changed Dec 8, 2026 (U41 rework, Lance approved: order, buttons, full-screen scenes, fading, three-card preview):
 // hero → two flyers → the road → Meet Ari → final call to action; one main button each.
-// Changed Dec 14, 2026 (a-video-embed, Lance): the story video spot sits right below the hero now that its ID is set. Its one
+// Changed Dec 14, 2026 (a-video-embed, Lance approved: "the story video is on, so the landing and sidebar now include it"): the story video spot sits right below the hero now that its ID is set. Its one
 // main action is the amber Play button (a button, not a link), so it has no main link (null).
 const SCENES = ["hero", "story", "flyers", "how", "ari", "start"];
 const MAIN = ["Explore programs", null, "Compare these two", "Why we built Reroute", "Ask Ari", "Find a paid program"];
