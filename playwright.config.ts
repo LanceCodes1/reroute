@@ -8,7 +8,8 @@ const smokeUrl = process.env.SMOKE_URL ?? "http://localhost:3000";
 export default defineConfig({
   testDir: "./e2e",
   // Persona walkthrough (Lance, Dec 11): opt-in only with PERSONA=1, so the normal smoke never runs it.
-  testIgnore: process.env.PERSONA === "1" ? [] : ["**/persona/**"],
+  // Demo capture (Lance, Dec 13): opt-in only with CAPTURE=1, recording only.
+  testIgnore: [...(process.env.PERSONA === "1" ? [] : ["**/persona/**"]), ...(process.env.CAPTURE === "1" ? [] : ["**/capture/**"])],
   globalSetup: "./e2e/global.setup.ts",
   timeout: 60_000,
   retries: 0,
