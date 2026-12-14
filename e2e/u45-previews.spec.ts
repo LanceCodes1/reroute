@@ -59,14 +59,15 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 800 
   });
 }
 
-test("What's next: Flyer Drop and My Route cards link to their previews; Reroute Inside and Route sharing stay", async ({ page }) => {
+// Changed Dec 14, 2026 (radar sweep Dec 14, Lance approved): Flyer Drop's card now links to the live page as "Send a flyer"; My Route still links to its preview.
+test("What's next: Flyer Drop links to Send a flyer, My Route to its preview; Reroute Inside and Route sharing stay", async ({ page }) => {
   await page.goto("/whats-next");
   const m = main(page);
   for (const title of ["Reroute Inside", "Flyer Drop", "Route sharing", "My Route"]) {
     await expect(m.getByRole("heading", { level: 3, name: title })).toBeVisible();
   }
-  await m.getByRole("link", { name: "See the Flyer Drop preview →" }).click();
-  await expect(page).toHaveURL(/\/whats-next\/flyer-drop$/);
+  await m.getByRole("link", { name: "Send a flyer →" }).click();
+  await expect(page).toHaveURL(/\/flyer-drop$/);
   await page.goBack();
   await main(page).getByRole("link", { name: "See the My Route preview →" }).click();
   await expect(page).toHaveURL(/\/whats-next\/my-route$/);

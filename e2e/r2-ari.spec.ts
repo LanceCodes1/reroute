@@ -114,7 +114,8 @@ for (const viewport of [
         await page.goto("/ari");
         await card(page).locator('[data-ari-mode="signed-out"]').waitFor();
         await switchTo(page, mode);
-        await expect(main(page).getByText("Example: you haven't picked programs yet.", { exact: true })).toBeVisible();
+        // Changed Dec 14, 2026 (radar sweep Dec 14, Lance approved): the new example line.
+        await expect(main(page).getByText("Showing an example. Pick your own with Choose programs.", { exact: true })).toBeVisible();
         await expect(main(page).getByText("The programs you picked", { exact: true })).toHaveCount(0);
       });
 

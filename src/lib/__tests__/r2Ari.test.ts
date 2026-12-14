@@ -36,7 +36,7 @@ describe("1. signed-in order: 3 quick questions, then the note, then one Ask Ari
 describe("2. program chips say where they came from, and look like labels", () => {
   it("one plain line: picked or example", () => {
     expect(page).toContain("The programs you picked");
-    expect(page).toContain("Example: you haven't picked programs yet.");
+    expect(page).toContain("Showing an example. Pick your own with Choose programs."); // Changed Dec 14, 2026 (radar sweep Dec 14, Lance approved)
   });
   it("the chips are flat labels: no pill outline, no card fill, no shadow", () => {
     const chip = /<li key=\{p\.id\} className="([^"]*)"/.exec(page)![1];

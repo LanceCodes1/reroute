@@ -29,6 +29,8 @@ const SECOND = `${buttonVariants({ variant: "outline", size: "action" })} lift w
 const H2 = "font-heading text-[28px] leading-[1.15] font-extrabold tracking-tight text-balance sm:text-[44px]";
 const LEAD = "max-w-prose text-lg text-pretty text-foreground/85";
 // U41 rework: every section but the hero is as tall as its content, 48 px above and below it (96 px between sections).
+// a-radar-polish (Dec 14): every section's content sits in the hero's max-w-6xl wrapper, so all left edges line up; inside
+// it, each section keeps its old reading width (max-w-4xl, or 3xl for the last call), left-aligned.
 const SECTION = "relative px-4 py-12 sm:px-6";
 
 // Footer links: same text and look, with a 44 px tall tap area (DESIGN-SYSTEM 3).
@@ -111,7 +113,8 @@ export default function LandingPage() {
             className="pointer-events-none absolute top-1/2 -left-56 -z-10 size-[600px] max-w-none -translate-y-1/2"
             style={{ backgroundImage: glowGradient(GLOWS[1].color, GLOWS[1].alpha) }}
           />
-          <div data-scene-content className="mx-auto flex w-full max-w-4xl flex-col gap-5">
+          <div data-scene-content className="mx-auto w-full max-w-6xl">
+            <div className="flex w-full max-w-4xl flex-col gap-5">
             {/* Lance's "Time is currency" words, as the flyers' intro. */}
             <p className="font-heading text-xl font-bold text-primary sm:text-2xl">Time is currency.</p>
             <p className={LEAD}>
@@ -132,11 +135,13 @@ export default function LandingPage() {
                 Compare these two
               </Link>
             </div>
+            </div>
           </div>
         </section>
 
         <section data-scene="how" id="how-it-works" aria-labelledby="story-how" className={SECTION}>
-          <div data-scene-content className="mx-auto flex w-full max-w-4xl flex-col gap-5">
+          <div data-scene-content className="mx-auto w-full max-w-6xl">
+            <div className="flex w-full max-w-4xl flex-col gap-5">
             <h2 id="story-how" className={H2}>
               How it works
             </h2>
@@ -168,11 +173,13 @@ export default function LandingPage() {
                 Why we built Reroute
               </Link>
             </div>
+            </div>
           </div>
         </section>
 
         <section data-scene="ari" id="meet-ari" aria-labelledby="story-ari" className={SECTION}>
-          <div data-scene-content className="mx-auto w-full max-w-4xl">
+          <div data-scene-content className="mx-auto w-full max-w-6xl">
+            <div className="w-full max-w-4xl">
             {/* Meet Ari stands out: its own glowing card. No AI answer is shown (none is invented). */}
             <Reveal>
               <div className="ari-card flex flex-col gap-5 rounded-[24px] border-2 p-5 sm:p-8">
@@ -212,11 +219,13 @@ export default function LandingPage() {
                 </div>
               </div>
             </Reveal>
+            </div>
           </div>
         </section>
 
         <section data-scene="start" aria-labelledby="story-start" className={SECTION}>
-          <div data-scene-content className="mx-auto w-full max-w-3xl">
+          <div data-scene-content className="mx-auto w-full max-w-6xl">
+            <div className="w-full max-w-3xl">
             <Reveal className="flex flex-col items-start gap-5">
               <h2 id="story-start" className={H2}>
                 Pick the road that&apos;s worth your time.
@@ -226,6 +235,7 @@ export default function LandingPage() {
                 Find a paid program
               </Link>
             </Reveal>
+            </div>
           </div>
         </section>
       </main>
