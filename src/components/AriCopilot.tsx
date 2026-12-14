@@ -242,7 +242,7 @@ export function AriCopilot() {
           id="ari-copilot-panel"
           role="dialog"
           aria-label="Ari Copilot"
-          className="ari-copilot-bubble absolute right-0 bottom-[3.5rem] flex max-h-[50dvh] w-[min(20rem,calc(100vw-1.5rem))] flex-col overflow-y-auto gap-3 rounded-[16px] border border-[#d9d3f0] bg-card p-4 text-sm text-card-foreground shadow-lg dark:border-[#4a3f8a]"
+          className="ari-copilot-bubble absolute right-0 bottom-[3.5rem] flex max-h-[50dvh] w-[min(20rem,calc(100vw-1.5rem))] flex-col overflow-y-auto gap-3 rounded-[16px] border p-4 text-sm text-card-foreground"
         >
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-heading text-base font-bold text-primary">Ari Copilot</h2>
