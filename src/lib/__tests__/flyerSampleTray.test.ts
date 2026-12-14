@@ -47,6 +47,24 @@ describe("the sample flyers", () => {
     expect(SAMPLE_FLYERS.map((f) => f.shows)).toEqual(["hourly", "photo", "per_period", "milestone", "total", "not_specified"]);
   });
 
+  // Real-world photo versions (Lance, Dec 12): three tiles now use phone-style photos of the same flyers; the clean PNGs stay.
+  it("4b. Sunline (on a table), Lakeview (in a hand) and Northgate (in a window) use their photo JPEGs; the clean PNGs stay", async () => {
+    const sharp = (await import("sharp")).default;
+    const photos: Record<string, string> = { "sunline-solar": "sunline-solar-photo", "lakeview-forklift": "lakeview-forklift-photo", "northgate-farm": "northgate-farm-photo" };
+    for (const [id, name] of Object.entries(photos)) {
+      const f = sampleFlyerById(id)!;
+      expect(f.file, id).toBe(`/sample-flyers/${name}.jpg`);
+      expect(f.thumb, id).toBe(`/sample-flyers/${name}-thumb.webp`);
+      expect(f.alt, id).toMatch(/^Sample flyer: a photo of /);
+      const bytes = readFileSync(pub(f.file));
+      expect([bytes[0], bytes[1], bytes[2]], f.file).toEqual([0xff, 0xd8, 0xff]); // a real JPEG, not a renamed PNG
+      expect(bytes.length, f.file).toBeLessThan(400 * 1024);
+      const { width = 0, height = 0 } = await sharp(bytes).metadata();
+      expect(Math.max(width, height), f.file).toBeLessThanOrEqual(1600);
+      expect(existsSync(pub(`/sample-flyers/${id}.png`)), `${id}.png kept`).toBe(true);
+    }
+  });
+
   it("5. sampleFlyerById finds a tray flyer and nothing else", () => {
     expect(sampleFlyerById(SAMPLE_FLYERS[0].id)).toBe(SAMPLE_FLYERS[0]);
     for (const bad of ["", "nope", "../secret", "flyer-injection"]) expect(sampleFlyerById(bad)).toBeNull();
