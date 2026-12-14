@@ -50,3 +50,44 @@ Run once against a local production build on port 3005, with the navigator test 
 | Sunline (table) | total · 3000 | 8 weeks | https://sunline.example.org |
 
 Clean and photo were identical in every checked field (pay type, amount, top of range, period, milestones, length, info link).
+
+---
+
+# flyer-photos-2: Bridgeway and Open Door as photo flyers (Dec 13)
+
+Branch `b-flyer-photos-2`, from origin/main `f613465`. PR #106. Lance's task, Dec 13, 2026.
+
+## Sources (copied from ~/Downloads, not moved; each checked by opening it)
+| Downloads file | Shows | Became |
+|---|---|---|
+| `Bridgeway-flyer-resource-fair.png` (1760×2336) | Bridgeway flyer held up in two hands at an outdoor resource fair | `bridgeway-photo.jpg` |
+| `OpenDoor-flyer-lobby-screen.png` (1760×2336) | Open Door flyer on a lobby wall screen, people seated in front | `open-door-service-photo.jpg` |
+
+The words match the flat flyers: Bridgeway $25/hr, 12 weeks · 30 hours a week, Bridgeway Community Partners · Los Angeles, bridgeway.example.org; Open Door "Paid program, ask about pay at the info session", 6 weeks · mornings, Open Door Family Works · Pasadena, opendoor.example.org. Both keep the "Sample flyer — fictional program" footer. The optional `*-clean-*` files were ignored.
+
+## Files
+- Resized to 1205×1600 (long side 1,600), JPEG mozjpeg q86: Bridgeway 213 KB, Open Door 174 KB. 320 px WebP q72 thumbs (19 KB, 13 KB).
+- `sampleFlyers.ts`: only `file`, `thumb` and `alt` changed for the two entries ("a photo of … held up at a resource fair / on a lobby screen"). Ids, titles, order and `shows` unchanged. Flat PNGs and thumbs kept.
+
+## Tests first
+- `flyerSampleTray.test.ts` 4c failed first (expected `bridgeway-photo.jpg`, got `bridgeway.png`), then passed.
+- New opt-in describe in `e2e/flyer-drop-live.spec.ts` ("reads like its flat flyer", FLYER_LIVE=1): one real reading per photo, compared to the flat flyer's printed values. `readDraft` gained an optional extra-fields list (for orgName); the #100 pairs are unchanged. Save never pressed, form POSTs blocked.
+- Setup note: main added the lighthouse dev dependency, so this checkout ran `npm ci` (lockfile only) and `next typegen`.
+
+## Live check (preview, Dec 13): 2 passed in 20.6 s
+| Field | Bridgeway flat | Bridgeway photo | Open Door flat | Open Door photo |
+|---|---|---|---|---|
+| Pay type | hourly | hourly | not_specified | not_specified |
+| Pay amount | 25 | 25 | (none) | (not on the form) |
+| Length | 12 weeks | 12 weeks | 6 weeks | 6 weeks |
+| Site | https://bridgeway.example.org | same | https://opendoor.example.org | same |
+| Org | Bridgeway Community Partners | same | Open Door Family Works | same |
+
+## Reviewer (fresh): no HIGH or MEDIUM. LOW notes, logged, not changed:
+1. The check strips a trailing "/" from the site and ".00" from the amount, so it's slightly looser than exact; the read values had neither.
+2. "25.0" would fail; stricter than the old `/^25(\.00)?$/`.
+3. The flyers print the site without https://; the form adds the scheme, as before.
+4. 4c checks the thumbs exist, not their size.
+
+## Preview smoke (Dec 13, under ~/Projects/.smoke-lock, network 5/5 first)
+SMOKE_REQUIRE_ARI=1, 2 workers, against the b-flyer-photos-2 preview: **562 passed, 28 skipped, 0 failed** (11.2 min). No retests needed. Lock deleted after.

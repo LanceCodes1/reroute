@@ -65,6 +65,24 @@ describe("the sample flyers", () => {
     }
   });
 
+  it("4c. Bridgeway (held at a resource fair) and Open Door (on a lobby screen) use their photo JPEGs; the flat PNGs stay", async () => {
+    const sharp = (await import("sharp")).default;
+    const photos: Record<string, string> = { bridgeway: "bridgeway-photo", "open-door-service": "open-door-service-photo" };
+    for (const [id, name] of Object.entries(photos)) {
+      const f = sampleFlyerById(id)!;
+      expect(f.file, id).toBe(`/sample-flyers/${name}.jpg`);
+      expect(f.thumb, id).toBe(`/sample-flyers/${name}-thumb.webp`);
+      expect(f.alt, id).toMatch(/^Sample flyer: a photo of /);
+      expect(existsSync(pub(f.thumb)), f.thumb).toBe(true);
+      const bytes = readFileSync(pub(f.file));
+      expect([bytes[0], bytes[1], bytes[2]], f.file).toEqual([0xff, 0xd8, 0xff]); // a real JPEG, not a renamed PNG
+      expect(bytes.length, f.file).toBeLessThan(400 * 1024);
+      const { width = 0, height = 0 } = await sharp(bytes).metadata();
+      expect(Math.max(width, height), f.file).toBeLessThanOrEqual(1600);
+      expect(existsSync(pub(`/sample-flyers/${id}.png`)), `${id}.png kept`).toBe(true);
+    }
+  });
+
   it("5. sampleFlyerById finds a tray flyer and nothing else", () => {
     expect(sampleFlyerById(SAMPLE_FLYERS[0].id)).toBe(SAMPLE_FLYERS[0]);
     for (const bad of ["", "nope", "../secret", "flyer-injection"]) expect(sampleFlyerById(bad)).toBeNull();

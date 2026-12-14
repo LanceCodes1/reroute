@@ -132,7 +132,7 @@ const PAIRS = [
 ];
 const PAIR_FIELDS = ["payType", "payAmount", "payMaxAmount", "payPeriod", "payMilestones", "duration", "infoUrl"]; // pay, length, site
 
-async function readDraft(page: Page, file: string): Promise<Record<string, string>> {
+async function readDraft(page: Page, file: string, extra: string[] = []): Promise<Record<string, string>> {
   await gotoWithClerkRetry(page, NEW_FROM_FLYER);
   const reply = page.waitForResponse((r) => r.url().includes("/api/flyer-drop") && r.request().method() === "POST", { timeout: 60_000 });
   const [chooser] = await Promise.all([page.waitForEvent("filechooser"), main(page).getByRole("button", { name: "Take or choose a photo" }).click()]);
@@ -141,7 +141,7 @@ async function readDraft(page: Page, file: string): Promise<Record<string, strin
   expect(res.status(), `the route answered ${res.status()}: ${await res.text()}`).toBe(200);
   await expect(main(page).locator("[data-form-notice]")).toHaveText("AI draft from a flyer: check every field.");
   const out: Record<string, string> = {};
-  for (const name of PAIR_FIELDS) {
+  for (const name of [...PAIR_FIELDS, ...extra]) {
     const el = main(page).locator(`[name="${name}"]`);
     out[name] = (await el.count()) ? await el.first().inputValue() : "(not on the form)";
   }
@@ -165,6 +165,41 @@ test.describe("Flyer Drop live: each photo reads like its clean flyer (opt-in wi
       console.log(`FLYER PAIR ${pair.title}: clean ${JSON.stringify(clean)} | photo ${JSON.stringify(photo)}`);
       expect(clean.payType, `${pair.title}: the clean flyer's pay type`).not.toBe("");
       for (const name of PAIR_FIELDS) expect.soft(photo[name], `${pair.title} · ${name}: photo vs clean`).toBe(clean[name]);
+    });
+  }
+});
+
+// Photo vs flat flyer (Lance, Dec 13): Bridgeway and Open Door now show real-world photos. One real reading per photo
+// (1 Claude call each); every field must equal the value printed on the old flat flyer. Same opt-in, same no-save guard.
+const FLAT_VALUES = [
+  {
+    title: "Bridgeway (held up at a resource fair)",
+    photo: "public/sample-flyers/bridgeway-photo.jpg",
+    want: { payType: "hourly", payAmount: "25", duration: "12 weeks", infoUrl: "https://bridgeway.example.org", orgName: "Bridgeway Community Partners" },
+  },
+  {
+    title: "Open Door (on a lobby screen)",
+    photo: "public/sample-flyers/open-door-service-photo.jpg",
+    want: { payType: "not_specified", payAmount: "", duration: "6 weeks", infoUrl: "https://opendoor.example.org", orgName: "Open Door Family Works" },
+  },
+];
+const tidy = (name: string, v: string) =>
+  v === "(not on the form)" ? "" : name === "payAmount" ? v.replace(/\.00$/, "") : name === "infoUrl" ? v.replace(/\/$/, "") : v;
+
+test.describe("Flyer Drop live: each new photo reads like its flat flyer (opt-in with FLYER_LIVE=1)", () => {
+  test.skip(!live, "Opt-in only: set FLYER_LIVE=1 to run the real Claude check.");
+
+  for (const f of FLAT_VALUES) {
+    test(`${f.title}: same pay, length, site and org as the flat flyer (Save never pressed)`, async ({ page }) => {
+      expect(navigatorEmail, "FLYER_LIVE=1 needs E2E_CLERK_NAVIGATOR_EMAIL (the navigator test account)").toBeTruthy();
+      test.setTimeout(180_000);
+      await page.route("**/navigator/programs/new**", (route) => (route.request().method() === "POST" ? route.abort() : route.fallback()));
+      await gotoWithClerkRetry(page, "/navigator");
+      await withClerkRetry(() => clerk.signIn({ page, emailAddress: navigatorEmail! }), page);
+      await reloadWithClerkRetry(page);
+      const got = await readDraft(page, f.photo, ["orgName"]);
+      console.log(`FLYER FLAT ${f.title}: want ${JSON.stringify(f.want)} | photo ${JSON.stringify(got)}`);
+      for (const [name, want] of Object.entries(f.want)) expect.soft(tidy(name, got[name] ?? ""), `${f.title} · ${name}`).toBe(want);
     });
   }
 });

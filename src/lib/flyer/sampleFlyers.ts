@@ -3,6 +3,7 @@
 // daily cap, nothing stored). Rebuild the images with: node e2e/fixtures/make-sample-flyers.mjs
 // Dec 12 (Lance): Northgate, Lakeview and Sunline show real-world photos of the same flyers (made outside the repo, not
 // rebuilt by the script); their clean PNGs stay in public/sample-flyers.
+// Dec 13 (Lance): Bridgeway (held up at a resource fair) and Open Door (on a lobby screen) follow; flat PNGs kept too.
 export const SAMPLE_FLYER_LABEL = "Sample flyer — fictional program";
 export const SAMPLE_TRAY_HEADING = "No flyer handy? Try a sample.";
 
@@ -18,10 +19,10 @@ export type SampleFlyer = {
 export const SAMPLE_FLYERS: readonly SampleFlyer[] = [
   {
     id: "bridgeway",
-    file: "/sample-flyers/bridgeway.png",
-    thumb: "/sample-flyers/bridgeway-thumb.webp",
+    file: "/sample-flyers/bridgeway-photo.jpg",
+    thumb: "/sample-flyers/bridgeway-photo-thumb.webp",
     title: "Community Navigator & Case Manager Pathway",
-    alt: "Sample flyer: Community Navigator & Case Manager Pathway, $25 an hour while you train",
+    alt: "Sample flyer: a photo of the Community Navigator & Case Manager Pathway flyer held up at a resource fair, $25 an hour while you train",
     shows: "hourly",
   },
   {
@@ -58,10 +59,10 @@ export const SAMPLE_FLYERS: readonly SampleFlyer[] = [
   },
   {
     id: "open-door-service",
-    file: "/sample-flyers/open-door-service.png",
-    thumb: "/sample-flyers/open-door-service-thumb.webp",
+    file: "/sample-flyers/open-door-service-photo.jpg",
+    thumb: "/sample-flyers/open-door-service-photo-thumb.webp",
     title: "Open Door Customer Service Academy",
-    alt: "Sample flyer: Open Door Customer Service Academy, a paid program with pay not stated",
+    alt: "Sample flyer: a photo of the Open Door Customer Service Academy flyer on a lobby screen, a paid program with pay not stated",
     shows: "not_specified",
   },
 ];
