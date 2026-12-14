@@ -28,6 +28,7 @@ describe("1. hover: every clickable card and chip lifts like the Sample routes t
     ["Compare 'Ask another AI' chips", "src/components/AskOutside.tsx"],
     ["Ask Ari answer chips", "src/components/AskAriPanel.tsx"],
     ["Send a flyer sample tray cards", "src/components/SampleFlyerTray.tsx"],
+    ["Sample routes tabs and cards (the reference)", "src/components/RoutesView.tsx"],
   ])("%s use HOVER_LIFT", (_, f) => {
     expect(src(f)).toMatch(/\$\{HOVER_LIFT\}/);
   });
@@ -50,8 +51,11 @@ describe("1. hover: every clickable card and chip lifts like the Sample routes t
 
 describe("2. selected: a teal-green 2 px ring plus a light teal fill, one shared style", () => {
   it("the shared look: ring-2 in --selected plus the selected fill; no near-black focus ring", () => {
-    expect(SELECTED_RING).toBe("ring-2 ring-selected selected-fill");
-    expect(SELECTED_RING_WHEN_CHECKED).toBe("has-[:checked]:ring-2 has-[:checked]:ring-selected has-[:checked]:selected-fill");
+    // Review (Dec 14): the border turns teal too (important, so it beats each place's own border color): one solid outline.
+    expect(SELECTED_RING).toBe("border-selected! ring-2 ring-selected selected-fill");
+    expect(SELECTED_RING_WHEN_CHECKED).toBe(
+      "has-[:checked]:border-selected! has-[:checked]:ring-2 has-[:checked]:ring-selected has-[:checked]:selected-fill",
+    );
     expect(SELECTED_RING + SELECTED_RING_WHEN_CHECKED).not.toMatch(/ring-focus|ring-foreground/);
   });
 
@@ -95,7 +99,7 @@ describe("2. selected: a teal-green 2 px ring plus a light teal fill, one shared
   ])("%s use the shared look, with no near-black selected border", (_, f, name) => {
     const s = src(f);
     expect(s).toContain(name);
-    expect(s).not.toMatch(/has-\[:checked\]:border-foreground|has-\[:checked\]:ring-focus/);
+    expect(s).not.toMatch(/has-\[:checked\]:border-(foreground|selected)|has-\[:checked\]:ring-focus/); // only the shared look
   });
 
   it("the check stays (Card badge, Ari chips' icon, Ask another AI's text check, Routes' icon)", () => {

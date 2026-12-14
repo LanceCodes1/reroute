@@ -156,7 +156,7 @@ Rules: never below 12 px, and 12 only in charts (today two places use `text-[10p
 
 ## 5. Focus and keyboard
 
-One global rule: `:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }`, and the 18 `ring-ring/50` uses are removed. **Dec 14 (Lance): `--focus` is the selected teal**, at least 3:1 everywhere it can sit: light 4.85 page, 5.30 card, 4.52 muted, 3.38 midnight bar; dark 8.11 page, 6.37 card, 7.32 muted. Everything reachable by keyboard in a logical order. The mobile menu and the dialogs keep their Tab trap and Escape handling.
+One global rule: `:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }`, and the 18 `ring-ring/50` uses are removed. **Dec 14 (Lance): `--focus` is the selected teal**, at least 3:1 everywhere it can sit: light 4.85 page, 5.30 card, 4.52 muted (the midnight top bar and sidebar carry the dark tokens, so they get the dark teal); dark 8.11 page, 6.37 card, 7.32 muted. Everything reachable by keyboard in a logical order. The mobile menu and the dialogs keep their Tab trap and Escape handling.
 
 ## 6. Navigation
 
