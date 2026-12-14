@@ -53,9 +53,10 @@ it("the What's next preview pages use the same heading (no separate copy)", () =
 });
 
 describe("1. one selection style: outline + check, never an amber fill", () => {
-  it("the shared selected look is the program card's: a 2 px ring in the focus color (Midnight light, Amber dark)", () => {
-    expect(SELECTED_RING).toBe("ring-2 ring-focus");
-    expect(SELECTED_RING_WHEN_CHECKED).toBe("has-[:checked]:ring-2 has-[:checked]:ring-focus");
+  // Lance approved: selected look is teal (Dec 14, select-style). Was "ring-2 ring-focus" (the near-black ring, amber in dark).
+  it("the shared selected look is the program card's: a 2 px teal-green ring plus a light teal fill", () => {
+    expect(SELECTED_RING).toBe("ring-2 ring-selected selected-fill");
+    expect(SELECTED_RING_WHEN_CHECKED).toBe("has-[:checked]:ring-2 has-[:checked]:ring-selected has-[:checked]:selected-fill");
     expect(src("src/components/ui/card.tsx")).toContain("SELECTED_RING");
   });
 

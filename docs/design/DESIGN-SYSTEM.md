@@ -97,7 +97,8 @@ Phase 1 keeps today's token **names** (shadcn names, used across 40+ files) and 
 | `--border` | `#D9D7CF` | `#34434F` | Hairlines, **decorative only** (1.3–1.8:1). |
 | **`--edge` (new)** | `#5F6B76` | `#8D9AA4` | Inputs, selectable cards, check boxes: 3:1. |
 | `--input` | = `--edge` | = `--edge` | |
-| `--ring` / **`--focus` (new)** | `#101820` | `#FFBF47` | Solid, not translucent. |
+| `--ring` / **`--focus` (new)** | `#101820` | `#FFBF47` | Solid, not translucent. **`--focus` is teal since Dec 14 (Lance): `#00796F` / `#2EC4A0`, see Section 5.** |
+| **`--selected` / `--selected-fill` (new, Dec 14)** | `#00796F` / `#E6F2F0` | `#2EC4A0` / `#163330` | Selected ring and fill, see Section 4. |
 | `--destructive` | `#B3261E` | `#FF8A80` | Text and icons. |
 | `--chart-*`, `--path-*` | unchanged (`--path-3` teal-green since Round 3) | unchanged (`--path-3` teal-green since Round 3) | |
 
@@ -137,7 +138,7 @@ Rules: never below 12 px, and 12 only in charts (today two places use `text-[10p
 - **Ghost / link:** no fill. Link color is Burnt Amber on light and Signal Amber on dark, underlined.
 - **Destructive:** error-colored label and icon, always a two-step confirm (already built for Retire and Un-retire).
 - **Hover:** lifts about 2 px. **Press:** back to rest, shadow compresses, scale 98%. Both 100 to 160 ms, transform and shadow only.
-- **Focus:** a visible solid 3 px outline (Midnight on light, Signal Amber on dark) with a 2 px offset. Never remove it, never make it translucent.
+- **Focus:** a visible solid 3 px outline (teal since Dec 14: `#00796F` on light, `#2EC4A0` on dark; was Midnight / Signal Amber) with a 2 px offset. Never remove it, never make it translucent.
 - **Disabled:** flat, no lift, no motion, and a visible reason next to it ("Pick 2 programs first"). Not conveyed by opacity alone.
 - Pending (form submitted): the label changes ("Retiring…") and the button stays the same size.
 
@@ -146,7 +147,8 @@ Rules: never below 12 px, and 12 only in charts (today two places use `text-[10p
 - **Card:** radius **20 px**, generous padding (20 px mobile, 24 px desktop), hairline border plus a soft shadow. Hierarchy: name, pay, location, outcomes.
 - **Pay is the strongest figure** on a program card (28/32, tabular). Keep pay units, conditions, and cash vs non-cash. Outcomes are real counts ("X of Y"), never percentages.
   - Exception (Lance, Dec 10): the Compare "Where it led" figure may show "about N%" on hover, tap or focus only. It is never on screen by default and never goes to Ari. The tip uses the existing popover colors.
-- **Selected card:** a 2 px outline in the 3:1 edge color (Midnight / Amber) **plus a checkmark** and a screen-reader "Selected". Never color alone.
+- **Selected (Lance, Dec 14; was a Midnight / Amber outline):** one shared look wherever something is picked (cards, chips, tabs): a 2 px teal-green ring (`--selected`: `#00796F` light, `#2EC4A0` dark) **plus a light teal fill** (`--selected-fill`: `#E6F2F0` light, `#163330` dark, solid so muted text stays AA: 4.76:1 / 4.70:1) **plus a checkmark** and a screen-reader "Selected". Never color alone, never an amber fill. Code: `SELECTED_RING` / `SELECTED_RING_WHEN_CHECKED` in `src/lib/selectedLook.ts`.
+- **Hover on anything clickable (Lance, Dec 14):** the Sample routes tabs' lift: rises 2 px with a soft shadow plus a faint tint (`HOVER_LIFT`), a cards-with-a-link version (`lift-within`) on Browse. Reduce Motion: the shadow only.
 - **No nested interactive controls inside a card.** (Today's program card holds a link and a Compare checkbox: see the plan.)
 - **One-of-many questions:** large radio-style cards (at least 48 px tall, whole card is the target). Switches only for true on/off.
 - **Inputs:** 48 px tall, 3:1 edge, visible label above (never placeholder-only), error text under the field with an icon.
@@ -154,7 +156,7 @@ Rules: never below 12 px, and 12 only in charts (today two places use `text-[10p
 
 ## 5. Focus and keyboard
 
-One global rule: `:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }`, and the 18 `ring-ring/50` uses are removed. Everything reachable by keyboard in a logical order. The mobile menu and the dialogs keep their Tab trap and Escape handling.
+One global rule: `:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }`, and the 18 `ring-ring/50` uses are removed. **Dec 14 (Lance): `--focus` is the selected teal**, at least 3:1 everywhere it can sit: light 4.85 page, 5.30 card, 4.52 muted, 3.38 midnight bar; dark 8.11 page, 6.37 card, 7.32 muted. Everything reachable by keyboard in a logical order. The mobile menu and the dialogs keep their Tab trap and Escape handling.
 
 ## 6. Navigation
 

@@ -22,9 +22,9 @@ export function SelectableCard({ id, children }: { id: string; children: ReactNo
       as="article"
       selected={picks.includes(id)}
       // U50: the shared .lift-within (rises 2 px on hover and keyboard focus, a press on phones, no movement under Reduce
-      // Motion). Round 2 (Lance, Dec 8): at rest every program card wears the same soft colored shadow (teal in light,
+      // Motion), plus the shared faint tint on hover (Lance, Dec 14). Round 2 (Lance, Dec 8): at rest every program card wears the same soft colored shadow (teal in light,
       // amber in dark), and its hover glow is a lighter version of the landing's, so Browse stays calmer than the landing.
-      className={`lift-within flex h-full flex-col gap-2 has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-focus has-[a:focus-visible]:outline-offset-2 ${CARD_GLOW}`}
+      className={`lift-within hover:bg-muted flex h-full flex-col gap-2 has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-focus has-[a:focus-visible]:outline-offset-2 ${CARD_GLOW}`}
     >
       {children}
     </Card>

@@ -19,7 +19,7 @@ import {
 } from "@/lib/ariInvite";
 import { askWithTimeout } from "@/lib/ari/askWithTimeout";
 import { TAP_QUESTIONS, type TapAnswers } from "@/lib/ari/tapAnswers";
-import { SELECTED_RING_WHEN_CHECKED } from "@/lib/selectedLook";
+import { HOVER_LIFT, SELECTED_RING_WHEN_CHECKED } from "@/lib/selectedLook";
 
 const MAX_NOTE = 300;
 
@@ -44,7 +44,7 @@ function TapQuestion({
           <label
             key={o.value}
             // Hallmark fixes (Lance, Dec 11): picked = the shared ring + the check + bold words, never an amber fill.
-            className={`group flex min-h-12 cursor-pointer items-center gap-2 rounded-[16px] border border-edge bg-card px-4 text-base text-foreground has-[:checked]:border-foreground has-[:checked]:font-semibold ${SELECTED_RING_WHEN_CHECKED} has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus has-[:focus-visible]:outline-solid`}
+            className={`group flex min-h-12 cursor-pointer items-center gap-2 rounded-[16px] border border-edge bg-card px-4 text-base text-foreground has-[:checked]:border-selected has-[:checked]:font-semibold ${SELECTED_RING_WHEN_CHECKED} ${HOVER_LIFT} has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus has-[:focus-visible]:outline-solid`}
           >
             <input
               type="radio"
