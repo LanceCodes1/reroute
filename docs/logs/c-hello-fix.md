@@ -8,3 +8,4 @@
   "left of"), and the hello tests there clear the page's text first so the mechanics (wording, fade, once a session) stay deterministic.
 - Consequence to know: on busy phone pages (e.g. /programs) there is often no clean spot, so the hello simply doesn't show there.
 Local: units 2577, tsc, lint, build clean; hello + ari-copilot + mic + fixes + sheet + phone-fit specs green.
+Preview smoke (23d42d6): 667 passed, 0 failed, 10 skipped, 0 network errors.
