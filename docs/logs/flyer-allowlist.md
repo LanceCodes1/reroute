@@ -29,3 +29,6 @@ The participant route applies the participant rules to everyone who uses that pa
   - **Environments:** Production (and Preview if you want it on previews)
 - Then redeploy (Deployments → the latest → Redeploy), because env changes only apply to new deployments.
 - **Your Clerk user id:** Clerk Dashboard → the Reroute application → **Users** → click your account → the **User ID** (starts with `user_`, copy button next to it). Production uses Clerk's development instance, so look in that instance. It's probably the same id already in `ARI_RAISED_LIMIT_USER_IDS`, if you set that one up.
+
+## PR #104 preview smoke (Dec 13)
+- Network 5/5. Under `~/Projects/.smoke-lock` (taken 20:39, deleted 20:52; deleted on exit or interrupt), `SMOKE_REQUIRE_ARI=1`, 2 workers: **582 passed, 0 failed, 6 skipped**, 0 network errors, no retests. Not merged; waiting for "ship it".
