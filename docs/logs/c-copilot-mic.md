@@ -26,3 +26,5 @@ LOW: watchdog if a browser never fires `end` after stop (4 s); a missed pointer-
 - Removed push-to-talk: hold-and-release and tap-again-to-send are gone, along with the hold timer and pointer-capture code (no longer needed). Keyboard: Enter/Space starts; focus moves to the check; Tab reaches the cross.
 - Tests changed (reason: Lance approved, Dec 13; they pinned auto-send): in `e2e/ari-copilot-mic.spec.ts` the matrix happy path, the one-page every-case test and the races test now use the check/cross and assert nothing is sent until Send; added a cross test (390/1280 x light/dark), a join-with-typed-text case, and Tab order. The "slow permission prompt is not a release" case became "the buttons show at once and late words still land in the box". Unit tests (speech.test.ts) unchanged. No-support and signed-out tests unchanged.
 - Written first: the new spec ran red (10 failed) against the old build, then 12/12 pass on the new build (local, port 3100, under the lock).
+
+- Dec 13 (night): the #99 retest of keyboard-motion.spec.ts:73 and u43-frame.spec.ts:30 is paused by Lance until tomorrow. Smoke on 5357f86 was 592 passed, 2 failed, 6 skipped.
