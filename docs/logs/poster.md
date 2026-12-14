@@ -19,3 +19,6 @@ Lance's ask: use the bus-stop still from the story video as the click-to-play po
   - Proposed fix: match the new alt in that test, with the same reason ("Lance picked a still from the video, Dec 14"). I'd also update its line 176 comment ("share image as poster").
 - **Approved by Lance:** `e2e/round-3.spec.ts:198` now finds the poster by the new alt, and the comment at line 176 now says the poster is a still from the video. Reason: **"Lance picked a still from the video, Dec 14."**
 - **Rerun on the preview** at `62132de`, under the lock after Lanes C and A (network 5 of 5 = 200, SMOKE_REQUIRE_ARI=1, 2 workers). round-3, the landing specs and story-spot gave **86 passed, 0 failed**. The rest of the full smoke had already passed. Stopped for Lance's "ship it".
+- **Ship (Lance, "ship it").** Merged origin/main (#116, Clerk badge) into b-poster. tsc and lint are clean. Unit tests: 2,583 passed, 2 skipped. The build is clean.
+  - Local run on port 3005 under the lock: round-3, the landing specs and story-spot gave 86 passed.
+  - My edited lock script was missing its trap, so the lock and server stayed up after the run. I removed my own lock (lane B, pid 92698) and stopped my own server (pids 92758 and 92777) by hand. Nothing else was touched.
