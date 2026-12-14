@@ -73,3 +73,18 @@
     transform: none;
   }
 }
+
+/* Listening: a soft ring on the mic, only when the person allows motion. Otherwise the filled button and "Listening…" say it. */
+@media (prefers-reduced-motion: no-preference) {
+  .ari-copilot-mic[data-listening="true"] {
+    animation: ari-copilot-listen 1.4s ease-out infinite;
+  }
+}
+@keyframes ari-copilot-listen {
+  0% {
+    box-shadow: 0 0 0 0 rgb(109 91 208 / 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 10px rgb(109 91 208 / 0);
+  }
+}
