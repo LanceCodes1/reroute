@@ -87,3 +87,4 @@ There is a stand-in for ElevenLabs everywhere. No live call was made, and `.env`
   - Fix: `stop` is now on `AriVoice` and returned by `useAriVoice`. In `AriCopilot`, an effect calls `voice.stop()` when `mic.listening` turns true. Then green.
 - Checks: tsc and lint are clean. Unit tests: 191 files, 2,570 passed, 2 skipped. The build is clean.
 - Local run on port 3005 under `~/Projects/.smoke-lock` (with a trap): ari-copilot, -mic, -sheet, -fixes, ari-voice and ari-voice-off gave 92 passed and 2 skipped. The skips are the opt-in off-switch build. Lock and port released.
+- Preview smoke, run once on `5d9a3ec` under the lock (network 5 of 5 = 200, SMOKE_REQUIRE_ARI=1, 2 workers): https://reroute-git-b-ari-voice-lance-codes-1.vercel.app gave **615 passed, 30 skipped, 0 failed**, with no retests and no u43 flake. Stopped before merge for Lance.
