@@ -67,3 +67,12 @@ There is a stand-in for ElevenLabs everywhere. No live call was made, and `.env`
     - Full local smoke (SMOKE_REQUIRE_ARI=1, 2 workers): **555 passed, 28 skipped, 0 failed**, no retests.
     - Off-switch build: `ari-voice-off.spec.ts` 2 of 2.
 - **No live ElevenLabs call.** I'll do one check only once Lance has added `ELEVENLABS_API_KEY` and says go.
+
+## Dec 14: main merged in again (prep only, no PR, no smoke)
+- Merged origin/main (31 commits behind) into b-ari-voice cleanly as `b275b93`. tsc and lint are clean. Unit tests: 188 files, 2,541 passed, 2 skipped. The build is clean.
+- No Playwright or smoke this time (other lanes hold the lock). Voice ships after the mic (#99) and the Ari sheet fix, since all three touch `AriCopilot.tsx`. Merge main in once more then, and smoke before opening the PR.
+- **Carry in after the mic ships** (from the recording branch b-demo-record, merge commit `a62a6a8`): Ari's speech stops when the mic starts listening, so Ari never talks over the person or hears itself.
+  - `src/components/useAriVoice.ts`: add `stop: () => void` to the `AriVoice` type and return `stop` from the hook.
+  - `src/components/AriCopilot.tsx`: `const voiceStop = voice.stop; useEffect(() => { if (mic.listening) voiceStop(); }, [mic.listening, voiceStop]);`
+  - Also keep both sides in the sheet: the mic's ✓/✗ status lines, then `<AriVoiceControls voice={voice} />`.
+  - Add a test for it then (mic starts while Ari is speaking → playback stops).
