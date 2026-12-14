@@ -91,3 +91,8 @@ The words match the flat flyers: Bridgeway $25/hr, 12 weeks · 30 hours a week, 
 
 ## Preview smoke (Dec 13, under ~/Projects/.smoke-lock, network 5/5 first)
 SMOKE_REQUIRE_ARI=1, 2 workers, against the b-flyer-photos-2 preview: **562 passed, 28 skipped, 0 failed** (11.2 min). No retests needed. Lock deleted after.
+
+## Shipped (Dec 13, Lance said "ship it")
+- PR #106 merged with a merge commit: `301fe29` (branch was not behind main; checks unchanged since the preview run). Vercel prod: success.
+- Prod smoke from a clean origin/main checkout (b-log-106, prisma generate first), under ~/Projects/.smoke-lock, network 5/5 first, SMOKE_REQUIRE_ARI=1, 2 workers: **562 passed, 28 skipped, 0 failed** (10.4 min). No retests, no network errors. Lock deleted.
+- Tagged `demo-safe-2026-12-13e` on `301fe29` (tag only).
