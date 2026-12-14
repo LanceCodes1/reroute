@@ -1,0 +1,76 @@
+# Select style: teal selected look, teal focus ring, one hover lift (Lane B, Dec 14, 2026)
+
+Branch `b-select-style` from origin/main. No PR.
+
+**Prompt (Lance):** every clickable card and chip gets the Sample routes tabs' hover lift (Compare "Ask another AI" chips, Ask Ari answer chips, Send a flyer sample tray cards, Browse program cards), respecting Reduce Motion. Selected keeps the ✓ but the near-black ring becomes a teal-green 2 px ring plus a light teal fill, AA in light and dark, one shared style. The focus ring is the same teal, at least 3:1 in both themes. Don't touch the AriCopilot files.
+
+## What changed
+- `src/lib/selectedLook.ts`:
+  - `SELECTED_RING` = `ring-2 ring-selected selected-fill`.
+  - `SELECTED_RING_WHEN_CHECKED` = the same look under `has-[:checked]`.
+  - New `HOVER_LIFT` = `lift keep-ring hover:bg-muted`. This is the routes tabs' lift. `keep-ring` keeps a selected ring visible under the hover shadow.
+- `src/app/globals.css`:
+  - New tokens `--selected` (`#00796F` light, `#2EC4A0` dark) and `--selected-fill` (`#E6F2F0` light, `#163330` dark).
+  - A `selected-fill` utility, drawn as a background image so it shows over `bg-card`.
+  - `--focus` is now the same teal in both themes.
+- **Components:**
+  - `AskOutside` and `AskAriPanel` chips: `HOVER_LIFT`. Ari's checked border is teal (it was `border-foreground`).
+  - `SampleFlyerTray`: `HOVER_LIFT` replaces `transition-colors hover:bg-alt/10`.
+  - `SelectableCard` (Browse): keeps its `lift-within` rise and softer glow, and gains the `hover:bg-muted` tint.
+  - Card, Routes tabs and the Routes "Showing" card pick up the new look through `SELECTED_RING`, with no file change.
+- **Not touched:** the AriCopilot files. The ✓ badges and icons are unchanged.
+- **Docs:** DESIGN-SYSTEM.md (token table, Sections 3, 4 and 5) and the PROGRESS.md decision log.
+
+## Why the fill is solid, not see-through
+A translucent teal over the dark card lifts its brightness, and muted text drops to about 3.8:1, under AA. A solid tint per theme, picked close to the card's brightness, keeps it AA:
+
+| | Light (`#E6F2F0`) | Dark (`#163330`) |
+| --- | --- | --- |
+| Ring on fill | 4.62 | 6.14 |
+| Muted text on fill | 4.76 | 4.70 |
+| Body text on fill | 15.61 | 12.41 |
+
+## Focus ring contrast (3:1 needed)
+| | Page | Card | Muted | Midnight top bar | Amber button |
+| --- | --- | --- | --- | --- | --- |
+| Light `#00796F` | 4.85 | 5.30 | 4.52 | 3.38 | 3.23 |
+| Dark `#2EC4A0` | 8.11 | 6.37 | 7.32 | (page) | n/a: 2 px gap shows the page |
+
+## Tests (first)
+- New `src/lib/__tests__/selectStyle.test.ts` (23 tests). It ran red first: 17 failed, and the 6 that passed already were the check-mark and Reduce Motion guards.
+  - Before any code, I changed my own new test from a translucent fill to a solid fill, for the AA reason above.
+- **Existing tests changed** (both pinned the old near-black ring), each with the comment "Lance approved: selected look is teal":
+  - `src/lib/__tests__/card.test.ts`: `ring-focus` → `ring-selected` + `selected-fill`.
+  - `src/lib/__tests__/hallmarkFixes.test.ts`: the `SELECTED_RING` / `SELECTED_RING_WHEN_CHECKED` values.
+- No other existing unit test broke.
+- **Checks:** units 2,531 passed and 2 skipped (186 files). tsc and lint are clean, and the build is clean.
+
+## Screenshots
+`docs/design/select-style/`:
+- **Before** (`before-*`): production, which is main.
+- **After** (`after-*`): the local build of this branch.
+- **Views:** Browse with two picks and a picked card hovered, Compare "Ask another AI" with a chip picked and the next hovered, Ask Ari chips (picked + hovered, then keyboard focus), and Routes tabs (hovered, then keyboard focus).
+- **Sizes:** 390 and 1280, light and dark.
+- The flyer tray isn't shot: it needs sign-in.
+
+## Review (fresh reviewer, no HIGH)
+- **MEDIUM, fixed:** the border inside the ring stayed gray in 3 of 4 places, a two-tone outline. `SELECTED_RING` and `SELECTED_RING_WHEN_CHECKED` now carry `border-selected!` (important, so it beats each place's own border color).
+- **MEDIUM, fixed:** the tests read only source text. New `e2e/select-style.spec.ts` (7 tests) checks what renders, in light and dark:
+  - the teal ring, border and fill
+  - the teal keyboard focus color
+  - the hover rise and tint
+  - Reduce Motion: no movement, shadow only
+- **LOW, fixed:** Routes tabs and cards now use `HOVER_LIFT`, so they stay tied to the shared style.
+- **LOW, fixed:** the DESIGN-SYSTEM "midnight bar" focus figure was misleading, because those bars carry the dark tokens.
+- **LOW, open for Lance:**
+  - Plain checkboxes and radios in Build my stack, Compare toggles and the share-report form don't use the shared look.
+  - Sample flyer cards still lift while busy.
+  - The dark fill `#163330` is very subtle (1.04:1 against the card); a brighter fill would push muted text under AA.
+  - Focus and selected now share one teal (as before, when both were the focus color).
+
+## Local e2e (lock `~/Projects/.smoke-lock`, port 3005, Dec 14)
+- **570 passed, 28 skipped, 4 failed.** The new select-style spec passed 7 of 7.
+- **All 4 failures are one existing test:** `e2e/r3-polish.spec.ts:93` (light and dark, 390 and 1280), "Ask another AI … the 3:1 control edge".
+  - It expects the picked chip's border to be the gray edge color (`rgb(95, 107, 118)` / `rgb(141, 154, 164)`). It now gets teal (`rgb(0, 121, 111)` / `rgb(46, 196, 160)`), from the review fix above.
+  - This isn't the near-black ring Lance cleared, so it's **STOPPED for Lance's call:** either OK the test change ("picked choice: teal border"), or keep the gray border on picked chips (drop `border-selected!` from the shared look).
+- The lock and the port-3005 server were released by the script's exit trap.
