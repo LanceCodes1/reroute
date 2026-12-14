@@ -36,3 +36,8 @@ Screenshot: `docs/review/og-image/share-image.png`.
 - The 3 failures are `share-preview.spec.ts:19` on `/`, `/programs` and `/compare`. Retested alone 5 times each: they fail every time.
 - **Cause:** for the built-in `opengraph-image` and `twitter-image` files, Next.js ignores our `metadataBase` on Vercel and uses the deployment's own address: `VERCEL_BRANCH_URL` on previews, `VERCEL_PROJECT_PRODUCTION_URL` on production. This is in Next's `resolve-opengraph.js`. So on the preview `og:image` is `https://reroute-git-a-og-image-lance-codes-1.vercel.app/opengraph-image?…`: correct, and it loads. My test required reroutenav.com.
 - The app is right; the test is wrong. Per our rule, it changes only with Lance's OK. Proposed: `og:image` and `twitter:image` must be absolute https URLs to `/opengraph-image` (or `/twitter-image`) on **this site's own address or reroutenav.com**. Not merged.
+
+## Test change (Lance approved, Dec 13)
+- `e2e/share-preview.spec.ts`: `og:image` and `twitter:image` must be absolute **https** URLs to `/opengraph-image` and `/twitter-image`, on **this site's own address or reroutenav.com**. Before, they had to be reroutenav.com.
+- Reason: on Vercel, Next.js points the built-in image files at the deployment's own address (branch URL on previews, production URL on production), not at `metadataBase` (see above). Locally, with no Vercel variables, they use reroutenav.com. The other checks are unchanged (`og:url` stays https://reroutenav.com; the og:url trade-off is fine for now, Lance).
+- Local run on port 3107 (stopped by PID): 5/5.

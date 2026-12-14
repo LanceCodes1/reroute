@@ -20,7 +20,16 @@ for (const path of ["/", "/programs", "/compare?ids=prog-cashout-crew,prog-night
     await page.goto(path);
     const head = page.locator("head");
     const content = (sel: string) => head.locator(sel).first().getAttribute("content");
-    expect(await content('meta[property="og:image"]')).toMatch(/^https:\/\/reroutenav\.com\/opengraph-image(\?.*)?$/);
+    // Changed Dec 13 (Lance approved; logged in docs/logs/og-image.md): on Vercel, Next points the built-in image files at
+    // the deployment's own address (the branch URL on previews), not metadataBase. Either that address or reroutenav.com.
+    const own = new URL(page.url()).host;
+    const imageAt = (url: string | null, file: string) => {
+      const u = new URL(url ?? "");
+      expect(u.protocol).toBe("https:");
+      expect([own, "reroutenav.com"]).toContain(u.host);
+      expect(u.pathname).toBe(file);
+    };
+    imageAt(await content('meta[property="og:image"]'), "/opengraph-image");
     expect(await content('meta[property="og:image:width"]')).toBe("1200");
     expect(await content('meta[property="og:image:height"]')).toBe("630");
     expect(await content('meta[property="og:image:alt"]')).toContain("See where paid programs actually lead.");
@@ -28,6 +37,6 @@ for (const path of ["/", "/programs", "/compare?ids=prog-cashout-crew,prog-night
     expect(await content('meta[property="og:description"]')).toBeTruthy();
     expect(await content('meta[property="og:url"]')).toBe("https://reroutenav.com");
     expect(await content('meta[name="twitter:card"]')).toBe("summary_large_image");
-    expect(await content('meta[name="twitter:image"]')).toMatch(/^https:\/\/reroutenav\.com\/twitter-image(\?.*)?$/);
+    imageAt(await content('meta[name="twitter:image"]'), "/twitter-image");
   });
 }
