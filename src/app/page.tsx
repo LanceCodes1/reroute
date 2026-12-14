@@ -13,6 +13,7 @@ import { ABOUT_HREF, EXAMPLE_COMPARE_HREF } from "@/lib/siteLinks";
 import { FLYER_COMPARE_HREF, flyerCards } from "@/lib/story/flyers";
 import { GLOWS, glowGradient } from "@/lib/story/landingTheme";
 import { ASK_ARI_HREF } from "@/lib/story/roadGeometry";
+import { StoryHashScroll } from "@/components/StoryHashScroll";
 import { StoryPlayer } from "@/components/StoryPlayer";
 import { STORY_HEADING, currentStoryVideo } from "@/lib/storyVideo";
 
@@ -84,15 +85,21 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* a-video-embed (Lance, Dec 13): the 2-minute story right below the hero. Click-to-play; only when a video ID is set. */}
+        {/* a-video-embed (Lance, Dec 13): the 2-minute story right below the hero. Click-to-play; only when a video ID is set.
+            a-video-polish (Dec 14): the hero's width (max-w-6xl), so the heading lines up with the hero title; the player stays
+            at most 896 px, left-aligned. The -3rem scroll margin cancels the 48 px top padding, so /#story lands with the
+            heading (not the section's edge) just under the bar; StoryHashScroll keeps it there through hydration. */}
         {story && (
-          <section data-scene="story" id="story" aria-labelledby="story-video-title" className={SECTION}>
-            <div data-scene-content className="mx-auto flex w-full max-w-4xl flex-col gap-5">
+          <section data-scene="story" id="story" aria-labelledby="story-video-title" className={SECTION} style={{ scrollMarginTop: "-3rem" }}>
+            <StoryHashScroll id="story" />
+            <div data-scene-content className="mx-auto flex w-full max-w-6xl flex-col gap-5">
               <h2 id="story-video-title" className={H2}>
                 {STORY_HEADING}
               </h2>
               <p className={LEAD}>A short story about why Reroute exists.</p>
-              <StoryPlayer video={story} />
+              <div className="w-full max-w-4xl">
+                <StoryPlayer video={story} />
+              </div>
             </div>
           </section>
         )}
