@@ -41,3 +41,7 @@ Screenshot: `docs/review/og-image/share-image.png`.
 - `e2e/share-preview.spec.ts`: `og:image` and `twitter:image` must be absolute **https** URLs to `/opengraph-image` and `/twitter-image`, on **this site's own address or reroutenav.com**. Before, they had to be reroutenav.com.
 - Reason: on Vercel, Next.js points the built-in image files at the deployment's own address (branch URL on previews, production URL on production), not at `metadataBase` (see above). Locally, with no Vercel variables, they use reroutenav.com. The other checks are unchanged (`og:url` stays https://reroutenav.com; the og:url trade-off is fine for now, Lance).
 - Local run on port 3107 (stopped by PID): 5/5.
+
+## PR #105 preview smoke rerun (Dec 13): clean
+- At d63d63f, network 5/5, under `~/Projects/.smoke-lock` (waited about 11 min for Lane B's prod smoke; taken 22:24, deleted 22:36), `SMOKE_REQUIRE_ARI=1`, 2 workers: **587 passed, 0 failed, 6 skipped**, 0 network errors, no retests.
+- Lance approved the share image: "ship it".
