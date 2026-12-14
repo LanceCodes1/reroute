@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aboutPercent, whereItLedLabel, wholePercent } from "@/lib/aboutPercent";
+import { aboutPercent, whereItLedLabel, whereItLedParts, wholePercent } from "@/lib/aboutPercent";
 import { compareDash } from "@/lib/compareDash";
 import { toAriInput } from "@/lib/ari/ariInput";
 import { DEMO_IDS, HIDDEN_PAIR_IDS, seedComparison, seedProjection } from "./ariFixtures";
@@ -114,5 +114,25 @@ describe("wholePercent and whereItLedLabel: the visible percent", () => {
     expect(led.items.map(whereItLedLabel)).toEqual(["2 of 11 (18%)", "6 of 7 (86%)", "7 of 8 (88%)"]);
     const hidden = compareDash(seedComparison(HIDDEN_PAIR_IDS), seedProjection(HIDDEN_PAIR_IDS))[1].items[0];
     expect(whereItLedLabel(hidden)).toBe("Not enough reports yet.");
+  });
+});
+
+// Lance, Dec 13 (a-compare-mid): "X of Y" stays bold; " (N%)" is drawn muted and normal weight. The parts join back to
+// exactly the label, so on-screen text checks still match.
+describe("whereItLedParts: the bold count and the muted percent", () => {
+  it("15. splits '6 of 7 (86%)' into '6 of 7' and ' (86%)', and joins back to the label", () => {
+    const led = compareDash(seedComparison(DEMO_IDS), seedProjection(DEMO_IDS))[1];
+    const parts = led.items.map(whereItLedParts);
+    expect(parts).toEqual([
+      { count: "2 of 11", percent: " (18%)" },
+      { count: "6 of 7", percent: " (86%)" },
+      { count: "7 of 8", percent: " (88%)" },
+    ]);
+    for (const [i, item] of led.items.entries()) expect(parts[i].count + (parts[i].percent ?? "")).toBe(whereItLedLabel(item));
+  });
+
+  it("16. no counts, no percent part", () => {
+    const hidden = compareDash(seedComparison(HIDDEN_PAIR_IDS), seedProjection(HIDDEN_PAIR_IDS))[1].items[0];
+    expect(whereItLedParts(hidden)).toEqual({ count: "Not enough reports yet.", percent: null });
   });
 });
