@@ -17,3 +17,4 @@ Lance's ask: use the bus-stop still from the story video as the click-to-play po
   - All 4 failures are `e2e/round-3.spec.ts:177` (390 and 1280, light and dark). Line 198 looks up the poster by its old alt text, `getByRole("img", { name: /Story video poster/ })`. The new alt is Lance's exact sentence, so the image isn't found.
   - This is not a network or Ari failure, so it gets no retest. It is an existing test outside the approved change, so I STOPPED to ask Lance.
   - Proposed fix: match the new alt in that test, with the same reason ("Lance picked a still from the video, Dec 14"). I'd also update its line 176 comment ("share image as poster").
+- **Approved by Lance:** `e2e/round-3.spec.ts:198` now finds the poster by the new alt, and the comment at line 176 now says the poster is a still from the video. Reason: **"Lance picked a still from the video, Dec 14."**
