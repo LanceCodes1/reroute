@@ -262,6 +262,45 @@ test.describe("1280: Ari talks back while it drives", () => {
     await expect.poll(async () => (await rec(page)).spoken).toEqual([REPLY]);
     expect(posts).toHaveLength(0);
   });
+
+  test("the mic starting stops Ari's speech, so Ari never talks over the person (or hears itself)", async ({ page }) => {
+    // A bare fake recogniser: start() only says it started. No real mic.
+    await page.addInitScript(() => {
+      class Rec {
+        lang = "";
+        continuous = false;
+        interimResults = false;
+        maxAlternatives = 1;
+        onstart: (() => void) | null = null;
+        onresult: ((e: unknown) => void) | null = null;
+        onerror: ((e: { error: string }) => void) | null = null;
+        onend: (() => void) | null = null;
+        start() {
+          setTimeout(() => this.onstart?.(), 0);
+        }
+        stop() {
+          setTimeout(() => this.onend?.(), 0);
+        }
+        abort() {
+          setTimeout(() => this.onend?.(), 0);
+        }
+      }
+      const w = window as unknown as Record<string, unknown>;
+      w.SpeechRecognition = Rec;
+      w.webkitSpeechRecognition = Rec;
+    });
+    await signedIn(page, "light", "reduce", "savvy");
+    await stubCopilot(page, REPLY);
+    await stubVoice(page);
+    await openSheet(page);
+    await ask(page);
+    await expect.poll(async () => (await rec(page)).played.length).toBe(1);
+    const before = await rec(page);
+    await bubble(page).getByRole("button", { name: "Talk to Ari" }).click();
+    await expect(bubble(page).getByRole("button", { name: "Stop and review" })).toBeVisible();
+    await expect.poll(async () => (await rec(page)).paused).toBeGreaterThan(before.paused);
+    await expect.poll(async () => (await rec(page)).cancelled).toBeGreaterThan(before.cancelled);
+  });
 });
 
 test("signed out: the voice route refuses before any sound is made", async ({ request }) => {
