@@ -18,3 +18,4 @@ Lance's ask: use the bus-stop still from the story video as the click-to-play po
   - This is not a network or Ari failure, so it gets no retest. It is an existing test outside the approved change, so I STOPPED to ask Lance.
   - Proposed fix: match the new alt in that test, with the same reason ("Lance picked a still from the video, Dec 14"). I'd also update its line 176 comment ("share image as poster").
 - **Approved by Lance:** `e2e/round-3.spec.ts:198` now finds the poster by the new alt, and the comment at line 176 now says the poster is a still from the video. Reason: **"Lance picked a still from the video, Dec 14."**
+- **Rerun on the preview** at `62132de`, under the lock after Lanes C and A (network 5 of 5 = 200, SMOKE_REQUIRE_ARI=1, 2 workers). round-3, the landing specs and story-spot gave **86 passed, 0 failed**. The rest of the full smoke had already passed. Stopped for Lance's "ship it".
