@@ -88,3 +88,22 @@
     box-shadow: 0 0 0 10px rgb(109 91 208 / 0);
   }
 }
+
+/* The sheet (Lance, Dec 13, 11:12 PM): a SOLID surface that stands apart from the cards (the card color with a clear tint of Ari's violet),
+   a 2 px violet edge, a soft violet glow and a strong shadow. No see-through blur: it blended in with the cards. About 380 px wide, anchored
+   above the spark. It never grows past the viewport; only the reply area (data-copilot-scroll) scrolls, so the title and the field stay whole. */
+.ari-copilot-bubble {
+  width: min(23.75rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 6.5rem - var(--cp-lift, 0rem));
+  background: color-mix(in srgb, var(--ari-violet) 14%, var(--card));
+  border: 2px solid var(--ari-violet);
+  box-shadow:
+    0 0 24px var(--ari-glow),
+    0 16px 44px rgb(0 0 0 / 0.38);
+  --muted-foreground: color-mix(in srgb, var(--card-foreground) 74%, var(--card));
+}
+@media (max-width: 767.98px) {
+  .ari-copilot[data-frame="true"] .ari-copilot-bubble {
+    max-height: calc(100dvh - 11rem - env(safe-area-inset-bottom) - var(--cp-lift, 0rem));
+  }
+}
