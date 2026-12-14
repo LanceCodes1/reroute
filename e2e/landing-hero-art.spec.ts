@@ -116,7 +116,8 @@ for (const size of SIZES) {
       expect(a.height).toBeGreaterThanOrEqual(h.height - 1);
       expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBeLessThan(0.02);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-      const next = (await page.locator('[data-scene="flyers"] [data-scene-content]').filter({ visible: true }).boundingBox())!;
+      // Changed Dec 14, 2026 (a-video-embed, Lance approved): the story video is on, so the landing and sidebar now include it. The story spot is the section right below the hero now (was the flyers).
+      const next = (await page.locator('[data-scene="story"] [data-scene-content]').filter({ visible: true }).boundingBox())!;
       expect(next.y).toBeLessThan(size.height);
     });
 
