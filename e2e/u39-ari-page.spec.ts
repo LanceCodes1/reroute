@@ -56,7 +56,8 @@ test("signing in from /ari returns to the same /ari address with its ids", async
 test("/ari with no ids and nothing picked: the demo trio, labeled as an example, with Choose programs", async ({ page }) => {
   await page.goto("/ari");
   const m = main(page);
-  await expect(m.getByText(/^Example:/)).toBeVisible();
+  // Changed Dec 14, 2026 (radar sweep Dec 14, Lance approved): the example line is now "Showing an example. Pick your own…".
+  await expect(m.getByText("Showing an example. Pick your own with Choose programs.", { exact: true })).toBeVisible();
   for (const name of NAMES) await expect(m.getByRole("listitem").filter({ hasText: name })).toHaveCount(1);
   await expect(m.getByRole("link", { name: "Choose programs" })).toHaveAttribute("href", "/programs");
   // U48 (Lance approved): signed out, the quick-summary button is "Get my quick summary".
@@ -77,7 +78,7 @@ test("/ari with no ids uses the programs picked in this tab", async ({ page }) =
   const m = main(page);
   await expect(m.getByRole("listitem").filter({ hasText: "Gold Coast Solar Fellowship" })).toHaveCount(1);
   await expect(m.getByRole("listitem").filter({ hasText: "Big Rig Academy" })).toHaveCount(1);
-  await expect(m.getByText(/^Example:/)).toHaveCount(0);
+  await expect(m.getByText("Showing an example. Pick your own with Choose programs.", { exact: true })).toHaveCount(0); // radar sweep Dec 14, Lance approved: new line
 });
 
 for (const s of SCREENS) {
