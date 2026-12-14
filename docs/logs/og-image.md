@@ -30,3 +30,9 @@ reroutenav.com showed no preview image when shared on LinkedIn, Slack or iMessag
 - Local specs on port 3107 (stopped by PID): share-preview, site-description, brand-kit-icons, landing, navigator: 16/16.
 
 Screenshot: `docs/review/og-image/share-image.png`.
+
+## PR #105 preview smoke (Dec 13): 3 failures, all in my new test (the test is too strict)
+- Network 5/5. Under `~/Projects/.smoke-lock` (taken 21:30, deleted 21:46), `SMOKE_REQUIRE_ARI=1`, 2 workers: **584 passed, 3 failed, 6 skipped**, 0 network errors.
+- The 3 failures are `share-preview.spec.ts:19` on `/`, `/programs` and `/compare`. Retested alone 5 times each: they fail every time.
+- **Cause:** for the built-in `opengraph-image` and `twitter-image` files, Next.js ignores our `metadataBase` on Vercel and uses the deployment's own address: `VERCEL_BRANCH_URL` on previews, `VERCEL_PROJECT_PRODUCTION_URL` on production. This is in Next's `resolve-opengraph.js`. So on the preview `og:image` is `https://reroute-git-a-og-image-lance-codes-1.vercel.app/opengraph-image?…`: correct, and it loads. My test required reroutenav.com.
+- The app is right; the test is wrong. Per our rule, it changes only with Lance's OK. Proposed: `og:image` and `twitter:image` must be absolute https URLs to `/opengraph-image` (or `/twitter-image`) on **this site's own address or reroutenav.com**. Not merged.
