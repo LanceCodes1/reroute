@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useAuth } from "@clerk/nextjs";
-import { X } from "lucide-react";
+import { Check, Mic, X } from "lucide-react";
 import { guideFor } from "@/lib/guide";
 import { compareBarShowing } from "@/lib/ariOrb";
 import { PICKS_STORAGE_KEY, parsePicks } from "@/lib/comparePick";
@@ -15,6 +15,8 @@ import { copilotPage } from "@/lib/copilot/pages";
 import { GREETED_KEY, greetingFor, hasGreeted, markGreeted } from "@/lib/copilot/greeting";
 import type { CopilotResponse } from "@/lib/copilot/runCopilot";
 import type { CopilotAct } from "@/lib/copilot/resolveToolCall";
+import { PRIVACY_NOTE, UNSUPPORTED_LINE, trimSpoken } from "@/lib/copilot/speech";
+import { useCopilotMic } from "@/components/useCopilotMic";
 import { refreshSession } from "@/lib/sessionRefresh";
 import { headerSignInHref } from "@/lib/signInReturn";
 
@@ -77,26 +79,78 @@ export function AriCopilot() {
   const history = useRef<{ role: "user" | "assistant"; content: string }[]>([]);
   const lastRefresh = useRef(0);
   const spark = useRef<HTMLButtonElement>(null);
-  const input = useRef<HTMLInputElement>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
+  // Set when Ari itself moves the person (its own navigation action or Back): the sheet and its reply then stay across that page change.
+  const ariNav = useRef<{ path: string; at: number } | null>(null);
   const bubble = useRef<HTMLDivElement>(null);
+  const micBtn = useRef<HTMLButtonElement>(null);
+  const stopBtn = useRef<HTMLButtonElement>(null);
 
   const page = copilotPage(pathname);
   useEffect(() => {
     if (open && isSignedIn) input.current?.focus();
   }, [open, isSignedIn]);
 
+  // Tap to talk, then check or cross (Lance, Dec 13): the check puts the words in the text box to review; only Send sends.
+  const mic = useCopilotMic({
+    onSpoken: (t) => {
+      setText((prev) => `${prev.trim()} ${t}`.trim().slice(0, 300));
+      input.current?.focus();
+    },
+    busy,
+  });
+  const micCancel = mic.cancel;
+  useEffect(() => {
+    if (!open) micCancel(); // closing the sheet stops the mic
+  }, [open, micCancel]);
+  useEffect(() => {
+    micCancel(); // so does moving to another page
+  }, [pathname, micCancel]);
+  useEffect(() => {
+    if (busy) micCancel(); // a typed message started while listening: drop the half-heard words, never lose them into a busy sender
+  }, [busy, micCancel]);
+
+  // The box grows with the words (about 4 lines, then it scrolls) and shrinks back when the text is cleared.
+  useEffect(() => {
+    const el = input.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight + (el.offsetHeight - el.clientHeight)}px`;
+  }, [text, open, isSignedIn]);
+
+  // A page change the person made themselves (sidebar, header, any link) closes the sheet and clears the old reply, so a reply never sits
+  // on a page it wasn't about. A move Ari made (ariNav, same page, a moment ago) keeps both.
+  useEffect(() => {
+    const nav = ariNav.current;
+    ariNav.current = null;
+    if (nav && nav.path === pathname && nowMs() - nav.at < 8000) return;
+    setOpen(false);
+    setTurn(null);
+    history.current = [];
+  }, [pathname]);
+
+  // Focus follows the buttons that come and go: the check when listening starts; the mic when it ends and focus was lost
+  // with the vanished buttons (the cross, Esc, nothing heard). After the check, the text box already has focus.
+  useEffect(() => {
+    if (mic.listening) stopBtn.current?.focus();
+    else if (document.activeElement === document.body) micBtn.current?.focus();
+  }, [mic.listening]);
+
   // Escape closes the bubble (a light popover, not a modal) and puts focus back on the spark.
+  // While the mic is listening, the first Escape is the cross: it throws the words away and stops the mic.
+  const listening = mic.listening;
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || e.defaultPrevented) return; // another layer (the guide, the More sheet) already used it
       e.preventDefault();
+      if (listening) return micCancel();
       setOpen(false);
       spark.current?.focus();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [open]);
+  }, [open, listening, micCancel]);
 
   // The one-time hello: first visit to this kind of page in a session, never opens the sheet, gone after 4 s.
   const [hello, setHello] = useState<string | null>(null);
@@ -126,13 +180,18 @@ export function AriCopilot() {
   const framed = true; // every page Ari Copilot appears on has the app frame
   const lift = compareBarShowing(pathname, pickCount) ? COMPARE_BAR_LIFT : "0rem";
 
+  const ariPush = (href: string) => {
+    ariNav.current = { path: new URL(href, window.location.href).pathname, at: nowMs() };
+    router.push(href);
+  };
+
   // `before` is where the person was when they asked (not where they are when the answer arrives).
   const run = (act: CopilotAct, before = { from: window.location.pathname + window.location.search, picks: getTabPicks() }): Undo | null =>
     runAct(act, {
       from: before.from,
       currentPicks: before.picks,
       setPicks: setTabPicks,
-      push: (href) => router.push(href),
+      push: ariPush,
     });
 
   async function send(raw: string) {
@@ -142,6 +201,7 @@ export function AriCopilot() {
     setTurn(null);
     setText("");
     const before = { from: window.location.pathname + window.location.search, picks: getTabPicks() };
+    const askedOn = window.location.pathname;
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), REQUEST_TIMEOUT_MS);
     try {
@@ -156,6 +216,7 @@ export function AriCopilot() {
         signal: ctl.signal,
       });
       const data = (await res.json().catch(() => null)) as CopilotResponse | null;
+      if (window.location.pathname !== askedOn) return; // the person moved on while Ari was thinking: that answer is about another page
       if (!data) return setTurn({ text: message, reply: OFFLINE_LINE, action: null, offer: null, undo: null });
       if (data.kind === "signed_out") return setTurn({ text: message, reply: "Sign in to let Ari drive.", action: null, offer: null, undo: null });
       if (data.kind === "ok" || data.kind === "fallback") {
@@ -259,7 +320,7 @@ export function AriCopilot() {
                 <button
                   type="button"
                   onClick={() => {
-                    backAct(turn.undo!, { setPicks: setTabPicks, push: (href) => router.push(href) });
+                    backAct(turn.undo!, { setPicks: setTabPicks, push: ariPush });
                     setTurn({ ...turn, undo: null, action: null, offer: null, reply: "Okay, I took you back." });
                     input.current?.focus();
                   }}
@@ -311,16 +372,58 @@ export function AriCopilot() {
                 <label htmlFor="ari-copilot-input" className="sr-only">
                   Tell Ari what you want
                 </label>
-                <input
+                <textarea
                   ref={input}
                   id="ari-copilot-input"
+                  rows={1}
                   value={text}
                   onChange={(e) => setText(e.target.value)}
+                  onKeyDown={(e) => {
+                    // Enter sends (as before); Shift+Enter is a new line.
+                    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                      e.preventDefault();
+                      e.currentTarget.form?.requestSubmit();
+                    }
+                  }}
                   maxLength={300}
                   autoComplete="off"
                   placeholder="Tell Ari what you want"
-                  className="min-h-11 min-w-0 flex-1 rounded-lg border border-input bg-background px-3 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus"
+                  className="max-h-[108px] min-h-11 min-w-0 flex-1 resize-none overflow-y-auto rounded-lg border border-input bg-background px-3 py-2.5 leading-[1.4] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus"
                 />
+                {mic.supported && !mic.listening && (
+                  <button
+                    ref={micBtn}
+                    type="button"
+                    aria-label="Talk to Ari"
+                    aria-disabled={busy}
+                    {...mic.press}
+                    className="ari-copilot-mic inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg border border-primary text-primary select-none aria-disabled:opacity-60 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus"
+                  >
+                    <Mic aria-hidden className="size-5" />
+                  </button>
+                )}
+                {mic.supported && mic.listening && (
+                  <>
+                    <button
+                      ref={stopBtn}
+                      type="button"
+                      aria-label="Stop and review"
+                      data-listening="true"
+                      onClick={mic.stop}
+                      className="ari-copilot-mic inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg border border-primary bg-primary text-primary-foreground select-none focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus"
+                    >
+                      <Check aria-hidden className="size-5" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Cancel"
+                      onClick={mic.cancel}
+                      className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg border border-input text-foreground select-none focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus"
+                    >
+                      <X aria-hidden className="size-5" />
+                    </button>
+                  </>
+                )}
                 <button
                   type="submit"
                   disabled={busy || text.trim() === ""}
@@ -329,6 +432,21 @@ export function AriCopilot() {
                   Send
                 </button>
               </form>
+              <p role="status" className="sr-only">
+                {mic.listening ? "Listening" : ""}
+              </p>
+              {mic.listening && (
+                <p data-copilot-caption aria-live="off" className="text-sm text-muted-foreground">
+                  {trimSpoken(mic.state.caption) || "Listening…"}
+                </p>
+              )}
+              {!mic.listening && mic.state.line && (
+                <p role="status" data-copilot-voice-line className="text-sm">
+                  {mic.state.line}
+                </p>
+              )}
+              {mic.supported === true && !mic.state.line && !mic.listening && <p className="text-xs text-muted-foreground">{PRIVACY_NOTE}</p>}
+              {mic.supported === false && <p data-copilot-voice-line className="text-xs text-muted-foreground">{UNSUPPORTED_LINE}</p>}
             </div>
           )}
         </div>
