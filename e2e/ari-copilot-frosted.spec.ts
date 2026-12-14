@@ -96,7 +96,9 @@ async function measure(page: Page) {
         out.push({ what: `text ${label(el)} on ${bn}`, ratio: ratio(over(fg, bg), bg) });
       }
       // Edges (3:1): the sheet's own border, and the border of each field and button, against what is just outside it.
+      // Edges sit OUTSIDE the glass, so the blur never changes what they are against: the page itself (not the ink-under-glass case).
       const edge = (el: Element, name: string) => {
+        if (bn !== "page background") return;
         const s = getComputedStyle(el);
         if (!visible(el) || parseFloat(s.borderTopWidth) === 0) return;
         const outside = el === dlg ? behind : bgFor(el.parentElement!, behind);

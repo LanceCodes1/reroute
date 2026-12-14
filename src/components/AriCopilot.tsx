@@ -326,7 +326,7 @@ export function AriCopilot() {
                           void send(c);
                           input.current?.focus();
                         }}
-                        className="min-h-11 cursor-pointer rounded-full border border-[#d9d3f0] px-3 text-left hover:bg-muted focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus dark:border-[#4a3f8a]"
+                        className="min-h-11 cursor-pointer rounded-full border border-ari-violet px-3 text-left hover:bg-muted focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus"
                       >
                         {c}
                       </button>

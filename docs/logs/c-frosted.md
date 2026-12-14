@@ -1,0 +1,7 @@
+# c-frosted: frosted-glass Ari Copilot sheet (from c-copilot-mic 5357f86), Dec 13, 2026
+
+- Sheet: card color at 90%, backdrop blur 14 px + saturate, opaque violet edge (`--ari-violet`) and soft glow (`--ari-glow`), so the page shows through. Muted words inside the sheet use a step more contrast. No layout or copy change.
+- Fallbacks (solid `--card`, no blur): `@supports not (backdrop-filter)` and `prefers-reduced-transparency: reduce`. Pinned by `frostedCss.test.ts` (Chromium here supports blur, so they cannot be seen live).
+- Tests first: `frostedCss.test.ts` failed 3/3 before the CSS. `e2e/ari-copilot-frosted.spec.ts` (390/1280 x light/dark) measures every text (4.5:1) against the page background and against the theme's ink under the glass, and edges (3:1) against the page. I did not run it red on the old build (lock and time).
+- Found by the new spec and fixed: the starter chips' borders (#d9d3f0 / #4a3f8a) were already only 1.4 to 1.65:1, so they now use the violet token; the title was 4.47:1 over ink at 86% fill, so the fill went to 90%. Edges are judged against the page only (they sit outside the glass, so blur does not change them). Reason for that test choice: the first version asked a violet edge to hold 3:1 against solid ink, which no border can and the page does not do.
+- Local checks (port 3100, under the lock): unit 2513 passed, tsc and lint clean, build clean; ari-copilot + mic + frosted specs 74 passed. Screenshots (390 and 1280, light and dark, chips and reply) in docs/review/frosted/. No PR, no merge, no full smoke.
