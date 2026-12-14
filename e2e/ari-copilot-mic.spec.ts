@@ -271,6 +271,41 @@ test.describe("mic: every case on one signed-in page", () => {
   });
 });
 
+test.describe("mic: pauses and appending", () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  test("short pauses keep listening; about 3 s of silence stops it; the next tap adds to the words already in the box", async ({ page }) => {
+    const posts = stubCopilot(page);
+    await prepare(page, "light");
+    await signIn(page, "/programs");
+    await spark(page).click();
+    await mic(page).click();
+    await expectListening(page);
+    await say(page, "first part");
+    await page.waitForTimeout(1800); // a short pause: still listening
+    await expectListening(page);
+    await say(page, "first part and more");
+    await page.waitForTimeout(1800); // the pause starts again from the last words
+    await expectListening(page);
+    await expect(stopBtn(page)).toBeHidden({ timeout: 3000 }); // about 3 s of silence after the last words
+    await expectIdle(page);
+    await expect(box(page)).toHaveValue("first part and more");
+    expect(posts.length, "nothing is sent").toBe(0);
+
+    await mic(page).click();
+    await say(page, "second bit");
+    await stopBtn(page).click();
+    await expect(box(page)).toHaveValue("first part and more second bit"); // appended, not replaced
+
+    // Silence with no words at all: the same plain line as before, and the box is untouched.
+    await mic(page).click();
+    await expectListening(page);
+    await expect(bubble(page).getByText("I didn't catch anything. Tap the mic and try again.")).toBeVisible({ timeout: 6000 });
+    await expect(box(page)).toHaveValue("first part and more second bit");
+    expect(posts.length).toBe(0);
+  });
+});
+
 test.describe("mic: races", () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
