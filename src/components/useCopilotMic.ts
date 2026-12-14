@@ -6,6 +6,7 @@ import { getRecognitionCtor, idleMic, micReducer, trimSpoken, type RecognitionLi
 // Tap-to-talk with a confirm step (Lance, Dec 12; confirm step Dec 13). The browser's recogniser is only built and started on a tap, so the mic permission is never
 // asked for on load or when the sheet opens. The spoken text goes to onSpoken, which only fills the text box: the person reviews it and presses Send.
 const STOP_WATCHDOG_MS = 4000;
+const SILENCE_MS = 3000; // it listens through short pauses and stops itself after about 3 s of silence (Lance, Dec 14)
 
 const noSubscribe = () => () => {};
 const supportNow = (): boolean => getRecognitionCtor(window as never) !== null;
@@ -18,6 +19,8 @@ export function useCopilotMic({ onSpoken, busy }: { onSpoken: (text: string) => 
   const cancelled = useRef(false);
   const errored = useRef(false);
   const finish = useRef<(() => void) | null>(null);
+  const silence = useRef<number | undefined>(undefined);
+  const stopRef = useRef<() => void>(() => {});
   const spoken = useRef(onSpoken);
   useEffect(() => {
     spoken.current = onSpoken;
@@ -25,6 +28,7 @@ export function useCopilotMic({ onSpoken, busy }: { onSpoken: (text: string) => 
   const listening = state.phase === "listening";
 
   const cancel = useCallback(() => {
+    window.clearTimeout(silence.current);
     cancelled.current = true;
     const r = rec.current;
     rec.current = null;
@@ -35,6 +39,7 @@ export function useCopilotMic({ onSpoken, busy }: { onSpoken: (text: string) => 
   }, []);
 
   const stop = useCallback(() => {
+    window.clearTimeout(silence.current);
     const r = rec.current;
     if (!r) return;
     try {
@@ -46,21 +51,36 @@ export function useCopilotMic({ onSpoken, busy }: { onSpoken: (text: string) => 
     }, STOP_WATCHDOG_MS);
   }, []);
 
+  useEffect(() => {
+    stopRef.current = stop;
+  });
+
   const start = useCallback(() => {
     if (rec.current || busy) return;
     const Ctor = getRecognitionCtor(window as never);
     if (!Ctor) return;
     const r = new Ctor();
     r.lang = "en-US";
-    r.continuous = false;
+    r.continuous = true; // short pauses do not end it; silence does (below)
     r.interimResults = true;
     r.maxAlternatives = 1;
     said.current = "";
     cancelled.current = false;
     errored.current = false;
     // Every handler ignores a recogniser that is no longer the current one (cancelled, or replaced by a newer session).
+    // Silence is counted from the mic going live and from every new word.
+    const armSilence = () => {
+      window.clearTimeout(silence.current);
+      silence.current = window.setTimeout(() => {
+        if (rec.current === r) stopRef.current();
+      }, SILENCE_MS);
+    };
+    r.onstart = () => {
+      if (rec.current === r) armSilence();
+    };
     r.onresult = (e) => {
       if (rec.current !== r) return;
+      armSilence();
       let t = "";
       for (let i = 0; i < e.results.length; i++) t += `${e.results[i][0].transcript} `;
       said.current = t.trim();
@@ -73,6 +93,7 @@ export function useCopilotMic({ onSpoken, busy }: { onSpoken: (text: string) => 
     };
     const done = () => {
       if (rec.current !== r) return;
+      window.clearTimeout(silence.current);
       rec.current = null;
       finish.current = null;
       if (cancelled.current) return;
@@ -103,6 +124,7 @@ export function useCopilotMic({ onSpoken, busy }: { onSpoken: (text: string) => 
     return () => {
       document.removeEventListener("visibilitychange", hide);
       cancelled.current = true;
+      window.clearTimeout(silence.current);
       try {
         rec.current?.abort();
       } catch {}

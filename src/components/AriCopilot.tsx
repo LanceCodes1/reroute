@@ -79,7 +79,9 @@ export function AriCopilot() {
   const history = useRef<{ role: "user" | "assistant"; content: string }[]>([]);
   const lastRefresh = useRef(0);
   const spark = useRef<HTMLButtonElement>(null);
-  const input = useRef<HTMLInputElement>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
+  // Set when Ari itself moves the person (its own navigation action or Back): the sheet and its reply then stay across that page change.
+  const ariNav = useRef<{ path: string; at: number } | null>(null);
   const bubble = useRef<HTMLDivElement>(null);
   const micBtn = useRef<HTMLButtonElement>(null);
   const stopBtn = useRef<HTMLButtonElement>(null);
@@ -107,6 +109,25 @@ export function AriCopilot() {
   useEffect(() => {
     if (busy) micCancel(); // a typed message started while listening: drop the half-heard words, never lose them into a busy sender
   }, [busy, micCancel]);
+
+  // The box grows with the words (about 4 lines, then it scrolls) and shrinks back when the text is cleared.
+  useEffect(() => {
+    const el = input.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight + (el.offsetHeight - el.clientHeight)}px`;
+  }, [text, open, isSignedIn]);
+
+  // A page change the person made themselves (sidebar, header, any link) closes the sheet and clears the old reply, so a reply never sits
+  // on a page it wasn't about. A move Ari made (ariNav, same page, a moment ago) keeps both.
+  useEffect(() => {
+    const nav = ariNav.current;
+    ariNav.current = null;
+    if (nav && nav.path === pathname && nowMs() - nav.at < 8000) return;
+    setOpen(false);
+    setTurn(null);
+    history.current = [];
+  }, [pathname]);
 
   // Focus follows the buttons that come and go: the check when listening starts; the mic when it ends and focus was lost
   // with the vanished buttons (the cross, Esc, nothing heard). After the check, the text box already has focus.
@@ -159,13 +180,18 @@ export function AriCopilot() {
   const framed = true; // every page Ari Copilot appears on has the app frame
   const lift = compareBarShowing(pathname, pickCount) ? COMPARE_BAR_LIFT : "0rem";
 
+  const ariPush = (href: string) => {
+    ariNav.current = { path: new URL(href, window.location.href).pathname, at: nowMs() };
+    router.push(href);
+  };
+
   // `before` is where the person was when they asked (not where they are when the answer arrives).
   const run = (act: CopilotAct, before = { from: window.location.pathname + window.location.search, picks: getTabPicks() }): Undo | null =>
     runAct(act, {
       from: before.from,
       currentPicks: before.picks,
       setPicks: setTabPicks,
-      push: (href) => router.push(href),
+      push: ariPush,
     });
 
   async function send(raw: string) {
@@ -175,6 +201,7 @@ export function AriCopilot() {
     setTurn(null);
     setText("");
     const before = { from: window.location.pathname + window.location.search, picks: getTabPicks() };
+    const askedOn = window.location.pathname;
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), REQUEST_TIMEOUT_MS);
     try {
@@ -189,6 +216,7 @@ export function AriCopilot() {
         signal: ctl.signal,
       });
       const data = (await res.json().catch(() => null)) as CopilotResponse | null;
+      if (window.location.pathname !== askedOn) return; // the person moved on while Ari was thinking: that answer is about another page
       if (!data) return setTurn({ text: message, reply: OFFLINE_LINE, action: null, offer: null, undo: null });
       if (data.kind === "signed_out") return setTurn({ text: message, reply: "Sign in to let Ari drive.", action: null, offer: null, undo: null });
       if (data.kind === "ok" || data.kind === "fallback") {
@@ -293,7 +321,7 @@ export function AriCopilot() {
                 <button
                   type="button"
                   onClick={() => {
-                    backAct(turn.undo!, { setPicks: setTabPicks, push: (href) => router.push(href) });
+                    backAct(turn.undo!, { setPicks: setTabPicks, push: ariPush });
                     setTurn({ ...turn, undo: null, action: null, offer: null, reply: "Okay, I took you back." });
                     input.current?.focus();
                   }}
@@ -346,15 +374,23 @@ export function AriCopilot() {
                 <label htmlFor="ari-copilot-input" className="sr-only">
                   Tell Ari what you want
                 </label>
-                <input
+                <textarea
                   ref={input}
                   id="ari-copilot-input"
+                  rows={1}
                   value={text}
                   onChange={(e) => setText(e.target.value)}
+                  onKeyDown={(e) => {
+                    // Enter sends (as before); Shift+Enter is a new line.
+                    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                      e.preventDefault();
+                      e.currentTarget.form?.requestSubmit();
+                    }
+                  }}
                   maxLength={300}
                   autoComplete="off"
                   placeholder="Tell Ari what you want"
-                  className="min-h-11 min-w-0 flex-1 rounded-lg border border-input bg-background px-3 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus"
+                  className="max-h-[108px] min-h-11 min-w-0 flex-1 resize-none overflow-y-auto rounded-lg border border-input bg-background px-3 py-2.5 leading-[1.4] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus"
                 />
                 {mic.supported && !mic.listening && (
                   <button

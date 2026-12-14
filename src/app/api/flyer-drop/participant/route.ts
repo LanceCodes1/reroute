@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth, clerkClient, currentUser } from "@clerk/nextjs/server";
-import { PARTICIPANT_POLICY, flyerParticipantsEnabled } from "@/lib/flyer/flyerCap";
+import { PARTICIPANT_POLICY, flyerParticipantsEnabled, flyerPolicyFor } from "@/lib/flyer/flyerCap";
 import { createFlyerClient } from "@/lib/flyer/flyerClient";
 import { readFlyer, type FlyerDeps, type FlyerResult } from "@/lib/flyer/readFlyer";
 import { MAX_FLYER_BYTES } from "@/lib/flyer/flyerImage";
@@ -31,7 +31,8 @@ export async function POST(request: Request) {
   const caller = userId ? { userId, metadata: user?.publicMetadata ?? null, privateMetadata: user?.privateMetadata ?? null } : null;
   const deps: FlyerDeps = {
     disabled: false,
-    policy: PARTICIPANT_POLICY,
+    // 3 a day, or 50 for an id on the server's raised list (Lance, Dec 13).
+    policy: flyerPolicyFor(PARTICIPANT_POLICY, { userId, raisedIds: process.env.FLYER_RAISED_LIMIT_USER_IDS }),
     getCaller: async () => caller,
     // Only this key is written, so a navigator's own count (flyerDrop) is never touched.
     saveCount: async (id, next) => {

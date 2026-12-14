@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { RoadLine } from "@/components/RoadLine";
 import { Card } from "@/components/ui/card";
-import { StoryPlayer } from "@/components/StoryPlayer";
 import { EXAMPLE_COMPARE_HREF } from "@/lib/siteLinks";
-import { currentStoryVideo } from "@/lib/storyVideo";
+import { STORY_HEADING, currentStoryVideo } from "@/lib/storyVideo";
 import { PAGE_HEADING } from "@/lib/pageHeading";
 
 // The page's words are Lance's, kept exactly as he wrote them (one change he approved: "the numbers on the page").
@@ -35,16 +34,15 @@ export function AboutView() {
           actually lead somewhere. Reroute was built to show you where each road goes, from the people who walked it
           before you to the people who&apos;ll walk it after you, so you can pick the one that&apos;s worth your time.
         </p>
+        {/* a-video-embed: the player lives below the landing hero; About links to it (only when a video ID is set). */}
+        {story && (
+          <p>
+            <Link href={story.href} className="inline-flex min-h-11 items-center gap-2 font-semibold text-primary underline underline-offset-4">
+              <span aria-hidden="true">▶</span> {STORY_HEADING}
+            </Link>
+          </p>
+        )}
       </section>
-
-      {story && (
-        <section id="story" data-section="story" aria-labelledby="about-story" className="flex scroll-mt-20 flex-col gap-3">
-          <h2 id="about-story" className={H2}>
-            {story.title}
-          </h2>
-          <StoryPlayer embedUrl={story.embedUrl} title={story.title} />
-        </section>
-      )}
 
       <section data-section="who" aria-labelledby="about-who" className="flex flex-col gap-2">
         <h2 id="about-who" className={H2}>Who it&apos;s for</h2>
