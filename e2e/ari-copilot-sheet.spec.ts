@@ -4,18 +4,16 @@ import fs from "node:fs";
 import path from "node:path";
 import { gotoWithClerkRetry, reloadWithClerkRetry, withClerkRetry } from "./helpers/clerkRetry";
 
-// Frosted-glass Ari Copilot sheet (Lance, Dec 13): a translucent panel with backdrop blur and a soft violet glow edge. No layout or copy
-// change. Text stays 4.5:1 and edges 3:1 in light and dark at 390 and 1280. Contrast is measured against the WORST backdrop the
-// translucent panel could sit on: the page background itself and the theme's ink color (the most contrasting thing that can sit under it).
-// The solid fallback (no backdrop-filter, or Reduce Transparency) is pinned by src/lib/copilot/__tests__/frostedCss.test.ts.
+// Ari Copilot sheet fix (Lance, Dec 13, 11:12 PM): the frosted look is out. The sheet is a SOLID surface that stands apart from the cards, fits
+// without inner scroll (header always whole), and is about 380 px wide above the spark. Text stays 4.5:1 and edges 3:1, light and dark.
 const SIZES = [
-  { name: "390", width: 390, height: 844 },
-  { name: "1280", width: 1280, height: 800 },
+  { name: "1280x800", width: 1280, height: 800 },
+  { name: "1920x1080", width: 1920, height: 1080 },
 ] as const;
 const THEMES = ["light", "dark"] as const;
 const email = process.env.E2E_CLERK_USER_EMAIL;
 const requireAri = process.env.SMOKE_REQUIRE_ARI === "1";
-const SHOTS = process.env.FROSTED_SHOTS === "1";
+const SHOTS = process.env.SHEET_SHOTS === "1";
 const bubble = (page: Page) => page.getByRole("dialog", { name: "Ari Copilot" });
 const compareAct = { label: "Open Compare", doing: "Ari is opening Compare…", href: "/compare?ids=prog-cashout-crew,prog-night-aide", picks: ["prog-cashout-crew", "prog-night-aide"] };
 
@@ -63,7 +61,8 @@ async function measure(page: Page) {
     const dlg = document.querySelector('[role="dialog"][aria-label="Ari Copilot"], [role="dialog"]') as HTMLElement;
     const pageBg = rgba(getComputedStyle(document.body).backgroundColor).slice(0, 3);
     const ink = rgba(getComputedStyle(document.body).color).slice(0, 3);
-    const behinds: Record<string, number[]> = { "page background": pageBg, "ink under the glass": ink };
+    const behinds: Record<string, number[]> = { "page background": pageBg };
+    void ink;
     // The color an element really sits on: its own and its ancestors' backgrounds up to the sheet, then the sheet over the backdrop.
     const bgFor = (el: Element, behind: number[]) => {
       const chain: Element[] = [];
@@ -112,56 +111,99 @@ async function measure(page: Page) {
       }
     }
     const s = getComputedStyle(dlg);
+    const sb = dlg.getBoundingClientRect();
+    const h2 = dlg.querySelector("h2")!.getBoundingClientRect();
+    const sheetBg = rgba(s.backgroundColor);
+    const card = rgba(getComputedStyle(document.documentElement).getPropertyValue("--card").trim() || "#fff");
     return {
       out,
-      backdrop: s.backdropFilter || (s as unknown as Record<string, string>).webkitBackdropFilter || "",
-      bg: rgba(s.backgroundColor),
+      backdrop: s.backdropFilter || "",
+      bgAlpha: sheetBg[3],
+      step: Math.abs(sheetBg[0] - card[0]) + Math.abs(sheetBg[1] - card[1]) + Math.abs(sheetBg[2] - card[2]),
       border: rgba(s.borderTopColor),
+      borderWidth: parseFloat(s.borderTopWidth),
       shadow: s.boxShadow,
       violet: rgba(getComputedStyle(document.documentElement).getPropertyValue("--ari-violet").trim() || "#000"),
+      box: { x: sb.x, y: sb.y, w: sb.width, h: sb.height },
+      h2: { x: h2.x, y: h2.y, w: h2.width, h: h2.height },
+      selfScroll: dlg.scrollHeight - dlg.clientHeight,
+      vw: window.innerWidth,
+      vh: window.innerHeight,
     };
   });
 }
 
+const LONG = "Here is how those two compare. ".repeat(14);
+
+async function stubAndOpen(page: Page, theme: string, reply: string) {
+  await page.route("**/api/copilot", async (route: Route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ kind: "ok", reply, action: { label: "Select programs", doing: "Ari is selecting those programs…", href: null, picks: compareAct.picks }, offer: compareAct, source: "model" }),
+    });
+  });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(([t]) => localStorage.setItem("reroute.theme", t as string), [theme]);
+  await signIn(page, "/programs");
+  await page.locator("button.ari-copilot-spark").click();
+  await expect(bubble(page)).toBeVisible();
+  await expect(bubble(page).getByRole("list", { name: "Things you can ask" })).toBeVisible();
+}
+const inside = (r: { x: number; y: number; width: number; height: number }, o: { x: number; y: number; w: number; h: number }) =>
+  r.x >= o.x - 0.5 && r.y >= o.y - 0.5 && r.x + r.width <= o.x + o.w + 0.5 && r.y + r.height <= o.y + o.h + 0.5;
+
 for (const size of SIZES) {
   for (const theme of THEMES) {
-    test.describe(`frosted ${size.name} ${theme}`, () => {
+    test.describe(`sheet ${size.name} ${theme}`, () => {
       test.use({ viewport: { width: size.width, height: size.height } });
 
-      test("the sheet is translucent glass with a violet glow edge, and every word and control stays AA", async ({ page }) => {
-        await page.route("**/api/copilot", async (route: Route) => {
-          await route.fulfill({
-            status: 200,
-            contentType: "application/json",
-            body: JSON.stringify({ kind: "ok", reply: "Here is how those two compare.", action: { label: "Select programs", doing: "Ari is selecting those programs…", href: null, picks: compareAct.picks }, offer: compareAct, source: "model" }),
-          });
-        });
-        await page.emulateMedia({ reducedMotion: "reduce" });
-        await page.addInitScript(([t]) => localStorage.setItem("reroute.theme", t as string), [theme]);
-        await signIn(page, "/programs");
-        await page.locator("button.ari-copilot-spark").click();
-        await expect(bubble(page)).toBeVisible();
-        await expect(bubble(page).getByRole("list", { name: "Things you can ask" })).toBeVisible();
-
-        // First look: the starter chips, the field and the buttons.
+      test("a solid surface that stands apart, about 380 px wide above the spark; everything shows without scrolling the sheet; AA", async ({ page }) => {
+        await stubAndOpen(page, theme, "Here is how those two compare.");
         const a = await measure(page);
-        expect(a.backdrop, "frosted: backdrop blur").toMatch(/blur\(/);
-        expect(a.bg[3], "translucent, not a solid fill").toBeLessThan(0.95);
-        expect(a.bg[3], "but still a readable panel").toBeGreaterThan(0.6);
+        const vp = { x: 0, y: 0, w: a.vw, h: a.vh };
+        expect(a.backdrop, "no blur").toMatch(/^(none)?$/);
+        expect(a.bgAlpha, "solid, not see-through").toBe(1);
+        expect(a.step, "one clear step off the card color").toBeGreaterThanOrEqual(30);
+        expect(a.borderWidth, "2 px edge").toBe(2);
         expect(a.border.slice(0, 3), "the edge is Ari's violet").toEqual(a.violet.slice(0, 3));
-        expect(a.shadow, "a soft glow around it").not.toBe("none");
+        expect(a.shadow, "glow and shadow").not.toBe("none");
+        expect(a.box.w, "about 380 px wide").toBeGreaterThanOrEqual(376);
+        expect(a.box.w).toBeLessThanOrEqual(384);
+        expect(inside({ x: a.box.x, y: a.box.y, width: a.box.w, height: a.box.h }, vp), "inside the viewport").toBe(true);
+        expect(a.selfScroll, "the sheet itself does not scroll").toBeLessThanOrEqual(1);
+        expect(inside({ x: a.h2.x, y: a.h2.y, width: a.h2.w, height: a.h2.h }, { x: a.box.x, y: a.box.y, w: a.box.w, h: a.box.h }), "the Ari Copilot title is whole").toBe(true);
+
+        // Anchored bottom-right, just above the spark.
+        const sp = (await page.locator("button.ari-copilot-spark").boundingBox())!;
+        expect(a.box.y + a.box.h, "just above the spark").toBeLessThanOrEqual(sp.y);
+        expect(sp.y - (a.box.y + a.box.h), "close to the spark").toBeLessThanOrEqual(24);
+        expect(Math.abs(a.box.x + a.box.w - (sp.x + sp.width)), "right edges line up").toBeLessThanOrEqual(2);
+
+        // Chips, field, mic, Send and the voice row all show inside the sheet.
+        const sheet = { x: a.box.x, y: a.box.y, w: a.box.w, h: a.box.h };
+        for (const loc of [
+          bubble(page).getByRole("list", { name: "Things you can ask" }),
+          bubble(page).getByRole("textbox"),
+          bubble(page).getByRole("button", { name: "Talk to Ari" }),
+          bubble(page).getByRole("button", { name: "Send", exact: true }),
+          bubble(page).getByText(/browser turns speech into text/i),
+        ]) {
+          await expect(loc).toBeVisible();
+          expect(inside((await loc.boundingBox())!, sheet)).toBe(true);
+        }
         if (SHOTS) {
-          const dir = path.join(process.cwd(), "docs/review/frosted");
+          const dir = path.join(process.cwd(), "docs/review/sheet-fix");
           fs.mkdirSync(dir, { recursive: true });
           await page.screenshot({ path: path.join(dir, `${size.name}-${theme}-chips.png`) });
         }
 
-        // Second look: after a turn, the reply, the doing line, the offer button and Back.
         await bubble(page).getByRole("textbox").fill("pick cashout crew and night aide");
         await page.keyboard.press("Enter");
         await expect(bubble(page).getByRole("button", { name: "Open Compare" })).toBeVisible();
         const b = await measure(page);
-        if (SHOTS) await page.screenshot({ path: path.join(process.cwd(), "docs/review/frosted", `${size.name}-${theme}-reply.png`) });
+        expect(b.selfScroll).toBeLessThanOrEqual(1);
+        if (SHOTS) await page.screenshot({ path: path.join(process.cwd(), "docs/review/sheet-fix", `${size.name}-${theme}-reply.png`) });
 
         for (const r of [...a.out, ...b.out]) {
           const min = r.what.startsWith("edge") ? 3 : 4.5;
@@ -172,3 +214,21 @@ for (const size of SIZES) {
     });
   }
 }
+
+test.describe("sheet on a short screen", () => {
+  test.use({ viewport: { width: 1280, height: 520 } });
+  test("only the reply area scrolls: the sheet stays inside the viewport and the title, field and Send stay whole", async ({ page }) => {
+    await stubAndOpen(page, "light", LONG);
+    await bubble(page).getByRole("textbox").fill("pick cashout crew and night aide");
+    await page.keyboard.press("Enter");
+    await expect(bubble(page).getByText("Ari is selecting those programs…")).toBeVisible();
+    const m = await measure(page);
+    expect(inside({ x: m.box.x, y: m.box.y, width: m.box.w, height: m.box.h }, { x: 0, y: 0, w: m.vw, h: m.vh }), "inside the viewport").toBe(true);
+    expect(m.selfScroll, "the sheet itself does not scroll").toBeLessThanOrEqual(1);
+    const sheet = { x: m.box.x, y: m.box.y, w: m.box.w, h: m.box.h };
+    for (const loc of [bubble(page).getByRole("heading", { name: "Ari Copilot" }), bubble(page).getByRole("textbox"), bubble(page).getByRole("button", { name: "Send", exact: true })]) {
+      expect(inside((await loc.boundingBox())!, sheet)).toBe(true);
+    }
+    expect(await bubble(page).locator("[data-copilot-scroll]").evaluate((el) => el.scrollHeight > el.clientHeight), "the reply area is what scrolls").toBe(true);
+  });
+});

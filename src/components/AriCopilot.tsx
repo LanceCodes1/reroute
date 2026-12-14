@@ -242,9 +242,9 @@ export function AriCopilot() {
           id="ari-copilot-panel"
           role="dialog"
           aria-label="Ari Copilot"
-          className="ari-copilot-bubble absolute right-0 bottom-[3.5rem] flex max-h-[50dvh] w-[min(20rem,calc(100vw-1.5rem))] flex-col overflow-y-auto gap-3 rounded-[16px] border p-4 text-sm text-card-foreground"
+          className="ari-copilot-bubble absolute right-0 bottom-[3.5rem] flex flex-col gap-3 overflow-hidden rounded-[16px] p-4 text-sm text-card-foreground"
         >
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex shrink-0 items-center justify-between gap-2">
             <h2 className="font-heading text-base font-bold text-primary">Ari Copilot</h2>
             <button
               type="button"
@@ -262,7 +262,7 @@ export function AriCopilot() {
           {!isLoaded && <p className="text-muted-foreground">Checking sign-in…</p>}
 
           {isLoaded && !isSignedIn && (
-            <div className="flex flex-col gap-3" data-copilot-mode="signed-out">
+            <div className="flex min-h-0 flex-col gap-3 overflow-y-auto" data-copilot-mode="signed-out">
               {guide && (
                 <>
                   <p className="font-semibold">How this page works</p>
@@ -282,7 +282,8 @@ export function AriCopilot() {
           )}
 
           {isLoaded && isSignedIn && (
-            <div className="flex flex-col gap-3" data-copilot-mode="signed-in">
+            <div className="flex min-h-0 flex-col gap-3" data-copilot-mode="signed-in">
+              <div data-copilot-scroll className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
               <div role="status" aria-live="polite" className="flex min-h-6 flex-col gap-2">
                 {busy && <p className="text-muted-foreground">Ari is thinking…</p>}
                 {!busy && turn && <p data-copilot-reply>{turn.reply}</p>}
@@ -317,7 +318,7 @@ export function AriCopilot() {
                 </button>
               )}
               {!turn && !busy && (
-                <ul className="flex flex-wrap gap-2" aria-label="Things you can ask">
+                <ul className="flex flex-wrap gap-1.5" aria-label="Things you can ask">
                   {starterChips(page).map((c) => (
                     <li key={c}>
                       <button
@@ -334,12 +335,13 @@ export function AriCopilot() {
                   ))}
                 </ul>
               )}
+              </div>
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
                   void send(text);
                 }}
-                className="flex gap-2"
+                className="flex shrink-0 gap-2"
               >
                 <label htmlFor="ari-copilot-input" className="sr-only">
                   Tell Ari what you want
@@ -409,7 +411,7 @@ export function AriCopilot() {
                   {mic.state.line}
                 </p>
               )}
-              {mic.supported === true && !mic.state.line && !mic.listening && <p className="text-xs text-muted-foreground">{PRIVACY_NOTE}</p>}
+              {mic.supported === true && !mic.state.line && !mic.listening && <p className="text-[11px] leading-snug text-muted-foreground">{PRIVACY_NOTE}</p>}
               {mic.supported === false && <p data-copilot-voice-line className="text-xs text-muted-foreground">{UNSUPPORTED_LINE}</p>}
             </div>
           )}

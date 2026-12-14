@@ -114,7 +114,7 @@ for (const size of SIZES) {
         const d = (await bubble(page).boundingBox())!;
         expect(d.x).toBeGreaterThanOrEqual(0);
         expect(d.x + d.width).toBeLessThanOrEqual(size.width);
-        expect(Math.round(d.width)).toBeLessThanOrEqual(320);
+        expect(Math.round(d.width)).toBeLessThanOrEqual(384); // about 380 px wide (Lance, Dec 13, 11:12 PM; was 320)
       });
 
       test("signed out: the page guide and 'Sign in to let Ari drive'; Escape closes and focus returns to the spark", async ({ page }) => {
@@ -230,13 +230,13 @@ for (const size of SIZES) {
         await expect(hello).toHaveText("Want help reading this comparison?");
       });
 
-      test("tapped: a compact sheet (360 px wide and half the screen high at most); the Close button closes it", async ({ page }) => {
+      test("tapped: a compact sheet (about 380 px wide, never taller than the screen); the Close button closes it", async ({ page }) => {
         await open(page, "/routes", theme);
         await spark(page).click();
         await expect(bubble(page)).toBeVisible();
         const d = (await bubble(page).boundingBox())!;
-        expect(d.width).toBeLessThanOrEqual(360);
-        expect(d.height).toBeLessThanOrEqual(size.height / 2 + 1);
+        expect(d.width).toBeLessThanOrEqual(384); // was 360 (Lance, Dec 13, 11:12 PM: about 380 px)
+        expect(d.height).toBeLessThanOrEqual(size.height - 100); // was half the screen: now it fits its content and only the reply area scrolls
         await bubble(page).getByRole("button", { name: "Close Ari Copilot" }).click();
         await expect(bubble(page)).toBeHidden();
       });
