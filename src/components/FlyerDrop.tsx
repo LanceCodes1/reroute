@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Camera } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ProgramForm } from "@/components/ProgramForm";
@@ -9,6 +9,7 @@ import type { ProgramErrors, RawProgramInput } from "@/lib/validateProgramInput"
 import { FLYER_ACCEPT, MAX_FLYER_BYTES, fitWithin } from "@/lib/flyer/flyerImage";
 import { SAMPLE_DRAG_TYPE, sampleFlyerById, type SampleFlyer } from "@/lib/flyer/sampleFlyers";
 import { SampleFlyerTray } from "@/components/SampleFlyerTray";
+import { FILLED_LINE, fillScrollBehavior } from "@/lib/flyer/fillCue";
 
 type Draft = { values: RawProgramInput; errors: ProgramErrors; banner: string };
 // v2 (participants): the same panel, pointed at another route with its own words. Defaults keep v1 exactly.
@@ -20,6 +21,7 @@ type Props = {
   intro?: string;
   hideConditions?: boolean; // participants: the server always saves Unknown
   samples?: boolean; // the "Try a sample flyer" tray (and drop onto the panel); off keeps v1 exactly
+  fillCue?: boolean; // Send a flyer (Dec 15): glide to Program name, one polite line, filled fields stand out; off keeps v1 exactly
 };
 const NAVIGATOR_INTRO =
   "Take or choose a photo of a program flyer. AI fills in the form below from what the flyer says, and leaves the rest blank. Check every field before you save. The photo isn't kept.";
@@ -43,12 +45,22 @@ async function shrinkPhoto(file: File): Promise<Blob> {
 
 // Flyer Drop: a navigator photographs a flyer; the server's AI draft pre-fills the existing Add program form. Nothing is
 // saved until the navigator presses Add program (the same save and checks as typing it by hand).
-export function FlyerDrop({ action, endpoint = "/api/flyer-drop", submitLabel = "Add program", title = "Add from a flyer", intro = NAVIGATOR_INTRO, hideConditions = false, samples = false }: Props) {
+export function FlyerDrop({ action, endpoint = "/api/flyer-drop", submitLabel = "Add program", title = "Add from a flyer", intro = NAVIGATOR_INTRO, hideConditions = false, samples = false, fillCue = false }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const [phase, setPhase] = useState<"idle" | "reading">("idle");
   const [message, setMessage] = useState<string | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [formKey, setFormKey] = useState(0);
+
+  // Once Ari's draft is in the form, bring Program name near the top: a glide, or a jump under Reduce Motion. Focus stays put.
+  useEffect(() => {
+    if (!fillCue || formKey === 0) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const frame = requestAnimationFrame(() => {
+      document.querySelector('[data-field="name"]')?.scrollIntoView({ block: "start", behavior: fillScrollBehavior(reduce) });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [fillCue, formKey]);
 
   async function read(file: File) {
     setMessage(null);
@@ -148,7 +160,7 @@ export function FlyerDrop({ action, endpoint = "/api/flyer-drop", submitLabel = 
         <p className="text-sm text-muted-foreground">JPG, PNG or WebP.</p>
         {samples && <SampleFlyerTray busy={phase === "reading"} onPick={(f) => void pickSample(f)} />}
         <p role="status" className="sr-only">
-          {phase === "reading" ? "Reading the flyer…" : draft ? "The form below is filled in from the flyer. Check every field." : ""}
+          {phase === "reading" ? "Reading the flyer…" : draft && !fillCue ? "The form below is filled in from the flyer. Check every field." : ""}
         </p>
         {message && (
           <p role="alert" className="rounded-lg border border-destructive bg-card px-4 py-2 text-sm text-destructive">
@@ -157,8 +169,14 @@ export function FlyerDrop({ action, endpoint = "/api/flyer-drop", submitLabel = 
         )}
       </section>
 
+      {fillCue && (
+        <p role="status" aria-live="polite" data-flyer-filled-line className="font-semibold text-foreground empty:hidden">
+          {draft ? FILLED_LINE : ""}
+        </p>
+      )}
       <ProgramForm
         key={formKey}
+        markFilled={fillCue && !!draft}
         action={action}
         submitLabel={submitLabel}
         hideConditions={hideConditions}
