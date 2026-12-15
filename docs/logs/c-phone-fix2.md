@@ -15,3 +15,4 @@ Tests first: 3 CSS units red + the new spec red on the old build (9 failed). Exi
 (`ari-copilot-sheet.spec.ts`: bottom edges line up instead of "above the spark"); `phone-fit.spec.ts`: nav stays out while the sheet is open, back after closing.
 Local: units, tsc, lint, build clean; ari-copilot, sheet, fixes, mic, layers, phone-fit specs 101 passed. Screenshots: docs/review/phone-fix2/{before,after}.
 A real keyboard is only simulated (a fake visualViewport); Lance retests on the iPhone.
+Preview smoke (65bfee1): 658 passed, 0 failed, 11 skipped (one new: the phones-only keyboard test at 1280), 0 network errors.
