@@ -24,3 +24,4 @@ Lance's ask: the review step must still demo on prod, again and again. Approve, 
 - **Checks:**
   - tsc and lint are clean. Unit tests: 195 files, 2,606 passed, 2 skipped. The build is clean.
   - Local run on port 3005 under the lock (with a trap, network 5 of 5): navigator, navigator-crud, navigator-regular-user, flyer-drop, flyer-participants and flyer-sample-tray gave 34 passed and 21 skipped. The skips are opt-in: navigator CRUD needs the navigator test account. Lock and port released.
+- **Preview smoke, run once** on `47b2806` under the lock (network 5 of 5 = 200, SMOKE_REQUIRE_ARI=1, 2 workers) against https://reroute-git-b-demo-props-lance-codes-1.vercel.app: **633 passed, 30 skipped, 0 failed**, with no retests. Stopped for Lance's "ship it".
