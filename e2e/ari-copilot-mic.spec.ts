@@ -274,7 +274,7 @@ test.describe("mic: every case on one signed-in page", () => {
 test.describe("mic: pauses and appending", () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test("short pauses keep listening; about 3 s of silence stops it; the next tap adds to the words already in the box", async ({ page }) => {
+  test("short pauses keep listening; about 5 s of silence stops it; the next tap adds to the words already in the box", async ({ page }) => {
     const posts = stubCopilot(page);
     await prepare(page, "light");
     await signIn(page, "/programs");
@@ -282,12 +282,12 @@ test.describe("mic: pauses and appending", () => {
     await mic(page).click();
     await expectListening(page);
     await say(page, "first part");
-    await page.waitForTimeout(1800); // a short pause: still listening
+    await page.waitForTimeout(3500); // a short pause (longer than the old 3 s): still listening
     await expectListening(page);
     await say(page, "first part and more");
-    await page.waitForTimeout(1800); // the pause starts again from the last words
+    await page.waitForTimeout(3500); // the pause starts again from the last words
     await expectListening(page);
-    await expect(stopBtn(page)).toBeHidden({ timeout: 3000 }); // about 3 s of silence after the last words
+    await expect(stopBtn(page)).toBeHidden({ timeout: 3000 }); // about 5 s of silence after the last words (3.5 s already passed)
     await expectIdle(page);
     await expect(box(page)).toHaveValue("first part and more");
     expect(posts.length, "nothing is sent").toBe(0);
@@ -300,7 +300,7 @@ test.describe("mic: pauses and appending", () => {
     // Silence with no words at all: the same plain line as before, and the box is untouched.
     await mic(page).click();
     await expectListening(page);
-    await expect(bubble(page).getByText("I didn't catch anything. Tap the mic and try again.")).toBeVisible({ timeout: 6000 });
+    await expect(bubble(page).getByText("I didn't catch anything. Tap the mic and try again.")).toBeVisible({ timeout: 9000 });
     await expect(box(page)).toHaveValue("first part and more second bit");
     expect(posts.length).toBe(0);
   });
