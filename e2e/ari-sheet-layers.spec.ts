@@ -190,3 +190,41 @@ for (const h of [844, 500]) {
     });
   });
 }
+
+// Lance (Dec 14): with the keyboard up (about 500 px visible on an iPhone) the reply shows at least ~120 px and Back and the offer need no scrolling.
+test.describe("sheet with the keyboard up", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  test("up to ~90% of the room above the keyboard; reply >= 120 px; Back and the offer visible without scrolling; no keyboard keeps the 40% cap", async ({ page }) => {
+    const act = { label: "Open Browse", doing: "Ari is opening Browse…", href: null, picks: ["prog-cashout-crew", "prog-night-aide"] };
+    await page.route("**/api/copilot", (route: Route) =>
+      route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ kind: "ok", reply: LONG_REPLY.slice(0, 215), action: act, offer: { ...act, href: "/programs" }, source: "model" }) }),
+    );
+    await fakeViewport(page);
+    await signIn(page, "/flyer-drop");
+    await page.locator("button.ari-copilot-spark").click();
+    await box(page).fill("compare these");
+    await bubble(page).getByRole("button", { name: "Send" }).click();
+    await expect(bubble(page).getByRole("button", { name: "Open Browse" })).toBeVisible();
+    const H = 844;
+    const sheetH = async () => (await bubble(page).boundingBox())!.height;
+    const noKb = await sheetH();
+    expect(noKb, "today's cap without a keyboard").toBeLessThanOrEqual(H * 0.4 + 2);
+    await setVV(page, 500); // keyboard up: 500 px visible
+    await expect.poll(sheetH, "grows with the keyboard up").toBeGreaterThan(noKb + 40);
+    const h = await sheetH();
+    expect(h, "at most ~90% of the room above the keyboard").toBeLessThanOrEqual(500 * 0.9 + 2);
+    const m = await page.evaluate(() => {
+      const sc = document.querySelector("[data-copilot-scroll]")!.getBoundingClientRect();
+      const r = (t: string) => [...document.querySelectorAll("[data-copilot-scroll] button")].find((b) => b.textContent?.trim() === t)!.getBoundingClientRect();
+      return { sc: { top: sc.top, bottom: sc.bottom, h: sc.height }, back: r("Back"), offer: r("Open Browse") };
+    });
+    expect(m.sc.h, "the reply area shows at least ~120 px").toBeGreaterThanOrEqual(120);
+    for (const b of [m.back, m.offer]) {
+      expect(b.top, "Back / offer inside the visible reply area").toBeGreaterThanOrEqual(m.sc.top - 1);
+      expect(b.bottom).toBeLessThanOrEqual(m.sc.bottom + 1);
+    }
+    if (SHOT_DIR) await page.screenshot({ path: path.join(SHOT_DIR, "390x500-keyboard-up-long-reply-back-offer.png") });
+    await setVV(page, H);
+    await expect.poll(sheetH, "keyboard gone: back to the 40% cap").toBeLessThanOrEqual(H * 0.4 + 2);
+  });
+});

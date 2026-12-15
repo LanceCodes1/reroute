@@ -350,6 +350,8 @@ export function AriCopilot({ voiceEnabled = false }: { voiceEnabled?: boolean })
                 {!busy && turn && <p data-copilot-reply>{turn.reply}</p>}
                 {!busy && turn?.undo && turn.action && <p className="font-semibold text-primary" data-copilot-doing>{turn.action.doing}</p>}
               </div>
+              {!busy && (turn?.undo || turn?.offer) && (
+                <div className="flex shrink-0 flex-wrap gap-2">
               {!busy && turn?.undo && (
                 <button
                   type="button"
@@ -377,6 +379,8 @@ export function AriCopilot({ voiceEnabled = false }: { voiceEnabled?: boolean })
                 >
                   {turn.offer.label}
                 </button>
+              )}
+                </div>
               )}
               {!turn && !busy && (
                 <ul className="flex shrink-0 flex-wrap gap-1.5" aria-label="Things you can ask">

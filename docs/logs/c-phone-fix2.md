@@ -23,3 +23,9 @@ Preview smoke (65bfee1): 658 passed, 0 failed, 11 skipped (one new: the phones-o
 - Tests first: 2 unit tests red, then green (2589 units). tsc, lint, build clean. Local specs 90 passed, 1 skipped (1280 phones-only).
 - E2E overlap spec was not run red against the old build (unit pins were).
 - Preview smoke (sheet/phone/copilot specs only, 9d0cc1d): 90 passed, 0 failed, 1 skipped, 0 network errors. Screenshots refreshed from the preview.
+
+## Round 3 (Lance, Dec 14): keyboard up gives the sheet ~90% of the room above the keyboard
+- With a keyboard (data-kb) the cap is calc((100dvh - --cp-kb) * 0.9); no keyboard keeps min(max(40dvh,15rem), ...). Unit pin red first; spec with the fake visualViewport (500 px visible): reply area >= 120 px, Back and the offer inside it without scrolling, 40% cap returns when the keyboard goes.
+- The spec first failed (offer 19 px below the visible area), so Back and the offer now share one wrapping row (saves ~50 px). Test not weakened.
+- The Vercel preview toolbar (vercel-live-feedback) is not ours; ignored.
+- Local: units 2590, tsc, lint, build clean; specs 91 passed, 1 skipped.

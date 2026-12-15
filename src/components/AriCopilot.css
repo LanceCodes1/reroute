@@ -132,6 +132,10 @@
   .ari-copilot[data-frame="true"] .ari-copilot-bubble {
     max-height: min(max(40dvh, 15rem), calc(100dvh - 6.5rem - var(--cp-lift, 0rem) - var(--cp-kb, 0px)));
   }
+  /* Keyboard up (Lance, Dec 14): up to about 90% of the room above the keyboard, so the reply, Back and the offer show without scrolling. */
+  .ari-copilot[data-kb="true"] .ari-copilot-bubble {
+    max-height: calc((100dvh - var(--cp-kb)) * 0.9);
+  }
 }
 
 /* The text box grows smoothly as the words come (only when the person allows motion; Reduce Motion jumps). */

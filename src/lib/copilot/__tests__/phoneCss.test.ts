@@ -98,3 +98,11 @@ describe("sheet items never squeeze into each other, and the page guide gets out
     expect(ari).toMatch(/body:has\(\.ari-copilot\[data-open="true"\]\) \[data-page-guide\]\s*\{[^}]*visibility:\s*hidden/);
   });
 });
+
+describe("keyboard up: the sheet may use about 90% of the room above the keyboard", () => {
+  it("has its own cap, after the 40dvh rule, measured from the keyboard's top", () => {
+    const m = ari.match(/\.ari-copilot\[data-kb="true"\] \.ari-copilot-bubble\s*\{[^}]*max-height:\s*calc\(\(100dvh - var\(--cp-kb\)\) \* 0\.9\)/);
+    expect(m).not.toBeNull();
+    expect(ari.indexOf(m![0])).toBeGreaterThan(ari.indexOf("max(40dvh, 15rem)"));
+  });
+});
