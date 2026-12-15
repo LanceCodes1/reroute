@@ -38,6 +38,7 @@ async function decide(id: string, formData: FormData, decision: "approve" | "rej
     redirect(`/navigator?saved=${decision === "approve" ? "flyer_approved" : "flyer_rejected"}`);
   }
   if (result && "ownSubmission" in result) redirect("/navigator?saved=flyer_own");
+  if (result && "demo" in result) redirect("/navigator?saved=demo_kept");
   redirect("/navigator?saved=failed");
 }
 
