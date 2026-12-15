@@ -19,3 +19,7 @@ Lance's review of /flyer-drop. Only the participant page turns this on (`fillCue
   - Local run on port 3005 under the lock (with a trap): flyer-fill, flyer-participants, flyer-drop, flyer-sample-tray, navigator and select-style gave 46 passed and 20 skipped (opt-in).
   - An earlier local run had one select-style failure, a box-shadow read mid-transition. It passed on the rerun.
 - **Screenshots** in `docs/review/flyer-fill/`, at 390 and 1280, light and dark, right after the draft fills. `before-*` is production; `after-*` is the local build. They were taken with a temporary spec that wasn't committed.
+- **Preview smoke, run once** on `9621a2f` under the lock (network 5 of 5 = 200, SMOKE_REQUIRE_ARI=1, 2 workers) against https://reroute-git-b-flyer-fill-lance-codes-1.vercel.app: **665 passed, 31 skipped, 1 failed.**
+  - The one failure: `sign-in.spec.ts:23` (header Sign in returns with ?ids) hit the 60 s timeout in `page.goto` on /compare. That makes it a slow failure, so the retest rule applies.
+  - Retest under the lock, alone, 5 times, 15 s apart: **5 of 5 passed** (4.4 to 10.2 s each). Counted as a flake.
+- Stopped before merge for Lance's "ship it".
