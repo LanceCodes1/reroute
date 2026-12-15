@@ -20,13 +20,15 @@ export function PreviewBanner({ text = PREVIEW_BANNER }: { text?: string }) {
   );
 }
 
-export function OffButton({ children }: { children: React.ReactNode }) {
+// ariaOnly (a-coming-soon-2, Lance Dec 15): aria-disabled instead of disabled, so the button stays focusable and a screen
+// reader still finds it and its reason; it has no handler, so a tap does nothing.
+export function OffButton({ children, ariaOnly = false }: { children: React.ReactNode; ariaOnly?: boolean }) {
   const reason = useId();
   return (
     <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
       <button
         type="button"
-        disabled
+        {...(ariaOnly ? { "aria-disabled": true } : { disabled: true })}
         aria-describedby={reason}
         className="inline-flex h-[52px] cursor-not-allowed items-center rounded-[16px] border-2 border-dashed border-edge bg-muted px-5 text-base font-semibold text-muted-foreground"
       >

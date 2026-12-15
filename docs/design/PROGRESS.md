@@ -128,3 +128,10 @@ Decisions (Lance): one selection style everywhere = 2 px ring in the focus color
 44 px tap targets; Ari's card uses `--ari-violet` (#6D4AE0 / #A99BFF); landing pay chip outlined; program page labels
 sentence case with "Add to compare" its one amber button. Compare spacing tightened so 200 px of chart stays on the first
 screen. Log: docs/logs/hallmark-fixes.md.
+
+## Coming-soon samples (Dec 15, 2026, branch a-coming-soon-2)
+Lance's review: /whats-next/reroute-inside and /whats-next/route-sharing show a non-working sample in the My Route
+preview's look (Card, pill, PREVIEW_H2, OffButton), not just a title and a sentence. Reroute Inside: a "My release
+plan" card (3 steps) and two sample tips. Route sharing: a sample shared route (3 sample programs, Months 1–9),
+"What's shared" and "Never shared". One off button each: OffButton's new `ariaOnly` mode (aria-disabled, focusable, no
+handler, "Not working yet" beside it; label 4.65:1 light, 5.61:1 dark). My Route and Flyer Drop keep `disabled`.
