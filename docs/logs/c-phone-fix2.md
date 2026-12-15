@@ -29,3 +29,4 @@ Preview smoke (65bfee1): 658 passed, 0 failed, 11 skipped (one new: the phones-o
 - The spec first failed (offer 19 px below the visible area), so Back and the offer now share one wrapping row (saves ~50 px). Test not weakened.
 - The Vercel preview toolbar (vercel-live-feedback) is not ours; ignored.
 - Local: units 2590, tsc, lint, build clean; specs 91 passed, 1 skipped.
+- Preview specs (sheet/phone/copilot, round 3): 91 passed, 0 failed, 1 skipped, 0 network errors.
