@@ -46,6 +46,7 @@ After Demo Day (not planned now): manual dark/light toggle, Path Builder time ho
 - Dec 6: smoke runs against a remote site (preview, production) use 2 Playwright workers instead of Playwright's default (5 on a 10-core Mac); local runs keep the default. Reason: Clerk Development rate limit tripped on the L3 production smoke.
 - Dec 6 (Lance): U21's key-moment pin rules replace the ones first planned (see the U21 section).
 - Dec 10 (Lance): Compare Where it led may show "about N%" on hover, tap or keyboard focus only (never by default, never to Ari); edges "under 1%" / "over 99%"; popover colors. Exception noted in scope.md and DESIGN-SYSTEM.md. Branch b-chart-percent, log docs/logs/chart-percent.md.
+- Dec 14 (Lance): selected look is teal (2 px `--selected` ring + light `--selected-fill` + check, one shared style), the focus ring is the same teal, and every clickable card and chip hovers with the Sample routes tabs' lift. Branch b-select-style, log docs/logs/select-style.md, screenshots docs/design/select-style/.
 
 ---
 
