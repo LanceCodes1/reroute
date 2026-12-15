@@ -250,7 +250,7 @@ export function AriOrb() {
                   <div className="flex flex-col gap-2 text-center">
                     <p className="text-sm text-muted-foreground">Asking about {programs.length} programs</p>
                     <p className="text-sm text-foreground">
-                      {data.value.example ? "Example: you haven't picked programs yet." : "The programs you picked"}
+                      {data.value.example ? "These are example programs. Pick your own in Browse to ask about them." : "The programs you picked"}
                     </p>
                     <ul className="flex flex-wrap justify-center gap-2">
                       {programs.map((p) => (
