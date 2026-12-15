@@ -1,4 +1,5 @@
 import { isNavigator } from "@/lib/isNavigator";
+import { isDemoReport } from "@/lib/demoProps";
 
 export type ReviewDecision = "approved" | "rejected";
 
@@ -22,7 +23,8 @@ export type ReviewResult =
   | { ok: true; status: ReviewDecision }
   | { ok: false; forbidden: true }
   | { ok: false; error: "decision" | "reason" }
-  | { ok: false; notPending: true };
+  | { ok: false; notPending: true }
+  | { ok: false; demo: true };
 
 export const MAX_REASON_LENGTH = 500;
 
@@ -52,6 +54,7 @@ export async function reviewReport(
 
   const reportId = typeof id === "string" ? id.trim() : "";
   if (!reportId) return { ok: false, notPending: true };
+  if (isDemoReport(reportId)) return { ok: false, demo: true }; // Demo Day prop: stays pending, never written
 
   // Conditional update: only a still-pending report changes, so a decision can't be flipped later.
   const changed = await deps.db.reviewPending(reportId, {

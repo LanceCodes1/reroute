@@ -17,6 +17,7 @@ import {
 } from "@/lib/programLifecycle";
 import { formDataToRaw } from "@/lib/programFormValues";
 import { isConfirmed } from "@/lib/lifecycleConfirm";
+import { DEMO_LINE } from "@/lib/demoProps";
 import type { ProgramErrors, RawProgramInput } from "@/lib/validateProgramInput";
 
 export type ProgramFormState = null | {
@@ -119,6 +120,7 @@ export async function reviewReportAction(
   }
   if ("forbidden" in result) return { message: "You don't have Admin · Navigator access." };
   if ("notPending" in result) return { message: "This report was already reviewed or no longer exists." };
+  if ("demo" in result) return { message: DEMO_LINE };
   if (result.error === "reason") return { message: "Keep the reason to 500 characters or fewer." };
   return { message: "That action isn't allowed." };
 }
@@ -153,6 +155,7 @@ async function finish(id: string, run: () => Promise<LifecycleResult>, saved: st
   }
   // Un-retire on your own flyer: refused on the server; say why, with the same line as Approve.
   if (result && "ownSubmission" in result) redirect("/navigator?saved=flyer_own");
+  if (result && "demo" in result) redirect("/navigator?saved=demo_kept");
   redirect("/navigator?saved=failed");
 }
 

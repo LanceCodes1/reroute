@@ -1,4 +1,5 @@
 import { allowed } from "@/lib/programActions";
+import { isDemoProgram } from "@/lib/demoProps";
 
 export type LifecycleDeps = {
   // Returns Clerk publicMetadata for the current caller, or null when signed out.
@@ -21,7 +22,8 @@ export type LifecycleResult =
   | { ok: false; forbidden: true }
   | { ok: false; notFound: true }
   | { ok: false; notRetired: true }
-  | { ok: false; ownSubmission: true };
+  | { ok: false; ownSubmission: true }
+  | { ok: false; demo: true };
 
 // Role check first, then existence, then one write; same shape for all three actions.
 async function run(
@@ -35,8 +37,12 @@ async function run(
   return { ok: true, id };
 }
 
-export const retireProgram = (deps: LifecycleDeps, id: string) =>
-  run(deps, id, (db) => db.setStatus(id, "retired"));
+// Demo Day prop: Retire on it is refused after the role check, with no database call.
+export async function retireProgram(deps: LifecycleDeps, id: string): Promise<LifecycleResult> {
+  if (!(await allowed(deps))) return { ok: false, forbidden: true };
+  if (isDemoProgram(id)) return { ok: false, demo: true };
+  return run(deps, id, (db) => db.setStatus(id, "retired"));
+}
 
 // Flyer Drop v2: the filter for the one un-retire write. Retired only, so a pending flyer can't go live this way, and
 // never the caller's own submission. A null sender (every program a navigator added) must match too: in SQL,
