@@ -16,3 +16,9 @@ Tests first: 3 CSS units red + the new spec red on the old build (9 failed). Exi
 Local: units, tsc, lint, build clean; ari-copilot, sheet, fixes, mic, layers, phone-fit specs 101 passed. Screenshots: docs/review/phone-fix2/{before,after}.
 A real keyboard is only simulated (a fake visualViewport); Lance retests on the iPhone.
 Preview smoke (65bfee1): 658 passed, 0 failed, 11 skipped (one new: the phones-only keyboard test at 1280), 0 network errors.
+
+## Round 2 (Lance's iPhone, Dec 14): items squeezing, page guide over the sheet
+- The reply, Back and the offer in the scroll area could shrink into each other (the status row had min-h-6 and its text overflowed). Each item is now shrink-0, so only the area scrolls. Spec: long reply + Back + offer at 390x844 and 390x500, no bounding boxes overlap.
+- The page guide ("Show me how") region carries data-page-guide and is visibility:hidden while the sheet is open.
+- Tests first: 2 unit tests red, then green (2589 units). tsc, lint, build clean. Local specs 90 passed, 1 skipped (1280 phones-only).
+- E2E overlap spec was not run red against the old build (unit pins were).

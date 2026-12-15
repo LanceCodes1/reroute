@@ -84,3 +84,17 @@ describe("the sheet sits above all page chrome and is opaque", () => {
     expect(ari).toMatch(/\.ari-copilot-input:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--focus\);[^}]*outline-offset:\s*0/);
   });
 });
+
+describe("sheet items never squeeze into each other, and the page guide gets out of the sheet's way", () => {
+  const tsx = read("src/components/AriCopilot.tsx");
+  it("every item in the reply scroll area keeps its height (shrink-0), so only the area scrolls", () => {
+    const area = tsx.slice(tsx.indexOf("data-copilot-scroll"), tsx.indexOf("<form"));
+    expect(area).toMatch(/role="status"[^>]*className="[^"]*shrink-0/);
+    expect(area).toMatch(/Back[\s\S]*?<\/button>/);
+    for (const m of area.matchAll(/<(button|ul)\b[^>]*?className="([^"]*)"/g)) expect(m[2], `${m[1]} keeps its height`).toMatch(/\bshrink-0\b/);
+  });
+  it("the page guide button is hidden while the sheet is open", () => {
+    expect(read("src/components/PageGuide.tsx")).toMatch(/data-page-guide/);
+    expect(ari).toMatch(/body:has\(\.ari-copilot\[data-open="true"\]\) \[data-page-guide\]\s*\{[^}]*visibility:\s*hidden/);
+  });
+});

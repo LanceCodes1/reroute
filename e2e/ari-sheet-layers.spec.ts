@@ -60,6 +60,7 @@ for (const vp of [{ name: "390", width: 390, height: 844, mobile: true }, { name
         // The spark (the launcher) and any hello are hidden while the sheet is open.
         await expect(page.locator("button.ari-copilot-spark")).toBeHidden();
         await expect(page.locator(".ari-copilot-hello")).toHaveCount(0);
+        await expect(page.locator("[data-page-guide] button"), "the page guide button gets out of the way").toBeHidden();
         // Opaque: alpha 1 on the sheet's own background.
         const alpha = await bubble(page).evaluate((el) => {
           const cx = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
@@ -147,6 +148,44 @@ for (const vp of [{ name: "390", width: 390, height: 844, mobile: true }, { name
       expect(ring.offset, "no gap between border and ring (that read as a double outline)").toBeLessThanOrEqual(0);
       expect(ring.same, "the border takes the ring's color").toBe(true);
       expect(ring.ratio, "ring contrast").toBeGreaterThanOrEqual(3);
+    });
+  });
+}
+
+// Lance's iPhone (Dec 14): Back and the offer button drew over the reply text because the scroll area's items shrank into each other.
+const LONG_REPLY = "Here is how those programs compare on pay and on where people went next. ".repeat(10);
+for (const h of [844, 500]) {
+  test.describe(`sheet items at 390x${h}`, () => {
+    test.use({ viewport: { width: 390, height: h }, hasTouch: true, isMobile: true });
+    test("a long reply, Back and an offer: no item overlaps another, and only the reply area scrolls", async ({ page }) => {
+      const act = { label: "Open Browse", doing: "Ari is opening Browse…", href: null, picks: ["prog-cashout-crew", "prog-night-aide"] };
+      await page.route("**/api/copilot", (route: Route) =>
+        route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ kind: "ok", reply: LONG_REPLY, action: act, offer: { ...act, href: "/programs" }, source: "model" }) }),
+      );
+      await signIn(page, "/flyer-drop");
+      await page.locator("button.ari-copilot-spark").click();
+      await box(page).fill("compare these");
+      await bubble(page).getByRole("button", { name: "Send" }).click();
+      await expect(bubble(page).getByRole("button", { name: "Open Browse" })).toBeVisible();
+      await expect(bubble(page).getByRole("button", { name: "Back", exact: true })).toBeVisible();
+      const items = await page.evaluate(() => {
+        const scroll = document.querySelector("[data-copilot-scroll]")!;
+        const out: { name: string; x: number; y: number; w: number; h: number }[] = [];
+        for (const el of scroll.querySelectorAll("p, button")) {
+          const r = el.getBoundingClientRect();
+          out.push({ name: (el.textContent ?? "").slice(0, 24), x: r.x, y: r.y, w: r.width, h: r.height });
+        }
+        return out;
+      });
+      expect(items.length, "reply, doing line, Back and the offer").toBeGreaterThanOrEqual(4);
+      for (let i = 0; i < items.length; i++)
+        for (let j = i + 1; j < items.length; j++) {
+          const a = items[i], b = items[j];
+          const overlap = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 1 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 1;
+          expect(overlap, `"${a.name}" overlaps "${b.name}"`).toBe(false);
+        }
+      const s = await page.locator("[data-copilot-scroll]").evaluate((el) => ({ sh: el.scrollHeight, ch: el.clientHeight }));
+      if (h === 500) expect(s.sh, "the reply area scrolls on a short screen").toBeGreaterThan(s.ch);
     });
   });
 }

@@ -345,7 +345,7 @@ export function AriCopilot({ voiceEnabled = false }: { voiceEnabled?: boolean })
           {isLoaded && isSignedIn && (
             <div className="flex min-h-0 flex-col gap-3" data-copilot-mode="signed-in">
               <div data-copilot-scroll className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
-              <div role="status" aria-live="polite" className="flex min-h-6 flex-col gap-2">
+              <div role="status" aria-live="polite" className="flex min-h-6 shrink-0 flex-col gap-2">
                 {busy && <p className="text-muted-foreground">Ari is thinking…</p>}
                 {!busy && turn && <p data-copilot-reply>{turn.reply}</p>}
                 {!busy && turn?.undo && turn.action && <p className="font-semibold text-primary" data-copilot-doing>{turn.action.doing}</p>}
@@ -358,7 +358,7 @@ export function AriCopilot({ voiceEnabled = false }: { voiceEnabled?: boolean })
                     setTurn({ ...turn, undo: null, action: null, offer: null, reply: "Okay, I took you back." });
                     input.current?.focus();
                   }}
-                  className="inline-flex min-h-11 w-fit cursor-pointer items-center rounded-lg border border-primary px-4 font-semibold text-primary hover:bg-primary/10 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus"
+                  className="inline-flex min-h-11 w-fit shrink-0 cursor-pointer items-center rounded-lg border border-primary px-4 font-semibold text-primary hover:bg-primary/10 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus"
                 >
                   Back
                 </button>
@@ -373,13 +373,13 @@ export function AriCopilot({ voiceEnabled = false }: { voiceEnabled?: boolean })
                     setTurn({ ...turn, action: turn.offer, offer: null, undo });
                     input.current?.focus();
                   }}
-                  className="inline-flex min-h-11 w-fit cursor-pointer items-center rounded-lg bg-primary px-4 font-semibold text-primary-foreground focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus"
+                  className="inline-flex min-h-11 w-fit shrink-0 cursor-pointer items-center rounded-lg bg-primary px-4 font-semibold text-primary-foreground focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus"
                 >
                   {turn.offer.label}
                 </button>
               )}
               {!turn && !busy && (
-                <ul className="flex flex-wrap gap-1.5" aria-label="Things you can ask">
+                <ul className="flex shrink-0 flex-wrap gap-1.5" aria-label="Things you can ask">
                   {starterChips(page).map((c) => (
                     <li key={c}>
                       <button

@@ -163,3 +163,8 @@
   outline-offset: 0;
   border-color: var(--focus);
 }
+
+/* While the sheet is open the page's own help button gets out of its way (Lance's iPhone, Dec 14). */
+body:has(.ari-copilot[data-open="true"]) [data-page-guide] {
+  visibility: hidden;
+}
