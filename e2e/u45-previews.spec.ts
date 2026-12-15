@@ -109,9 +109,10 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 800 
           expect(ratio).toBeGreaterThanOrEqual(4.5);
           // no action: a tap sends nothing and goes nowhere
           const requests: string[] = [];
-          // our own site only (Clerk talks to its own server in the background on every page)
+          // a write to our own site (POST/PUT/PATCH/DELETE). Not Clerk's background calls, and not the Vercel preview
+          // toolbar's OPTIONS/HEAD checks, which can land during the taps on a preview and change nothing.
           const origin = new URL(page.url()).origin;
-          page.on("request", (r) => { if (r.method() !== "GET" && r.url().startsWith(origin)) requests.push(r.url()); });
+          page.on("request", (r) => { if (/^(POST|PUT|PATCH|DELETE)$/.test(r.method()) && r.url().startsWith(origin)) requests.push(`${r.method()} ${r.url()}`); });
           // Playwright won't click an aria-disabled button, so tap it the ways a person can: a click event, Enter, Space
           await b.dispatchEvent("click");
           await b.focus();
