@@ -89,3 +89,9 @@ A translucent teal over the dark card lifts its brightness, and muted text drops
   - The one failure: `flyer-participants.spec.ts:228` (light at 390) hit the 120 s timeout waiting for the file chooser. That makes it a slow failure, so the retest rule applies.
   - Retest under the lock, alone, 5 times, 15 s apart: **5 of 5 passed** (4.6 to 6.2 s each). Counted as a flake. Net result: 640 passed, 0 real failures.
 - PR #108 is ready. Stopped for Lance's "ship it". Before merging, check that no other lane's prod smoke is running.
+
+## Dec 14 (night): ship (Lance: "ship it" once #119 is merged and tagged)
+- I waited (checking every 2 min) until #119 merged as `d17fcd5` and `demo-safe-2026-12-14i` pointed at it.
+- Merged origin/main in cleanly as `fba28da`.
+- Checks: tsc and lint are clean. Unit tests: 197 files, 2,649 passed, 2 skipped. The build is clean.
+- Local run on port 3005 under the lock (with a trap): select-style, r3-polish and ari-copilot gave 77 passed.
