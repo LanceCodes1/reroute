@@ -22,3 +22,4 @@ Preview smoke (65bfee1): 658 passed, 0 failed, 11 skipped (one new: the phones-o
 - The page guide ("Show me how") region carries data-page-guide and is visibility:hidden while the sheet is open.
 - Tests first: 2 unit tests red, then green (2589 units). tsc, lint, build clean. Local specs 90 passed, 1 skipped (1280 phones-only).
 - E2E overlap spec was not run red against the old build (unit pins were).
+- Preview smoke (sheet/phone/copilot specs only, 9d0cc1d): 90 passed, 0 failed, 1 skipped, 0 network errors. Screenshots refreshed from the preview.
