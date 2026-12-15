@@ -116,6 +116,7 @@ export function AriCopilot({ voiceEnabled = false }: { voiceEnabled?: boolean })
   useEffect(() => {
     if (mic.listening) voiceStop(); // the mic starts: Ari stops talking, so it never hears itself
   }, [mic.listening, voiceStop]);
+  const voiceOnMic = voice.onMic; useEffect(() => voiceOnMic(mic.listening), [mic.listening, voiceOnMic]); // a-ios-voice: Ari plays only after the mic fully stops
   useEffect(() => {
     if (busy) micCancel(); // a typed message started while listening: drop the half-heard words, never lose them into a busy sender
   }, [busy, micCancel]);
