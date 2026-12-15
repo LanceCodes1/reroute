@@ -31,7 +31,27 @@ describe("1. the line above the form", () => {
   });
 });
 
-describe("2. the scroll to Program name", () => {
+// Changed Dec 15 (Lance, Dec 15: land on the AI draft banner): the scroll target was Program name; now the banner, with the
+// line and Program name under it.
+describe("2. the scroll to the AI draft banner", () => {
+  it("scrolls to the banner, and the line sits between the banner and the form", () => {
+    const fd = src("src/components/FlyerDrop.tsx");
+    expect(fd).toMatch(/querySelector\(["']\[data-form-notice\]["']\)\?\.scrollIntoView/);
+    expect(fd).not.toMatch(/data-field="name"\]'\)\?\.scrollIntoView/);
+    const banner = fd.indexOf("<FormNotice");
+    const line = fd.indexOf("data-flyer-filled-line");
+    const form = fd.indexOf("<ProgramForm\n");
+    expect(banner).toBeGreaterThan(0);
+    expect(banner).toBeLessThan(line);
+    expect(line).toBeLessThan(form);
+  });
+
+  it("the banner keeps its look in one place (ProgramForm's FormNotice) and leaves room above it", () => {
+    const pf = src("src/components/ProgramForm.tsx");
+    expect(pf).toMatch(/export function FormNotice/);
+    expect(src("src/components/FlyerDrop.tsx")).toMatch(/<FormNotice[^>]*scroll-mt-4/);
+  });
+
   it("glides normally and jumps under Reduce Motion", () => {
     expect(fillScrollBehavior(false)).toBe("smooth");
     expect(fillScrollBehavior(true)).toBe("instant");

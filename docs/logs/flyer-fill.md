@@ -23,3 +23,9 @@ Lance's review of /flyer-drop. Only the participant page turns this on (`fillCue
   - The one failure: `sign-in.spec.ts:23` (header Sign in returns with ?ids) hit the 60 s timeout in `page.goto` on /compare. That makes it a slow failure, so the retest rule applies.
   - Retest under the lock, alone, 5 times, 15 s apart: **5 of 5 passed** (4.4 to 10.2 s each). Counted as a flake.
 - Stopped before merge for Lance's "ship it".
+
+## Dec 15, 3:30 PM: land on the AI draft banner (Lance's call)
+- Scroll target changed from Program name to the "AI draft from a flyer: check every field." banner; the "Ari filled these…" line and Program name sit under it. Same glide / Reduce Motion jump, focus unchanged.
+- On /flyer-drop (fillCue) FlyerDrop renders the banner itself (ProgramForm's new `FormNotice`, same look) above the persistent polite line, then the form; other forms unchanged.
+- Test changes, own new flyer-fill tests only, reason "Lance, Dec 15: land on the AI draft banner": flyerFill.test.ts section 2 (scroll target and banner → line → form order, 27 tests); e2e/flyer-fill.spec.ts asserts the banner top in 0–120 px with the line and Program name below and in view, and the glide/jump tests watch the banner.
+- Units 2,681 passed (2 skipped), tsc, lint, build clean. flyer-fill spec locally under the lock: 6 passed.

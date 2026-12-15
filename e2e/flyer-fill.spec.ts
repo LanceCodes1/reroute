@@ -6,8 +6,9 @@ import { contrastFailures } from "./helpers/contrast";
 import { FLYER_DRAFT_BANNER, mapFlyerAnswer } from "../src/lib/flyer/flyerFields";
 import { FILLED_LINE } from "../src/lib/flyer/fillCue";
 
-// Send a flyer (Lance, Dec 15): after Ari's draft fills the form, the page glides so Program name sits near the top (a jump
-// under Reduce Motion), focus stays put, one polite line says Ari filled them, and filled fields stand out. Never a real
+// Send a flyer (Lance, Dec 15): after Ari's draft fills the form, the page glides so the AI draft banner sits near the top,
+// with the line and Program name under it (a jump under Reduce Motion; changed Dec 15, "Lance, Dec 15: land on the AI draft
+// banner", from Program name at the top), focus stays put, one polite line says Ari filled them, and filled fields stand out. Never a real
 // Claude call and never a write: the photo route is a stand-in and any Send POST is aborted.
 const SAMPLE = readFileSync("e2e/fixtures/sample-flyer.png");
 const email = process.env.E2E_CLERK_USER_EMAIL;
@@ -76,7 +77,7 @@ const ys = (page: Page) => page.evaluate(() => (window as unknown as { __ys: num
 
 for (const size of SIZES) {
   for (const theme of THEMES) {
-    test(`${size.name} ${theme}: the line, Program name near the top, focus stays put, filled vs empty, AA`, async ({ page }) => {
+    test(`${size.name} ${theme}: the banner near the top, the line and Program name under it, focus stays put, filled vs empty, AA`, async ({ page }) => {
       await page.setViewportSize({ width: size.width, height: size.height });
       await open(page, theme, "reduce");
       await pick(page);
@@ -85,13 +86,16 @@ for (const size of SIZES) {
       await expect(line).toHaveText(FILLED_LINE);
       await expect(line).toHaveAttribute("role", "status");
       await expect(line).toHaveAttribute("aria-live", "polite");
-      // The line sits above the form.
-      expect((await line.boundingBox())!.y).toBeLessThan((await main(page).locator("form").boundingBox())!.y);
-
-      // Program name's label lands near the top of the screen, fully in view.
+      // The banner lands near the top of the screen; the line and then Program name sit under it, in view.
+      const banner = main(page).locator("[data-form-notice]");
       const label = main(page).locator('label[for="name"]');
-      await expect.poll(async () => (await label.boundingBox())!.y).toBeGreaterThanOrEqual(0);
-      await expect.poll(async () => (await label.boundingBox())!.y).toBeLessThan(120);
+      await expect.poll(async () => (await banner.boundingBox())!.y).toBeGreaterThanOrEqual(0);
+      await expect.poll(async () => (await banner.boundingBox())!.y).toBeLessThan(120);
+      const b = (await banner.boundingBox())!;
+      const l = (await line.boundingBox())!;
+      expect(l.y).toBeGreaterThanOrEqual(b.y + b.height);
+      expect((await label.boundingBox())!.y).toBeGreaterThanOrEqual(l.y + l.height);
+      await expect(line).toBeInViewport();
       await expect(field(page, "Program name")).toBeInViewport();
 
       // Focus never moves into a field on its own.
@@ -138,11 +142,11 @@ for (const size of SIZES) {
 test.describe("1280 light: the scroll itself", () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test("motion allowed: the page glides (many small steps) to Program name", async ({ page }) => {
+  test("motion allowed: the page glides (many small steps) to the AI draft banner", async ({ page }) => {
     await open(page, "light", "no-preference");
     await pick(page);
-    const label = main(page).locator('label[for="name"]');
-    await expect.poll(async () => (await label.boundingBox())!.y, { timeout: 5_000 }).toBeLessThan(120);
+    const banner = main(page).locator("[data-form-notice]");
+    await expect.poll(async () => (await banner.boundingBox())!.y, { timeout: 5_000 }).toBeLessThan(120);
     await page.waitForTimeout(800);
     const steps = await ys(page);
     expect(steps.length).toBeGreaterThanOrEqual(3);
@@ -152,8 +156,8 @@ test.describe("1280 light: the scroll itself", () => {
   test("Reduce Motion: one jump, no glide", async ({ page }) => {
     await open(page, "light", "reduce");
     await pick(page);
-    const label = main(page).locator('label[for="name"]');
-    await expect.poll(async () => (await label.boundingBox())!.y, { timeout: 5_000 }).toBeLessThan(120);
+    const banner = main(page).locator("[data-form-notice]");
+    await expect.poll(async () => (await banner.boundingBox())!.y, { timeout: 5_000 }).toBeLessThan(120);
     await page.waitForTimeout(800);
     const steps = (await ys(page)).filter((y) => y > 0);
     expect(new Set(steps).size).toBeLessThanOrEqual(1);

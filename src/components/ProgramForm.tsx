@@ -95,12 +95,7 @@ export function ProgramForm({ action, initialValues = {}, submitLabel, notice, i
 
   return (
     <form key={attempt} action={formAction} onInput={markFilled ? onInput : undefined} className="flex flex-col gap-5" noValidate>
-      {notice && (
-        <p data-form-notice className="flex items-start gap-2 rounded-lg border-2 border-edge bg-muted px-4 py-3 font-semibold text-foreground">
-          <Sparkles aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
-          {notice}
-        </p>
-      )}
+      {notice && <FormNotice>{notice}</FormNotice>}
       {state?.message && (
         <p role="alert" className="rounded-lg border border-destructive bg-card px-4 py-2 text-sm text-destructive">
           {state.message}
@@ -187,5 +182,15 @@ export function ProgramForm({ action, initialValues = {}, submitLabel, notice, i
         </Button>
       </div>
     </form>
+  );
+}
+
+// The AI-draft banner. Send a flyer renders it above the form itself, so the "Ari filled these" line can sit under it.
+export function FormNotice({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return (
+    <p data-form-notice className={`flex items-start gap-2 rounded-lg border-2 border-edge bg-muted px-4 py-3 font-semibold text-foreground ${className}`}>
+      <Sparkles aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
+      {children}
+    </p>
   );
 }

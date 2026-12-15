@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Camera } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ProgramForm } from "@/components/ProgramForm";
+import { FormNotice, ProgramForm } from "@/components/ProgramForm";
 import type { ProgramFormState } from "@/app/navigator/actions";
 import type { ProgramErrors, RawProgramInput } from "@/lib/validateProgramInput";
 import { FLYER_ACCEPT, MAX_FLYER_BYTES, fitWithin } from "@/lib/flyer/flyerImage";
@@ -52,12 +52,13 @@ export function FlyerDrop({ action, endpoint = "/api/flyer-drop", submitLabel = 
   const [draft, setDraft] = useState<Draft | null>(null);
   const [formKey, setFormKey] = useState(0);
 
-  // Once Ari's draft is in the form, bring Program name near the top: a glide, or a jump under Reduce Motion. Focus stays put.
+  // Once Ari's draft is in the form, bring the AI draft banner near the top (line and Program name under it): a glide, or a
+  // jump under Reduce Motion. Focus stays put.
   useEffect(() => {
     if (!fillCue || formKey === 0) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const frame = requestAnimationFrame(() => {
-      document.querySelector('[data-field="name"]')?.scrollIntoView({ block: "start", behavior: fillScrollBehavior(reduce) });
+      document.querySelector("[data-form-notice]")?.scrollIntoView({ block: "start", behavior: fillScrollBehavior(reduce) });
     });
     return () => cancelAnimationFrame(frame);
   }, [fillCue, formKey]);
@@ -170,9 +171,13 @@ export function FlyerDrop({ action, endpoint = "/api/flyer-drop", submitLabel = 
       </section>
 
       {fillCue && (
-        <p role="status" aria-live="polite" data-flyer-filled-line className="font-semibold text-foreground empty:hidden">
-          {draft ? FILLED_LINE : ""}
-        </p>
+        // Banner, then the line, then the form. The live line stays mounted so its text is announced when the draft lands.
+        <div className={draft ? "flex flex-col gap-3" : "contents"}>
+          {draft && <FormNotice className="scroll-mt-4">{draft.banner}</FormNotice>}
+          <p role="status" aria-live="polite" data-flyer-filled-line className="font-semibold text-foreground empty:hidden">
+            {draft ? FILLED_LINE : ""}
+          </p>
+        </div>
       )}
       <ProgramForm
         key={formKey}
@@ -182,7 +187,7 @@ export function FlyerDrop({ action, endpoint = "/api/flyer-drop", submitLabel = 
         hideConditions={hideConditions}
         initialValues={draft?.values}
         initialErrors={draft?.errors}
-        notice={draft?.banner}
+        notice={fillCue ? undefined : draft?.banner}
       />
     </div>
   );
