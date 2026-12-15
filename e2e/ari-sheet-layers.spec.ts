@@ -168,6 +168,7 @@ for (const h of [844, 500]) {
       await bubble(page).getByRole("button", { name: "Send" }).click();
       await expect(bubble(page).getByRole("button", { name: "Open Browse" })).toBeVisible();
       await expect(bubble(page).getByRole("button", { name: "Back", exact: true })).toBeVisible();
+      if (SHOT_DIR) await page.screenshot({ path: path.join(SHOT_DIR, `390x${h}-flyerdrop-long-reply-back-offer.png`) });
       const items = await page.evaluate(() => {
         const scroll = document.querySelector("[data-copilot-scroll]")!;
         const out: { name: string; x: number; y: number; w: number; h: number }[] = [];
