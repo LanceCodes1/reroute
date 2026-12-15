@@ -80,3 +80,8 @@ A translucent teal over the dark card lifts its brightness, and muted text drops
 - The checkboxes and the busy flyer cards stay as they are until after Demo Day.
 - Rerun under the lock (port 3005): r3-polish + select-style, 19 of 19 passed.
 - The PR is opened with no preview smoke. It ships after the Ari sheet fix and voice, with main merged in then.
+
+## Dec 14 (later): main merged in after voice (#103) and the sheet fix (#110)
+- Merged origin/main (62 commits) as `009bcc4`. One conflict, at the end of `globals.css`: both sides had appended a block. I kept the select-style block, then main's phone fix (16 px fields, nav steps aside while typing) and its Clerk badge rule.
+- Checks: tsc and lint are clean. Unit tests: 196 files, 2,630 passed, 2 skipped. The build is clean.
+- Local run on port 3005 under the lock (after Lane A, with a trap): select-style and r3-polish gave 19 passed.
