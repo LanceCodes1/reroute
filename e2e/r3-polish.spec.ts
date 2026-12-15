@@ -105,7 +105,9 @@ for (const width of [390, 1280]) {
           // the picked one gets the shared 2 px ring + a check (was a 2 px edge, Dec 9, PR #83).
           expect(await css(c, "border-top-width"), "a quiet 1 px edge").toBe("1px");
           expect(await css(c, "box-shadow"), i === 0 ? "the picked one: the 2 px selected ring" : "unpicked: no ring").toMatch(i === 0 ? /0px 0px 0px 2px/ : /^none$|0px 0px 0px 0px/);
-          expect(await css(c, "border-top-color"), "the 3:1 control edge").toBe(EDGE[mode]);
+          // Lance approved: selected look is teal (Dec 14, select-style). The picked choice's border is the selected teal
+          // (same hex as GREEN); unpicked choices keep the 3:1 control edge. Was: every choice EDGE[mode].
+          expect(await css(c, "border-top-color"), i === 0 ? "the picked one: the teal selected border" : "the 3:1 control edge").toBe(i === 0 ? GREEN[mode] : EDGE[mode]);
         }
         expect(Number(await css(choices.nth(1), "font-weight")), "an unpicked choice is plain").toBeLessThanOrEqual(400);
         expect(Number(await css(choices.nth(0), "font-weight")), "the picked one is still marked in words' weight too").toBeGreaterThanOrEqual(600);

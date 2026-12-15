@@ -26,7 +26,9 @@ describe("Card", () => {
   it("a selected card gets a 2 px outline AND a checkmark AND the word 'Selected' (never color alone)", () => {
     const html = render({ selected: true });
     expect(html).toContain("ring-2");
-    expect(html).toContain("ring-focus");
+    // Lance approved: selected look is teal (Dec 14, select-style). Was "ring-focus" (the near-black ring).
+    expect(html).toContain("ring-selected");
+    expect(html).toContain("selected-fill");
     expect(html).toContain("<svg"); // the checkmark
     expect(html).toContain('class="sr-only">Selected');
     expect(html).toContain('data-selected="true"');

@@ -38,6 +38,12 @@ export function AriVoiceControls({ voice }: { voice: AriVoice }) {
           <span aria-hidden>Mute</span>
         </button>
       )}
+      {/* a-ios-voice: sound was blocked (clip and browser voice both failed), so say why instead of staying silent. */}
+      {voice.soundLine && (
+        <p data-ari-sound-line role="status" className="w-full text-xs text-muted-foreground">
+          {voice.soundLine}
+        </p>
+      )}
     </div>
   );
 }

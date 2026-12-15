@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { Card } from "@/components/ui/card";
 import Link from "next/link";
 import { Check, ChevronDown } from "lucide-react";
-import { SELECTED_RING } from "@/lib/selectedLook";
+import { HOVER_LIFT, SELECTED_RING } from "@/lib/selectedLook";
 import { routeDisplayName } from "@/lib/routes/displayNames";
 import { programLinks } from "@/lib/routes/programLinks";
 import { turningPoints, yearEndLine } from "@/lib/routes/turningPoints";
@@ -237,7 +237,7 @@ export function RoutesView({
                 onClick={() => setSelected(i)}
                 // Hallmark fixes (Lance, Dec 11): selected = the shared ring + a check, never an amber fill.
                 className={`flex h-12 items-center gap-1.5 rounded-[16px] border border-edge bg-card px-4 text-base font-semibold whitespace-nowrap text-foreground ${
-                  isSelected ? SELECTED_RING : "lift hover:bg-muted"
+                  isSelected ? SELECTED_RING : HOVER_LIFT
                 }`}
               >
                 {/* The check's space is always kept (invisible when not picked), so a tab never changes width. */}
@@ -267,9 +267,9 @@ export function RoutesView({
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => setSelected(i)}
-                  // Selected: ring + check; keep-ring holds the ring while the card lifts on hover.
-                  className={`lift flex w-full flex-col gap-1 rounded-[16px] border border-edge bg-card p-4 text-left hover:bg-muted ${
-                    isSelected ? `${SELECTED_RING} keep-ring` : ""
+                  // Selected: ring + check; HOVER_LIFT's keep-ring holds the ring while the card lifts on hover.
+                  className={`${HOVER_LIFT} flex w-full flex-col gap-1 rounded-[16px] border border-edge bg-card p-4 text-left ${
+                    isSelected ? SELECTED_RING : ""
                   }`}
                 >
                   <span className="flex items-center justify-between gap-2 font-semibold">

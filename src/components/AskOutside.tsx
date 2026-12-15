@@ -4,7 +4,7 @@ import { useState } from "react";
 import { cn } from "cn";
 import { ALT_OUTLINE_CLASS, buttonVariants } from "@/components/ui/button";
 import { OUTSIDE_LEAVES_LINE, outsideHref } from "@/lib/askOutside";
-import { SELECTED_RING_WHEN_CHECKED } from "@/lib/selectedLook";
+import { HOVER_LIFT, SELECTED_RING_WHEN_CHECKED } from "@/lib/selectedLook";
 
 // C5 "Ask another AI", U44: pick one of three server-built questions, then open Claude or ChatGPT in a new tab with it
 // typed in (?q=). The click also copies it, as the backup if the site doesn't fill it in. No logos. Round 3: the choices are
@@ -54,7 +54,7 @@ export function AskOutside({ choices }: { choices: OutsideChoiceView[] }) {
           {choices.map((c) => (
             <label
               key={c.key}
-              className={`group relative flex min-h-11 cursor-pointer items-center gap-2 rounded-[14px] border border-edge px-3 py-1.5 text-sm text-muted-foreground has-[:checked]:font-semibold has-[:checked]:text-foreground ${SELECTED_RING_WHEN_CHECKED} has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus has-[:focus-visible]:outline-solid`}
+              className={`group relative flex min-h-11 cursor-pointer items-center gap-2 rounded-[14px] border border-edge px-3 py-1.5 text-sm text-muted-foreground has-[:checked]:font-semibold has-[:checked]:text-foreground ${SELECTED_RING_WHEN_CHECKED} ${HOVER_LIFT} has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus has-[:focus-visible]:outline-solid`}
             >
               <input
                 type="radio"
