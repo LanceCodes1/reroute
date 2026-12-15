@@ -3,6 +3,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { PAGE_HEADING } from "@/lib/pageHeading";
+import { MY_ROUTE_LINE, REROUTE_INSIDE_LINE, ROUTE_SHARING_LINE } from "@/lib/previews";
 
 // L2 "What's next": what works today and what comes next. No dates, numbers or partner names. The three "Coming next"
 // sentences are Lance's, word for word (Dec 7); Reroute Inside's meaning is written down in docs/scope.md.
@@ -33,9 +34,11 @@ const LIVE_TODAY = [
 ];
 
 const COMING_NEXT = [
-  { title: "Reroute Inside", body: "Plan your route before release, with lessons learned from people already home." },
-  { title: "Route sharing", body: "Share your route to help the next person coming home. No names, and a navigator approves it first." },
-  { title: "My Route", body: "Save the routes you're weighing and come back to them.", preview: "/whats-next/my-route" }, // U45
+  // a-coming-soon (Lance, Dec 14): Reroute Inside and Route sharing get preview pages like My Route (U45). One copy of
+  // each sentence, shared with its preview page.
+  { title: "Reroute Inside", body: REROUTE_INSIDE_LINE, preview: "/whats-next/reroute-inside" },
+  { title: "Route sharing", body: ROUTE_SHARING_LINE, preview: "/whats-next/route-sharing" },
+  { title: "My Route", body: MY_ROUTE_LINE, preview: "/whats-next/my-route" }, // U45
 ];
 
 type CardLink = { href: string; label: string };

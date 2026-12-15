@@ -81,10 +81,14 @@ describe("WhatsNextView", () => {
   // Changed Dec 8, 2026 (U45, Lance approved): Flyer Drop's and My Route's cards link to their preview pages. Still one
   // button (Explore programs), and still no <button>.
   // Changed Dec 14, 2026 (radar sweep Dec 14, Lance approved): Flyer Drop's link says "Send a flyer" and goes to the live page.
-  it("has one button, Explore programs, going to /programs, plus the Send a flyer and My Route preview links on their cards", () => {
+  // Changed Dec 14, 2026 (Lance approved: coming-soon previews, Dec 14): Reroute Inside and Route sharing link to their
+  // new preview pages, like My Route.
+  it("has one button, Explore programs, going to /programs, plus Send a flyer and the three preview links on their cards", () => {
     const links = [...html.matchAll(/<a [^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => [m[1], plain(m[2])]);
     expect(links).toEqual([
       ["/flyer-drop", "Send a flyer →"],
+      ["/whats-next/reroute-inside", "See the Reroute Inside preview →"],
+      ["/whats-next/route-sharing", "See the Route sharing preview →"],
       ["/whats-next/my-route", "See the My Route preview →"],
       ["/programs", "Explore programs"],
     ]);

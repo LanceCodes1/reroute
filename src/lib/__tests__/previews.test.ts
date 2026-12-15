@@ -169,3 +169,44 @@ describe("My Route preview", () => {
     expect(savedRouteView({ ...fake, ids: ["prog-cashout-crew"] }, [retired, ...others]).programs).toEqual([]);
   });
 });
+
+// a-coming-soon (Lance, Dec 14): preview pages for Reroute Inside and Route sharing, in the My Route preview's layout.
+// Each says only its Coming next sentence (Lance's words), under a clear "coming soon" banner. Nothing to click but the
+// way back.
+describe("Reroute Inside and Route sharing previews", async () => {
+  const lib = await import("@/lib/previews");
+  const pages = [
+    ["Reroute Inside", () => import("@/app/whats-next/reroute-inside/page"), "Plan your route before release, with lessons learned from people already home."],
+    ["Route sharing", () => import("@/app/whats-next/route-sharing/page"), "Share your route to help the next person coming home. No names, and a navigator approves it first."],
+  ] as const;
+
+  it("the banner and the two lines are Lance's words, exactly", () => {
+    expect((lib as Record<string, unknown>).COMING_SOON_BANNER).toBe("Coming soon: a preview, not live yet");
+    expect((lib as Record<string, unknown>).REROUTE_INSIDE_LINE).toBe(pages[0][2]);
+    expect((lib as Record<string, unknown>).ROUTE_SHARING_LINE).toBe(pages[1][2]);
+  });
+
+  for (const [title, load, line] of pages) {
+    it(`${title}: banner first (bold, role=note), one h1 "${title}", its sentence and nothing else made up`, async () => {
+      const Page = (await load()).default;
+      const html = renderToStaticMarkup(createElement(Page));
+      const tag = /<[^>]*data-preview-banner[^>]*>/.exec(html)![0];
+      expect(tag).toMatch(/font-bold/);
+      expect(tag).toMatch(/role="note"/);
+      expect(html.indexOf("data-preview-banner")).toBeLessThan(html.indexOf("<h1"));
+      expect(plain(html)).toContain("Coming soon: a preview, not live yet");
+      expect((html.match(/<h1[ >]/g) ?? []).length).toBe(1);
+      expect(html).toMatch(new RegExp(`<h1[^>]*>${title}</h1>`));
+      // Exactly: banner, back link, title, sentence. No invented examples, digits, outcomes or "best".
+      expect(plain(html)).toBe(`Coming soon: a preview, not live yet ← What's next ${title} ${line}`);
+    });
+
+    it(`${title}: nothing clickable that pretends to work: no buttons, forms or inputs; the only link goes back`, async () => {
+      const Page = (await load()).default;
+      const html = renderToStaticMarkup(createElement(Page));
+      expect(html).not.toMatch(/<(button|form|input|textarea|select)[ >]/);
+      const links = [...html.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]);
+      expect(links).toEqual(["/whats-next"]);
+    });
+  }
+});
