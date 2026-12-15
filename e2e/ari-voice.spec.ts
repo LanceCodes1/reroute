@@ -33,7 +33,20 @@ async function fakeSound(page: Page) {
     HTMLMediaElement.prototype.pause = function () {
       v.paused += 1;
     };
-    const synth = { speak: (u: { text: string }) => v.spoken.push(u.text), cancel: () => (v.cancelled += 1), getVoices: () => [], speaking: false, pending: false, paused: false };
+    // a-ios-voice (Dec 14): like a real browser, the fake starts each utterance (fires onstart); the silent volume-0
+    // primer that a sending tap speaks is not speech, the same way the silent unlock clip is not.
+    const synth = {
+      speak: (u: { text: string; volume: number; onstart?: (() => void) | null }) => {
+        if (u.volume === 0) return;
+        v.spoken.push(u.text);
+        setTimeout(() => u.onstart?.(), 0);
+      },
+      cancel: () => (v.cancelled += 1),
+      getVoices: () => [],
+      speaking: false,
+      pending: false,
+      paused: false,
+    };
     Object.defineProperty(window, "speechSynthesis", { value: synth, configurable: true });
   });
 }

@@ -47,7 +47,7 @@ export function PageGuide({ guide, pathname }: { guide: Guide; pathname: string 
   return (
     // Phones: its own slim row above the title (pulled up into the page's top padding). From md up: laid over the page,
     // in the page's own column, level with the title. Only the button and the steps take taps; the rest lets them through.
-    <div role="region" aria-label="Page help" className="pointer-events-none relative z-20 -mb-6 md:absolute md:inset-x-0 md:top-0 md:mb-0">
+    <div role="region" aria-label="Page help" data-page-guide className="pointer-events-none relative z-20 -mb-6 md:absolute md:inset-x-0 md:top-0 md:mb-0">
       <div className={`mx-auto flex w-full justify-end px-4 pt-3 ${guide.frame.width} ${guide.frame.top}`}>
         <div className="pointer-events-auto relative">
           <button

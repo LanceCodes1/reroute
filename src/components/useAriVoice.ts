@@ -1,15 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { afterServer, planSpeech, type ServerOutcome } from "@/lib/voice/plan";
+import { BLOCKED_LINE, afterBrowser, afterPlay, playbackGate, tapKind, unlocksSound } from "@/lib/voice/playback";
+import { isPlayingClip, playClip, speakInBrowser, stopSound, unlockInTap } from "@/lib/voice/sharedPlayer";
 import { VOICE_CHOICE_KEY, VOICE_MUTED_KEY, parseMuted, parseVoiceChoice, type VoiceChoice, type VoiceKey } from "@/lib/voice/voices";
 
 // Ari talks back (Phase 3). Speaks each new Copilot reply in the picked voice: the server's ElevenLabs audio first, the
 // browser's own voice if that isn't available, otherwise nothing. The caption is the reply on screen, always shown.
 const CHANGE_EVENT = "reroute:ari-voice";
-// A silent clip played on the person's first tap, so phones (iOS) let the same player speak later, after the network.
-const SILENT = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
-
 const read = (key: string): string | null => {
   try {
     return window.localStorage.getItem(key);
@@ -32,18 +31,6 @@ const subscribe = (onChange: () => void) => {
   };
 };
 
-// Plays one clip on the shared player (module level, so the hook never mutates the element itself). `unlock` stops at once.
-function playClip(p: HTMLAudioElement, src: string, on: { ended: () => void; blocked: () => void }, unlock = false) {
-  p.src = src;
-  p.addEventListener("ended", on.ended, { once: true });
-  p.play().then(
-    () => {
-      if (unlock) p.pause();
-    },
-    on.blocked,
-  );
-}
-
 export type AriVoice = {
   enabled: boolean;
   choice: VoiceChoice;
@@ -51,6 +38,8 @@ export type AriVoice = {
   setChoice: (c: VoiceChoice) => void;
   toggleMute: () => void;
   stop: () => void; // stops anything playing (the mic calls it so Ari never talks over the person)
+  onMic: (listening: boolean) => void; // the mic's state: Ari waits until it has fully stopped (iOS earpiece route)
+  soundLine: string | null; // one caption line when sound is blocked on this device, else null
 };
 
 // `token` is the server's signature for the words Ari produced; without a matching one, only the browser's voice is used.
@@ -65,33 +54,40 @@ export function useAriVoice({ enabled, open, reply, token }: { enabled: boolean;
 
   const run = useRef(0); // each reply gets a number; a late answer for an older one is dropped
   const ctl = useRef<AbortController | null>(null);
-  const player = useRef<HTMLAudioElement | null>(null); // one player, unlocked by a tap and reused
   const url = useRef<string | null>(null);
+  const mic = useRef({ listening: false, endedAt: null as number | null });
+  // The blocked line belongs to one reply; a new reply, Off or Mute hides it (worked out while rendering, below).
+  const [blocked, setBlocked] = useState<string | null>(null);
 
   const stop = useCallback(() => {
     run.current += 1;
     ctl.current?.abort();
     ctl.current = null;
-    player.current?.pause();
+    stopSound();
     if (url.current) {
       URL.revokeObjectURL(url.current);
       url.current = null;
     }
-    try {
-      window.speechSynthesis?.cancel();
-    } catch {}
   }, []);
 
-  const browserSpeak = (text: string) => {
-    try {
-      if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") return; // captions only
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = "en-US";
-      window.speechSynthesis.speak(u);
-    } catch {}
-  };
+  // The mic started: Ari stops at once. It ended: note when, so playback waits for it to settle.
+  const onMic = useCallback(
+    (listening: boolean) => {
+      const was = mic.current.listening;
+      mic.current.listening = listening;
+      if (listening && !was) stop();
+      if (!listening && was) mic.current.endedAt = Date.now();
+    },
+    [stop],
+  );
 
-  const speak = useCallback(async (text: string, voice: VoiceKey, token: unknown) => {
+  // The browser's own voice; if it fails too, one caption line says why (never silent without a reason).
+  const browserSpeak = useCallback(async (text: string, mine: number, forReply: string | null) => {
+    const result = await speakInBrowser(text);
+    if (mine === run.current) setBlocked(afterBrowser(result) === "blocked" ? forReply : null);
+  }, []);
+
+  const speak = useCallback(async (text: string, voice: VoiceKey, token: unknown, forReply: string | null) => {
     const mine = run.current;
     const c = new AbortController();
     ctl.current = c;
@@ -111,25 +107,33 @@ export function useAriVoice({ enabled, open, reply, token }: { enabled: boolean;
       outcome = "network";
     }
     if (mine !== run.current) return; // a newer reply, a mute or a close came first
+    // Wait until the mic has fully stopped (plus a short settle), so iOS plays on the speaker, not the earpiece.
+    const began = Date.now();
+    for (;;) {
+      const m = mic.current;
+      const gate = playbackGate({ listening: m.listening, sinceMicEndMs: m.endedAt === null ? null : Date.now() - m.endedAt, waitedMs: Date.now() - began });
+      if (gate.kind === "go") break;
+      if (gate.kind === "skip") return; // the person is talking: the caption is enough
+      await new Promise((r) => window.setTimeout(r, gate.ms));
+      if (mine !== run.current) return;
+    }
     const next = afterServer(outcome);
     if (next === "play" && blob) {
-      if (!player.current) player.current = new Audio();
       const src = URL.createObjectURL(blob);
       url.current = src;
-      playClip(player.current, src, {
-        ended: () => {
-          if (url.current !== src) return;
-          URL.revokeObjectURL(src);
-          url.current = null;
-        },
-        blocked: () => {
-          if (mine === run.current) browserSpeak(text); // playback blocked (e.g. no tap yet): the browser's voice instead
-        },
+      const result = await playClip(src, () => {
+        if (url.current !== src) return;
+        URL.revokeObjectURL(src);
+        url.current = null;
       });
+      // Any play() error: straight to the browser's voice.
+      if (mine !== run.current) return;
+      if (afterPlay(result) === "browser") void browserSpeak(text, mine, forReply);
+      else setBlocked(null);
     } else if (next === "browser") {
-      browserSpeak(text);
+      void browserSpeak(text, mine, forReply);
     }
-  }, []);
+  }, [browserSpeak]);
 
   // A new reply: stop whatever was playing, then speak this one if the person has a voice on.
   const prevReply = useRef<string | null>(null);
@@ -140,24 +144,25 @@ export function useAriVoice({ enabled, open, reply, token }: { enabled: boolean;
     const plan = planSpeech({ ...latest.current, reply });
     if (plan.kind !== "speak") return;
     const t = latest.current.token as { text?: unknown } | null;
-    if (t && t.text === plan.text) void speak(plan.text, plan.voice, t);
-    else browserSpeak(plan.text); // words Ari didn't send through the server (e.g. "Okay, I took you back.")
-  }, [reply, stop, speak]);
+    if (t && t.text === plan.text) void speak(plan.text, plan.voice, t, reply);
+    else void browserSpeak(plan.text, run.current, reply); // words Ari didn't send through the server (e.g. "Okay, I took you back.")
+  }, [reply, stop, speak, browserSpeak]);
 
-  // Unlock the shared player on the first tap or key in this page while a voice is on (phones block sound after a fetch).
+  // Unlock the shared player inside each sending tap (Send, Enter, a chip, the mic's check) while a voice is on. iOS
+  // only lets sound start inside a real tap: click, touchend or a key (pointerdown does not count), and the reply's
+  // audio arrives after the network, outside the tap.
   const wantsSound = enabled && open && choice !== "off" && !muted;
   useEffect(() => {
     if (!wantsSound) return;
-    const unlock = () => {
-      if (player.current) return;
-      player.current = new Audio();
-      playClip(player.current, SILENT, { ended: () => {}, blocked: () => {} }, true);
+    const onTap = (e: Event) => {
+      const k = e as KeyboardEvent;
+      const kind = tapKind(e.target instanceof Element ? e.target : null, { type: e.type, key: k.key, shiftKey: k.shiftKey });
+      if (unlocksSound(kind, isPlayingClip())) unlockInTap();
     };
-    document.addEventListener("pointerdown", unlock, { capture: true, once: true });
-    document.addEventListener("keydown", unlock, { capture: true, once: true });
+    const events = ["click", "touchend", "keydown"] as const;
+    for (const t of events) document.addEventListener(t, onTap, { capture: true });
     return () => {
-      document.removeEventListener("pointerdown", unlock, { capture: true });
-      document.removeEventListener("keydown", unlock, { capture: true });
+      for (const t of events) document.removeEventListener(t, onTap, { capture: true });
     };
   }, [wantsSound]);
 
@@ -180,6 +185,8 @@ export function useAriVoice({ enabled, open, reply, token }: { enabled: boolean;
     choice,
     muted,
     stop,
+    onMic,
+    soundLine: wantsSound && reply !== null && blocked === reply ? BLOCKED_LINE : null,
     setChoice: (c) => {
       if (c === "off") stop();
       write(VOICE_CHOICE_KEY, c);
