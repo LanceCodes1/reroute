@@ -95,3 +95,4 @@ A translucent teal over the dark card lifts its brightness, and muted text drops
 - Merged origin/main in cleanly as `fba28da`.
 - Checks: tsc and lint are clean. Unit tests: 197 files, 2,649 passed, 2 skipped. The build is clean.
 - Local run on port 3005 under the lock (with a trap): select-style, r3-polish and ari-copilot gave 77 passed.
+- **Preview smoke, run once** on `d86fb1b` under the lock (network 5 of 5, SMOKE_REQUIRE_ARI=1, 2 workers): **656 passed, 31 skipped, 0 failed**, with no retests.
