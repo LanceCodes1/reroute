@@ -85,3 +85,7 @@ A translucent teal over the dark card lifts its brightness, and muted text drops
 - Merged origin/main (62 commits) as `009bcc4`. One conflict, at the end of `globals.css`: both sides had appended a block. I kept the select-style block, then main's phone fix (16 px fields, nav steps aside while typing) and its Clerk badge rule.
 - Checks: tsc and lint are clean. Unit tests: 196 files, 2,630 passed, 2 skipped. The build is clean.
 - Local run on port 3005 under the lock (after Lane A, with a trap): select-style and r3-polish gave 19 passed.
+- **Preview smoke, run once** on `5208f12` under the lock (network 5 of 5 = 200, SMOKE_REQUIRE_ARI=1, 2 workers) against https://reroute-git-b-select-style-lance-codes-1.vercel.app: **639 passed, 30 skipped, 1 failed.**
+  - The one failure: `flyer-participants.spec.ts:228` (light at 390) hit the 120 s timeout waiting for the file chooser. That makes it a slow failure, so the retest rule applies.
+  - Retest under the lock, alone, 5 times, 15 s apart: **5 of 5 passed** (4.6 to 6.2 s each). Counted as a flake. Net result: 640 passed, 0 real failures.
+- PR #108 is ready. Stopped for Lance's "ship it". Before merging, check that no other lane's prod smoke is running.
