@@ -11,6 +11,11 @@ export const FLYER_LIVE_BANNER = "Flyer Drop is live for navigators. This page s
 export const FLYER_DROP_LINE = "Paste a flyer. AI drafts the listing. A navigator checks it before anyone sees it.";
 export const MY_ROUTE_LINE = "Save the routes you're weighing and come back to them.";
 export const BLANK = "Blank: the flyer doesn't say.";
+// a-coming-soon (Lance, Dec 14): the two other Coming next previews. Their lines are the What's next sentences, word
+// for word (docs/scope.md, Dec 7); the banner is Lance's label.
+export const COMING_SOON_BANNER = "Coming soon: a preview, not live yet";
+export const REROUTE_INSIDE_LINE = "Plan your route before release, with lessons learned from people already home.";
+export const ROUTE_SHARING_LINE = "Share your route to help the next person coming home. No names, and a navigator approves it first.";
 
 // The Add Program fields a draft would fill, with ProgramForm's own labels (a test keeps them in step).
 export const DRAFT_FIELDS = [

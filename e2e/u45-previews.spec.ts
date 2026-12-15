@@ -56,11 +56,34 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 800 
       await m.getByRole("link", { name: "View" }).click();
       await expect(page).toHaveURL(/\/compare\?ids=prog-cashout-crew(,|%2C)prog-night-aide(,|%2C)prog-peer-support$/);
     });
+
+    // a-coming-soon (Lance, Dec 14): Reroute Inside and Route sharing previews, in My Route's layout. Only their sentence.
+    for (const [title, path, line] of [
+      ["Reroute Inside", "/whats-next/reroute-inside", "Plan your route before release, with lessons learned from people already home."],
+      ["Route sharing", "/whats-next/route-sharing", "Share your route to help the next person coming home. No names, and a navigator approves it first."],
+    ] as const) {
+      test(`${title}: coming-soon banner above the title, its sentence, Sample data label; only the way back is clickable`, async ({ page }) => {
+        await page.goto(path);
+        const m = main(page);
+        const banner = m.getByRole("note").filter({ hasText: "Coming soon: a preview, not live yet" });
+        await expect(banner).toBeVisible();
+        expect((await banner.boundingBox())!.y).toBeLessThan((await m.locator("h1").boundingBox())!.y);
+        await expect(m.getByRole("heading", { level: 1, name: title })).toBeVisible();
+        await expect(m.getByText(line, { exact: true })).toBeVisible();
+        await expect(page.getByText("Sample data, not real opportunities.").filter({ visible: true }).first()).toBeVisible();
+        await expect(m.locator("button, form, input, textarea, select")).toHaveCount(0);
+        await expect(m.getByRole("link")).toHaveCount(1);
+        expect(await noSideways(page)).toBe(true);
+        await m.getByRole("link", { name: "← What's next" }).click();
+        await expect(page).toHaveURL(/\/whats-next$/);
+      });
+    }
   });
 }
 
 // Changed Dec 14, 2026 (radar sweep Dec 14, Lance approved): Flyer Drop's card now links to the live page as "Send a flyer"; My Route still links to its preview.
-test("What's next: Flyer Drop links to Send a flyer, My Route to its preview; Reroute Inside and Route sharing stay", async ({ page }) => {
+// Changed Dec 14, 2026 (Lance approved: coming-soon previews, Dec 14): Reroute Inside and Route sharing link to their previews too.
+test("What's next: Flyer Drop links to Send a flyer; Reroute Inside, Route sharing and My Route to their previews", async ({ page }) => {
   await page.goto("/whats-next");
   const m = main(page);
   for (const title of ["Reroute Inside", "Flyer Drop", "Route sharing", "My Route"]) {
@@ -68,7 +91,13 @@ test("What's next: Flyer Drop links to Send a flyer, My Route to its preview; Re
   }
   await m.getByRole("link", { name: "Send a flyer →" }).click();
   await expect(page).toHaveURL(/\/flyer-drop$/);
-  await page.goBack();
-  await main(page).getByRole("link", { name: "See the My Route preview →" }).click();
-  await expect(page).toHaveURL(/\/whats-next\/my-route$/);
+  for (const [name, url] of [
+    ["See the Reroute Inside preview →", /\/whats-next\/reroute-inside$/],
+    ["See the Route sharing preview →", /\/whats-next\/route-sharing$/],
+    ["See the My Route preview →", /\/whats-next\/my-route$/],
+  ] as const) {
+    await page.goto("/whats-next");
+    await main(page).getByRole("link", { name }).click();
+    await expect(page).toHaveURL(url);
+  }
 });
