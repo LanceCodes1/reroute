@@ -3,8 +3,8 @@
 import "@/components/AriCopilot.css";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { keyboardInset } from "@/lib/copilot/keyboardInset";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { watchKeyboard } from "@/lib/copilot/keyboardInset";
 import { useAuth } from "@clerk/nextjs";
 import { Check, Mic, X } from "lucide-react";
 import { guideFor } from "@/lib/guide";
@@ -132,19 +132,23 @@ export function AriCopilot({ voiceEnabled = false }: { voiceEnabled?: boolean })
     el.style.height = next;
   }, [text, open, isSignedIn]);
 
-  // Phones: while the sheet is open, follow the on-screen keyboard so the field, mic and Send never sit behind it.
+  // Phones: while the sheet is open, its bottom is pinned to the top of the on-screen keyboard (visualViewport), so no page shows between them.
   useEffect(() => {
-    const vv = window.visualViewport;
-    if (!open || !vv) return;
-    const update = () => setKb(keyboardInset(window.innerHeight, vv));
-    update();
-    vv.addEventListener("resize", update);
-    vv.addEventListener("scroll", update);
+    if (!open) return;
+    const stop = watchKeyboard(window, window.visualViewport, setKb);
     return () => {
-      vv.removeEventListener("resize", update);
-      vv.removeEventListener("scroll", update);
+      stop();
       setKb(0);
     };
+  }, [open]);
+
+  // The spark is hidden while the sheet is open, so it can't take focus then; closing asks for it back once it is visible again.
+  const refocusSpark = useRef(false);
+  useLayoutEffect(() => {
+    if (!open && refocusSpark.current) {
+      refocusSpark.current = false;
+      spark.current?.focus();
+    }
   }, [open]);
 
   // A page change the person made themselves (sidebar, header, any link) closes the sheet and clears the old reply, so a reply never sits
@@ -174,8 +178,8 @@ export function AriCopilot({ voiceEnabled = false }: { voiceEnabled?: boolean })
       if (e.key !== "Escape" || e.defaultPrevented) return; // another layer (the guide, the More sheet) already used it
       e.preventDefault();
       if (listening) return micCancel();
+      refocusSpark.current = true;
       setOpen(false);
-      spark.current?.focus();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -267,7 +271,7 @@ export function AriCopilot({ voiceEnabled = false }: { voiceEnabled?: boolean })
   const signInHref = headerSignInHref({ pathname, search: typeof window === "undefined" ? "" : window.location.search, hash: "" });
 
   return (
-    <div className="ari-copilot" data-frame={framed} style={{ "--cp-lift": lift, "--cp-kb": `${kb}px` } as React.CSSProperties}>
+    <div className="ari-copilot" data-frame={framed} data-open={open ? "true" : "false"} data-kb={kb > 0 ? "true" : "false"} style={{ "--cp-lift": lift, "--cp-kb": `${kb}px` } as React.CSSProperties}>
       {/* The spark comes first in the DOM so Tab from it enters the open bubble. */}
       <button
         ref={spark}
@@ -299,15 +303,15 @@ export function AriCopilot({ voiceEnabled = false }: { voiceEnabled?: boolean })
           id="ari-copilot-panel"
           role="dialog"
           aria-label="Ari Copilot"
-          className="ari-copilot-bubble absolute right-0 bottom-[3.5rem] flex flex-col gap-3 overflow-hidden rounded-[16px] p-4 text-sm text-card-foreground"
+          className="ari-copilot-bubble absolute right-0 bottom-0 flex flex-col gap-3 overflow-hidden rounded-[16px] p-4 text-sm text-card-foreground"
         >
           <div className="flex shrink-0 items-center justify-between gap-2">
             <h2 className="font-heading text-base font-bold text-primary">Ari Copilot</h2>
             <button
               type="button"
               onClick={() => {
+                refocusSpark.current = true;
                 setOpen(false);
-                spark.current?.focus();
               }}
               className="-m-2 inline-flex size-11 cursor-pointer items-center justify-center rounded-full hover:bg-muted focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus"
             >
@@ -341,11 +345,13 @@ export function AriCopilot({ voiceEnabled = false }: { voiceEnabled?: boolean })
           {isLoaded && isSignedIn && (
             <div className="flex min-h-0 flex-col gap-3" data-copilot-mode="signed-in">
               <div data-copilot-scroll className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
-              <div role="status" aria-live="polite" className="flex min-h-6 flex-col gap-2">
+              <div role="status" aria-live="polite" className="flex min-h-6 shrink-0 flex-col gap-2">
                 {busy && <p className="text-muted-foreground">Ari is thinking…</p>}
                 {!busy && turn && <p data-copilot-reply>{turn.reply}</p>}
                 {!busy && turn?.undo && turn.action && <p className="font-semibold text-primary" data-copilot-doing>{turn.action.doing}</p>}
               </div>
+              {!busy && (turn?.undo || turn?.offer) && (
+                <div className="flex shrink-0 flex-wrap gap-2">
               {!busy && turn?.undo && (
                 <button
                   type="button"
@@ -354,7 +360,7 @@ export function AriCopilot({ voiceEnabled = false }: { voiceEnabled?: boolean })
                     setTurn({ ...turn, undo: null, action: null, offer: null, reply: "Okay, I took you back." });
                     input.current?.focus();
                   }}
-                  className="inline-flex min-h-11 w-fit cursor-pointer items-center rounded-lg border border-primary px-4 font-semibold text-primary hover:bg-primary/10 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus"
+                  className="inline-flex min-h-11 w-fit shrink-0 cursor-pointer items-center rounded-lg border border-primary px-4 font-semibold text-primary hover:bg-primary/10 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus"
                 >
                   Back
                 </button>
@@ -369,13 +375,15 @@ export function AriCopilot({ voiceEnabled = false }: { voiceEnabled?: boolean })
                     setTurn({ ...turn, action: turn.offer, offer: null, undo });
                     input.current?.focus();
                   }}
-                  className="inline-flex min-h-11 w-fit cursor-pointer items-center rounded-lg bg-primary px-4 font-semibold text-primary-foreground focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus"
+                  className="inline-flex min-h-11 w-fit shrink-0 cursor-pointer items-center rounded-lg bg-primary px-4 font-semibold text-primary-foreground focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus"
                 >
                   {turn.offer.label}
                 </button>
               )}
+                </div>
+              )}
               {!turn && !busy && (
-                <ul className="flex flex-wrap gap-1.5" aria-label="Things you can ask">
+                <ul className="flex shrink-0 flex-wrap gap-1.5" aria-label="Things you can ask">
                   {starterChips(page).map((c) => (
                     <li key={c}>
                       <button
@@ -419,7 +427,7 @@ export function AriCopilot({ voiceEnabled = false }: { voiceEnabled?: boolean })
                   maxLength={300}
                   autoComplete="off"
                   placeholder="Tell Ari what you want"
-                  className="ari-copilot-input max-h-[108px] min-h-11 min-w-0 flex-1 resize-none overflow-y-auto rounded-[14px] border border-input bg-background px-3.5 py-2.5 leading-[1.4] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus"
+                  className="ari-copilot-input max-h-[108px] min-h-11 min-w-0 flex-1 resize-none overflow-y-auto rounded-[14px] border border-input bg-background px-3.5 py-2.5 leading-[1.4]"
                 />
                 {mic.supported && !mic.listening && (
                   <button

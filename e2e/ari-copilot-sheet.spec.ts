@@ -176,8 +176,8 @@ for (const size of SIZES) {
 
         // Anchored bottom-right, just above the spark.
         const sp = (await page.locator("button.ari-copilot-spark").boundingBox())!;
-        expect(a.box.y + a.box.h, "just above the spark").toBeLessThanOrEqual(sp.y);
-        expect(sp.y - (a.box.y + a.box.h), "close to the spark").toBeLessThanOrEqual(24);
+        // Lance, Dec 14: the spark is hidden while the sheet is open, so the sheet takes the spark's place: bottom edges line up.
+        expect(Math.abs(a.box.y + a.box.h - (sp.y + sp.height)), "sits where the spark was").toBeLessThanOrEqual(2);
         expect(Math.abs(a.box.x + a.box.w - (sp.x + sp.width)), "right edges line up").toBeLessThanOrEqual(2);
 
         // Chips, field, mic, Send and the voice row all show inside the sheet.

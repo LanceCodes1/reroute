@@ -104,7 +104,10 @@ for (const width of [375, 390]) {
 
       // The bottom nav gets out of the way while a field has focus, and returns on blur.
       await expect(nav(page)).toBeHidden();
+      // The sheet being open keeps the nav out (so the sheet never shifts when the box loses focus); closing it brings the nav back.
       await box(page).blur();
+      await expect(nav(page)).toBeHidden();
+      await bubble(page).getByRole("button", { name: "Close Ari Copilot" }).click();
       await expect(nav(page)).toBeVisible();
     });
   });
