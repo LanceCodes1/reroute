@@ -5,11 +5,15 @@
   position: fixed;
   right: 1rem; /* a clear 16 px from the edge: nothing is cut off (Lance, Dec 13) */
   z-index: 40;
-  bottom: calc(1rem + var(--cp-lift, 0rem));
+  bottom: calc(1rem + var(--cp-lift, 0rem) + var(--cp-kb, 0px)); /* --cp-kb: the part of the screen the phone keyboard covers */
 }
 @media (max-width: 767.98px) {
   .ari-copilot[data-frame="true"] {
-    bottom: calc(4.5rem + env(safe-area-inset-bottom) + 1rem + var(--cp-lift, 0rem));
+    bottom: calc(4.5rem + env(safe-area-inset-bottom) + 1rem + var(--cp-lift, 0rem) + var(--cp-kb, 0px));
+  }
+  /* A field has focus, so the bottom nav is hidden (globals.css): the spark and sheet drop to where the nav was. */
+  body:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"], [type="submit"], [type="button"], [type="color"], [type="image"]), textarea, select):focus) .ari-copilot[data-frame="true"] {
+    bottom: calc(1rem + var(--cp-kb, 0px));
   }
 }
 
@@ -71,5 +75,55 @@
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* Listening: a soft ring on the mic, only when the person allows motion. Otherwise the filled button and "Listening…" say it. */
+@media (prefers-reduced-motion: no-preference) {
+  .ari-copilot-mic[data-listening="true"] {
+    animation: ari-copilot-listen 1.4s ease-out infinite;
+  }
+}
+@keyframes ari-copilot-listen {
+  0% {
+    box-shadow: 0 0 0 0 rgb(109 91 208 / 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 10px rgb(109 91 208 / 0);
+  }
+}
+
+/* The sheet (Lance, Dec 13, 11:12 PM): a SOLID surface that stands apart from the cards (the card color with a clear tint of Ari's violet),
+   a 2 px violet edge, a soft violet glow and a strong shadow. No see-through blur: it blended in with the cards. About 380 px wide, anchored
+   above the spark. It never grows past the viewport; only the reply area (data-copilot-scroll) scrolls, so the title and the field stay whole. */
+.ari-copilot-bubble {
+  width: min(23.75rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 6.5rem - var(--cp-lift, 0rem));
+  background: color-mix(in srgb, var(--ari-violet) 14%, var(--card));
+  border: 2px solid var(--ari-violet);
+  box-shadow:
+    0 0 24px var(--ari-glow),
+    0 16px 44px rgb(0 0 0 / 0.38);
+  --muted-foreground: color-mix(in srgb, var(--card-foreground) 74%, var(--card));
+}
+/* Phones (Lance, Dec 14): about 40% of the screen so the page behind stays visible; only the reply area scrolls, the title, field, mic and Send
+   stay put. Never shorter than 15 rem (short landscape phones) and never taller than the room above the keyboard. */
+@media (max-width: 767.98px) {
+  .ari-copilot .ari-copilot-bubble,
+  .ari-copilot[data-frame="true"] .ari-copilot-bubble {
+    max-height: min(max(40dvh, 15rem), calc(100dvh - 6.5rem - var(--cp-lift, 0rem) - var(--cp-kb, 0px)));
+  }
+}
+
+/* The text box grows smoothly as the words come (only when the person allows motion; Reduce Motion jumps). */
+@media (prefers-reduced-motion: no-preference) {
+  .ari-copilot-input {
+    transition: height 120ms ease-out;
+  }
+}
+/* Reduce Motion: no transition at all (the app-wide rule only shortens it to a blink), so the height is right at once. */
+@media (prefers-reduced-motion: reduce) {
+  .ari-copilot-input {
+    transition: none !important;
   }
 }

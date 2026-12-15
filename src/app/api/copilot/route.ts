@@ -10,6 +10,7 @@ import { createCopilotClient } from "@/lib/copilot/anthropicCopilotClient";
 import { copilotDisabled } from "@/lib/copilot/flags";
 import { COPILOT_GLOBAL_DAILY_CAP, COPILOT_PER_MINUTE, createLimiter } from "@/lib/copilot/limits";
 import { runCopilot } from "@/lib/copilot/runCopilot";
+import { signVoice, voiceSigningKey } from "@/lib/voice/voiceToken";
 
 // Ari Copilot: one POST per request. Claude only picks from a fixed action list; this server checks and builds every action.
 // Same sign-in approach as Ask Ari (ariUserId works on every page without widening the Clerk proxy).
@@ -44,5 +45,7 @@ export async function POST(request: Request) {
     },
     body,
   );
-  return NextResponse.json(result.body, { status: result.status, headers: { "cache-control": "no-store" } });
+  // Ari talks back (Phase 3): the words Ari produced are signed, so only they can be voiced by /api/ari-voice.
+  const voice = result.body.kind === "ok" || result.body.kind === "fallback" ? signVoice(result.body.reply, new Date(), voiceSigningKey()) : null;
+  return NextResponse.json(voice ? { ...result.body, voice } : result.body, { status: result.status, headers: { "cache-control": "no-store" } });
 }

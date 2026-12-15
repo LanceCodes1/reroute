@@ -18,11 +18,18 @@ const LIVE_TODAY = [
   { title: "Navigator approval", body: "Reports from people who went through a program count only after a navigator approves them." },
   { title: "Reroute in Claude", body: "Add Reroute to Claude to look up programs, pay and outcomes. It only reads and can't change anything." },
   // Flyer Drop v1 (Dec 9): live for navigators; Lance's sentence from docs/scope.md, word for word.
+  // Radar sweep (Dec 14, Lance): the link goes to the live page and says "Send a flyer".
   {
     title: "Flyer Drop",
     body: "Snap a photo of a program flyer, and Reroute turns it into a listing for a navigator to approve.",
-    preview: "/whats-next/flyer-drop",
+    link: { href: "/flyer-drop", label: "Send a flyer" },
   },
+  // Radar sweep (Dec 14, Lance): four more live features, titles only except Ari Copilot's line ("two-minute" is spelled
+  // out: this page shows no digits).
+  { title: "Build my stack" },
+  { title: "Sample routes" },
+  { title: "Ari Copilot", body: "Type or talk, answers out loud." },
+  { title: "The two-minute story video" },
 ];
 
 const COMING_NEXT = [
@@ -31,10 +38,14 @@ const COMING_NEXT = [
   { title: "My Route", body: "Save the routes you're weighing and come back to them.", preview: "/whats-next/my-route" }, // U45
 ];
 
-function Item({ title, body, soon, preview }: { title: string; body: string; soon?: boolean; preview?: string }) {
+type CardLink = { href: string; label: string };
+
+function Item({ title, body, soon, preview, link }: { title: string; body?: string; soon?: boolean; preview?: string; link?: CardLink }) {
+  // A preview card links as "See the <title> preview"; a live card can name its own link.
+  const to = link ?? (preview ? { href: preview, label: `See the ${title} preview` } : null);
   return (
     // U50: a card with a preview is clickable as a whole (its link covers the card), so it lifts; the others never move.
-    <Card as="li" className={`flex flex-col gap-2 ${preview ? "lift-within" : ""}`}>
+    <Card as="li" className={`flex flex-col gap-2 ${to ? "lift-within" : ""}`}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <h3 className="font-heading text-lg leading-6 font-bold md:text-xl md:leading-7">{title}</h3>
         {/* A word, not a color: the tag reads "Coming soon". */}
@@ -42,13 +53,13 @@ function Item({ title, body, soon, preview }: { title: string; body: string; soo
           <span className="rounded-full border bg-muted px-3 py-0.5 text-sm font-semibold text-foreground">Coming soon</span>
         )}
       </div>
-      <p className={BODY}>{body}</p>
-      {preview && (
+      {body && <p className={BODY}>{body}</p>}
+      {to && (
         <Link
-          href={preview}
+          href={to.href}
           className="inline-flex min-h-11 w-fit items-center font-medium text-primary underline underline-offset-4 after:absolute after:inset-0 after:rounded-[20px] focus-visible:outline-none! focus-visible:after:outline-3 focus-visible:after:outline-focus focus-visible:after:outline-offset-2"
         >
-          See the {title} preview →
+          {to.label} →
         </Link>
       )}
     </Card>

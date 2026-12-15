@@ -6,9 +6,13 @@ import { SEND_MESSAGES } from "@/lib/flyer/submitFlyer";
 import { cn } from "@/lib/utils";
 
 // Flyer Drop v2: the participant page's signed-out and sent states, and the quiet Browse entry.
+export const FLYER_SIGNED_OUT_INTRO = "Snap a photo of a program flyer. A navigator checks it before it goes live.";
+
 export function FlyerSignedOut() {
   return (
     <section className="flex flex-col items-start gap-4">
+      {/* Radar sweep (Dec 14, Lance's words): what Flyer Drop is, before the sign-in ask. */}
+      <p>{FLYER_SIGNED_OUT_INTRO}</p>
       <p>{SEND_MESSAGES.signedOut}</p>
       <Link href={FLYER_SIGN_IN_HREF} className={buttonVariants({ size: "action" })}>
         Sign in

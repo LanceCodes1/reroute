@@ -1,7 +1,13 @@
-// Round 3: the story video. Paste the YouTube ID below to turn it on everywhere; leave it "" and no card, section or link shows.
-export const STORY_VIDEO_ID = "";
+// Round 3: the story video. The ONE place for its ID: paste the unlisted YouTube ID below to turn it on everywhere;
+// leave it "" (placeholder) and no spot, section or link shows.
+export const STORY_VIDEO_ID = "Osgujl7vqyY";
 export const STORY_VIDEO_TITLE = "Reroute: See where it leads";
-export const STORY_HREF = "/about#story";
+// a-video-embed (Lance, Dec 13): the player sits right below the landing hero; About, the bar and the sidebar link to it.
+export const STORY_HREF = "/#story";
+export const STORY_HEADING = "Watch the 2-minute story";
+export const STORY_NOTE = "Sample data — fictional programs";
+// Poster: a still from the video (Lance, Dec 14), served locally, so no YouTube request before Play. 1600x900 JPEG, under 200 KB.
+export const STORY_POSTER = { src: "/story/poster.jpg", alt: "A man at a Los Angeles bus stop at sunset, looking up as the bus arrives." } as const;
 
 export type StoryVideo = { id: string; embedUrl: string; title: string; href: string };
 

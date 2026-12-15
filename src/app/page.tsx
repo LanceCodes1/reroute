@@ -13,7 +13,9 @@ import { ABOUT_HREF, EXAMPLE_COMPARE_HREF } from "@/lib/siteLinks";
 import { FLYER_COMPARE_HREF, flyerCards } from "@/lib/story/flyers";
 import { GLOWS, glowGradient } from "@/lib/story/landingTheme";
 import { ASK_ARI_HREF } from "@/lib/story/roadGeometry";
-import { currentStoryVideo } from "@/lib/storyVideo";
+import { StoryHashScroll } from "@/components/StoryHashScroll";
+import { StoryPlayer } from "@/components/StoryPlayer";
+import { STORY_HEADING, currentStoryVideo } from "@/lib/storyVideo";
 
 const NOT_STRIP = [
   { title: "Not a job board", line: "You can't apply here. It shows where programs led.", Icon: Briefcase },
@@ -27,6 +29,8 @@ const SECOND = `${buttonVariants({ variant: "outline", size: "action" })} lift w
 const H2 = "font-heading text-[28px] leading-[1.15] font-extrabold tracking-tight text-balance sm:text-[44px]";
 const LEAD = "max-w-prose text-lg text-pretty text-foreground/85";
 // U41 rework: every section but the hero is as tall as its content, 48 px above and below it (96 px between sections).
+// a-radar-polish (Dec 14): every section's content sits in the hero's max-w-6xl wrapper, so all left edges line up; inside
+// it, each section keeps its old reading width (max-w-4xl, or 3xl for the last call), left-aligned.
 const SECTION = "relative px-4 py-12 sm:px-6";
 
 // Footer links: same text and look, with a 44 px tall tap area (DESIGN-SYSTEM 3).
@@ -83,6 +87,25 @@ export default function LandingPage() {
           </div>
         </section>
 
+        {/* a-video-embed (Lance, Dec 13): the 2-minute story right below the hero. Click-to-play; only when a video ID is set.
+            a-video-polish (Dec 14): the hero's width (max-w-6xl), so the heading lines up with the hero title; the player stays
+            at most 896 px, left-aligned. The -3rem scroll margin cancels the 48 px top padding, so /#story lands with the
+            heading (not the section's edge) just under the bar; StoryHashScroll keeps it there through hydration. */}
+        {story && (
+          <section data-scene="story" id="story" aria-labelledby="story-video-title" className={SECTION} style={{ scrollMarginTop: "-3rem" }}>
+            <StoryHashScroll id="story" />
+            <div data-scene-content className="mx-auto flex w-full max-w-6xl flex-col gap-5">
+              <h2 id="story-video-title" className={H2}>
+                {STORY_HEADING}
+              </h2>
+              <p className={LEAD}>A short story about why Reroute exists.</p>
+              <div className="w-full max-w-4xl">
+                <StoryPlayer video={story} />
+              </div>
+            </div>
+          </section>
+        )}
+
         <section data-scene="flyers" id="flyers" aria-labelledby="story-flyers" className={SECTION}>
           <div
             data-glow="coral"
@@ -90,7 +113,8 @@ export default function LandingPage() {
             className="pointer-events-none absolute top-1/2 -left-56 -z-10 size-[600px] max-w-none -translate-y-1/2"
             style={{ backgroundImage: glowGradient(GLOWS[1].color, GLOWS[1].alpha) }}
           />
-          <div data-scene-content className="mx-auto flex w-full max-w-4xl flex-col gap-5">
+          <div data-scene-content className="mx-auto w-full max-w-6xl">
+            <div className="flex w-full max-w-4xl flex-col gap-5">
             {/* Lance's "Time is currency" words, as the flyers' intro. */}
             <p className="font-heading text-xl font-bold text-primary sm:text-2xl">Time is currency.</p>
             <p className={LEAD}>
@@ -111,11 +135,13 @@ export default function LandingPage() {
                 Compare these two
               </Link>
             </div>
+            </div>
           </div>
         </section>
 
         <section data-scene="how" id="how-it-works" aria-labelledby="story-how" className={SECTION}>
-          <div data-scene-content className="mx-auto flex w-full max-w-4xl flex-col gap-5">
+          <div data-scene-content className="mx-auto w-full max-w-6xl">
+            <div className="flex w-full max-w-4xl flex-col gap-5">
             <h2 id="story-how" className={H2}>
               How it works
             </h2>
@@ -147,11 +173,13 @@ export default function LandingPage() {
                 Why we built Reroute
               </Link>
             </div>
+            </div>
           </div>
         </section>
 
         <section data-scene="ari" id="meet-ari" aria-labelledby="story-ari" className={SECTION}>
-          <div data-scene-content className="mx-auto w-full max-w-4xl">
+          <div data-scene-content className="mx-auto w-full max-w-6xl">
+            <div className="w-full max-w-4xl">
             {/* Meet Ari stands out: its own glowing card. No AI answer is shown (none is invented). */}
             <Reveal>
               <div className="ari-card flex flex-col gap-5 rounded-[24px] border-2 p-5 sm:p-8">
@@ -191,31 +219,13 @@ export default function LandingPage() {
                 </div>
               </div>
             </Reveal>
+            </div>
           </div>
         </section>
 
-        {story && (
-          <section data-scene="story" id="story-card" aria-labelledby="story-video-title" className={SECTION}>
-            <div data-scene-content className="mx-auto w-full max-w-4xl">
-              <Reveal>
-                <div className="flex flex-col gap-4 rounded-[24px] border bg-card p-5 text-card-foreground sm:p-8">
-                  <h2 id="story-video-title" className={H2}>
-                    {story.title}
-                  </h2>
-                  <p className={LEAD}>A short story about why Reroute exists.</p>
-                  <div>
-                    <Link href={story.href} className={SECOND}>
-                      <span aria-hidden="true">▶</span> Watch the story
-                    </Link>
-                  </div>
-                </div>
-              </Reveal>
-            </div>
-          </section>
-        )}
-
         <section data-scene="start" aria-labelledby="story-start" className={SECTION}>
-          <div data-scene-content className="mx-auto w-full max-w-3xl">
+          <div data-scene-content className="mx-auto w-full max-w-6xl">
+            <div className="w-full max-w-3xl">
             <Reveal className="flex flex-col items-start gap-5">
               <h2 id="story-start" className={H2}>
                 Pick the road that&apos;s worth your time.
@@ -225,6 +235,7 @@ export default function LandingPage() {
                 Find a paid program
               </Link>
             </Reveal>
+            </div>
           </div>
         </section>
       </main>
