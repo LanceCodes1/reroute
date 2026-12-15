@@ -16,6 +16,17 @@ export const BLANK = "Blank: the flyer doesn't say.";
 export const COMING_SOON_BANNER = "Coming soon: a preview, not live yet";
 export const REROUTE_INSIDE_LINE = "Plan your route before release, with lessons learned from people already home.";
 export const ROUTE_SHARING_LINE = "Share your route to help the next person coming home. No names, and a navigator approves it first.";
+// a-coming-soon-2 (Lance, Dec 15): the non-working samples on those two pages, in Lance's words. Fictional; no names.
+export const RELEASE_PLAN_STEPS = ["Look at programs that pay from Month 1", "Save the ones that fit", "Share the plan with your navigator"];
+export const LESSONS_FROM_HOME = ["Get your ID first. Most programs ask for it.", "Ask if pay starts week one or month two."];
+// Stops are existing sample programs (names come from the sample data by id, never typed in here).
+export const SHARED_ROUTE_STOPS = [
+  { id: "prog-cashout-crew", months: "Months 1–3" },
+  { id: "prog-night-aide", months: "Months 4–6" },
+  { id: "prog-peer-support", months: "Months 7–9" },
+];
+export const SHARED_ITEMS = ["Programs", "Order", "Months"];
+export const NEVER_SHARED_ITEMS = ["Name", "Photo", "Location"];
 
 // The Add Program fields a draft would fill, with ProgramForm's own labels (a test keeps them in step).
 export const DRAFT_FIELDS = [
