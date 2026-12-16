@@ -169,3 +169,97 @@ describe("My Route preview", () => {
     expect(savedRouteView({ ...fake, ids: ["prog-cashout-crew"] }, [retired, ...others]).programs).toEqual([]);
   });
 });
+
+// a-coming-soon (Lance, Dec 14): preview pages for Reroute Inside and Route sharing, in the My Route preview's layout.
+// Changed Dec 15, 2026 (Lance approved: coming-soon pages show a sample, Dec 15): each page now shows a non-working
+// sample of the feature, like My Route, instead of only its title and sentence. Its one button is off (aria-disabled).
+describe("Reroute Inside and Route sharing previews", async () => {
+  const lib = (await import("@/lib/previews")) as Record<string, unknown>;
+  const inside = renderToStaticMarkup(createElement((await import("@/app/whats-next/reroute-inside/page")).default));
+  const sharing = renderToStaticMarkup(createElement((await import("@/app/whats-next/route-sharing/page")).default));
+  const pages = [
+    ["Reroute Inside", inside, "Plan your route before release, with lessons learned from people already home.", "Start my plan (coming soon)"],
+    ["Route sharing", sharing, "Share your route to help the next person coming home. No names, and a navigator approves it first.", "Share my route (coming soon)"],
+  ] as const;
+  const listItems = (html: string, marker: string) => {
+    const start = html.indexOf(marker);
+    const end = html.slice(start).search(/<\/(ol|ul)>/) + start; // the list the marker opens
+    // what a screen reader reads: aria-hidden step numbers left out
+    return [...html.slice(start, end).matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((m) => plain(m[1].replace(/<span aria-hidden[^>]*>[^<]*<\/span>/g, "")));
+  };
+
+  it("the banner and the two lines are Lance's words, exactly", () => {
+    expect(lib.COMING_SOON_BANNER).toBe("Coming soon: a preview, not live yet");
+    expect(lib.REROUTE_INSIDE_LINE).toBe(pages[0][2]);
+    expect(lib.ROUTE_SHARING_LINE).toBe(pages[1][2]);
+  });
+
+  for (const [title, html, line, button] of pages) {
+    it(`${title}: banner first (bold, role=note), the way back, one h1 "${title}", then its sentence`, () => {
+      const tag = /<[^>]*data-preview-banner[^>]*>/.exec(html)![0];
+      expect(tag).toMatch(/font-bold/);
+      expect(tag).toMatch(/role="note"/);
+      expect(html.indexOf("data-preview-banner")).toBeLessThan(html.indexOf("<h1"));
+      expect(plain(html).startsWith(`Coming soon: a preview, not live yet ← What's next ${title} ${line}`)).toBe(true);
+      expect((html.match(/<h1[ >]/g) ?? []).length).toBe(1);
+      expect(html).toMatch(new RegExp(`<h1[^>]*>${title}</h1>`));
+    });
+
+    it(`${title}: one off button, "${button}": aria-disabled, says why, does nothing; no form or text box; the only link goes back`, () => {
+      const buttons = [...html.matchAll(/<button[^>]*>([\s\S]*?)<\/button>/g)];
+      expect(buttons.map((b) => plain(b[1]))).toEqual([button]);
+      const b = /<button[^>]*>/.exec(buttons[0][0])![0];
+      expect(b).toMatch(/type="button"/);
+      expect(b).toMatch(/aria-disabled="true"/);
+      expect(b).toMatch(/aria-describedby="[^"]+"/);
+      expect(b).not.toMatch(/on[A-Z]|href=/);
+      expect(plain(html)).toContain("Not working yet");
+      expect(html).not.toMatch(/<(form|input|textarea|select)[ >]/);
+      expect([...html.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1])).toEqual(["/whats-next"]);
+    });
+
+    it(`${title}: a sample, not facts: no pay, outcomes, percentages, "best" or people's names`, () => {
+      const text = plain(html);
+      expect(text).not.toMatch(/%|\$|got a job|within 90 days|reported a job|\bbest\b/i);
+      expect(text).toMatch(/Sample/);
+    });
+  }
+
+  it("Reroute Inside: a sample 'My release plan' card with the three steps in order", () => {
+    expect(plain(inside)).toContain("My release plan");
+    expect(listItems(inside, "data-release-plan")).toEqual([
+      "Look at programs that pay from Month 1",
+      "Save the ones that fit",
+      "Share the plan with your navigator",
+    ]);
+  });
+
+  it("Reroute Inside: 'Lessons from people already home' has the two sample tips, no names", () => {
+    expect(inside).toMatch(/<h2[^>]*>Lessons from people already home<\/h2>/);
+    expect(listItems(inside, "data-lessons")).toEqual([
+      "Get your ID first. Most programs ask for it.",
+      "Ask if pay starts week one or month two.",
+    ]);
+  });
+
+  it("Route sharing: a sample shared route, home 9 months, navigator approved, three stops named from the sample programs", () => {
+    const text = plain(sharing);
+    expect(text).toContain("Home 9 months");
+    expect(text).toContain("Navigator approved ✓");
+    const stops = listItems(sharing, "data-shared-stops");
+    expect(stops).toHaveLength(3);
+    const ids = lib.SHARED_ROUTE_STOPS as { id: string }[];
+    expect(ids).toHaveLength(3);
+    ids.forEach((s, i) => {
+      const name = SEED_PROGRAMS.find((p) => p.id === s.id)!.name; // existing sample programs only
+      expect(stops[i]).toContain(name);
+    });
+  });
+
+  it("Route sharing: 'What's shared' and 'Never shared' lists", () => {
+    expect(sharing).toMatch(/<h2[^>]*>What&#x27;s shared<\/h2>/);
+    expect(sharing).toMatch(/<h2[^>]*>Never shared<\/h2>/);
+    expect(listItems(sharing, "data-shared-list")).toEqual(["Programs", "Order", "Months"]);
+    expect(listItems(sharing, "data-never-shared")).toEqual(["Name", "Photo", "Location"]);
+  });
+});

@@ -99,7 +99,7 @@
   --action-foreground: #101820;
   --teal-text: #00796F;
   --edge: #5F6B76;
-  --focus: #101820;
+  --focus: #00796F; /* teal (Lance, Dec 14): the selected teal, 4.85:1 page, 5.30:1 card, 3.38:1 midnight bar, 3.23:1 amber button */
   --chart-1: oklch(0.5940 0.0443 196.0233);
   --chart-2: oklch(0.7214 0.1337 49.9802);
   --chart-3: oklch(0.8721 0.0864 68.5474);
@@ -164,7 +164,7 @@
   --action-foreground: #101820;
   --teal-text: #1FB5A7;
   --edge: #8D9AA4;
-  --focus: #FFBF47;
+  --focus: #2EC4A0; /* teal (Lance, Dec 14): 8.11:1 page, 6.37:1 card */
   --chart-1: oklch(0.5940 0.0443 196.0233);
   --chart-2: oklch(0.7214 0.1337 49.9802);
   --chart-3: oklch(0.8721 0.0864 68.5474);
@@ -565,4 +565,63 @@ html:has(.landing-story) {
   top: 50%;
   height: max(100%, 44px);
   transform: translateY(-50%);
+}
+
+/* ==========================================================================================================================
+   Select-style restyle (Lance, Dec 14). Selected = a 2 px teal-green ring (--selected) plus a light teal fill
+   (--selected-fill) and a check; the focus ring uses the same teal (--focus above). The fill is solid per theme, laid over
+   the surface as a background image so it wins over bg-card: a see-through teal lifts the dark card and drops muted text
+   under AA. Light: fill #E6F2F0 (ring 4.62:1, muted text 4.76:1). Dark: fill #163330 (ring 6.14:1, muted text 4.70:1).
+   Numbers are checked in selectStyle.test.ts.
+   ========================================================================================================================== */
+@theme inline {
+  --color-selected: var(--selected);
+}
+:root {
+  --selected: #00796F;
+  --selected-fill: #E6F2F0;
+}
+.dark {
+  --selected: #2EC4A0;
+  --selected-fill: #163330;
+}
+@utility selected-fill {
+  background-image: linear-gradient(var(--selected-fill), var(--selected-fill));
+}
+
+/* Phone fix (Lance, Dec 14): iOS Safari zooms the whole page when a field is under 16 px, which pushed the Ari sheet off the right edge.
+   Every text field, text box and menu is 16 px below md. Unlayered, so it wins over the utility classes. */
+@media (max-width: 767.98px) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"], [type="submit"], [type="button"], [type="color"], [type="image"]),
+  textarea,
+  select {
+    font-size: 16px;
+  }
+  /* While a field has focus the keyboard is up: the bottom nav (and the Compare bar that sits on it) step out of the way, and come back on blur. */
+  body:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"], [type="submit"], [type="button"], [type="color"], [type="image"]), textarea, select):focus) [data-phone-nav] {
+    display: none;
+  }
+  body:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"], [type="submit"], [type="button"], [type="color"], [type="image"]), textarea, select):focus) [data-compare-bar] {
+    bottom: 0;
+  }
+}
+
+/* Clerk badge fix (Lance, Dec 14): Clerk's appearance.layout.unsafe_disableDevelopmentModeWarnings does not hide the
+   sign-in box's "Development mode" line in this Clerk version. That line is the only <p> sitting directly in the footer
+   item's inner div; "Secured by Clerk" is nested deeper, so it stays. Cosmetic only: keys and auth are unchanged. */
+.cl-footerItem > div > p {
+  display: none;
+}
+
+/* Send a flyer fill cue (Lance, Dec 15): the faint tint behind a field Ari filled (with a darker border, soft shadow and
+   medium text, see fillCue.ts). Light sits on the page, dark on the card color. Text on it: light 17.0:1, dark 11.6:1.
+   Numbers are checked in flyerFill.test.ts. */
+@theme inline {
+  --color-filled: var(--filled);
+}
+:root {
+  --filled: #FFFCF5;
+}
+.dark {
+  --filled: #26343F;
 }

@@ -52,7 +52,7 @@ async function AriFor({ raw, example, note }: { raw: string | string[]; example:
           Asking about {programs.length} programs
         </h2>
         {/* R2: one plain line saying where these came from. */}
-        <p className="text-sm text-foreground">{example ? "Example: you haven't picked programs yet." : "The programs you picked"}</p>
+        <p className="text-sm text-foreground">{example ? "Showing an example. Pick your own with Choose programs." : "The programs you picked"}</p>
         {/* R2: flat labels, not buttons: a quiet fill, no outline, no pill, no shadow. */}
         <ul className="flex flex-wrap justify-center gap-2">
           {programs.map((p) => (

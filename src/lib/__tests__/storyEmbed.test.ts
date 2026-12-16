@@ -1,5 +1,6 @@
 import { createElement, isValidElement, type ReactElement, type ReactNode } from "react";
 import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { StoryFrame } from "@/components/StoryPlayer";
@@ -32,12 +33,33 @@ describe("story player: before the click", () => {
     expect(h).not.toMatch(/youtube|ytimg|googlevideo/i);
   });
 
-  it("2. the poster is the local share image, with alt text", () => {
-    expect(STORY_POSTER.src).toBe("/opengraph-image");
-    expect(STORY_POSTER.alt.trim().length).toBeGreaterThan(10);
+  // Lance picked a still from the video, Dec 14: the poster was /opengraph-image (approved test change, logged in docs/logs/poster.md).
+  it("2. the poster is the local still from the video, with alt text", () => {
+    expect(STORY_POSTER.src).toBe("/story/poster.jpg");
+    expect(STORY_POSTER.alt).toBe("A man at a Los Angeles bus stop at sunset, looking up as the bus arrives.");
     const img = /<img[^>]*>/.exec(html(false))?.[0] ?? "";
     expect(img).toContain(`alt="${STORY_POSTER.alt}"`);
-    expect(img).toMatch(/src="\/opengraph-image/);
+    expect(img).toMatch(/src="\/story\/poster\.jpg"/);
+  });
+
+  it("2b. the poster file is a 1600x900 JPEG under 200 KB, served from public/", () => {
+    const buf = readFileSync(join(process.cwd(), "public/story/poster.jpg"));
+    expect(buf.length).toBeLessThan(200 * 1024);
+    expect([buf[0], buf[1], buf[2]]).toEqual([0xff, 0xd8, 0xff]); // JPEG
+    // Walk the JPEG markers to the frame header (SOF0-SOF15, not DHT/JPG/DAC) for its size.
+    let i = 2;
+    let size: [number, number] | null = null;
+    while (i < buf.length - 9) {
+      if (buf[i] !== 0xff) break;
+      const m = buf[i + 1];
+      const len = buf.readUInt16BE(i + 2);
+      if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) {
+        size = [buf.readUInt16BE(i + 7), buf.readUInt16BE(i + 5)];
+        break;
+      }
+      i += 2 + len;
+    }
+    expect(size).toEqual([1600, 900]);
   });
 
   it("3. a real button, at least 44 px tall, named for the video", () => {

@@ -11,12 +11,34 @@
   .ari-copilot[data-frame="true"] {
     bottom: calc(4.5rem + env(safe-area-inset-bottom) + 1rem + var(--cp-lift, 0rem));
   }
+  /* A field has focus, so the bottom nav is hidden (globals.css): the spark and sheet drop to where the nav was. */
+  body:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"], [type="submit"], [type="button"], [type="color"], [type="image"]), textarea, select):focus) .ari-copilot[data-frame="true"] {
+    bottom: 1rem;
+  }
+  /* Sheet open: the nav steps out and the sheet sits at the screen bottom whether or not the text box has focus, so tapping a button inside
+     it (which blurs the box) never moves the sheet between finger down and finger up. */
+  body:has(.ari-copilot[data-open="true"]) [data-phone-nav] {
+    display: none;
+  }
+  body:has(.ari-copilot[data-open="true"]) [data-compare-bar] {
+    bottom: 0;
+  }
+  .ari-copilot[data-open="true"][data-frame="true"] {
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+  }
+  /* Keyboard up: the sheet's bottom is the top of the keyboard, innerHeight - (vv.height + vv.offsetTop), set by AriCopilot as --cp-kb. */
+  .ari-copilot[data-kb="true"] {
+    bottom: var(--cp-kb) !important;
+  }
 }
 
 /* The spark: 36 px art in a 44 px tap area, fully inside the page (no tuck, nothing cut off). Hover, focus and open only lift it a
    little and add a glow; it never moves sideways (Lance, Dec 13: "any cut-off looks like a glitch"). */
 .ari-copilot-spark {
   transform: none;
+  /* Never `all`: the Reduce Motion safety net gives every element a 0.01 ms duration, and a visibility change that is even a hair late would
+     make focus() on the just-shown spark fail. */
+  transition-property: transform, filter;
 }
 .ari-copilot-spark:hover,
 .ari-copilot-spark:focus,
@@ -95,6 +117,7 @@
 .ari-copilot-bubble {
   width: min(23.75rem, calc(100vw - 1.5rem));
   max-height: calc(100dvh - 6.5rem - var(--cp-lift, 0rem));
+  background: var(--card); /* plain opaque fallback for a browser without color-mix: never see-through */
   background: color-mix(in srgb, var(--ari-violet) 14%, var(--card));
   border: 2px solid var(--ari-violet);
   box-shadow:
@@ -102,8 +125,50 @@
     0 16px 44px rgb(0 0 0 / 0.38);
   --muted-foreground: color-mix(in srgb, var(--card-foreground) 74%, var(--card));
 }
+/* Phones (Lance, Dec 14): about 40% of the screen so the page behind stays visible; only the reply area scrolls, the title, field, mic and Send
+   stay put. Never shorter than 15 rem (short landscape phones) and never taller than the room above the keyboard. */
 @media (max-width: 767.98px) {
+  .ari-copilot .ari-copilot-bubble,
   .ari-copilot[data-frame="true"] .ari-copilot-bubble {
-    max-height: calc(100dvh - 11rem - env(safe-area-inset-bottom) - var(--cp-lift, 0rem));
+    max-height: min(max(40dvh, 15rem), calc(100dvh - 6.5rem - var(--cp-lift, 0rem) - var(--cp-kb, 0px)));
   }
+  /* Keyboard up (Lance, Dec 14): up to about 90% of the room above the keyboard, so the reply, Back and the offer show without scrolling. */
+  .ari-copilot[data-kb="true"] .ari-copilot-bubble {
+    max-height: calc((100dvh - var(--cp-kb)) * 0.9);
+  }
+}
+
+/* The text box grows smoothly as the words come (only when the person allows motion; Reduce Motion jumps). */
+@media (prefers-reduced-motion: no-preference) {
+  .ari-copilot-input {
+    transition: height 120ms ease-out;
+  }
+}
+/* Reduce Motion: no transition at all (the app-wide rule only shortens it to a blink), so the height is right at once. */
+@media (prefers-reduced-motion: reduce) {
+  .ari-copilot-input {
+    transition: none !important;
+  }
+}
+
+/* The sheet sits above ALL page chrome while open (the header and the More sheet are 50, the nav 40, the Compare bar 30), and the spark steps
+   aside: it can't be cut off at the edge or sit over the sheet (Lance, real iPhone, Dec 14). Closing brings it back. */
+.ari-copilot[data-open="true"] {
+  z-index: 60;
+}
+.ari-copilot[data-open="true"] .ari-copilot-spark {
+  visibility: hidden;
+}
+
+/* The text box has ONE focus ring: 2 px, touching its own border (which takes the ring's color), no gap. The old 3 px ring 2 px off the border read as
+   a heavy double outline. --focus is 3:1 against the sheet in light and dark. */
+.ari-copilot-input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 0;
+  border-color: var(--focus);
+}
+
+/* While the sheet is open the page's own help button gets out of its way (Lance's iPhone, Dec 14). */
+body:has(.ari-copilot[data-open="true"]) [data-page-guide] {
+  visibility: hidden;
 }

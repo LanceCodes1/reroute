@@ -46,6 +46,7 @@ After Demo Day (not planned now): manual dark/light toggle, Path Builder time ho
 - Dec 6: smoke runs against a remote site (preview, production) use 2 Playwright workers instead of Playwright's default (5 on a 10-core Mac); local runs keep the default. Reason: Clerk Development rate limit tripped on the L3 production smoke.
 - Dec 6 (Lance): U21's key-moment pin rules replace the ones first planned (see the U21 section).
 - Dec 10 (Lance): Compare Where it led may show "about N%" on hover, tap or keyboard focus only (never by default, never to Ari); edges "under 1%" / "over 99%"; popover colors. Exception noted in scope.md and DESIGN-SYSTEM.md. Branch b-chart-percent, log docs/logs/chart-percent.md.
+- Dec 14 (Lance): selected look is teal (2 px `--selected` ring + light `--selected-fill` + check, one shared style), the focus ring is the same teal, and every clickable card and chip hovers with the Sample routes tabs' lift. Branch b-select-style, log docs/logs/select-style.md, screenshots docs/design/select-style/.
 
 ---
 
@@ -127,3 +128,10 @@ Decisions (Lance): one selection style everywhere = 2 px ring in the focus color
 44 px tap targets; Ari's card uses `--ari-violet` (#6D4AE0 / #A99BFF); landing pay chip outlined; program page labels
 sentence case with "Add to compare" its one amber button. Compare spacing tightened so 200 px of chart stays on the first
 screen. Log: docs/logs/hallmark-fixes.md.
+
+## Coming-soon samples (Dec 15, 2026, branch a-coming-soon-2)
+Lance's review: /whats-next/reroute-inside and /whats-next/route-sharing show a non-working sample in the My Route
+preview's look (Card, pill, PREVIEW_H2, OffButton), not just a title and a sentence. Reroute Inside: a "My release
+plan" card (3 steps) and two sample tips. Route sharing: a sample shared route (3 sample programs, Months 1–9),
+"What's shared" and "Never shared". One off button each: OffButton's new `ariaOnly` mode (aria-disabled, focusable, no
+handler, "Not working yet" beside it; label 4.65:1 light, 5.61:1 dark). My Route and Flyer Drop keep `disabled`.

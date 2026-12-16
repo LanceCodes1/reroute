@@ -22,6 +22,7 @@ import { FlyerDropCard } from "@/components/FlyerDropCard";
 import { PARTICIPANT_LABEL, WaitingFlyers } from "@/components/WaitingFlyers";
 import { toWaitingRows } from "@/lib/flyer/waitingRows";
 import { OWN_FLYER_LINE } from "@/lib/flyer/reviewFlyer";
+import { DEMO_LINE } from "@/lib/demoProps";
 import { approveFlyerAction, rejectFlyerAction } from "./flyerActions";
 import { PAGE_HEADING } from "@/lib/pageHeading";
 
@@ -77,6 +78,7 @@ const SAVED_MESSAGES: Record<string, string> = {
   flyer_approved: "Flyer approved. It's live on the public pages now.",
   flyer_rejected: "Flyer rejected. It's in Retired programs.",
   flyer_own: OWN_FLYER_LINE,
+  demo_kept: DEMO_LINE, // Demo Day props: nothing was written
 };
 
 async function NavigatorGate({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {

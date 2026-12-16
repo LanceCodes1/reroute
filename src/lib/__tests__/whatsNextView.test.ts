@@ -33,11 +33,13 @@ describe("WhatsNextView", () => {
 
   // Changed Dec 9, 2026 (Flyer Drop v1, Lance approved updating the what's-next tests): Flyer Drop moves to Live today,
   // last, with the scope.md sentence Lance gave word for word.
-  it("lists the six live features in order", () => {
+  // Changed Dec 14, 2026 (radar sweep Dec 14, Lance approved): four more live features (titles only, except Ari Copilot's line).
+  it("lists the ten live features in order", () => {
     const live = items("live");
-    expect(live).toHaveLength(6);
+    expect(live).toHaveLength(10);
     const titles = [...section("live").matchAll(/<h3[^>]*>([^<]+)<\/h3>/g)].map((m) => plain(m[1]));
-    expect(titles).toEqual(["Compare programs", "Path Builder", "Ask Ari", "Navigator approval", "Reroute in Claude", "Flyer Drop"]);
+    expect(titles).toEqual(["Compare programs", "Path Builder", "Ask Ari", "Navigator approval", "Reroute in Claude", "Flyer Drop", "Build my stack", "Sample routes", "Ari Copilot", "The two-minute story video"]);
+    expect(live[8]).toContain("Type or talk, answers out loud.");
     expect(section("live")).not.toContain("Coming soon");
     // Each line was checked against the code (L2); pinned so a rewrite can't drift into something untrue.
     const sentences = [
@@ -48,7 +50,7 @@ describe("WhatsNextView", () => {
       "Add Reroute to Claude to look up programs, pay and outcomes. It only reads and can't change anything.",
       "Snap a photo of a program flyer, and Reroute turns it into a listing for a navigator to approve.",
     ];
-    live.forEach((item, i) => expect(item).toContain(sentences[i]));
+    live.slice(0, sentences.length).forEach((item, i) => expect(item).toContain(sentences[i])); // the four new ones are titles (Ari Copilot checked above)
   });
 
   // Changed Dec 8, 2026 (U45, Lance approved the matching whatsNextView changes): My Route joins as a fourth card, and
@@ -78,15 +80,20 @@ describe("WhatsNextView", () => {
 
   // Changed Dec 8, 2026 (U45, Lance approved): Flyer Drop's and My Route's cards link to their preview pages. Still one
   // button (Explore programs), and still no <button>.
-  it("has one button, Explore programs, going to /programs, plus the two preview links on their cards", () => {
+  // Changed Dec 14, 2026 (radar sweep Dec 14, Lance approved): Flyer Drop's link says "Send a flyer" and goes to the live page.
+  // Changed Dec 14, 2026 (Lance approved: coming-soon previews, Dec 14): Reroute Inside and Route sharing link to their
+  // new preview pages, like My Route.
+  it("has one button, Explore programs, going to /programs, plus Send a flyer and the three preview links on their cards", () => {
     const links = [...html.matchAll(/<a [^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => [m[1], plain(m[2])]);
     expect(links).toEqual([
-      ["/whats-next/flyer-drop", "See the Flyer Drop preview →"],
+      ["/flyer-drop", "Send a flyer →"],
+      ["/whats-next/reroute-inside", "See the Reroute Inside preview →"],
+      ["/whats-next/route-sharing", "See the Route sharing preview →"],
       ["/whats-next/my-route", "See the My Route preview →"],
       ["/programs", "Explore programs"],
     ]);
     // Flyer Drop v1 (Lance approved): its card, and the link to its example page, now sit in Live today.
-    expect(section("live")).toContain('href="/whats-next/flyer-drop"');
+    expect(section("live")).toContain('href="/flyer-drop"');
     expect(section("next")).not.toContain('href="/whats-next/flyer-drop"');
     expect(html).not.toContain("<button");
   });

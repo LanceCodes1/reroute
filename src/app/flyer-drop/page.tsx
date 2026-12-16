@@ -25,6 +25,7 @@ async function Gate({ searchParams }: { searchParams: Promise<{ sent?: string }>
     <FlyerDrop
       hideConditions
       samples
+      fillCue
       action={sendFlyerAction}
       endpoint={PARTICIPANT_ENDPOINT}
       submitLabel={SEND_LABEL}

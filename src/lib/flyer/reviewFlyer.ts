@@ -1,4 +1,5 @@
 import { isNavigator } from "@/lib/isNavigator";
+import { isDemoProgram } from "@/lib/demoProps";
 
 // Flyer Drop v2: a navigator decides a participant's pending flyer. Approve = live (active); reject = retired, never
 // deleted. Only pending flyers change. Self-approval never counts; rejecting your own is allowed (a withdraw).
@@ -22,7 +23,8 @@ export type FlyerReviewResult =
   | { ok: false; forbidden: true }
   | { ok: false; error: "decision" }
   | { ok: false; notPending: true }
-  | { ok: false; ownSubmission: true };
+  | { ok: false; ownSubmission: true }
+  | { ok: false; demo: true };
 
 // The filter for the one write. Pending only. Approving also needs a sender who isn't the caller; a null sender is
 // spelled out, because in SQL "submittedBy <> x" is not true for NULL.
@@ -45,6 +47,7 @@ export async function reviewFlyer(deps: FlyerReviewDeps, id: string, decision: s
   if (decision !== "approve" && decision !== "reject") return { ok: false, error: "decision" };
   const programId = typeof id === "string" ? id.trim() : "";
   if (!programId) return { ok: false, notPending: true };
+  if (isDemoProgram(programId)) return { ok: false, demo: true }; // Demo Day prop: never written, whatever the decision
 
   const to: Target = decision === "approve" ? "active" : "retired";
   if ((await deps.db.decide(programId, to, callerId)) === 1) return { ok: true, decision };
