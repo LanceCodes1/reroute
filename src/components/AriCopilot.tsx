@@ -20,6 +20,7 @@ import { PRIVACY_NOTE, UNSUPPORTED_LINE, trimSpoken } from "@/lib/copilot/speech
 import { useCopilotMic } from "@/components/useCopilotMic";
 import { refreshSession } from "@/lib/sessionRefresh";
 import { headerSignInHref } from "@/lib/signInReturn";
+import { isHere } from "@/lib/copilot/offerHere";
 import { useAriVoice } from "@/components/useAriVoice";
 import { AriVoiceControls } from "@/components/AriVoiceControls";
 
@@ -78,6 +79,8 @@ export function AriCopilot({ voiceEnabled = false }: { voiceEnabled?: boolean })
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [turn, setTurn] = useState<Turn | null>(null);
+  // Never show an offer to the page the person is already on (it would look like a tap that does nothing; Lance, Dec 15).
+  const shownOffer = turn?.offer && !isHere(turn.offer.href, pathname ?? "", typeof window === "undefined" ? "" : window.location.search) ? turn.offer : null;
   const [text, setText] = useState("");
   const [kb, setKb] = useState(0); // phone keyboard height over the page, so the sheet rides above it (0 on desktop)
   const history = useRef<{ role: "user" | "assistant"; content: string }[]>([]);
@@ -351,7 +354,7 @@ export function AriCopilot({ voiceEnabled = false }: { voiceEnabled?: boolean })
                 {!busy && turn && <p data-copilot-reply>{turn.reply}</p>}
                 {!busy && turn?.undo && turn.action && <p className="font-semibold text-primary" data-copilot-doing>{turn.action.doing}</p>}
               </div>
-              {!busy && (turn?.undo || turn?.offer) && (
+              {!busy && (turn?.undo || shownOffer) && (
                 <div className="flex shrink-0 flex-wrap gap-2">
               {!busy && turn?.undo && (
                 <button
@@ -366,19 +369,20 @@ export function AriCopilot({ voiceEnabled = false }: { voiceEnabled?: boolean })
                   Back
                 </button>
               )}
-              {!busy && turn?.offer && (
+              {!busy && shownOffer && (
                 <button
                   type="button"
                   onClick={() => {
-                    const ran = run(turn.offer!);
+                    if (!turn) return;
+                    const ran = run(shownOffer);
                     // Back still undoes everything this answer did: earlier picks and the page it started from.
                     const undo = ran && turn.undo ? { ...turn.undo, navigated: turn.undo.navigated || ran.navigated } : ran;
-                    setTurn({ ...turn, action: turn.offer, offer: null, undo });
+                    setTurn({ ...turn, action: shownOffer, offer: null, undo });
                     input.current?.focus();
                   }}
                   className="inline-flex min-h-11 w-fit shrink-0 cursor-pointer items-center rounded-lg bg-primary px-4 font-semibold text-primary-foreground focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus"
                 >
-                  {turn.offer.label}
+                  {shownOffer.label}
                 </button>
               )}
                 </div>

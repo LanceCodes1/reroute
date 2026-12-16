@@ -73,12 +73,14 @@ export function resolveToolCall(call: ToolCall | null | undefined, ctx: ResolveC
         return named && named.ids.length + named.unknown.length > 0 ? safe(FIXED_LINES.notFound, null, BROWSE()) : safe(FIXED_LINES.fallback);
       }
       const ids = named.ids;
+      if (ctx.page === "compare") return onCompare(ids, ctx);
       const picks: CopilotAct = { label: "Select programs", doing: "Ari is selecting those programs…", href: null, picks: ids };
       return words(input, FIXED_LINES.picked, picks, ids.length >= 2 ? open("Compare", buildCompareHref(ids)) : null);
     }
     case "open_compare": {
       const { ids, unknown } = idsOrCurrent();
       if (unknown) return safe(FIXED_LINES.notFound, null, BROWSE());
+      if (named && ids.length >= 2 && ctx.page === "compare") return onCompare(ids, ctx);
       if (ids.length < 2) return safe(FIXED_LINES.needSome, BROWSE());
       return words(input, "Here is the comparison.", open("Compare", buildCompareHref(ids), named ? ids : null));
     }
@@ -113,6 +115,19 @@ export function resolveToolCall(call: ToolCall | null | undefined, ctx: ResolveC
       return safe(FIXED_LINES.offTopic, null, BROWSE());
     }
   }
+}
+
+// On /compare an offer to open Compare would go to the same or a near-same page and look like nothing happened (Lance, Dec 15). Code-built words, Open Browse.
+const joinNames = (n: string[]) => (n.length > 1 ? `${n.slice(0, -1).join(", ")} and ${n[n.length - 1]}` : (n[0] ?? ""));
+function onCompare(ids: string[], ctx: ResolveContext): CopilotAnswer {
+  const byId = new Map(ctx.programs.map((p) => [p.id, p]));
+  const list = joinNames(ids.map((id) => byId.get(id)?.name ?? ""));
+  const line = ids.every((id) => ctx.currentIds.includes(id))
+    ? `They're already side by side here: ${list}. Tap Open Browse to see them with every other program.`
+    : ids.every((id) => byId.get(id)?.paysEarly)
+      ? `These pay early: ${list}. Tap Open Browse to see them ticked.`
+      : `Here they are: ${list}. Tap Open Browse to see them ticked.`;
+  return safe(line, { label: "Select programs", doing: "Ari is selecting those programs…", href: null, picks: ids }, BROWSE());
 }
 
 function goTo(page: PageName, input: Record<string, unknown>, ctx: ResolveContext): CopilotAnswer {
