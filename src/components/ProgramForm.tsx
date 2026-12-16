@@ -11,6 +11,7 @@ import type { ProgramFormState } from "@/app/navigator/actions";
 import type { ProgramErrors, RawProgramInput } from "@/lib/validateProgramInput";
 import { formDataToRaw } from "@/lib/programFormValues";
 import { keepOnFailure, offlineMessage } from "@/lib/keepOnFailure";
+import { FILLED_FIELD, isFilledField } from "@/lib/flyer/fillCue";
 
 type Props = {
   action: (prev: ProgramFormState, formData: FormData) => Promise<ProgramFormState>;
@@ -21,6 +22,8 @@ type Props = {
   initialErrors?: ProgramErrors;
   // Flyer Drop v2 (participants): the server always saves conditions as Unknown, so their form leaves the picker out.
   hideConditions?: boolean;
+  // Send a flyer (Dec 15): fields Ari filled stand out (data-ari-filled + FILLED_FIELD; Base UI sets its own data-filled), and the mark follows edits.
+  markFilled?: boolean;
 };
 
 const selectClass =
@@ -30,7 +33,7 @@ const inputClass = "h-11";
 
 const CASH = ["hourly", "per_period", "total", "milestone"];
 
-export function ProgramForm({ action, initialValues = {}, submitLabel, notice, initialErrors, hideConditions = false }: Props) {
+export function ProgramForm({ action, initialValues = {}, submitLabel, notice, initialErrors, hideConditions = false, markFilled = false }: Props) {
   // React 19 resets the DOM after an action; remounting the form after each result makes every
   // field re-render from the submitted values instead of falling back to the first option.
   const [attempt, setAttempt] = useState(0);
@@ -58,12 +61,13 @@ export function ProgramForm({ action, initialValues = {}, submitLabel, notice, i
     const err = errors[key];
     const props = {
       id: key,
+      ...(markFilled && { "data-fillable": "", "data-ari-filled": isFilledField(key, values[key]) ? "" : undefined }),
       name: key,
       "aria-invalid": err ? true : undefined,
       "aria-describedby": err ? `${key}-error` : hint ? `${key}-hint` : undefined,
     };
     return (
-      <div className="flex flex-col gap-1.5">
+      <div data-field={key} className="flex scroll-mt-4 flex-col gap-1.5">
         <Label htmlFor={key}>{label}</Label>
         {control(props)}
         {hint && !err && (
@@ -76,19 +80,22 @@ export function ProgramForm({ action, initialValues = {}, submitLabel, notice, i
     );
   };
 
+  const fill = markFilled ? ` ${FILLED_FIELD}` : "";
+  // Menus are controlled, so their mark comes from state; text fields are marked on input (below).
+  const menuFill = (key: string, value: string) => (markFilled ? { "data-ari-filled": isFilledField(key, value) ? "" : undefined } : {});
   const text = (key: string, label: string, hint?: string, extra: object = {}) =>
-    field(key, label, (p) => <Input {...p} {...extra} className={inputClass} defaultValue={values[key] ?? ""} />, hint);
+    field(key, label, (p) => <Input {...p} {...extra} className={`${inputClass}${fill}`} defaultValue={values[key] ?? ""} />, hint);
   const area = (key: string, label: string, hint?: string) =>
-    field(key, label, (p) => <Textarea {...p} className={textareaClass} defaultValue={values[key] ?? ""} />, hint);
+    field(key, label, (p) => <Textarea {...p} className={`${textareaClass}${fill}`} defaultValue={values[key] ?? ""} />, hint);
+  // Typing in or clearing a text field updates its filled mark.
+  const onInput = (e: React.FormEvent<HTMLFormElement>) => {
+    const el = e.target as HTMLInputElement | HTMLTextAreaElement;
+    if (el.hasAttribute?.("data-fillable")) el.toggleAttribute("data-ari-filled", isFilledField(el.name, el.value));
+  };
 
   return (
-    <form key={attempt} action={formAction} className="flex flex-col gap-5" noValidate>
-      {notice && (
-        <p data-form-notice className="flex items-start gap-2 rounded-lg border-2 border-edge bg-muted px-4 py-3 font-semibold text-foreground">
-          <Sparkles aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
-          {notice}
-        </p>
-      )}
+    <form key={attempt} action={formAction} onInput={markFilled ? onInput : undefined} className="flex flex-col gap-5" noValidate>
+      {notice && <FormNotice>{notice}</FormNotice>}
       {state?.message && (
         <p role="alert" className="rounded-lg border border-destructive bg-card px-4 py-2 text-sm text-destructive">
           {state.message}
@@ -116,7 +123,8 @@ export function ProgramForm({ action, initialValues = {}, submitLabel, notice, i
         {field("payType", "How does it pay?", (p) => (
           <select
             {...p}
-            className={selectClass}
+            {...menuFill("payType", payType)}
+            className={`${selectClass}${fill}`}
             value={payType}
             onChange={(e) => setPayType(e.target.value)}
           >
@@ -136,7 +144,7 @@ export function ProgramForm({ action, initialValues = {}, submitLabel, notice, i
               text("payMaxAmount", "Top of range (dollars)", "Only if the pay is a range. Optional.", { inputMode: "decimal" })}
             {payType === "per_period" &&
               field("payPeriod", "How often?", (p) => (
-                <select {...p} className={selectClass} value={payPeriod} onChange={(e) => setPayPeriod(e.target.value)}>
+                <select {...p} {...menuFill("payPeriod", payPeriod)} className={`${selectClass}${fill}`} value={payPeriod} onChange={(e) => setPayPeriod(e.target.value)}>
                   <option value="">Choose one</option>
                   <option value="week">Every week</option>
                   <option value="two_weeks">Every two weeks</option>
@@ -155,7 +163,7 @@ export function ProgramForm({ action, initialValues = {}, submitLabel, notice, i
         <legend className="px-1 font-heading text-lg font-semibold">Requirements</legend>
         {!hideConditions &&
           field("conditionsStatus", "Are there conditions to get paid?", (p) => (
-            <select {...p} className={selectClass} value={conditions} onChange={(e) => setConditions(e.target.value)}>
+            <select {...p} {...menuFill("conditionsStatus", conditions)} className={`${selectClass}${fill}`} value={conditions} onChange={(e) => setConditions(e.target.value)}>
               <option value="unknown">Unknown</option>
               <option value="reported">Reported by someone, not checked</option>
               <option value="confirmed">Confirmed by the program</option>
@@ -174,5 +182,15 @@ export function ProgramForm({ action, initialValues = {}, submitLabel, notice, i
         </Button>
       </div>
     </form>
+  );
+}
+
+// The AI-draft banner. Send a flyer renders it above the form itself, so the "Ari filled these" line can sit under it.
+export function FormNotice({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return (
+    <p data-form-notice className={`flex items-start gap-2 rounded-lg border-2 border-edge bg-muted px-4 py-3 font-semibold text-foreground ${className}`}>
+      <Sparkles aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
+      {children}
+    </p>
   );
 }

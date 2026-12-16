@@ -612,3 +612,16 @@ html:has(.landing-story) {
 .cl-footerItem > div > p {
   display: none;
 }
+
+/* Send a flyer fill cue (Lance, Dec 15): the faint tint behind a field Ari filled (with a darker border, soft shadow and
+   medium text, see fillCue.ts). Light sits on the page, dark on the card color. Text on it: light 17.0:1, dark 11.6:1.
+   Numbers are checked in flyerFill.test.ts. */
+@theme inline {
+  --color-filled: var(--filled);
+}
+:root {
+  --filled: #FFFCF5;
+}
+.dark {
+  --filled: #26343F;
+}
