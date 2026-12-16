@@ -6,7 +6,7 @@ import { getRecognitionCtor, idleMic, micReducer, trimSpoken, type RecognitionLi
 // Tap-to-talk with a confirm step (Lance, Dec 12; confirm step Dec 13). The browser's recogniser is only built and started on a tap, so the mic permission is never
 // asked for on load or when the sheet opens. The spoken text goes to onSpoken, which only fills the text box: the person reviews it and presses Send.
 const STOP_WATCHDOG_MS = 4000;
-const SILENCE_MS = 3000; // it listens through short pauses and stops itself after about 3 s of silence (Lance, Dec 14)
+const SILENCE_MS = 5000; // it listens through short pauses and stops itself after about 5 s of silence (Lance, Dec 15; was 3 s)
 
 const noSubscribe = () => () => {};
 const supportNow = (): boolean => getRecognitionCtor(window as never) !== null;

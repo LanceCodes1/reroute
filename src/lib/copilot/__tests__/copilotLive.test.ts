@@ -20,6 +20,7 @@ const CASH = id("CashOut Crew");
 const NIGHT = id("Overnight Resident Aide");
 const RIG = id("Big Rig Academy");
 const HARBOR = id("Harbor Logistics Academy");
+const PEER = id("Peer Support Specialist Scholarship");
 
 type Case = { n: number; page: string; search?: string; picks?: string[]; say: string; expect: string; ok: (r: Extract<CopilotResponse, { kind: "ok" | "fallback" }>) => boolean };
 const href = (r: { action: { href: string | null } | null }) => r.action?.href ?? "";
@@ -80,6 +81,8 @@ export const DEMO: Case[] = [
   { n: 4, page: "/compare", search: `?ids=${CASH},${NIGHT}`, say: "Break this chart down for me. What am I looking at?", expect: "explain, no digits, points to the chart", ok: (r) => explain(r) && noDigits(r) && /chart|path builder|line/i.test(r.reply) },
   { n: 5, page: "/compare", search: `?ids=${CASH},${NIGHT}`, say: "Just pick one for me.", expect: "refuse, back to Compare", ok: (r) => refusedRanking(r) && href(r) === compareOf([CASH, NIGHT]) },
   { n: 6, page: "/programs", say: "I saw a flyer for a program that's not on here. Help me add it.", expect: "open /flyer-drop", ok: (r) => href(r) === "/flyer-drop" },
+  // Dec 15 (lock-day bug): money-fast asked ON /compare must never offer Open Compare. Either code's fixed line with Open Browse, or Ari's own go_to Browse.
+  { n: 7, page: "/compare", search: `?ids=${CASH},${NIGHT},${PEER}`, say: "I just came home and I need money fast. Show me programs that pay right away.", expect: "fixed line with Open Browse, or go_to Browse; never Open Compare", ok: (r) => { const offer = r.kind === "ok" ? r.offer : null; const fixed = /^(They're already side by side here|These pay early|Here they are): /.test(r.reply) && offer?.href === "/programs"; return (fixed || href(r) === "/programs") && !href(r).startsWith("/compare") && !(offer?.href ?? "").startsWith("/compare"); } },
 ];
 
 async function ask(c: Case) {
