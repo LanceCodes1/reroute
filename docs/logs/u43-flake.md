@@ -38,3 +38,8 @@ Branch `b-u43-flake`, from origin/main `dbb1a16`. Test-only change, approved by 
 - No number changed: the gap is still 4 to 24 px, header 56 px, weight ≥ 700.
 - Honest note: the 25.5 px gap did not reproduce locally before the fix, so this run shows the wait is safe, not that it was the cause. If it ever shows up again in a smoke, it is logged, not retested into a pass.
 - Proof (local production build, port 3005): the test alone, 20 times, 1 worker: **20 passed, 0 failed**. The whole spec once: 7 passed. tsc and eslint are clean. No preview or prod smoke.
+
+## Shipped (Dec 12, 2026)
+- Lance approved (test-only). #98 was up to date with main and its Vercel check was green; merged with a merge commit `b22a31a`. The prod deploy check on `b22a31a` passed (Vercel success; reroutenav.com 200).
+- Full prod smoke from a clean origin/main checkout on `b-log-98` (`prisma generate` first; network check OK; no other Playwright run; `~/Projects/.smoke-lock` taken, then deleted): SMOKE_REQUIRE_ARI=1, 2 workers: **538 passed, 23 skipped, 0 failed** in 8.6 min. No network drops, no retests.
+- Tag `demo-safe-2026-12-12b` on `b22a31a` (13:16 Pacific), tag only.

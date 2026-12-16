@@ -158,6 +158,7 @@ Verified: units 2515/0, tsc, lint, build. e2e (round-3.spec.ts updated) NOT run 
 - Lance approved (Dec 14, same reason): u43-frame expects "▶Watch the story" (the ▶ is part of the link text).
 - Second targeted rerun on the #107 preview at 830a107 (Dec 14; network 5/5; lock 08:43:02–08:44:37, trap; 2 workers; same six specs): **66 passed, 1 failed**. The u43-frame sidebar test now passes. New failure: `u43-frame.spec.ts:30` (1280 px, /ari: the header label sat 25.5 px from the theme switch; limit 24), untouched by this PR. It passed in the full preview smoke and in the first rerun, and had a 5/5 retest pass on Dec 12 (c-demo-lines.md). Not retested, per Lance's "any failure: stop". STOPPED: not merged, no prod smoke, no tag.
 - `u43-frame.spec.ts:30` alone on the #107 preview, 5 runs 15 s apart under the lock (08:50:03–08:51:42): **5 of 5 passed**. Retest rule met (known header-gap flake, Lance Dec 10). Lance: "ship it".
+- Shipped (Dec 14): PR #107 merged with a merge commit (a5407fd); prod deploy success; reroutenav.com shows "Watch the 2-minute story" and /about links to /#story. Prod smoke from a clean origin/main checkout (a-log-107, prisma generate first), network 5/5, lock 08:53:05–09:04:12 with the trap, SMOKE_REQUIRE_ARI=1, 2 workers: **587 passed, 0 failed, 8 skipped**, 0 network errors, no retests. Tag demo-safe-2026-12-14a on a5407fd.
 
 ## a-video-polish: story spot lines up with the hero; /#story lands under the bar (Mon Dec 14, 2026, W12)
 Goal: (1) the "Watch the 2-minute story" heading's left edge lines up with the hero title at 1280/1440; the player stays at most 896 px, left-aligned. (2) /#story (fresh load, About, bar, sidebar) lands with the heading just under the top bar, after hydration too.
@@ -166,6 +167,9 @@ How: tests first (storyEmbed.test.ts 8–11 red; new e2e/story-spot.spec.ts red 
 Verified: units 2519/0, tsc, lint, build; local on 3107 under the lock (landing*, round-3, story-spot): 88/88. Heading lands 16 px under the bar on every path. Screenshots: docs/review/video-polish/ (before = prod, after = local).
 - PR #109 preview smoke (Dec 14; network 5/5; under ~/Projects/.smoke-lock with the trap; SMOKE_REQUIRE_ARI=1, 2 workers): **601 passed, 0 failed, 8 skipped**, 0 network errors, no retests. STOPPED before merge.
 - Dec 14: merged origin/main into a-video-polish (#99 Copilot mic came in; no conflicts). Rerun: units 2534/0, tsc, lint, build; local landing*, round-3, story-spot under the lock: 86/86. Lance: "ship it".
+- Shipped (Dec 14): PR #109 merged after merging origin/main (#99) in and rerunning checks (units 2534/0, tsc, lint, build, local 86/86); merge commit 7b6221b; prod deploy success (reroutenav.com has the -3rem scroll margin). Prod smoke from a clean origin/main checkout (a-log-109, prisma generate first), network 5/5, lock 10:52:57–11:04:47 with the trap, SMOKE_REQUIRE_ARI=1, 2 workers: **615 passed, 1 failed, 8 skipped**, 0 network errors. The failure: `sign-in.spec.ts:23` (header Sign in link not found; Clerk load). Retest rule alone on prod, 5 runs 15 s apart under the lock (waited for another lane until 11:16:58): **5 of 5 passed**.
+- **No tag pushed.** Lane C merged #110 (c98fac2) at 10:56, mid-run, so production changed under the smoke; Lane C's demo-safe-2026-12-14c is already on c98fac2, which contains #109. Next free is 14d, but on 7b6221b it would point older than 14c. Waiting for Lance.
+- Lance (Dec 14): no tag; covered by 14c (demo-safe-2026-12-14c on c98fac2, prod smoke 621/0/8, contains #109).
 
 ## a-radar-polish: five fixes from the Dec 14 production radar sweep (Mon Dec 14, 2026, W12)
 Goal (Lance): (2) landing sections share the hero's left edge; (1) hide Clerk's "Development mode" badge (cosmetic, no key/auth change); (6) /whats-next: Flyer Drop's link says "Send a flyer", four more Live today cards; (7) /flyer-drop signed out says what it is; (8) /ari with no picks: "Showing an example. Pick your own with Choose programs."
@@ -181,6 +185,9 @@ Probe on the #113 preview (1280 and 390): sign-in shows only at /sign-in; the he
 Fix (CSS only, no key/middleware/auth change): `.cl-footerItem > div > p { display: none; }` in globals.css. Tests first: e2e/clerk-badge.spec.ts (red on the #113 preview, 4/4 failing) and radarPolish.test.ts 6. A faint orange dotted band from Clerk's dev styling remains under the footer (no text).
 Verified: units 2582/0, tsc, lint, build; local under the lock (clerk-badge + sign-in specs + probe): 14/14. Before/after: docs/review/clerk-badge/.
 - PR #116 preview (Dec 14, under the lock 15:25:38–15:26:21): clerk-badge + sign-in specs and the probe **14/14**; the badge element is present but hidden on /sign-in and the header Sign in path at 1280 and 390. After shots retaken from the preview. STOPPED before merge.
+- Shipped #116 (Dec 14): not behind main; merged with a merge commit (c790bbb); prod deploy success (the badge CSS rule is in the live stylesheet). Prod smoke from a clean checkout of c790bbb (a-log-116, prisma generate first), network 5/5, lock 15:49:36–16:02:14 with the trap, SMOKE_REQUIRE_ARI=1, 2 workers: **649 passed, 4 failed, 10 skipped**, 0 network errors. All 4: `round-3.spec.ts:177` (390/1280 × light/dark), "Story video poster" img not found. Cause: Lane B merged #114 (b88dc7c, new poster with new alt) at 15:50, one minute into the run, so production changed under the smoke; c790bbb's round-3 spec still pins the old alt (#114 updated it). Not a #116 or #113 fault, but the run failed: **no tag** (it would have covered #113 too). Not retested (deterministic). STOPPED.
+- Lance (Dec 14): no rerun; covered by 14f. Lane B ran the prod smoke on b88dc7c from a clean checkout (633 passed, 0 failed) and tagged demo-safe-2026-12-14f, which covers #113, #116 and #114.
+- New rule (Lance, Dec 14): never merge while another lane's prod smoke is running; wait for its tag.
 
 ## a-ios-voice: Ari's voice on iPhone Safari (Mon Dec 14, 2026, W12)
 Problem (Lance): Ari is silent on his iPhone (Safari, Zion picked); laptop Chrome works. Must work on phones before Tuesday's lock.
@@ -191,6 +198,7 @@ Verified: units 2593/0, tsc, lint, build; local on 3107 under the lock 19:01:21�
 - PR #119 preview smoke (Dec 14; network 5/5; under the lock until 19:19:10 with the trap; SMOKE_REQUIRE_ARI=1, 2 workers): **657 passed, 0 failed, 10 skipped**, 0 network errors, no retests. STOPPED before merge.
 - Dec 14: Lance checked #119 on his iPhone: "ship both". Waited for #117 (merged e384368, tagged demo-safe-2026-12-14h). Merged origin/main in (no conflicts; AriCopilot.tsx = #117 plus the one hook line). Rerun: units 2625/0, tsc, lint, build; local voice + copilot + mic + sheet specs under the lock 20:26:37–20:29:29: **108 passed, 0 failed, 3 skipped**.
 - PR #119 preview smoke at 0cb49c9 (Dec 14; network 5/5; lock 20:30:14–20:44:35 with the trap; SMOKE_REQUIRE_ARI=1, 2 workers): **669 passed, 0 failed, 11 skipped**, no retests. Merging (Lance: "ship both").
+- Merged #119 as d17fcd5 (merge commit). Prod smoke from a clean checkout of d17fcd5 (prisma generate; network 5/5; lock 20:45:59–20:59:19 with the trap; SMOKE_REQUIRE_ARI=1, 2 workers): **669 passed, 0 failed, 11 skipped**, no retests. Tagged demo-safe-2026-12-14i on d17fcd5.
 
 ## a-coming-soon: Reroute Inside and Route sharing preview pages (Mon Dec 14, 2026, W12)
 Goal (Lance): /whats-next/reroute-inside and /whats-next/route-sharing in the My Route preview's layout and parts (no new design); each says only its Coming next sentence (Lance's words), under a "Coming soon: a preview, not live yet" banner, with the app header's Sample data label; nothing clickable that pretends to work. Their What's next cards link "See the X preview →".
@@ -199,6 +207,7 @@ Verified: units 2611/0, tsc, lint, build; local on 3107 under the lock 19:38:41�
 - PR #120 preview smoke (Dec 14; network 5/5; lock 19:43:36 onward with the trap; SMOKE_REQUIRE_ARI=1, 2 workers): **657 passed, 0 failed, 10 skipped**, no retests. Screenshots from the preview (390/1280, light/dark): docs/review/coming-soon/. STOPPED before merge.
 - Dec 14: Lance: "ship both" (#119 first, shipped and tagged demo-safe-2026-12-14i). Waited for #108 (merged 37fdc17, tagged demo-safe-2026-12-14j). Merged origin/main in (prompt-log conflict only: kept both sides). Rerun: units 2654/0, tsc, lint, build; local whats-next + u45-previews under the lock 21:37:12–21:37:18: **19/19**.
 - PR #120 preview smoke at 794e8cc (Dec 14; network 5/5; lock 21:38:02–21:52:04 with the trap; SMOKE_REQUIRE_ARI=1, 2 workers): **680 passed, 0 failed, 11 skipped**, no retests. Merging (Lance: "ship both").
+- Merged #120 as 32c6b31 (merge commit). Prod smoke from a clean checkout of 32c6b31 (prisma generate; network 5/5; lock 21:53:07–22:06:21 with the trap; SMOKE_REQUIRE_ARI=1, 2 workers): **680 passed, 0 failed, 11 skipped**, no retests. Tagged demo-safe-2026-12-14k on 32c6b31.
 
 ## a-coming-soon-2: the two coming-soon pages show a sample (Tue Dec 15, 2026, W12)
 Lance's review: Reroute Inside and Route sharing must show what the feature would look like, like My Route (a non-working sample), keeping the banner, back link, title, sentence, Sample data label; fictional data only.
@@ -206,3 +215,28 @@ How: tests first (previews.test.ts 8 red; e2e/u45-previews.spec.ts 8 red on prod
 Verified: units 2660/0, tsc, lint, build; local whats-next + u45-previews under the lock 07:00:37–07:00:55: **23/23**.
 - PR #122 preview smoke at e56b07f (Dec 15; network 5/5; lock 07:01:57–07:31:13 with the trap; SMOKE_REQUIRE_ARI=1, 2 workers): **675 passed, 9 failed, 11 skipped**. (a) The 8 new u45 coming-soon tests: my "a tap sends nothing" check counted the Vercel preview toolbar's OPTIONS / and HEAD (x-vercel-draft-status) requests, which land on a preview only (probe on the preview: the toolbar, not the page or the button). Fixed in the new test: it counts only writes (POST/PUT/PATCH/DELETE) to our site. (b) `compare-demo.spec.ts:176` (390, Ask Ari by keyboard stayed on /compare), untouched by this PR.
 - Retests on the #122 preview under the lock (07:32:23–07:37:14), 5 runs 15 s apart: u45-previews (whole spec, with the fix) **5/5**; compare-demo:176 alone **5/5**. Retest rule met. Screenshots from the preview (390/1280, light/dark): docs/review/coming-soon-2/. STOPPED before merge.
+- Lance checked #122: "ship it". Lock free, no other lane's Playwright run, not behind main (no rerun needed). Merged #122 as 47e36b8 (merge commit); prod deploy success (/whats-next/route-sharing serves "Never shared"). Prod smoke from a clean checkout of 47e36b8 (a-log-122, prisma generate; network 5/5; lock 15:34:07–15:46:39 with the trap; SMOKE_REQUIRE_ARI=1, 2 workers): **684 passed, 0 failed, 11 skipped**, no retests. Tagged demo-safe-2026-12-15a on 47e36b8 (tag only).
+
+## Dec 14–15 ships (summary, Tue Dec 15, 2026)
+Taken only from the logs in this file and docs/logs/ (after a-logs-dec15 brought in the a-log-*, b-log-* and c-log-* lines). "not logged" = no log in docs says it. Prod smoke = passed / failed / skipped.
+
+| PR | Merge commit | demo-safe tag | Prod smoke |
+|---|---|---|---|
+| #107 a-video-embed | a5407fd | demo-safe-2026-12-14a | 587 / 0 / 8 |
+| #99 c-copilot-mic | 71b78c4 | demo-safe-2026-12-14b | 602 / 0 / 8 |
+| #109 a-video-polish | 7b6221b | none: covered by 14c (Lance) | 615 / 1 / 8; sign-in.spec.ts:23 alone 5/5 (prod changed mid-run: #110) |
+| #110 c-frosted | c98fac2 | demo-safe-2026-12-14c | 621 / 0 / 8 |
+| #103 b-ari-voice | not logged | not logged | not logged |
+| #111 c-phone-fix | 0014804 | demo-safe-2026-12-14e | 649 / 0 / 10 |
+| #113 a-radar-polish | f6743ed | none: covered by 14f (Lance) | not run (stopped before it started) |
+| #116 a-clerk-badge | c790bbb | none: covered by 14f (Lance) | 649 / 4 / 10 (prod changed mid-run: #114) |
+| #114 b-poster | b88dc7c | demo-safe-2026-12-14f | 633 / 0 / skipped not logged (from the #116 entry) |
+| #118 b-demo-props | not logged | not logged | not logged |
+| #117 c-phone-fix2 | e384368 | demo-safe-2026-12-14h | 665 / 0 / 11 |
+| #119 a-ios-voice | d17fcd5 | demo-safe-2026-12-14i | 669 / 0 / 11 |
+| #108 b-select-style | 37fdc17 | demo-safe-2026-12-14j | not logged |
+| #120 a-coming-soon | 32c6b31 | demo-safe-2026-12-14k | 680 / 0 / 11 |
+| #122 a-coming-soon-2 | 47e36b8 | demo-safe-2026-12-15a | 684 / 0 / 11 |
+| #123 b-flyer-fill | not logged | not logged | not logged |
+
+Gaps (for the owning lane to log): tags demo-safe-2026-12-14d (on ed00ae8, the #103 merge), 14g (on 6c71b09, the #118 merge) and 15b (on 37ed628, the #123 merge) exist on origin, but no log in docs names them; #108's prod smoke counts are not logged.

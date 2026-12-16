@@ -51,6 +51,12 @@ Run once against a local production build on port 3005, with the navigator test 
 
 Clean and photo were identical in every checked field (pay type, amount, top of range, period, milestones, length, info link).
 
+## Shipped (Dec 13, 2026)
+- #100 was behind main (#96, #97 landed). Merged origin/main into the branch (no overlap with #100's files); tsc, lint, 2,444 unit tests and the build were clean; Vercel check green. Merged with a merge commit `7bb2641`. Prod deploy check passed; reroutenav.com serves `sunline-solar-photo.jpg` (200).
+- Full prod smoke from a clean origin/main checkout on `b-log-100` (`prisma generate` first; network OK). Waited for Lane A's run to free `~/Projects/.smoke-lock`, took it, deleted it when done. SMOKE_REQUIRE_ARI=1, 2 workers: **541 passed, 26 skipped, 1 failed** (8.8 min).
+- The one failure: `flyer-drop.spec.ts:211` (/navigator guide at 390 px, signed out): `page.goto: net::ERR_TIMED_OUT` loading /navigator, a slow-loading/connection failure. Retest rule: run alone 5×, 15 s apart, still under the lock: **5 of 5 passed** (both tests on that line each time). Clean by the retest rule.
+- Tag `demo-safe-2026-12-13a` on `7bb2641` (13:45 Pacific), tag only.
+
 ---
 
 # flyer-photos-2: Bridgeway and Open Door as photo flyers (Dec 13)
@@ -91,3 +97,8 @@ The words match the flat flyers: Bridgeway $25/hr, 12 weeks · 30 hours a week, 
 
 ## Preview smoke (Dec 13, under ~/Projects/.smoke-lock, network 5/5 first)
 SMOKE_REQUIRE_ARI=1, 2 workers, against the b-flyer-photos-2 preview: **562 passed, 28 skipped, 0 failed** (11.2 min). No retests needed. Lock deleted after.
+
+## Shipped (Dec 13, Lance said "ship it")
+- PR #106 merged with a merge commit: `301fe29` (branch was not behind main; checks unchanged since the preview run). Vercel prod: success.
+- Prod smoke from a clean origin/main checkout (b-log-106, prisma generate first), under ~/Projects/.smoke-lock, network 5/5 first, SMOKE_REQUIRE_ARI=1, 2 workers: **562 passed, 28 skipped, 0 failed** (10.4 min). No retests, no network errors. Lock deleted.
+- Tagged `demo-safe-2026-12-13e` on `301fe29` (tag only).
