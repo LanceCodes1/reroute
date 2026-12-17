@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { checkReply } from "../replyCheck";
 import { resolveToolCall, type ResolveContext } from "../resolveToolCall";
 
 const programs = [
@@ -176,5 +177,70 @@ describe("what the model can never do", () => {
     const { checkReply } = await import("../replyCheck");
     const { FIXED_LINES } = await import("../resolveToolCall");
     for (const line of Object.values(FIXED_LINES)) expect(checkReply(line).ok, line).toBe(true);
+  });
+});
+
+// Lock-day demo bug (Dec 15): on /compare, picking programs offered "Open Compare" to the same or a near-same address and the tap did nothing useful.
+// Lance, Dec 15 (Option B, Browse version): on /compare these answers are code-built lines with Open Browse, never the model's sentence.
+describe("pick_programs / open_compare on /compare", () => {
+  const trio = ["prog-cashout-crew", "prog-night-aide", "prog-peer-support"];
+  const onCompare = (ids: string[], progs = programs) => ctx({ page: "compare", currentIds: ids, programs: progs });
+  const BROWSE = { label: "Open Browse", href: "/programs" };
+  const early = programs.map((p) => ({ ...p, paysEarly: p.id !== "prog-peer-support" })); // all but Peer Support pay early
+  it("every id already shown: the 'already side by side' line, picks set, offer Open Browse", () => {
+    const a = resolveToolCall(call("pick_programs", { reply: "Here are the programs that pay right away.", names: ["CashOut Crew", "Overnight Resident Aide", "Peer Support Specialist Scholarship"] }), onCompare(trio));
+    expect(a.reply).toBe("They're already side by side here: CashOut Crew, Overnight Resident Aide and Peer Support Specialist Scholarship. Tap Open Browse to see them with every other program.");
+    expect(a.source).toBe("safe");
+    expect(a.action).toMatchObject({ href: null, picks: trio });
+    expect(a.offer).toMatchObject(BROWSE);
+  });
+  it("two names, a subset of the shown ones: 'A and B', in the order matched", () => {
+    const a = resolveToolCall(call("pick_programs", { names: ["night aide", "cashout crew"] }), onCompare(trio));
+    expect(a.reply).toBe("They're already side by side here: Overnight Resident Aide and CashOut Crew. Tap Open Browse to see them with every other program.");
+    expect(a.action?.picks).toEqual(["prog-night-aide", "prog-cashout-crew"]);
+  });
+  it("the money-fast set that is not all shown: 'These pay early' with Open Browse, never Open Compare", () => {
+    const a = resolveToolCall(call("pick_programs", { reply: "Ari can tick a few programs.", names: ["cashout crew", "night aide", "big rig"] }), onCompare(["prog-cashout-crew", "prog-night-aide", "prog-peer-support"], early));
+    expect(a.reply).toBe("These pay early: CashOut Crew, Overnight Resident Aide and Big Rig Academy. Tap Open Browse to see them ticked.");
+    expect(a.source).toBe("safe");
+    expect(a.action).toMatchObject({ href: null, picks: ["prog-cashout-crew", "prog-night-aide", "prog-big-rig"] });
+    expect(a.offer).toMatchObject(BROWSE);
+  });
+  it("any other pick on /compare: 'Here they are' with Open Browse", () => {
+    const a = resolveToolCall(call("pick_programs", { reply: "Done.", names: ["big rig", "peer support"] }), onCompare(["prog-cashout-crew", "prog-night-aide"], early));
+    expect(a.reply).toBe("Here they are: Big Rig Academy and Peer Support Specialist Scholarship. Tap Open Browse to see them ticked.");
+    expect(a.offer).toMatchObject(BROWSE);
+    expect(a.action?.picks).toEqual(["prog-big-rig", "prog-peer-support"]);
+  });
+  it("a single pick on /compare gets the same treatment", () => {
+    const a = resolveToolCall(call("pick_programs", { names: ["big rig"] }), onCompare(trio));
+    expect(a.reply).toBe("Here they are: Big Rig Academy. Tap Open Browse to see them ticked.");
+    expect(a.offer).toMatchObject(BROWSE);
+  });
+  it("open_compare by names on /compare: the same lines, never Open Compare", () => {
+    const a = resolveToolCall(call("open_compare", { reply: "Here is the comparison.", names: ["cashout crew", "night aide", "peer support"] }), onCompare(trio));
+    expect(a.reply).toMatch(/^They're already side by side here: /);
+    expect(a.offer).toMatchObject(BROWSE);
+    expect(a.action).toMatchObject({ href: null, picks: trio });
+    const b = resolveToolCall(call("open_compare", { names: ["big rig", "cashout crew"] }), onCompare(trio));
+    expect(b.reply).toBe("Here they are: Big Rig Academy and CashOut Crew. Tap Open Browse to see them ticked.");
+    expect(b.offer?.href).toBe("/programs");
+  });
+  it("every line passes the word check", () => {
+    for (const names of [["cashout crew", "night aide"], ["big rig"]]) expect(checkReply(resolveToolCall(call("pick_programs", { names }), onCompare(trio, early)).reply).ok).toBe(true);
+  });
+  it("off /compare nothing changes: the same picks still offer Compare", () => {
+    const a = resolveToolCall(call("pick_programs", { names: ["cashout crew", "night aide"] }), ctx({ page: "browse", currentIds: ["prog-cashout-crew", "prog-night-aide"] }));
+    expect(a.offer?.href).toBe("/compare?ids=prog-cashout-crew,prog-night-aide");
+    expect(a.source).toBe("model");
+  });
+  it("Ari's own go_to Browse on /compare is untouched", () => {
+    const a = resolveToolCall(call("go_to", { page: "programs" }), onCompare(trio));
+    expect(a.action).toMatchObject({ href: "/programs", label: "Open Browse" });
+    expect(a.source).toBe("model");
+  });
+  it("unknown names on /compare keep the existing 'couldn't find' answer", () => {
+    const a = resolveToolCall(call("pick_programs", { names: ["cashout crew", "Retired Thing"] }), onCompare(trio));
+    expect(a.reply).toMatch(/couldn't find/i);
   });
 });
