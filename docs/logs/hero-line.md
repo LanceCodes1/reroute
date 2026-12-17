@@ -37,3 +37,9 @@
 - **First run void: lane collision.** It overlapped Lane C's smoke, and both hit Clerk "Too Many Requests" (498 passed, 9 failed, 3 skipped, all sign-in or network errors). I stopped my retest script by its own task id; nothing else was stopped.
 - **Rerun: first run void, lane collision.** New lock rule: `~/Projects/.smoke-lock` is created containing "A" only if it doesn't already exist, and the run waits while it exists or any other Playwright is running. The lock was free at 12:08, and the rerun deleted it at 12:17 when it ended. Network checked: production answered 200.
 - **Full preview smoke** from 79cc6dd on the `a-hero-line` preview, `SMOKE_REQUIRE_ARI=1`, 2 workers: **507 passed, 0 failed, 3 skipped** (the opt-in specs). No retests were needed. Not merged; waiting for "ship it".
+
+## Shipped: PR #96 (Dec 12, Lance: "ship it" after checking the preview)
+- I waited for `demo-safe-2026-12-12b` (b22a31a) to reach origin, then merged origin/main into a-hero-line with no conflicts. Checks: prisma generate, tsc and lint clean, 2,432 unit tests pass (2 skipped), build clean. I pushed 7ff318c, and the preview's Vercel check passed.
+- I merged #96 with a merge commit: **79dd889**. Vercel's production status on it was a success, and reroutenav.com serves the new meta description and manifest description.
+- **Full production smoke** from a clean origin/main checkout (79dd889) on branch a-log-96: prisma generate first, under `~/Projects/.smoke-lock` (taken 13:28 after a 40 s wait, deleted 13:37), `SMOKE_REQUIRE_ARI=1`, 2 workers: **562 passed, 0 failed, 3 skipped**. No retests were needed. Production answered 200 first. The untracked `e2e/persona/` folder was set aside in the scratchpad during the run, so the checkout matched origin/main exactly, and put back after.
+- Tag **`demo-safe-2026-12-12c`** is on 79dd889, pushed alone (tag only).

@@ -77,3 +77,11 @@ second needs a small rebase: keep the visible label, drop the PercentTip change.
   of the failures were `net::ERR_INTERNET_DISCONNECTED` (this machine lost its connection mid-run), and the other was
   a Home click that didn't navigate as the connection dropped. That run was void. Rerun once the network was back:
   488 passed, 23 skipped, 0 failed. STOPPED before merging #94.
+
+## Shipped (Dec 11)
+- Lance accepted #94 (HQ checked the preview in his Chrome: labels, takeaway, How to read this) and the voided smoke
+  run, and said ship it. The branch was already up to date with main. PR #94 merged with a merge commit: `53893d2`.
+- Prod deploy confirmed (reroutenav.com's Compare page has the takeaway). From a clean origin/main checkout
+  (b-log-94): network up, no other lane's smoke running.
+- Full prod smoke (`SMOKE_REQUIRE_ARI=1`, 2 workers): 488 passed, 23 skipped, 0 failed; no network drops, no retests.
+  It finished at 23:20 Pacific (still Dec 11), so the tag is `demo-safe-2026-12-11c` → `53893d2`.
